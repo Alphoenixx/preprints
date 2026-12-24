@@ -1,0 +1,2777 @@
+\documentclass[11pt]{article}
+
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{bm}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,decorations.pathreplacing,fit}
+\usepackage[hidelinks]{hyperref}
+
+\numberwithin{equation}{section}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\GL}{\mathrm{GL}}
+\newcommand{\bl}{\boldsymbol{\lambda}}
+\newcommand{\bk}{\boldsymbol{\kappa}}
+\newcommand{\bmu}{\boldsymbol{\mu}}
+\newcommand{\br}{\mathbf{r}}
+\newcommand{\bxi}{\boldsymbol{\xi}}
+\newcommand{\ket}[1]{|#1\rangle}
+\newcommand{\bra}[1]{\langle #1|}
+\newcommand{\gbinom}[2]{\genfrac{[}{]}{0pt}{}{#1}{#2}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\SYT}{\operatorname{SYT}}
+\newcommand{\ct}{\operatorname{ct}}
+
+\title{An efficient quantum Fourier transform\\ over finite general linear groups}
+\author{(author: see paper.pdf)\\[4pt]
+\small Department of Computer Science and Engineering\\
+\small Government College of Engineering and Ceramic Technology, Kolkata, India}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For every prime power $q$ and every $n\ge 1$ we construct quantum circuits of size
+polynomial in $n$, $\log q$ and $\log(1/\varepsilon)$ that implement the quantum Fourier
+transform over $\GL_n(\F_q)$ to within $\varepsilon$ in operator norm. Circuits of
+polynomial size were previously known only for $n\le 2$; for larger $n$ the best bound was
+$q^{O(n)}$, from the general construction of Moore, Rockmore and Russell. The transform is
+taken with respect to explicit orthonormal bases of the irreducible representations,
+indexed by chains of vertical strips in Green's parametrization together with nonzero
+vectors over $\F_q$. We also obtain a circuit for the change of basis between
+Hall--Littlewood functions and power sums, which gives the character transform of
+$\GL_n(\F_q)$, and a unitary Fourier transform for the Iwahori--Hecke algebras of type~A
+with parameter $Q>1$. All other matrix coefficients are reduced to these Hecke algebras by
+Whittaker vectors and abelian Fourier transforms over the unipotent radicals of the
+mirabolic subgroups.
+\end{abstract}
+
+\tableofcontents
+
+\section{Introduction}\label{sec:intro}
+
+Let $G$ be a finite group. For every irreducible unitary representation $\rho$ of $G$ fix
+an orthonormal basis of its space $V_\rho$, and write $\rho(g)_{ij}$ for the matrix
+entries and $d_\rho=\dim V_\rho$. The \emph{quantum Fourier transform} (QFT) over $G$ is
+the unitary map
+\begin{equation}\label{eq:qft-intro}
+  \mathcal{F}_G\ket{g}=\sum_{\rho}\sqrt{\frac{d_\rho}{|G|}}\sum_{i,j=1}^{d_\rho}
+  \rho(g)_{ij}\,\ket{\rho,i,j},
+\end{equation}
+where $\rho$ runs over a set of representatives of the irreducible representations. It
+is unitary by Schur orthogonality, and it depends on the chosen bases. A family of
+groups has an efficient QFT if $\mathcal{F}_G$, for some choice of bases, can be
+implemented by circuits of size polynomial in $\log|G|$ and $\log(1/\varepsilon)$,
+where $\varepsilon$ is the error in operator norm
+\cite{ChildsvanDam2010,MooreRockmoreRussell2006}. For the general linear group
+$\GL_n(\F_q)$ one has $\log|\GL_n(\F_q)|=\Theta(n^2\log q)$, so an efficient QFT is a
+circuit of size $\poly(n,\log q,\log(1/\varepsilon))$. This paper gives such circuits.
+
+\subsection{Background}\label{sec:background}
+
+The QFT entered quantum computing through the abelian case. In 1994 Shor reduced
+factoring and discrete logarithms to Fourier transforms over cyclic groups
+\cite{Shor1994,Shor1997}, and in the same year Coppersmith showed that the transform over
+$\mathbb{Z}_{2^n}$ is approximated to error $\varepsilon$ by $O(n\log(n/\varepsilon))$
+gates \cite{Coppersmith1994}. In 1995 Kitaev gave circuits of size
+$\poly(\log|A|,\log(1/\varepsilon))$ for every finite abelian group $A$
+\cite{Kitaev1995}. In 2000 Hales and Hallgren reduced the cost of the transform over cyclic
+groups of arbitrary order \cite{HalesHallgren2000}, and Cleve and Watrous gave circuits of
+depth $O(\log n+\log\log(1/\varepsilon))$ for $\mathbb{Z}_{2^n}$ \cite{CleveWatrous2000}.
+
+In 1997 Beals gave an efficient transform over the symmetric groups \cite{Beals1997}. It
+follows the chain $S_1<S_2<\dots<S_n$, works in Young's orthogonal basis, and is a quantum version of
+Clausen's fast Fourier transform \cite{Clausen1989}. In the same year H{\o}yer treated
+metacyclic groups and the Pauli groups \cite{Hoyer1997}, and in 1999 P\"uschel,
+R\"otteler and Beth treated the $2$-groups with a cyclic subgroup of index two
+\cite{PuschelRottelerBeth1999}. Moore, Rockmore and Russell then turned the
+separation-of-variables method of classical fast Fourier transforms
+\cite{MaslenRockmore1997} into a general construction \cite{MooreRockmoreRussell2006}:
+for a subgroup chain with largest index $I$, adapted diameter $D$ and largest branching
+multiplicity $M$ they obtain circuits of size $\poly(I\cdot D\cdot M\cdot\log|G|)$.
+Their method recovers the earlier families and covers many new ones. For $\GL_n(\F_q)$
+it gives circuits of size $q^{O(n)}$, which is subexponential in $\log|G|$ when $q$ is
+fixed but is not polynomial. They asked whether the finer classical techniques behind
+the fastest transforms for $\mathrm{SL}_2(\F_q)$, for $S_n$ and for its wreath products
+can be used in the quantum setting.
+
+In 2010 Childs and van Dam listed the classical groups, such as $\GL_n(\F_q)$, among
+the groups for which efficient QFTs are not known \cite{ChildsvanDam2010}. In the same
+year Denney, Moore and Russell reduced the hidden subgroup problem for the conjugates of
+the Borel subgroup of $\mathrm{PSL}_2(\F_q)$ and related groups to hidden subgroup problems
+in the affine group $\mathrm{AGL}_1(\F_q)$, which can be solved efficiently
+\cite{DenneyMooreRussell2010}. Explicit circuits for $S_n$ were given by Kawano and
+Sekigawa in 2013 and 2016 \cite{KawanoSekigawa2013,KawanoSekigawa2016}.
+
+Several advances appeared in 2025 and 2026. Bravyi, Gosset, Havl\'i\v{c}ek and
+Schatzki studied the states whose amplitudes are the columns of the character table of
+$S_n$ \cite{BravyiGossetHavlicekSchatzki2025}, and Bastidas et al.\ introduced the
+quantum character transform, the restriction of the QFT to class functions
+\cite{Bastidas2025}. Foxman, Nehoran and Ding extended separation of variables to the
+partition, Brauer and walled Brauer algebras, whose Fourier transforms need not be
+unitary \cite{FoxmanNehoranDing2026}. Bruinsma, Grinko and Ozols gave an
+$\tilde{O}(n^3)$-gate circuit for $S_n$ \cite{BruinsmaGrinkoOzols2026}, and Bruinsma,
+Posta, Stokvis, Grinko and Ozols developed recursions based on Mackey and Clifford
+theory and obtained circuits of size $\poly(\log q,\log(1/\varepsilon))$ for
+$\GL_2(\F_q)$ \cite{BruinsmaPostaStokvisGrinkoOzols2026}. Rathore and Zhou
+computed the character transform of $S_n$ by Hamiltonian evolutions with
+$\tilde{O}(n^{5/2})$ gates \cite{RathoreZhou2026}, and Rajakumar, Rathore and Zhou
+reduced the cost of the QFT over $S_n$ to $\tilde{O}(n^{5/2})$ gates
+\cite{RajakumarRathoreZhou2026}. Table~\ref{tab:known} summarizes the bounds for general
+linear groups.
+
+\begin{table}[t]
+\centering
+\begin{tabular}{@{}lll@{}}
+\toprule
+Group & Circuit size & Reference\\
+\midrule
+$\GL_1(\F_q)$ (cyclic) & $\poly(\log q,\log(1/\varepsilon))$ & Kitaev 1995 \cite{Kitaev1995}\\
+$\GL_n(\F_q)$, $n\ge 2$ & $q^{O(n)}$ & Moore, Rockmore, Russell 2006 \cite{MooreRockmoreRussell2006}\\
+$\GL_2(\F_q)$ & $\poly(\log q,\log(1/\varepsilon))$ & Bruinsma et al.\ 2026 \cite{BruinsmaPostaStokvisGrinkoOzols2026}\\
+$\GL_n(\F_q)$, all $n$ & $\poly(n,\log q,\log(1/\varepsilon))$ & Theorem~\ref{thm:main}\\
+\bottomrule
+\end{tabular}
+\caption{Sizes of quantum circuits for the Fourier transform over general linear groups.}
+\label{tab:known}
+\end{table}
+
+The construction below rests on the representation theory of $\GL_n(\F_q)$, which has
+its own history. In 1955 Green determined the irreducible characters of these groups
+\cite{Green1955}. In 1962 Gelfand and Graev showed that the representation induced from a
+nondegenerate character of the upper unitriangular group is multiplicity free
+\cite{GelfandGraev1962}; its irreducible constituents are the generic representations.
+In 1974 Hoefsmit found an orthogonal form for the irreducible representations of the
+Iwahori--Hecke algebras of type~A \cite{Hoefsmit1974} (see also \cite{Ram1997,Wenzl1988}).
+In 1976 and 1977 Bernstein and Zelevinsky studied the restriction of representations of
+$p$-adic general linear groups to mirabolic subgroups
+\cite{BernsteinZelevinsky1976,BernsteinZelevinsky1977}. The first edition of Macdonald's
+book, in 1979, expressed Green's theory in terms of symmetric functions: characters
+correspond to products of Schur functions, and conjugacy classes to products of
+Hall--Littlewood functions \cite[Ch.~IV]{Macdonald1995}. In 1980 Howlett and Kilmoyer and
+Howlett and Lehrer identified the endomorphism algebras of representations induced from
+cuspidal representations of Levi subgroups with such Hecke algebras
+\cite{HowlettKilmoyer1980,HowlettLehrer1980}. Zelevinsky's monograph of 1981 develops the
+representation theory of $\GL_n(\F_q)$ and of the affine groups over $\F_q$ from parabolic
+induction and restriction \cite{Zelevinsky1981}.
+
+\subsection{Results}\label{sec:results}
+
+Write $G_n=\GL_n(\F_q)$. The irreducible representations of $G_n$ are indexed by
+partition-valued functions $\bl$ on the set of Frobenius orbits of characters of the groups
+$\F_{q^d}^\times$ (Section~\ref{sec:green}); we call these functions \emph{labels}. In
+Section~\ref{sec:bases} we attach to every label $\bl$ a set $\mathcal{P}(\bl)$ of
+\emph{paths}. A path consists of a chain of labels
+$\varnothing=\bl^0\subsetneq\bl^1\subsetneq\dots\subsetneq\bl^s=\bl$ in which every difference
+$\bl^b(\varphi)/\bl^{b-1}(\varphi)$ is a vertical strip. It also contains a nonzero row vector
+$\xi_k\in\F_q^{k-1}$ for every $k\in\{2,\dots,n\}$ that is
+not of the form $1+\|\bl^b\|$ with $1\le b<s$. We construct an orthonormal basis
+$\{v_P:P\in\mathcal{P}(\bl)\}$ of every irreducible representation $V_{\bl}$, and the
+QFT is taken with respect to these bases.
+
+\begin{theorem}[QFT over $\GL_n(\F_q)$]\label{thm:main}
+Let $q$ be a prime power, $n\ge 1$ and $0<\varepsilon<1$. Fix presentations of the fields
+$\F_{q^d}$ by irreducible polynomials and generators $\zeta_d$ of $\F_{q^d}^\times$, for
+$1\le d\le n$. There is a quantum circuit $C$ of size $\poly(n,\log q,\log(1/\varepsilon))$,
+computed from $q,n,\varepsilon$ and these data by a deterministic classical algorithm in
+time $\poly(n,\log q,\log(1/\varepsilon))$, such that
+\[
+  \bigl\|C(\ket{v}\otimes\ket{0})-(\mathcal{F}_{G_n}\ket{v})\otimes\ket{0}\bigr\|\le\varepsilon
+\]
+for every unit vector $\ket{v}\in\C[G_n]$. Here $\mathcal{F}_{G_n}$ is the QFT
+\eqref{eq:qft-intro} with respect to the bases $\{v_P\}$ of Section~\ref{sec:bases}; a group
+element is encoded by its matrix entries in the polynomial basis of $\F_q$, and the output
+$\ket{\rho,i,j}$ by the strings of $(\bl,P,P')$ defined in Section~\ref{sec:bases} and
+Appendix~\ref{app:fields}.
+\end{theorem}
+
+The generators $\zeta_d$ are needed only to name the characters of the groups
+$\F_{q^d}^\times$; they can also be supplied in a read-only register, and
+Appendix~\ref{app:fields} describes an encoding of the output that requires no choice of
+generators. The irreducible polynomials that define the fields can be computed by the
+pseudodeterministic algorithm of Rai \cite{Rai2024}, which returns a canonical output with
+high probability.
+
+Three ingredients of the proof are of independent interest. Let $\Lambda$ be the ring of
+symmetric functions with the Hall--Littlewood scalar product $\langle\,,\rangle_t$, let
+$\hat P_\mu$ be the normalized Hall--Littlewood functions and $\hat p_\rho$ the
+normalized power sums (Section~\ref{sec:hl}). The matrix $(\langle\hat p_\rho,\hat
+P_\mu\rangle_t)$ is real orthogonal. At $t=0$ it is the normalized character table
+$(\chi^\mu_\rho/\sqrt{z_\rho})$ of the symmetric groups.
+
+\begin{theorem}[Hall--Littlewood transform]\label{thm:hl}
+Let $L\ge 1$ and let $t\in[0,1/2]$ be a rational number whose numerator and denominator
+have at most $b$ bits. The unitary
+\[
+  \ket{\mu}\longmapsto\sum_{|\rho|=|\mu|}\langle\hat p_\rho,\hat P_\mu\rangle_t\,\ket{\rho}
+  \qquad(|\mu|\le L),
+\]
+on partitions encoded by their multiplicities, can be implemented to error
+$\varepsilon$ by a circuit of size $\poly(L,b,\log(1/\varepsilon))$.
+\end{theorem}
+
+\begin{theorem}[character transform]\label{thm:character}
+For every prime power $q$, $n\ge 1$ and $\varepsilon>0$, the isometry
+\[
+  \ket{\bl}\longmapsto|G_n|^{-1/2}\sum_{g\in G_n}\overline{\chi_{\bl}(g)}\,\ket{g}
+\]
+from the span of the labels of size $n$ into $\C[G_n]$, where $\chi_{\bl}$ is the
+irreducible character with label $\bl$, can be implemented to error $\varepsilon$ by a
+circuit of size $\poly(n,\log q,\log(1/\varepsilon))$.
+\end{theorem}
+
+The third ingredient concerns the Iwahori--Hecke algebra $\mathcal{H}_m(Q)$ of
+$S_m$ with generators normalized so that $(T_i-\sqrt{Q})(T_i+1/\sqrt{Q})=0$. Its basis
+$\{T_w\}$ is orthonormal for the canonical trace, and the irreducible representations
+$\pi_\alpha$, $\alpha\vdash m$, are realized in Young's orthogonal form on the standard
+tableaux of shape $\alpha$. The Fourier transform of $\mathcal{H}_m(Q)$ is the unitary
+\begin{equation}\label{eq:hecke-ft-intro}
+  \ket{w}\longmapsto\sum_{\alpha\vdash m}c_\alpha(Q)^{-1/2}\sum_{\mathfrak{s},\mathfrak{t}\in\SYT(\alpha)}
+  \pi_\alpha(T_w)_{\mathfrak{s},\mathfrak{t}}\,\ket{\alpha,\mathfrak{s},\mathfrak{t}},\qquad w\in S_m,
+\end{equation}
+where $c_\alpha(Q)$ is the Schur element of $\pi_\alpha$ (Section~\ref{sec:hecke}). For
+$Q=1$ this is the QFT over $S_m$.
+
+\begin{theorem}[Fourier transform of $\mathcal{H}_m(Q)$]\label{thm:hecke}
+Let $m\ge1$, and let $Q>1$ be a rational number whose numerator and denominator have at
+most $b$ bits. The unitary \eqref{eq:hecke-ft-intro} can be implemented to error
+$\varepsilon$ by a circuit of size $\poly(m,b,\log(1/\varepsilon))$. The circuit consists of
+$O(m^2)$ layers, each a controlled unitary of dimension at most $m$ with efficiently
+computable entries.
+\end{theorem}
+
+\subsection{Overview of the construction}\label{sec:overview}
+
+We describe the parts of the circuit in the order in which they are used;
+Figure~\ref{fig:overview} shows the flow of registers. For the groups $G_r$, $r\le n$, the
+circuit uses only the character transforms of Theorem~\ref{thm:character} and the Whittaker
+states derived from them; it does not call the QFT of a smaller general linear group.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw,rounded corners=2pt,align=center,font=\small,
+              minimum width=7.2cm,minimum height=8mm,inner sep=3pt},
+  sub/.style={draw,dashed,rounded corners=2pt,align=center,font=\small,
+              minimum width=4.6cm,minimum height=8mm,inner sep=3pt},
+  arr/.style={-{Latex[length=2mm]},thick}]
+\node[font=\small] (in) {$\ket{g}$, $g\in G_n$};
+\node[box,below=4mm of in] (b1) {mirabolic decomposition on both sides\\
+  (Section~\ref{sec:mirabolic}): compositions $\br,\br'$, rows $\xi,\xi'$};
+\node[box,below=4mm of b1] (b2) {read the generic label of every block and split\\
+  its Whittaker vector (Section~\ref{sec:whittaker})};
+\node[box,below=4mm of b2] (b3) {stable sort of the cuspidal words by swaps\\
+  of adjacent distinct letters (Section~\ref{sec:sorting})};
+\node[box,below=4mm of b3] (b4) {compress the Hecke algebra element to $\ket{w}$,
+  $w\in\prod_\varphi S_{m_\varphi}$\\ (Section~\ref{sec:corner})};
+\node[box,below=4mm of b4] (b5) {Fourier transform of
+  $\bigotimes_\varphi\mathcal{H}_{m_\varphi}(q^{d(\varphi)})$ (Section~\ref{sec:heckeft})};
+\node[box,below=4mm of b5] (b6) {compress tableaux to chains of vertical strips
+  (Section~\ref{sec:sorting})};
+\node[font=\small,below=4mm of b6] (out) {$\ket{\bl,P,P'}$};
+\foreach \a/\b in {in/b1,b1/b2,b2/b3,b3/b4,b4/b5,b5/b6,b6/out} \draw[arr] (\a)--(\b);
+\node[sub,right=9mm of b2,yshift=8mm] (s1) {Whittaker states $\mathcal{B}_r$\\
+  (Section~\ref{sec:whittaker})};
+\node[sub,above=5mm of s1] (s2) {character transform $\mathcal{X}_r$\\
+  (Section~\ref{sec:character})};
+\node[sub,above=5mm of s2] (s3) {Hall--Littlewood transform\\
+  (Section~\ref{sec:hltransform})};
+\draw[arr] (s3)--(s2);
+\draw[arr] (s2)--(s1);
+\draw[arr] (s1.west)--++(-4.5mm,0)|-(b2.east);
+\draw[arr] (s1.south)|-(b4.east);
+\end{tikzpicture}
+\caption{The circuit for $\mathcal{F}_{G_n}$. Dashed boxes are subroutines for groups
+$G_r$, $r\le n$; the arrows on the right indicate where they are called.}
+\label{fig:overview}
+\end{figure}
+
+\emph{Matrix coefficients.} For unit vectors $x,y\in V_\rho$ let
+$\ket{K^\rho_{x,y}}=\sqrt{d_\rho/|G|}\sum_g\overline{\langle x,\rho(g)y\rangle}\ket{g}$.
+By Schur orthogonality, $\mathcal{F}_G$ is the unique unitary that maps
+$\ket{K^\rho_{i,j}}$ to $\ket{\rho,i,j}$ for basis vectors $i,j$
+(Lemma~\ref{lem:coefficients}). Left translations of the group register act on $x$ and
+right translations act on $y$. A circuit for $\mathcal{F}_G$ may therefore process the
+two vectors $x$ and $y$ separately, using only translations, as long as it ends with the
+coordinates of $x$ and $y$ in the chosen bases.
+
+\emph{Whittaker vectors from characters.} The character transform of
+Theorem~\ref{thm:character} produces $d_{\bl}^{-1/2}\sum_i\ket{K^{\bl}_{i,i}}$, the
+normalized trace of the representation. We decompose a representation along the
+abelian groups $R_k\cong\F_q^{k-1}$ formed by the last columns of the mirabolic
+subgroups (Section~\ref{sec:mirabolic}). For a generic representation $V_{\bk}$ of
+$G_N$ the summand without zero characters consists of $\gamma_{N-1}=\prod_{i<N}(q^i-1)$
+copies of the one-dimensional Whittaker space. Applying the decomposition to both
+sides of the trace state therefore yields the Whittaker matrix coefficient
+$\ket{K^{\bk}_{\omega,\omega}}$, $\omega$ a Whittaker vector, with amplitude
+$(\gamma_{N-1}/d_{\bk})^{1/2}$, which is at least $e^{-2}N^{-2}$
+(Lemma~\ref{lem:eta}). Since this amplitude is known, amplitude amplification turns the
+procedure into an exact isometry $\ket{\bk}\mapsto\ket{K^{\bk}_{\omega,\omega}}$
+(Proposition~\ref{prop:B}).
+
+\emph{Reading labels and splitting Whittaker vectors.} With these states one can read the
+label of a Whittaker vector in an arbitrary representation (Proposition~\ref{prop:read}).
+One can also map a Whittaker vector of a generic representation to the line, in its
+parabolic restriction, spanned by a tensor product of Whittaker vectors of the Levi
+factors. The matrix coefficient between these two vectors is supported on a single double
+coset and is given there by a product of Whittaker states of the Levi factors
+(Proposition~\ref{prop:opencell}).
+
+\emph{Hecke algebras.} The mirabolic decomposition of a matrix coefficient on both sides
+produces, for every block of a composition, a Whittaker vector of a generic
+representation of that block. Splitting each of these Whittaker vectors into a tensor
+product of Whittaker vectors of cuspidal representations, and sorting the cuspidal letters,
+leaves the group register in the algebra $e_A\C[G]e_A$ for the induced
+cuspidal representation with sorted word $A$. This algebra is isomorphic to a tensor
+product of Iwahori--Hecke algebras $\mathcal{H}_{m_\varphi}(q^{d(\varphi)})$ and has
+dimension $\prod_\varphi m_\varphi!$ (Section~\ref{sec:corner}). An explicit orthonormal
+basis indexed by permutations allows us to compress the register to $\ket{w}$.
+
+\emph{Fourier transform of Hecke algebras.} The recursion used for $S_m$ in
+\cite{Beals1997,MooreRockmoreRussell2006} builds the QFT over $S_m$ from the QFT over
+$S_{m-1}$ and the matrices, in Young's orthogonal basis, of coset representatives of
+$S_{m-1}$ in $S_m$, which are orthogonal. For $\mathcal{H}_m(Q)$ with $Q>1$ the corresponding
+matrices are not unitary; their entries can be as large as $Q^{(m-1)/2}$, and $Q=q^d$ may be
+exponentially large. We implement instead a branching unitary, normalized by the Schur
+elements, and show that it factors into one branching unitary of the next smaller size and
+one controlled orthogonal matrix of dimension at most $m$ (Section~\ref{sec:heckeft}).
+
+\emph{Vertical strips.} In a block of the original composition, all copies of a
+cuspidal letter lie in the sign representation of their Hecke algebra. After sorting,
+these copies occupy consecutive intervals, and the sign space of an interval in
+Young's orthogonal form is nonzero only for vertical strips, where it is a line with an
+explicit spanning vector (Lemma~\ref{lem:strip}). Compressing these lines gives the paths.
+Section~\ref{sec:prelim} collects conventions and known results, Section~\ref{sec:bases}
+defines the bases and proves Theorem~\ref{thm:main} for ideal gates, and
+Section~\ref{sec:complexity} bounds the cost and the error.
+
+\section{Preliminaries}\label{sec:prelim}
+
+\subsection{Group algebras and matrix coefficients}\label{sec:coefficients}
+
+Inner products are conjugate-linear in the first argument. For a finite group $G$ we
+write $\C[G]$ for the Hilbert space with orthonormal basis $\{\ket{g}:g\in G\}$ and
+identify the vector $\sum_g f(g)\ket{g}$ with the element $\sum_g f(g)g$ of the group
+algebra. The left and right regular representations are $L(h)\ket{g}=\ket{hg}$ and
+$R(h)\ket{g}=\ket{gh^{-1}}$; thus $L(h)$ is left multiplication by $h$ and $R(h)$ is right
+multiplication by $h^{-1}$. For $f\in\C[G]$ let $\tau(f)=f(1)$ be the coefficient of the
+identity and $f^*=\sum_g\overline{f(g)}\,g^{-1}$; then $\langle f|f'\rangle=\tau(f^*f')$. A
+unitary representation $\rho$ of $G$ extends to $\C[G]$ by
+$\rho(f)=\sum_gf(g)\rho(g)$, and $\rho(f^*)=\rho(f)^*$.
+
+Let $\rho$ be an irreducible unitary representation of $G$ on $V$, of dimension $d_\rho$.
+For $x,y\in V$ put
+\begin{equation}\label{eq:K}
+  \ket{K^\rho_{x,y}}=\sqrt{\frac{d_\rho}{|G|}}\sum_{g\in G}
+  \overline{\langle x,\rho(g)y\rangle}\,\ket{g}.
+\end{equation}
+This vector is linear in $x$ and conjugate-linear in $y$. Schur orthogonality states
+that for irreducible unitary representations $\rho,\rho'$ and vectors $a,b\in V_\rho$,
+$c,e\in V_{\rho'}$,
+\begin{equation}\label{eq:schur}
+  \sum_{g\in G}\overline{\langle a,\rho(g)b\rangle}\,\langle c,\rho'(g)e\rangle
+  =\begin{cases}\dfrac{|G|}{d_\rho}\,\langle c,a\rangle\langle b,e\rangle
+   &\text{if }\rho'=\rho,\\[4pt] 0&\text{if }\rho'\not\cong\rho.\end{cases}
+\end{equation}
+
+\begin{lemma}\label{lem:coefficients}
+Let $\rho,\rho'$ be irreducible unitary representations of $G$, chosen from a fixed set
+of representatives, and let $x,y,x',y'$ be vectors in their spaces.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item $\langle K^\rho_{x,y}|K^{\rho'}_{x',y'}\rangle=\delta_{\rho\rho'}\langle x,x'\rangle
+  \langle y',y\rangle$.
+\item $\mathcal{F}_G\ket{K^\rho_{x,y}}=\sum_{i,j}\langle i,x\rangle\langle y,j\rangle
+  \ket{\rho,i,j}$, the sum over the chosen orthonormal basis of $V_\rho$. In particular
+  $\mathcal{F}_G\ket{K^\rho_{i,j}}=\ket{\rho,i,j}$, and $\mathcal{F}_G$ is the unique
+  unitary map with this property.
+\item $L(h)\ket{K^\rho_{x,y}}=\ket{K^\rho_{\rho(h)x,y}}$ and
+  $R(h)\ket{K^\rho_{x,y}}=\ket{K^\rho_{x,\rho(h)y}}$. If $e\in\C[G]$ satisfies $e^*=e$, then
+  $e\cdot K^\rho_{x,y}=K^\rho_{\rho(e)x,y}$ and $K^\rho_{x,y}\cdot e=K^\rho_{x,\rho(e)y}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Parts (a) and (b) follow from \eqref{eq:schur}; for (b), the coefficient of
+$\ket{\rho,i,j}$ is
+\[
+  \frac{d_\rho}{|G|}\sum_g\langle i,\rho(g)j\rangle\,\overline{\langle x,\rho(g)y\rangle}.
+\]
+By (a) the vectors $\ket{K^\rho_{i,j}}$ form an
+orthonormal set, and there are $\sum_\rho d_\rho^2=|G|$ of them, so they form a basis and
+determine $\mathcal{F}_G$. For (c), substitute $g\mapsto h^{-1}g$ and $g\mapsto gh$ in
+\eqref{eq:K} and use unitarity of $\rho$. The statements about $e$ follow from these
+identities: left multiplication by $e$ is $\sum_he(h)L(h)$, which replaces $x$ by
+$\rho(e)x$, and right multiplication by $e$ is $\sum_he(h)R(h^{-1})$, which by
+conjugate-linearity replaces $y$ by $\sum_h\overline{e(h)}\rho(h^{-1})y$, that is, by
+$\rho(e^*)y=\rho(e)y$.
+\end{proof}
+
+Let $\mathcal{A}$ be a register with a computational basis. A \emph{translation circuit}
+is a circuit on $\C[G]\otimes\mathcal{A}$ whose gates are unitaries on $\mathcal{A}$ and
+controlled translations $\sum_a\ket{a}\bra{a}\otimes L(h_a)$. For such a circuit $C$ and a
+representation $\rho$ on $V$, let $C[\rho]$ be the operator on $V\otimes\mathcal{A}$
+obtained by replacing every $L(h)$ by $\rho(h)$. Let $C^{\mathrm{R}}$ be the circuit
+obtained from $C$ by replacing every $L(h)$ by $R(h)$ and every gate on $\mathcal{A}$ by
+its entrywise complex conjugate in the computational basis. The next lemma shows that
+$C^{\mathrm{R}}$ acts on the second vector of a matrix coefficient as $C$ acts on the first.
+
+\begin{lemma}\label{lem:twosided}
+Let $C$ be a translation circuit, $\rho$ irreducible, $\ket{a_0}$ a computational basis
+state of $\mathcal{A}$, and $C[\rho](x\otimes\ket{a_0})=\sum_a x_a\otimes\ket{a}$. Then for
+all $y\in V$
+\[
+  C\bigl(\ket{K^\rho_{x,y}}\otimes\ket{a_0}\bigr)=\sum_a\ket{K^\rho_{x_a,y}}\otimes\ket{a},
+  \qquad
+  C^{\mathrm{R}}\bigl(\ket{K^\rho_{y,x}}\otimes\ket{a_0}\bigr)
+  =\sum_a\ket{K^\rho_{y,x_a}}\otimes\ket{a}.
+\]
+\end{lemma}
+
+\begin{proof}
+Induction on the number of gates. Controlled translations act as in
+Lemma~\ref{lem:coefficients}(c). For a gate $U$ on $\mathcal{A}$ and a state
+$\sum_a\ket{K_{y,z_a}}\otimes\ket{a}$, the conjugated gate gives
+\[
+  \sum_{a,a'}\overline{U_{a'a}}\ket{K_{y,z_a}}\otimes\ket{a'}
+  =\sum_{a'}\ket{K_{y,\sum_aU_{a'a}z_a}}\otimes\ket{a'},
+\]
+because $K$ is conjugate-linear in its second argument; this is the effect of $U$ on
+$\sum_az_a\otimes\ket{a}$. The first identity is proved in the same way without
+conjugation.
+\end{proof}
+
+\subsection{Circuits}\label{sec:circuits}
+
+We use the standard circuit model; sizes count gates from a fixed finite universal set.
+Until Section~\ref{sec:complexity} we count \emph{ideal gates}, which are the following
+unitaries.
+\begin{enumerate}[label=(\roman*),nosep]
+\item $\ket{x}\ket{y}\mapsto\ket{x}\ket{y\oplus f(x)}$ for every function $f$ on bit strings
+  that is computable in deterministic polynomial time.
+\item The same for three functions $f$ that are computable in polynomial time by
+  randomized classical or bounded-error quantum algorithms. They are the factorization of a
+  positive integer into primes \cite{Shor1997}, discrete logarithms in the multiplicative group of a
+  finite field given by an irreducible polynomial \cite{Kitaev1995,Shor1997}, and the
+  factorization of a polynomial over such a field into monic irreducible factors, which
+  includes finding its roots \cite{vonzurGathenGerhard2013}. The outputs are normalized
+  (factors sorted, logarithms reduced modulo the group order), so that $f(x)$ is unique.
+\item The Fourier transform over $\mathbb{Z}_M$ for every $M$.
+\item Single-qubit rotations by angles that are computed reversibly in a register.
+\end{enumerate}
+In Section~\ref{sec:complexity} these are replaced by circuits over the universal set. The
+following tools are standard. A unitary of dimension $D$ whose entries are computable to
+$b$ bits can be implemented by $O(D^2)$ two-level rotations \cite{Barenco1995,NielsenChuang2000}. A
+state $\sum_x\sqrt{p(x)}\ket{x}$ can be prepared by successive controlled rotations when
+the conditional probabilities of the coordinates of $x$ are computable
+\cite{GroverRudolph2002}. A unitary $U$ on $\mathcal{H}\otimes\C^{2^a}$ is a \emph{block
+encoding} of an operator $A$ on $\mathcal{H}$ with normalization $\Omega\ge\|A\|$ if
+$(I\otimes\bra{0})U(I\otimes\ket{0})=A/\Omega$ \cite{GilyenSuLowWiebe2019}. Block encodings
+of $A$ and $B$ with normalizations $\Omega_A,\Omega_B$ give block encodings of $AB$ with
+normalization $\Omega_A\Omega_B$, of $A^*$ with normalization $\Omega_A$, and of
+$\sum_jc_jA_j$ with normalization $\sum_j|c_j|\Omega_j$ \cite{ChildsWiebe2012}. A matrix
+with $s$ nonzero entries, each computable and of absolute value at most $c$, has a block
+encoding with normalization $sc$, as a linear combination of matrix units. If $H$ is
+Hermitian and has a block encoding with normalization $\Omega$, then $e^{-iTH}$ can be
+implemented to error $\delta$ with $O(\Omega T+\log(1/\delta))$ uses of the block
+encoding \cite{LowChuang2019,GilyenSuLowWiebe2019}; a truncated Taylor series gives a
+similar bound \cite{BerryChildsCleveKothariSomma2015}.
+
+Several steps produce a desired map only on a success branch, with a known amplitude.
+We convert them into exact maps as follows.
+
+\begin{lemma}[amplification with known amplitudes]\label{lem:amplify}
+Let $W$ be a unitary on $\mathcal{H}$ and $\Pi_0,\Pi_1$ projections such that the
+reflections $I-2\Pi_0$ and $I-2\Pi_1$ can be implemented. Suppose that
+$\Pi_1W\Pi_0=\sum_{k\in\mathcal{K}}s_kE_k$, where the $E_k$ are partial isometries with
+mutually orthogonal initial spaces $\mathcal{D}_k\subseteq\operatorname{ran}\Pi_0$ and
+mutually orthogonal final spaces, and $s_k\ge s_{\min}>0$. Suppose further that a
+register of $\mathcal{H}$ holds $k$ on $\mathcal{D}_k$, or that it holds $k$ on
+$E_k\mathcal{D}_k$, and that $s_k$ is a computable function of $k$. Let $J\ge 0$ be an
+integer with $s_*=\sin(\pi/(4J+2))\le s_{\min}$. Then a circuit with $2J+1$ uses of $W$
+or $W^*$, $J$ uses of each reflection and $2J+1$ controlled rotations implements an
+operator $\widetilde{W}$ on $\mathcal{H}\otimes\C^2$ with
+\[
+  (\Pi_1\otimes\bra{0})\,\widetilde{W}\,(\Pi_0\otimes\ket{0})=\sum_{k}E_k .
+\]
+\end{lemma}
+
+\begin{proof}
+Add a flag qubit and, controlled by the register holding $k$, rotate it from $\ket{0}$ to
+$(s_*/s_k)\ket{0}+(1-s_*^2/s_k^2)^{1/2}\ket{1}$, before $W$ if $k$ is held on
+$\mathcal{D}_k$ and after $W$ if it is held on $E_k\mathcal{D}_k$. The resulting unitary
+$W'$ satisfies $(\Pi_1\otimes\bra{0})W'(\Pi_0\otimes\ket{0})=s_*\sum_kE_k$, which is $s_*$ times a
+partial isometry with initial space $\mathcal{D}=\bigoplus_k\mathcal{D}_k$. Choose an
+orthonormal basis of $\mathcal{D}$ consisting of vectors of the spaces $\mathcal{D}_k$. By
+Jordan's lemma, the reflections about $\operatorname{ran}(\Pi_0\otimes\ket{0}\bra{0})$ and
+$W'^{*}\operatorname{ran}(\Pi_1\otimes\ket{0}\bra{0})$ leave invariant, for every vector $u$ of
+this basis, a plane containing $u\otimes\ket{0}$ in which the success amplitude is $s_*$.
+Vectors of $\operatorname{ran}\Pi_0$ orthogonal to $\mathcal{D}$ keep success amplitude $0$. In each plane
+$J$ rounds of amplitude amplification \cite{BrassardHoyerMoscaTapp2002} change the success
+amplitude from $\sin\theta$ to $\sin((2J+1)\theta)$ with $\theta=\arcsin s_*$. Since
+$(2J+1)\theta=\pi/2$, the success amplitude becomes $1$, and $u\otimes\ket{0}$ is mapped to
+$E_ku\otimes\ket{0}$ for $u\in\mathcal{D}_k$.
+\end{proof}
+
+Throughout we use Lemma~\ref{lem:amplify} with $s_{\min}=e^{-2}n^{-2}$ and
+$J=8(n+1)^2$; then $s_*\le\pi/(4J+2)<\pi/(32n^2)<e^{-2}n^{-2}$.
+
+\subsection{Partitions and Hall--Littlewood functions}\label{sec:hl}
+
+We follow \cite{Macdonald1995}. For a partition $\lambda$ we write $|\lambda|$ for its
+size, $\ell(\lambda)$ for its length, $m_i(\lambda)$ for the multiplicity of the part
+$i$, $\lambda'$ for the conjugate partition (so $\lambda'_i$ is the length of the $i$th
+column, and $\lambda'_i=0$ for $i>\lambda_1$), and $n(\lambda)=\sum_i(i-1)\lambda_i=
+\sum_i\binom{\lambda'_i}{2}$. A box $b$ in row $i$ and column $j$ has content
+$\ct(b)=j-i$ and hook length $h(b)$. We write $\SYT(\lambda)$ for the set of standard
+Young tableaux of shape $\lambda$, $f^\lambda$ for their number, and $\mu\lessdot\lambda$ if
+$\lambda$ is obtained from $\mu$ by adding one box. A skew shape $\lambda/\mu$ is a
+\emph{vertical strip} if it has at most one box in each row. For a parameter
+$t$ let $(t;t)_j=\prod_{s=1}^{j}(1-t^s)$, $b_\lambda(t)=\prod_{i\ge1}(t;t)_{m_i(\lambda)}$,
+and for integers $a,c$
+\[
+  \gbinom{a}{c}_t=\frac{(t;t)_a}{(t;t)_c\,(t;t)_{a-c}}\quad(0\le c\le a),\qquad
+  \gbinom{a}{c}_t=0\ \text{otherwise}.
+\]
+We use the $t$-binomial theorem
+\begin{equation}\label{eq:qbinomial}
+  \prod_{h=0}^{a-1}(z+t^h)=\sum_{c=0}^{a}t^{\binom{a-c}{2}}\gbinom{a}{c}_t z^{c}
+\end{equation}
+\cite{Andrews1976}. If $0\le t\le 1/2$, then every $(t;t)_j$ lies in
+$[c_0,1]$ with $c_0=\prod_{s\ge1}(1-2^{-s})>1/4$, so every $t$-binomial coefficient lies
+in $[0,c_0^{-2}]$.
+
+Let $\Lambda$ be the ring of symmetric functions over $\C$, with power sums $p_\rho$,
+elementary functions $e_r$, complete functions $h_r$, Schur functions $s_\lambda$ and
+$z_\rho=\prod_ii^{m_i(\rho)}m_i(\rho)!$. For $0\le t<1$ let $P_\lambda=P_\lambda(x;t)$
+be the Hall--Littlewood functions \cite[III (2.2)]{Macdonald1995}; $P_\lambda(x;0)=
+s_\lambda$ and $P_{(1^r)}=e_r$ \cite[III (2.8)]{Macdonald1995}. The Hall--Littlewood
+scalar product satisfies
+\begin{equation}\label{eq:hlnorms}
+  \langle P_\lambda,P_\mu\rangle_t=\frac{\delta_{\lambda\mu}}{b_\lambda(t)},\qquad
+  \langle p_\rho,p_\sigma\rangle_t=\delta_{\rho\sigma}\,z_\rho(t),\qquad
+  z_\rho(t)=z_\rho\prod_i(1-t^{\rho_i})^{-1}
+\end{equation}
+\cite[III (4.9), (4.11)]{Macdonald1995}; it is real and positive definite. We use the
+orthonormal bases
+\[
+  \hat P_\lambda=b_\lambda(t)^{1/2}P_\lambda,\qquad \hat p_\rho=z_\rho(t)^{-1/2}p_\rho .
+\]
+By \eqref{eq:hlnorms}, the adjoint of multiplication by $p_k$ is
+$k(1-t^k)^{-1}\partial/\partial p_k$. We need two Pieri rules. For a partition $\mu$ and
+$r\ge0$,
+\begin{align}
+  P_\mu e_r&=\sum_{\lambda}\prod_{i\ge1}\gbinom{\lambda'_i-\lambda'_{i+1}}{\lambda'_i-\mu'_i}_t
+  P_\lambda, \label{eq:pieri-e}\\
+  P_\mu h_r&=\sum_{\lambda}\prod_{i\ge1}t^{\binom{\lambda'_i-\mu'_i}{2}}
+  \gbinom{\lambda'_i-\mu'_{i+1}}{\lambda'_i-\mu'_i}_t P_\lambda, \label{eq:pieri-h}
+\end{align}
+where in \eqref{eq:pieri-e} the sum is over $\lambda\supseteq\mu$ such that
+$\lambda/\mu$ is a vertical strip of size $r$ \cite[III (3.2)]{Macdonald1995}, and in
+\eqref{eq:pieri-h} over all $\lambda\supseteq\mu$ with $|\lambda/\mu|=r$
+\cite[Theorem~1]{KonvalinkaLauve2013}. (In \cite{KonvalinkaLauve2013} the
+$t$-binomial in \eqref{eq:pieri-h} is written with lower entry $m_i(\mu)$; the two are
+equal by symmetry of $t$-binomials.)
+
+\subsection{Green's parametrization}\label{sec:green}
+
+Let $q=p^a$ with $p$ prime, $G_N=\GL_N(\F_q)$ ($G_0=1$), and
+\[
+  \gamma_N=\prod_{i=1}^{N}(q^i-1),\qquad |G_N|=q^{\binom{N}{2}}\gamma_N .
+\]
+For $d\ge 1$ the Frobenius map $\theta\mapsto\theta^q$ acts on the character group of
+$\F_{q^d}^\times$. Let $\Theta$ be the set of Frobenius orbits of exact size $d$ in the
+character group of $\F_{q^d}^\times$, for all $d\ge1$; for $\varphi\in\Theta$ write
+$d(\varphi)=d$ and $q_\varphi=q^{d}$. If $d(\varphi)$ divides $D$, composing with the
+norm $\F_{q^D}^\times\to\F_{q^{d(\varphi)}}^\times$ maps $\varphi$ to a Frobenius orbit
+$\varphi_D$ of size $d(\varphi)$ of characters of $\F_{q^D}^\times$, and every Frobenius
+orbit of characters of $\F_{q^D}^\times$ is $\varphi_D$ for exactly one $\varphi$ with
+$d(\varphi)\mid D$. Let $\Phi$ be the set of monic irreducible polynomials $f\neq X$ in
+$\F_q[X]$, with $d(f)=\deg f$ and $q_f=q^{d(f)}$; the roots of $f$ form a Frobenius orbit
+in $\F_{q^{d(f)}}^\times$. This is the setting of \cite[IV.1--IV.2]{Macdonald1995}, where
+$\Theta$ is the set of Frobenius orbits in the direct limit of the character groups.
+
+Following Macdonald, a \emph{label} is a partition-valued function $\bl$ on $\Theta$
+such that $\|\bl\|=\sum_\varphi d(\varphi)|\bl(\varphi)|$ is finite. For labels $\bl,\bmu$ we write
+$\bmu\subseteq\bl$ if $\bmu(\varphi)\subseteq\bl(\varphi)$ for all $\varphi$. For a partition-valued
+function $\bmu$ on $\Phi$ with $\|\bmu\|=\sum_fd(f)|\bmu(f)|=N$, the class
+$C_{\bmu}\subseteq G_N$ consists of the matrices
+$g$ for which $\F_q^N$, as an $\F_q[X]$-module with $X$ acting by $g$, is isomorphic to
+$\bigoplus_f\bigoplus_i\F_q[X]/(f^{\bmu(f)_i})$. Every conjugacy class of $G_N$ is
+$C_{\bmu}$ for exactly one $\bmu$ \cite[IV.2]{Macdonald1995}.
+
+Let $B$ be the algebra of \cite[IV.4]{Macdonald1995}: the tensor product of rings of
+symmetric functions $\Lambda(X_f)$ in sets of variables $X_f$, $f\in\Phi$, with its
+hermitian scalar product, and let $\mathrm{ch}$ be the characteristic map from the class
+functions on all $G_N$ to $B$. We use the following facts.
+\begin{enumerate}[label=(G\arabic*)]
+\item \label{G-iso} $\mathrm{ch}$ is an isometric isomorphism of graded algebras, where
+  the class functions are multiplied by parabolic (Harish-Chandra) induction
+  \cite[IV (4.1)]{Macdonald1995}.
+\item \label{G-class} $\mathrm{ch}(\mathbf{1}_{C_{\bmu}})=\tilde{P}_{\bmu}=\prod_f
+  q_f^{-n(\bmu(f))}P_{\bmu(f)}(X_f;q_f^{-1})$, and $\langle\tilde{P}_{\bmu},\tilde{P}_{\boldsymbol\nu}
+  \rangle=\delta_{\bmu\boldsymbol\nu}|C_{\bmu}|/|G_N|$ \cite[IV.4]{Macdonald1995}. On the part
+  of degree $k$ of $\Lambda(X_f)$ the scalar product is $q_f^{-k}\langle\,,\rangle_t$ with
+  $t=q_f^{-1}$.
+\item \label{G-power} For $\varphi\in\Theta$ and $r\ge1$ there are elements
+  $p_r(\varphi)\in B$ such that, with $D=rd(\varphi)$ and any $\theta\in\varphi_D$,
+  \begin{equation}\label{eq:power}
+    p_r(\varphi)=(-1)^{D-1}\sum_{f:\,d(f)\mid D}\Bigl(\sum_{x\in\F_{q^D}:\,f(x)=0}
+    \theta(x)\Bigr)\,p_{D/d(f)}(X_f)
+  \end{equation}
+  \cite[IV (4.5)]{Macdonald1995}. The $p_r(\varphi)$ are the power sums of sets of
+  variables $Y_\varphi$, and the products $S_{\bl}=\prod_\varphi s_{\bl(\varphi)}(Y_\varphi)$
+  form an orthonormal basis of $B$ \cite[IV (4.7)]{Macdonald1995}.
+\item \label{G-chars} The irreducible characters of $G_N$ are the class functions
+  $\chi^{\bl}$ with $\mathrm{ch}(\chi^{\bl})=S_{\bl}$, $\|\bl\|=N$, and the degree of
+  $\chi^{\bl}$ is $\gamma_N\prod_\varphi q_\varphi^{n(\bl(\varphi)')}\prod_{b\in\bl(\varphi)}
+  (q_\varphi^{h(b)}-1)^{-1}$ \cite[IV (6.7), (6.8)]{Macdonald1995}.
+\end{enumerate}
+
+We label the irreducible representations by the transposed labels: $\rho_{\bl}$ denotes
+the representation with character $\chi_{\bl}=\chi^{\bl'}$, where $\bl'(\varphi)=
+\bl(\varphi)'$. Its space is $V_{\bl}$ and, by \ref{G-chars},
+\begin{equation}\label{eq:degree}
+  d_{\bl}=\dim V_{\bl}=\gamma_N\prod_{\varphi}\frac{q_\varphi^{n(\bl(\varphi))}}
+  {\prod_{b\in\bl(\varphi)}(q_\varphi^{h(b)}-1)} .
+\end{equation}
+With this convention the trivial representation of $G_N$ has the label with value $(N)$
+at the orbit of the trivial character of $\F_q^\times$, and the Steinberg representation
+the label with value $(1^N)$ there. Since Littlewood--Richardson coefficients satisfy
+$c^{\lambda'}_{\mu'\nu'}=c^\lambda_{\mu\nu}$, \ref{G-iso} and \ref{G-power} give, for
+$\|\bl\|=\|\bmu\|+\|\boldsymbol\nu\|$,
+\begin{equation}\label{eq:LR}
+  \bigl\langle\chi_{\bl},\chi_{\bmu}\circ\chi_{\boldsymbol\nu}\bigr\rangle
+  =\prod_\varphi c^{\bl(\varphi)}_{\bmu(\varphi)\,\boldsymbol\nu(\varphi)} ,
+\end{equation}
+where $\circ$ is parabolic induction from the block diagonal Levi subgroup. For a standard
+parabolic subgroup $P=LN_P$ (block upper triangular, with block diagonal Levi factor
+$L$ and unipotent radical $N_P$), a representation $V$ of $G_N$ and a representation
+$\sigma$ of $L$, Frobenius reciprocity gives
+$\operatorname{Hom}_{G_N}(V,\operatorname{Ind}_P^{G_N}\sigma)\cong
+\operatorname{Hom}_L(V^{N_P},\sigma)$, where $V^{N_P}$ is the space of
+$N_P$-invariants.
+
+For $\varphi\in\Theta$ let $\sigma_\varphi$ be the representation of $G_{d(\varphi)}$
+whose label is a single box at $\varphi$. By \eqref{eq:degree} its dimension is
+$\gamma_{d(\varphi)-1}$, and by \eqref{eq:LR} it has no nonzero $N_P$-invariant vectors for
+any proper parabolic subgroup $P$, that is, it is cuspidal. The central element $aI$,
+$a\in\F_q^\times$, acts in $\sigma_\varphi$ by $\theta(a)$ for any $\theta\in\varphi$, where
+$\F_q^\times\subseteq\F_{q^{d(\varphi)}}^\times$ \cite[IV.6, Example~2]{Macdonald1995}. We write
+$\epsilon_\varphi=\theta(-1)\in\{\pm1\}$ for the scalar $\sigma_\varphi(-I)$; it equals $1$ when $q$ is even.
+
+\subsection{Iwahori--Hecke algebras of type A}\label{sec:hecke}
+
+Let $Q>0$ and $m\ge1$. The Iwahori--Hecke algebra $\mathcal{H}_m(Q)$ has basis
+$\{T_w:w\in S_m\}$ and multiplication determined by $T_wT_{s_i}=T_{ws_i}$ if
+$\ell(ws_i)>\ell(w)$ and $T_{s_i}^2=1+(\sqrt{Q}-1/\sqrt{Q})\,T_{s_i}$, where
+$s_i=(i,i+1)$ and $\ell$ is the number of inversions. We write $T_i=T_{s_i}$. These
+are the usual generators divided by $\sqrt{Q}$. The algebra has the conjugate-linear
+anti-involution $T_w^*=T_{w^{-1}}$ and the canonical trace $\tau(T_w)=\delta_{w,1}$, and
+$\tau(T_w^*T_z)=\delta_{wz}$ \cite{GeckPfeiffer2000}. Thus $\{T_w\}$ is an orthonormal
+basis for the scalar product $\tau(x^*y)$.
+
+For $\alpha\vdash m$ let $V_\alpha$ have orthonormal basis
+$\{v_{\mathfrak{s}}:\mathfrak{s}\in\SYT(\alpha)\}$. For $\mathfrak{s}\in\SYT(\alpha)$ and $1\le i<m$ let
+$s_i\mathfrak{s}$ be the filling obtained by exchanging $i$ and $i+1$, and
+$r=\ct_{\mathfrak{s}}(i+1)-\ct_{\mathfrak{s}}(i)$ the difference of the contents of the boxes of $\mathfrak{s}$
+containing $i+1$ and $i$. Put
+\begin{equation}\label{eq:orthogonal}
+  \pi_\alpha(T_i)v_{\mathfrak{s}}=\mathsf{a}(r)\,v_{\mathfrak{s}}+\mathsf{b}(r)\,v_{s_i\mathfrak{s}},\qquad
+  \mathsf{a}(r)=\frac{\sqrt{Q}-1/\sqrt{Q}}{1-Q^{-r}},\qquad
+  \mathsf{b}(r)=\sqrt{1+\mathsf{a}(r)\mathsf{a}(-r)},
+\end{equation}
+with $v_{s_i\mathfrak{s}}=0$ if $s_i\mathfrak{s}$ is not standard. When $i$ and $i+1$ are adjacent in a row
+or column, $\mathsf{a}(1)=\sqrt{Q}$, $\mathsf{a}(-1)=-1/\sqrt{Q}$ and $\mathsf{b}(\pm1)=0$.
+Since $\mathsf{a}(r)+\mathsf{a}(-r)=\sqrt{Q}-1/\sqrt{Q}$ and
+$\mathsf{a}(r)\mathsf{a}(-r)-\mathsf{b}(r)^2=-1$, each $2\times2$ block of
+$\pi_\alpha(T_i)$ has eigenvalues $\sqrt{Q}$ and $-1/\sqrt{Q}$; for $|r|\ge2$ and $Q\neq1$,
+$1+\mathsf{a}(r)\mathsf{a}(-r)>0$.
+
+\begin{theorem}[\cite{Hoefsmit1974,Ram1997,Wenzl1988}]\label{thm:orthogonal}
+For $Q>0$, $Q\ne1$, the formulas \eqref{eq:orthogonal} define pairwise inequivalent
+irreducible representations $\pi_\alpha$, $\alpha\vdash m$, of $\mathcal{H}_m(Q)$, and every
+irreducible representation is equivalent to one of them. The matrices
+$\pi_\alpha(T_i)$ are real and symmetric, so $\pi_\alpha(x^*)=\pi_\alpha(x)^*$. The
+restriction of $\pi_\alpha$ to the subalgebra $\mathcal{H}_{m-1}(Q)$ generated by
+$T_1,\dots,T_{m-2}$ is $\bigoplus_{\mu\lessdot\alpha}\pi_\mu$, where $v_{\mathfrak{s}}$ is identified with
+$v_{\mathfrak{s}^-}$ and $\mathfrak{s}^-$ is $\mathfrak{s}$ with the box containing $m$ removed.
+\end{theorem}
+
+In $\pi_{(m)}$ every $T_i$ acts by $\sqrt{Q}$, and in $\pi_{(1^m)}$ by $-1/\sqrt{Q}$. Since
+$\mathcal{H}_m(Q)$ is semisimple and $\tau$ is a positive trace, there are positive numbers
+$c_\alpha=c_\alpha(Q)$, the \emph{Schur elements}, with
+\begin{equation}\label{eq:schur-elements}
+  \tau=\sum_{\alpha\vdash m}c_\alpha^{-1}\operatorname{tr}\pi_\alpha ,\qquad
+  c_\alpha(Q)=Q^{-n(\alpha)}\prod_{b\in\alpha}\frac{Q^{h(b)}-1}{Q-1} .
+\end{equation}
+The formula for $c_\alpha$ is classical \cite{GeckPfeiffer2000}; it is equivalent to
+Steinberg's formula for the degrees of the unipotent characters of $\GL_m(\F_q)$
+\cite{Steinberg1951}.
+
+\section{The Hall--Littlewood transform}\label{sec:hltransform}
+
+In this section $L\ge1$ and $t\in[0,1/2]$ are fixed, and a partition $\mu$ with
+$|\mu|\le L$ is encoded by its multiplicities $(m_1(\mu),\dots,m_L(\mu))$. At $t=0$ we
+use the values of the formulas below at $t=0$, with $0^0=1$. We prove
+Theorem~\ref{thm:hl} by realizing the change of basis as a Hamiltonian evolution whose
+generator is built from multiplication by power sums.
+
+\subsection{Local factors}
+
+Let $H(z)=\sum_{r\ge0}h_rz^r$ and $E(z)=\sum_{r\ge0}e_rz^r$. Since
+$H(z)=\exp(\sum_rp_rz^r/r)$ and $E(z)=\exp(\sum_r(-1)^{r-1}p_rz^r/r)$,
+\begin{equation}\label{eq:HE}
+  H(z)E(-uz)=\exp\Bigl(\sum_{r\ge1}\frac{1-u^r}{r}\,p_rz^r\Bigr),\qquad
+  p_k=-\frac{\partial}{\partial u}\Bigl([z^k]\,H(z)E(-uz)\Bigr)\Big|_{u=1}.
+\end{equation}
+For partitions $\mu\subseteq\lambda$ and $i\ge1$ put
+\[
+  a_i=\lambda'_i-\mu'_i,\qquad m_i=m_i(\mu),\qquad M_i=m_i(\lambda),\qquad
+  S_i=m_i+a_i=M_i+a_{i+1}.
+\]
+Thus $a_i\ge0$, and $a_i=0$ for $i>\lambda_1$. For integers $S\ge0$ and $0\le M,m\le S$
+define
+\begin{equation}\label{eq:C}
+  C^S_{M,m}(u)=\sum_{j=0}^{\min(M,S-m)}(-u)^j\,t^{\binom{S-m-j}{2}}\gbinom{S-j}{m}_t
+  \gbinom{M}{j}_t .
+\end{equation}
+
+\begin{lemma}\label{lem:local}
+Let $\mu$ be a partition and $k\ge1$. The coefficient of $\hat P_\lambda$ in
+$\bigl([z^k]H(z)E(-uz)\bigr)\hat P_\mu$ is zero unless $\mu\subseteq\lambda$ and
+$|\lambda|=|\mu|+k$, in which case it equals
+\[
+  \prod_{i\ge1}\Bigl(\frac{(t;t)_{m_i}}{(t;t)_{M_i}}\Bigr)^{1/2}C^{S_i}_{M_i,m_i}(u).
+\]
+\end{lemma}
+
+\begin{proof}
+We have $[z^k]H(z)E(-uz)=\sum_j(-u)^jh_{k-j}e_j$. Multiply $P_\mu$ first by $h_{k-j}$
+using \eqref{eq:pieri-h}, with result a combination of $P_\nu$, $\nu\supseteq\mu$, and then
+by $e_j$ using \eqref{eq:pieri-e}, with result a combination of $P_\lambda$ such that
+$\lambda/\nu$ is a vertical strip of size $j$. For fixed $\lambda\supseteq\mu$ write
+$j_i=\lambda'_i-\nu'_i$. The partition $\nu$ satisfies $\mu\subseteq\nu$ and
+$\lambda/\nu$ is a vertical strip exactly when $\mu'_i\le\nu'_i$ and
+$\lambda'_{i+1}\le\nu'_i\le\lambda'_i$ for all $i$, that is, when
+$0\le j_i\le\min(M_i,a_i)$ for all $i$; these conditions also imply that $\nu$ is a
+partition, because $\nu'_i\ge\lambda'_{i+1}\ge\nu'_{i+1}$. The conditions are independent
+for different $i$, and $(-u)^j=\prod_i(-u)^{j_i}$. In \eqref{eq:pieri-h} the factor at
+column $i$ is $t^{\binom{a_i-j_i}{2}}\gbinom{S_i-j_i}{m_i}_t$, because
+$\nu'_i-\mu'_i=a_i-j_i$ and $\nu'_i-\mu'_{i+1}=S_i-j_i$, and in \eqref{eq:pieri-e} it is
+$\gbinom{M_i}{j_i}_t$. Summing over the $j_i$ gives $\prod_iC^{S_i}_{M_i,m_i}(u)$ for
+the coefficient of $P_\lambda$ in $([z^k]H(z)E(-uz))P_\mu$. Finally
+$\hat P_\mu=b_\mu^{1/2}P_\mu$ and $b_\mu/b_\lambda=\prod_i(t;t)_{m_i}/(t;t)_{M_i}$.
+\end{proof}
+
+\begin{lemma}\label{lem:Cprops}
+Let $S\ge1$ and $C=C^S(1)$, the matrix $(C^S_{M,m}(1))_{0\le M,m\le S}$.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item $C^S_{M,S}(u)=1$ for all $u$ and all $M\le S$.
+\item $C_{S,m}=\delta_{S,m}$ for $0\le m\le S$.
+\item The matrix $U^S=(U^S_{M,m})_{0\le M,m<S}$ with
+  \begin{equation}\label{eq:US}
+    U^S_{M,m}=\Bigl(\frac{(t;t)_m\,(1-t^{S-m})}{(t;t)_M\,(1-t^{S-M})}\Bigr)^{1/2}C_{M,m}
+  \end{equation}
+  is real orthogonal.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) If $m=S$, only $j=0$ occurs in \eqref{eq:C}, and the term is $1$.
+
+(b) Index rows and columns by $0,\dots,S$ and let $\mathcal{R}_{ij}=\gbinom{i}{j}_t$,
+$D=\operatorname{diag}((-1)^i)$ and $J_{ij}=\delta_{i,S-j}$. By \eqref{eq:qbinomial},
+$\mathcal{R}^{-1}$ has entries $(-1)^{i-j}t^{\binom{i-j}{2}}\gbinom{i}{j}_t$. Substituting
+$j\mapsto S-j$ in \eqref{eq:C} at $u=1$ gives
+\begin{equation}\label{eq:Cmatrix}
+  C=(-1)^S\,\mathcal{R}J\mathcal{R}^{-1}D .
+\end{equation}
+The last row of $\mathcal{R}J$ equals the last row of $\mathcal{R}$, because
+$\gbinom{S}{S-j}_t=\gbinom{S}{j}_t$. Hence the last row of $C$ is $(-1)^S$ times the last
+row of $D$, which is (b).
+
+(c) By \eqref{eq:Cmatrix}, $X=CD=(-1)^S\mathcal{R}J\mathcal{R}^{-1}$ satisfies $X^2=I$,
+and by (b) its last row is $(0,\dots,0,(-1)^S)$. Therefore the leading $S\times S$ block
+$X_0$ of $X$ also satisfies $X_0^2=I$. Let $\Delta$ be the diagonal matrix with entries
+$\delta_m=((t;t)_m(1-t^{S-m}))^{1/2}$, $0\le m<S$, and let $C_0$, $D_0$ be the leading blocks
+of $C$, $D$. Then $U^S=\Delta^{-1}C_0\Delta$, so $U^SD_0=\Delta^{-1}X_0\Delta$ is an
+involution. We show that $U^SD_0$ is symmetric; a symmetric real involution is
+orthogonal, and then so is $U^S$.
+
+For $0\le M,m<S$ we claim
+\begin{equation}\label{eq:Csym}
+  \frac{(-1)^MC_{M,m}}{(t;t)_M\,(1-t^{S-M})}=\sum_{k}
+  \frac{(-1)^k\,t^{\binom{S-M-m+k}{2}}\,(t;t)_{S-k-1}}
+  {(t;t)_k\,(t;t)_{M-k}\,(t;t)_{m-k}\,(t;t)_{S-M-m+k}},
+\end{equation}
+the sum over the $k$ for which all subscripts are nonnegative. The right side is
+symmetric in $M$ and $m$, so $(-1)^MC_{M,m}/\delta_M^2=(-1)^mC_{m,M}/\delta_m^2$, which
+is the symmetry of $U^SD_0$. To prove \eqref{eq:Csym} put $\beta=S-M\ge1$. By
+\eqref{eq:qbinomial},
+\[
+  \sum_{m}C_{M,m}x^m=\sum_{j=0}^{M}(-1)^j\gbinom{M}{j}_t\prod_{h=0}^{S-j-1}(x+t^h)
+  =\prod_{h=0}^{\beta-1}(x+t^h)\cdot\sum_{j=0}^M(-1)^j\gbinom{M}{j}_t
+  \prod_{h=0}^{M-j-1}(x+t^{\beta+h}).
+\]
+Expanding the last product by \eqref{eq:qbinomial} and using
+$\gbinom{M}{j}_t\gbinom{M-j}{c}_t=\gbinom{M}{c}_t\gbinom{M-c}{j}_t$, the inner sum equals
+$\sum_{c}(-1)^{M-c}\gbinom{M}{c}_tx^c\prod_{h=0}^{M-c-1}(1-t^{\beta+h})$, again by
+\eqref{eq:qbinomial}. Taking the coefficient of $x^m$ and using
+$\prod_{h=0}^{M-c-1}(1-t^{\beta+h})=(t;t)_{S-c-1}/(t;t)_{\beta-1}$ gives \eqref{eq:Csym}.
+\end{proof}
+
+\subsection{Multiplication by power sums}
+
+Let $\Pi_L$ be the orthogonal projection onto the span of the $\hat P_\mu$ with
+$|\mu|\le L$.
+
+\begin{lemma}\label{lem:pk}
+For $1\le k\le L$ the operator $\Pi_L\,p_k\,\Pi_L$, written in the basis $\hat P_\mu$, has a
+block encoding with normalization $O((L+1)^9)$ by a circuit of size
+$\poly(L,b)$, where $b$ is the number of bits of $t$.
+\end{lemma}
+
+\begin{proof}
+By Lemma~\ref{lem:local} and \eqref{eq:HE}, the coefficient of $\hat P_\lambda$ in
+$p_k\hat P_\mu$ is
+\begin{equation}\label{eq:pkentry}
+  \prod_{i}\Bigl(\frac{(t;t)_{m_i}}{(t;t)_{M_i}}\Bigr)^{1/2}\cdot
+  \sum_{i_0}\Bigl(-\tfrac{\partial}{\partial u}C^{S_{i_0}}_{M_{i_0},m_{i_0}}(1)\Bigr)
+  \prod_{i\ne i_0}C^{S_i}_{M_i,m_i}(1),
+\end{equation}
+for $\mu\subseteq\lambda$ and $|\lambda|=|\mu|+k$. Fix a nonzero term $i_0$. By
+Lemma~\ref{lem:Cprops}(a) the derivative vanishes when $a_{i_0}=0$, so $a_{i_0}>0$. If
+$i\ne i_0$ and $a_i>0$, then $a_{i+1}>0$: otherwise $M_i=S_i>m_i$, and the factor
+$C^{S_i}_{S_i,m_i}(1)$ vanishes by Lemma~\ref{lem:Cprops}(b). Since $a_i=0$ for large $i$,
+this forces $a_{i_0+1}=0$ and $a_i=0$ for all $i>i_0$. Let $i_1\le i_0$ be the smallest
+index such that $a_{i_1},\dots,a_{i_0}$ are positive; by the same argument $a_i=0$ for
+$i<i_1$. Thus the indices $i$ with $a_i>0$ form the interval $[i_1,i_0]$. If $i<i_1-1$ or
+$i>i_0$, then $a_i=a_{i+1}=0$, so $M_i=m_i=S_i$ and the factor of $i$ is $1$ by
+Lemma~\ref{lem:Cprops}(a). Figure~\ref{fig:flows} illustrates such a term.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[site/.style={draw,minimum width=9mm,minimum height=7mm,font=\small},
+  arr/.style={-{Latex[length=1.6mm]}}]
+\foreach \i/\lab in {0/{$1$},1/{$\cdots$},2/{$i_1{-}1$},3/{$i_1$},4/{$\cdots$},5/{$i_0{-}1$},6/{$i_0$},7/{$\cdots$}}{
+  \node[site] (s\i) at (1.55*\i,0) {\lab};}
+\foreach \i/\j/\f in {0/1/0,1/2/0,2/3/{a_{i_1}},3/4/{>0},4/5/{>0},5/6/{a_{i_0}},6/7/0}{
+  \draw[arr] (s\i.east)--(s\j.west) node[midway,above,font=\scriptsize]{$\f$};}
+\draw[decorate,decoration={brace,amplitude=4pt,mirror}] ($(s3.south west)+(0,-0.15)$)--($(s5.south east)+(0,-0.15)$)
+  node[midway,below=4pt,font=\scriptsize]{orthogonal matrices $U^{S_i}$};
+\node[below=2mm of s2,font=\scriptsize,align=center] {first\\ factor};
+\node[below=2mm of s6,font=\scriptsize,align=center] {last factor,\\ $-\partial_u$};
+\end{tikzpicture}
+\caption{A nonzero term of \eqref{eq:pkentry}. Box $i$ stands for the factor of the index
+$i$, and the arrow entering it is labeled by $a_i=\lambda'_i-\mu'_i$; these numbers are
+positive exactly for $i_1\le i\le i_0$. The factors outside $[i_1-1,i_0]$ equal $1$.}
+\label{fig:flows}
+\end{figure}
+
+For $i_1\le i<i_0$ we have $a_i,a_{i+1}>0$, so $m_i,M_i<S_i$, and by \eqref{eq:US}
+\[
+  \Bigl(\frac{(t;t)_{m_i}}{(t;t)_{M_i}}\Bigr)^{1/2}C^{S_i}_{M_i,m_i}(1)
+  =U^{S_i}_{M_i,m_i}\Bigl(\frac{1-t^{a_{i+1}}}{1-t^{a_i}}\Bigr)^{1/2}.
+\]
+Over these indices the extra factors telescope to $((1-t^{a_{i_0}})/(1-t^{a_{i_1}}))^{1/2}$.
+Consequently each nonzero term of \eqref{eq:pkentry} is a product of
+\begin{itemize}[nosep]
+\item a first factor, equal to $(1-t^{a_1})^{-1/2}$ if $i_1=1$; otherwise it is the factor
+  of the index $i_1-1$, namely
+  $\bigl((t;t)_{m}/(t;t)_{m-a}\bigr)^{1/2}(1-t^{a})^{-1/2}$ with $m=m_{i_1-1}$ and
+  $a=a_{i_1}$;
+\item the orthogonal matrix entries $U^{S_i}_{M_i,m_i}$ for $i_1\le i<i_0$;
+\item a last factor $\bigl((t;t)_m/(t;t)_{m+a}\bigr)^{1/2}(1-t^a)^{1/2}
+  \bigl(-\partial_uC^{m+a}_{m+a,m}(1)\bigr)$, where $m=m_{i_0}$ and $a=a_{i_0}$.
+\end{itemize}
+Conversely, given $\mu$, the indices $i_1,i_0$ and, if $i_1=1$, the number $a_1$, the
+numbers $a_{i+1}=S_i-M_i$ are determined one index at a time by the outputs $M_i$, and
+$\lambda$ is determined by the $M_i$; so no term is counted twice.
+
+The circuit for fixed $i_1$, $i_0$ and, if $i_1=1$, fixed $a_1$ uses a register for the
+current number $a_i$ and a register for $\sum_ia_i$, both of size $O(\log L)$, and processes
+the indices $i=1,\dots,L$ in increasing order. For $i<i_1-1$ and $i>i_0$ it applies the
+identity. The first and last factors are applied as block encodings of matrices with at
+most $(L+1)^2$ nonzero entries each. For $i_1\le i<i_0$ it applies the controlled unitary
+$U^{S}$ to the register $m_i$, where $S=m_i+a_i$, followed by the reversible update
+$a\mapsto S-M_i$ of the register for $a_i$. The register for $\sum_ia_i$ is projected onto
+the value $k$. All $a_i$ are at most $L$ and all $S$ at most $2L$, since valid transitions
+between partitions of size at most $L$ never exceed these values; larger values are
+flagged and rejected. The first factors are bounded by $c_0^{-1/2}\sqrt2$, and the last
+factors by $O((L+1)^2)$, since $|\partial_uC^S_{S,m}(1)|\le\sum_{j\le S}j\,c_0^{-4}$ and
+$S\le2L$. Hence the maps of the first and last factors have block encodings with
+normalizations $O((L+1)^2)$ and $O((L+1)^4)$. There are $O((L+1)^3)$ choices of $i_1$,
+$i_0$ and $a_1$, and the linear combination of the corresponding circuits is a block
+encoding of $\Pi_Lp_k\Pi_L$ with normalization $O((L+1)^9)$. The matrices $U^S$ have
+dimension at most $2L$ and entries that are square roots of rational numbers of
+$\poly(L,b)$ bits.
+\end{proof}
+
+\subsection{Transfer to occupation numbers}
+
+Let $\mathcal{N}$ be the space with orthonormal basis $\ket{n}$, $n=(n_1,\dots,n_L)$ a
+vector of nonnegative integers, and let $b_k,b_k^\dagger$ be the usual annihilation and
+creation operators on $n_k$: $b_k^\dagger\ket{n}=\sqrt{n_k+1}\ket{n+e_k}$. On the
+symmetric functions let $A_k^\dagger$ be multiplication by $((1-t^k)/k)^{1/2}p_k$ and
+$A_k$ its adjoint for $\langle\,,\rangle_t$, which is
+$(k/(1-t^k))^{1/2}\partial/\partial p_k$. Then $[A_k,A_l^\dagger]=\delta_{kl}$, all other
+pairs among the $A_k,A_l^\dagger,b_k,b^\dagger_l$ commute or satisfy the bosonic relations
+of the $b$'s, and by \eqref{eq:hlnorms}
+\begin{equation}\label{eq:fock}
+  \hat p_\rho=\prod_{k}\frac{(A_k^\dagger)^{m_k(\rho)}}{\sqrt{m_k(\rho)!}}\,1 .
+\end{equation}
+Let $\mathcal{V}\subseteq\Lambda\otimes\mathcal{N}$ be the span of the vectors
+$\hat P_\mu\otimes\ket{n}$ with $|\mu|+\sum_kkn_k\le L$, and
+\[
+  X=\sum_{k=1}^{L}\bigl(b_k^\dagger A_k-A_k^\dagger b_k\bigr).
+\]
+
+\begin{lemma}\label{lem:transfer}
+The operator $X$ is anti-Hermitian and preserves $\mathcal{V}$, and for every
+$\mu$ with $|\mu|\le L$,
+\[
+  e^{\frac{\pi}{2}X}\bigl(\hat P_\mu\otimes\ket{0}\bigr)=1\otimes\sum_{|\rho|=|\mu|}
+  \langle\hat p_\rho,\hat P_\mu\rangle_t\,\ket{n(\rho)},\qquad n(\rho)_k=m_k(\rho).
+\]
+\end{lemma}
+
+\begin{proof}
+$X$ commutes with the total degree $\deg\otimes I+I\otimes\sum_kkb_k^\dagger b_k$, so it
+preserves $\mathcal{V}$, on which it is a finite matrix. From the commutation relations,
+$[X,A_k^\dagger]=b_k^\dagger$ and $[X,b_k^\dagger]=-A_k^\dagger$, hence
+$e^{\theta X}A_k^\dagger e^{-\theta X}=\cos\theta\,A_k^\dagger+\sin\theta\,b_k^\dagger$, and
+at $\theta=\pi/2$ the operator $A_k^\dagger$ is carried to $b_k^\dagger$. Since
+$X(1\otimes\ket{0})=0$, applying $e^{\frac{\pi}{2}X}$ to \eqref{eq:fock} gives
+$e^{\frac{\pi}{2}X}(\hat p_\rho\otimes\ket{0})=1\otimes\ket{n(\rho)}$. Expand $\hat P_\mu$ in
+the orthonormal basis $\hat p_\rho$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:hl}]
+The Hermitian operator $H=iX$ on $\mathcal{V}$ is a sum of $2L$ products of a block
+encoding from Lemma~\ref{lem:pk} (or its adjoint), a scalar $((1-t^k)/k)^{1/2}\le1$ and a
+sparse operator $b_k$ or $b_k^\dagger$ of norm at most $\sqrt{L+1}$. On $\mathcal{V}$ the
+truncation $\Pi_L$ in Lemma~\ref{lem:pk} does not change these products, because the
+first factor of a vector in $\mathcal{V}$ has degree at most $L$ before and after. Thus
+$H$ has a block encoding on $\mathcal{V}$ with normalization $\poly(L)$, and
+$e^{\frac{\pi}{2}X}=e^{-i\frac{\pi}{2}H}$ can be implemented to error $\varepsilon$ with
+$\poly(L)\log(1/\varepsilon)$ uses of it (Section~\ref{sec:circuits}). Encode $\hat P_\mu$
+by the multiplicities of $\mu$ and $\ket{n}$ by $n$. By Lemma~\ref{lem:transfer} the
+first register ends in the empty partition; exchanging the two registers gives the map
+of Theorem~\ref{thm:hl}.
+\end{proof}
+
+At $t=0$ Theorem~\ref{thm:hl} gives the character transform of the symmetric groups,
+$\ket{\mu}\mapsto\sum_\rho z_\rho^{-1/2}\chi^\mu_\rho\ket{\rho}$, for which Rathore and Zhou
+gave a different circuit \cite{RathoreZhou2026}. We use the transform at $t=0$ and at
+$t=q^{-d}$.
+
+\section{The character transform}\label{sec:character}
+
+We prove Theorem~\ref{thm:character} by following Green's theory through the
+characteristic map. Labels, and the partition-valued functions on $\Phi$ that index the
+conjugacy classes, are stored as sorted lists of at most $N$ pairs (an element of $\Theta$
+or $\Phi$, a partition); elements of $\Theta$ and $\Phi$ are named as in
+Appendix~\ref{app:fields}. The arithmetic of $\F_{q^D}$ for $D\le N$, discrete logarithms in
+$\F_{q^D}^\times$ and the factorization of polynomials over $\F_q$ are ideal gates
+(Section~\ref{sec:circuits}).
+
+\subsection{The one-particle transform}
+
+For $D\ge1$ let $\mathcal{C}_D$ be the set of pairs $(\varphi,r)$ with $\varphi\in\Theta$
+and $rd(\varphi)=D$, and $\mathcal{K}_D$ the set of pairs $(f,r')$ with $f\in\Phi$ and
+$r'd(f)=D$. By Section~\ref{sec:green}, $\mathcal{C}_D$ is in bijection with the
+Frobenius orbits of characters of $\F_{q^D}^\times$ and $\mathcal{K}_D$ with the Frobenius
+orbits in $\F_{q^D}^\times$.
+
+\begin{lemma}\label{lem:oneparticle}
+The matrix with rows indexed by $\mathcal{K}_D$ and columns by $\mathcal{C}_D$,
+\begin{equation}\label{eq:oneparticle}
+  U^{(D)}_{(f,r'),(\varphi,r)}=(-1)^{D-1}\Bigl(\frac{d(\varphi)}{d(f)\,(q^D-1)}\Bigr)^{1/2}
+  \sum_{x\in\F_{q^D}:\,f(x)=0}\theta(x)\qquad(\theta\in\varphi_D),
+\end{equation}
+is unitary, and the map $\ket{\varphi,r}\mapsto\sum_{(f,r')}U^{(D)}_{(f,r'),(\varphi,r)}
+\ket{f,r'}$ can be implemented with $\poly(D,\log q)$ gates.
+\end{lemma}
+
+\begin{proof}
+The expression does not depend on the choice of $\theta$, since the roots of $f$ form a
+Frobenius orbit. Let $\mathsf{F}$ be the Fourier transform of $\F_{q^D}^\times$,
+$\ket{\theta}\mapsto(q^D-1)^{-1/2}\sum_x\theta(x)\ket{x}$. Since
+$\theta^q(x)=\theta(x^q)$, $\mathsf{F}$ maps vectors constant on Frobenius orbits of
+characters to vectors constant on Frobenius orbits of elements. Consider the isometries
+$\ket{\varphi,r}\mapsto d(\varphi)^{-1/2}\sum_{\theta\in\varphi_D}\ket{\theta}$ and
+$\ket{f,r'}\mapsto d(f)^{-1/2}\sum_{f(x)=0}\ket{x}$ onto these two spaces of invariant
+vectors. The composite of the first isometry, $\mathsf{F}$, the adjoint of the second
+isometry and the sign $(-1)^{D-1}$ is therefore unitary, and its matrix entry is
+\[
+  (-1)^{D-1}\bigl(d(\varphi)d(f)(q^D-1)\bigr)^{-1/2}\sum_{f(x)=0}\ \sum_{\theta'\in\varphi_D}
+  \theta'(x)=U^{(D)}_{(f,r'),(\varphi,r)},
+\]
+because $\sum_{\theta'\in\varphi_D}\theta'(x)=\sum_{i<d(\varphi)}\theta(x^{q^i})$ and
+$x\mapsto x^{q^i}$ permutes the roots of $f$. The circuit lists the orbit $\varphi_D$
+by at most $D$ Frobenius steps and prepares the uniform superposition over its
+members. It applies $\mathsf{F}$ by a discrete logarithm and a Fourier transform over
+$\mathbb{Z}_{q^D-1}$. Finally it computes the minimal polynomial $f$ of $x$ and the
+position of $x$ in its Frobenius orbit, and erases the position by the inverse of a
+uniform superposition. Characters are named relative to the generator $\zeta_D$, and their
+lifts from $\F_{q^{d}}^\times$ to $\F_{q^D}^\times$ are computed from a discrete logarithm
+of the norm of $\zeta_D$.
+\end{proof}
+
+A unitary $U$ from $\C^{\mathcal{C}}$ to $\C^{\mathcal{K}}$ induces a map $\Gamma(U)$ between
+the spaces of occupation numbers: in terms of creation operators,
+\[
+  \Gamma(U)\prod_{j\in\mathcal{C}}\frac{(a_j^\dagger)^{n_j}}{\sqrt{n_j!}}\ket{0}=
+  \prod_{j\in\mathcal{C}}\frac{(\sum_iU_{ij}b_i^\dagger)^{n_j}}{\sqrt{n_j!}}\ket{0}.
+\]
+On states with $k$ particles, $\Gamma(U)$ is the restriction of $U^{\otimes k}$ to
+symmetric tensors, under the isometry that maps an occupation vector $n$ with
+$\sum_jn_j=k$ to the normalized sum of the words of length $k$ with letter multiplicities
+$n$. This isometry is implemented by choosing the letters of the word one at a time,
+the next letter being $j$ with amplitude the square root of its remaining multiplicity
+divided by the remaining length; the word determines $n$, so the procedure is
+reversible. Hence $\Gamma(U)$ costs $k$ applications of $U$ and $\poly(k)$ further
+gates.
+
+\subsection{Class states}
+
+\begin{lemma}\label{lem:classstates}
+The isometry $\ket{\bmu}\mapsto\ket{C_{\bmu}}=|C_{\bmu}|^{-1/2}\sum_{g\in C_{\bmu}}\ket{g}$
+on the partition-valued functions $\bmu$ on $\Phi$ with $\|\bmu\|=N$ can be implemented with
+$\poly(N,\log q)$ gates.
+\end{lemma}
+
+\begin{proof}
+Let $J_{\bmu}$ be the block diagonal matrix whose blocks are the companion matrices of the
+polynomials $f^{\bmu(f)_i}$, ordered by $f$ and then by decreasing $\bmu(f)_i$. The circuit
+prepares a uniform superposition over $h\in G_N$, choosing the columns one at a time. The
+$j$th column is $\sum_{l<j}\alpha_lh_l+\sum_{l\ge j}\beta_le_{i_l}$, where
+$e_{i_j},\dots,e_{i_N}$ are the standard basis vectors added greedily to the earlier columns
+to form a basis; $\alpha$ is uniform, and $\beta$ is uniform among nonzero vectors. It then
+computes $x=hJ_{\bmu}h^{-1}$.
+
+From $x$ and $\bmu$ the circuit computes a matrix $b_x$ with $b_xJ_{\bmu}b_x^{-1}=x$ by the
+following deterministic procedure. Regard $\F_q^N$ as an $\F_q[X]$-module with $X$ acting by
+$x$. Fix $f$ with $\bmu(f)\ne\varnothing$, and let $V_f=\ker f(x)^N$ and $\pi=f(x)|_{V_f}$; the
+field $\F_q[X]/(f)$ acts on $\ker\pi$. Vectors $v_1,\dots,v_r\in V_f$ with
+$\pi^{k_i}v_i=0\ne\pi^{k_i-1}v_i$ generate the direct sum of the cyclic modules
+$\F_q[X]v_i\cong\F_q[X]/(f^{k_i})$ if the vectors $\pi^{k_i-1}v_i$ are linearly independent over
+$\F_q[X]/(f)$: a nontrivial relation between the $v_i$ over $\F_q[X]$, multiplied by a
+suitable power of $\pi$, gives a nontrivial linear relation between these vectors. For
+$k=\bmu(f)_1,\dots,2,1$ the procedure runs through the reduced row echelon basis of
+$\ker\pi^k$ and keeps a vector $v$ if $\pi^{k-1}v$ is linearly independent over $\F_q[X]/(f)$
+of the vectors $\pi^{k_i-1}v_i$ kept so far; this is tested over $\F_q$ for the vectors
+$x^c\pi^{k-1}v$, $0\le c<d(f)$. The vectors $\pi^{k-1}v$, $v\in\ker\pi^k$, span
+$\ker\pi\cap\pi^{k-1}V_f$, which has dimension $\bmu(f)'_k$ over $\F_q[X]/(f)$. By induction on
+$k$, the vectors kept at the steps $k'\ge k$ give a basis of this space over $\F_q[X]/(f)$,
+so exactly $m_k(\bmu(f))$ vectors are kept at step $k$; by the criterion and a count of
+dimensions, the kept vectors generate $V_f$. The columns of $b_x$ are the vectors $x^cv$,
+$0\le c<d(f)k$, for the kept vectors $v$, in the order of the blocks of $J_{\bmu}$; in these
+coordinates $x$ acts by $J_{\bmu}$.
+
+The map $h\mapsto b_x^{-1}h$ carries the uniform superposition over
+$\{h:hJ_{\bmu}h^{-1}=x\}$ to the uniform superposition over the centralizer $Z(J_{\bmu})$,
+independently of $x$. This centralizer is the product over $f$ of the automorphism groups
+of the $\F_q[X]$-modules $\bigoplus_i\F_q[X]/(f^{\bmu(f)_i})$. A homomorphism from
+$\F_q[X]/(f^s)$ to $\F_q[X]/(f^r)$ is multiplication by an element of
+$f^{\max(r-s,0)}\F_q[X]/(f^r)$, and an endomorphism of the module is invertible if and only if
+the diagonal blocks of its reduction modulo $f$, which are matrices over
+$\F_q[X]/(f)\cong\F_{q^{d(f)}}$, one for each part size, are invertible. Choosing these blocks
+uniformly among invertible matrices and all other coefficients uniformly therefore prepares
+the uniform superposition over $Z(J_{\bmu})$ reversibly, and its inverse erases the
+centralizer register. Finally $\bmu$ is erased by computing it from $x$: a factorization
+gate gives the irreducible factors $f$ of the characteristic polynomial of $x$, and the
+numbers $\dim\ker f(x)^k=d(f)\sum_i\min(k,\bmu(f)_i)$ determine $\bmu(f)$.
+\end{proof}
+
+\subsection{\texorpdfstring{Proof of Theorem~\ref{thm:character}}{Proof of the character transform theorem}}
+
+Let $\bl$ be a label with $\|\bl\|=N$. By \ref{G-chars} and our labeling,
+$\mathrm{ch}(\chi_{\bl})=S_{\bl'}=\prod_\varphi s_{\bl(\varphi)'}(Y_\varphi)$. The circuit
+has four steps.
+\begin{enumerate}[label=\arabic*.]
+\item For every $\varphi$ with $\bl(\varphi)\neq\varnothing$, apply the transform of
+  Theorem~\ref{thm:hl} with $t=0$ to $\ket{\bl(\varphi)'}$. By \ref{G-power} the products
+  $\prod_\varphi\hat p_{\rho_\varphi}(Y_\varphi)$, with $\hat p_\rho=z_\rho^{-1/2}p_\rho$, form an
+  orthonormal basis of $B$, so the result is the coordinate vector of $S_{\bl'}$ in this
+  basis. By \eqref{eq:fock} with $t=0$ it is a vector of occupation numbers of the
+  modes $(\varphi,r)$, with one-particle vectors $r^{-1/2}p_r(\varphi)$.
+\item For $D=1,\dots,N$ apply $\Gamma(U^{(D)})$ to the modes of degree $D$. By
+  \ref{G-class}, $\|p_{r'}(X_f)\|^2=q_f^{-r'}r'/(1-q_f^{-r'})=r'/(q^D-1)$ for
+  $(f,r')\in\mathcal{K}_D$. Writing $u_{f,r'}=p_{r'}(X_f)/\|p_{r'}(X_f)\|$, equation
+  \eqref{eq:power} becomes $r^{-1/2}p_r(\varphi)=\sum_{(f,r')}U^{(D)}_{(f,r'),(\varphi,r)}
+  u_{f,r'}$, because $r'/r=d(\varphi)/d(f)$. The normalized monomials
+  $\prod u_{f,r'}^{n_{f,r'}}/\sqrt{n_{f,r'}!}$ form an orthonormal basis of $B$, again by
+  \ref{G-class} and \eqref{eq:hlnorms}. Since $\mathrm{ch}$ is a ring isomorphism, the
+  result of this step is the coordinate vector of $S_{\bl'}$ in this basis.
+\item For every $f$, apply the inverse of the transform of Theorem~\ref{thm:hl} with
+  $t=q_f^{-1}$ to the occupation numbers of the modes $(f,r')$, read as a partition. By
+  \ref{G-class}, the scalar product of $B$ is a positive multiple of $\langle\,,\rangle_t$ on
+  each homogeneous part of $\Lambda(X_f)$, so normalizing with respect to either scalar
+  product gives the same vectors. The result is the coordinate vector of $S_{\bl'}$ in
+  the orthonormal basis $\tilde{P}_{\bmu}/\|\tilde P_{\bmu}\|$. By \cite[IV (6.1)]{Macdonald1995},
+  $S_{\bl'}=\sum_{\bmu}\chi_{\bl}(C_{\bmu})\tilde{P}_{\bmu}$, and
+  $\|\tilde{P}_{\bmu}\|=(|C_{\bmu}|/|G_N|)^{1/2}$, so the state is
+  $\sum_{\bmu}(|C_{\bmu}|/|G_N|)^{1/2}\chi_{\bl}(C_{\bmu})\ket{\bmu}$.
+\item Apply Lemma~\ref{lem:classstates}. The state becomes
+  $|G_N|^{-1/2}\sum_g\chi_{\bl}(g)\ket{g}$.
+\end{enumerate}
+The labels are computational basis states, so the circuit whose gates are the
+entrywise complex conjugates of these gates maps $\ket{\bl}$ to
+$|G_N|^{-1/2}\sum_g\overline{\chi_{\bl}(g)}\ket{g}$. Every step uses $O(N)$ calls of
+the transforms of Theorem~\ref{thm:hl} with $L\le N$ and $t$ of $O(N\log q)$ bits, of
+Lemma~\ref{lem:oneparticle} and of Lemma~\ref{lem:classstates}, which proves the theorem.
+\qed
+
+We write $\mathcal{X}_N$ for this isometry. For any orthonormal basis $\{e_i\}$ of $V_{\bl}$,
+\eqref{eq:K} gives
+\begin{equation}\label{eq:trace-state}
+  \mathcal{X}_N\ket{\bl}=d_{\bl}^{-1/2}\sum_{i}\ket{K^{\bl}_{e_i,e_i}} .
+\end{equation}
+
+\section{The mirabolic decomposition and generic representations}\label{sec:mirabolic}
+
+\subsection{The decomposition}
+
+Let $U_N$ be the group of upper unitriangular matrices in $G_N$, fix the nontrivial
+additive character $\psi(x)=\exp(2\pi i\operatorname{Tr}_{\F_q/\F_p}(x)/p)$ of $\F_q$, and let
+$\Psi(u)=\psi(\sum_{i<N}u_{i,i+1})$, a character of $U_N$. For a representation
+$(\rho,V)$ of $G_N$ the \emph{Whittaker space} is
+$W(V)=\{v\in V:\rho(u)v=\Psi(u)v\text{ for all }u\in U_N\}$, and its elements are
+Whittaker vectors.
+
+For $2\le k\le N$ let $R_k=\{I+ve_k^{\mathsf T}:v\in\F_q^{k-1}\}$, where $v$ is padded by
+zeros to a column of length $N$; thus $R_k$ consists of the matrices that differ from $I$
+only in the first $k-1$ entries of column $k$, and $R_k\cong\F_q^{k-1}$. Its characters are
+$I+ve_k^{\mathsf T}\mapsto\psi(\xi v)$ for row vectors $\xi\in\F_q^{k-1}$, and we write
+$\Pi^{(k)}_\xi$ for the corresponding isotypic projection in $V$. The group $G_{k-1}$,
+embedded in the upper left corner, normalizes $R_k$:
+$h(I+ve_k^{\mathsf T})h^{-1}=I+(hv)e_k^{\mathsf T}$. Hence
+$\rho(h)\Pi^{(k)}_\xi\rho(h)^{-1}=\Pi^{(k)}_{\xi h^{-1}}$. The group $R_k$ is the unipotent
+radical of the mirabolic subgroup of $G_k$, the stabilizer of the last standard row
+vector. For $\xi\ne0$ let $j_0$ be the position of the last nonzero entry of $\xi$, and let
+$h_\xi\in G_{k-1}$ be the matrix whose last row is $\xi$ and whose other rows are the
+standard rows $e_j^{\mathsf T}$, $j\neq j_0$, in increasing order. Then
+$e_{k-1}^{\mathsf T}h_\xi=\xi$, so $\rho(h_\xi)$ maps the image of $\Pi^{(k)}_\xi$ onto the
+image of $\Pi^{(k)}_{e_{k-1}^{\mathsf T}}$. Put $h_0=I$.
+
+A composition $\br=(r_1,\dots,r_s)$ of $N$ determines the standard parabolic subgroup
+$P_{\br}=L_{\br}N_{\br}$ with diagonal blocks of sizes $r_1,\dots,r_s$, the set
+$\partial\br=\{1+r_1+\dots+r_j:1\le j<s\}$ of first indices of the blocks other than
+the first, and $K(\br)=\{2,\dots,N\}\setminus\partial\br$. Let
+$\Psi_{\br}(u)=\psi(\sum_{k\in K(\br)}u_{k-1,k})$, a character of $U_N$ that is trivial
+on $N_{\br}$ and equals the product of the characters $\Psi$ of the diagonal blocks on
+$U_N\cap L_{\br}$. Put
+\[
+  V^{\br}=\{v\in V:\rho(u)v=\Psi_{\br}(u)v\text{ for all }u\in U_N\} .
+\]
+Thus $V^{\br}$ is the space of vectors that are fixed by $N_{\br}$ and are Whittaker
+vectors for every diagonal block, and $V^{(N)}=W(V)$. Let $\Xi(\br)$ be the set of tuples
+$\bxi=(\xi_2,\dots,\xi_N)$, $\xi_k\in\F_q^{k-1}$, with $\xi_k\ne0$ for $k\in K(\br)$ and
+$\xi_k=0$ for $k\in\partial\br$; so
+$|\Xi(\br)|=\prod_{k\in K(\br)}(q^{k-1}-1)$, and every tuple $\bxi$ lies in $\Xi(\br)$ for
+exactly one composition $\br=\br(\bxi)$. Put $h_{\bxi}=h_{\xi_2}h_{\xi_3}\cdots h_{\xi_N}$.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=0.42]
+\begin{scope}
+\draw[step=1,gray!50,very thin] (0,0) grid (6,6);
+\fill[gray!25] (0,3) rectangle (3,6);
+\fill[gray!65] (3,3) rectangle (4,6);
+\draw[thick] (0,0) rectangle (6,6);
+\node[font=\scriptsize] at (1.5,4.5) {$G_3$};
+\node[font=\scriptsize,rotate=90] at (3.5,4.5) {$R_4$};
+\node[font=\small] at (3,-0.9) {(a)};
+\end{scope}
+\begin{scope}[xshift=9cm]
+\draw[step=1,gray!50,very thin] (0,0) grid (6,6);
+\fill[gray!25] (0,4) rectangle (2,6) (2,1) rectangle (5,4) (5,0) rectangle (6,1);
+\fill[gray!10] (2,4) rectangle (6,6) (5,1) rectangle (6,4);
+\draw[thick] (0,4) rectangle (2,6) (2,1) rectangle (5,4) (5,0) rectangle (6,1);
+\draw[thick] (0,0) rectangle (6,6);
+\foreach \x/\y/\l in {1/5/\psi,3/3/\psi,4/2/\psi,2/4/1,5/1/1}{
+  \node[font=\scriptsize] at (\x+0.5,\y+0.5) {$\l$};}
+\node[font=\small] at (3,-0.9) {(b)};
+\end{scope}
+\end{tikzpicture}
+\caption{(a) The column group $R_4$ inside $G_6$ and the group $G_3$ that normalizes
+it. (b) For $\br=(2,3,1)$, vectors in $V^{\br}$ are fixed by the radical $N_{\br}$
+(light) and transform by $\psi$ under the superdiagonal entries inside the diagonal
+blocks; the superdiagonal entries $(2,3)$ and $(5,6)$ at the block boundaries act trivially.}
+\label{fig:mirabolic}
+\end{figure}
+
+The next proposition is an explicit form of the restriction to mirabolic subgroups
+studied by Bernstein and Zelevinsky \cite{BernsteinZelevinsky1976,BernsteinZelevinsky1977}
+and, for finite fields, by Zelevinsky \cite[Ch.~III]{Zelevinsky1981}.
+
+\begin{proposition}[mirabolic decomposition]\label{prop:mirabolic}
+Let $(\rho,V)$ be a unitary representation of $G_N$ and $\Pi^{\br}$ the orthogonal
+projection onto $V^{\br}$. The map
+\[
+  \mathcal{M}_V:V\to\bigoplus_{\br}V^{\br}\otimes\C^{\Xi(\br)},\qquad
+  x\mapsto\sum_{\bxi}\Pi^{\br(\bxi)}\rho(h_{\bxi})x\otimes\ket{\bxi},
+\]
+is an isometric isomorphism, and it commutes with every $G_N$-equivariant map between
+representations. In particular $\dim V=\sum_{\br}|\Xi(\br)|\dim V^{\br}$. For $V=\C[G_N]$
+with the left regular representation, $\mathcal{M}_V$ is implemented by a translation
+circuit with $\poly(N,\log q)$ gates.
+\end{proposition}
+
+\begin{proof}
+We use two observations. First, for $k<l$ the group $R_k$ normalizes $R_l$ and fixes
+each of the characters $0$ and $e_{l-1}^{\mathsf T}$ of $R_l$: conjugation by
+$I+ve_k^{\mathsf T}$ maps $I+we_l^{\mathsf T}$ to $I+(w+w_kv)e_l^{\mathsf T}$, and the
+$(l-1)$st entry of $v$ is zero. Second, $G_{k-1}$ normalizes $R_l$ for $l\ge k$ and fixes
+the characters $0$ and $e_{l-1}^{\mathsf T}$ of $R_l$ for $l>k$.
+
+Process $k=N,N-1,\dots,2$ in turn. Before step $k$ the vector lies in a joint isotypic
+space of $R_{k+1},\dots,R_N$ with characters in $\{0,e_{l-1}^{\mathsf T}\}$; by the
+observations this space is invariant under $R_k$ and under $\rho(G_{k-1})$. Step $k$
+maps $x$ to $\sum_{\xi}\rho(h_\xi)\Pi^{(k)}_\xi x\otimes\ket{\xi}$. This is an isometric
+isomorphism onto the sum of the $0$-isotypic space of $R_k$ (tensored with $\ket{0}$)
+and of copies, indexed by $\xi\neq0$, of the $e_{k-1}^{\mathsf T}$-isotypic space, and it
+preserves the characters of $R_{k+1},\dots,R_N$. After step $2$ the vector lies in the
+joint isotypic space with characters $\xi_kh_{\xi_k}^{-1}\in\{0,e_{k-1}^{\mathsf T}\}$.
+Every $u\in U_N$ factors as $u=r_2r_3\cdots r_N$ with $r_k\in R_k$, and the $(k-1,k)$ entry
+of $u$ equals that of $r_k$; hence this joint isotypic space is $V^{\br(\bxi)}$. The
+composite of the steps is $\mathcal{M}_V$: by the observations each $\rho(h_{\xi_k})$
+commutes with the projections $\Pi^{(l)}$, $l>k$, applied before it, and
+$\rho(h_{\xi_k})\Pi^{(k)}_{\xi_k}=\Pi^{(k)}_{\xi_kh_{\xi_k}^{-1}}\rho(h_{\xi_k})$; the
+resulting projections commute with each other, and their product is $\Pi^{\br(\bxi)}$.
+The construction uses only the operators $\rho(g)$, so it commutes with equivariant
+maps.
+
+For $V=\C[G_N]$, step $k$ prepares a uniform superposition over $v\in\F_q^{k-1}$,
+applies the controlled translation $L(I+ve_k^{\mathsf T})$ and then the inverse Fourier
+transform of $\F_q^{k-1}$ with respect to $\psi$ \cite{vanDamHallgrenIp2006}, which turns
+$q^{-(k-1)/2}\sum_v\psi(\xi v)\ket{v}$ into $\ket{\xi}$; it then applies $L(h_\xi)$
+controlled by $\xi$.
+\end{proof}
+
+\subsection{Generic representations}
+
+\begin{proposition}\label{prop:generic}
+Let $\bk$ be a label with $\|\bk\|=N$. Then $\dim W(V_{\bk})=1$ if $\bk(\varphi)$ is a
+single column for every $\varphi$, and $\dim W(V_{\bk})=0$ otherwise.
+\end{proposition}
+
+\begin{proof}
+Let $g_{\bk}=\dim W(V_{\bk})$. Run the steps of the proof of
+Proposition~\ref{prop:mirabolic} on $V=V_{\bl}$ only until the first zero character. Suppose
+it occurs at step $k=N-r+1$ with $1\le r<N$. Then the steps $N,\dots,N-r+2$ have produced
+$\gamma_{N-1}/\gamma_{N-r}$ copies of the space $V_{\bl}^{[r]}$ of vectors that are fixed by the
+radical of the parabolic subgroup with blocks $(N-r,r)$ and are Whittaker vectors for the
+last block. If it does not occur we obtain $\gamma_{N-1}$ copies of $V_{\bl}^{[N]}=W(V_{\bl})$.
+Indeed, the characters of $R_l$ for $l>N-r+1$ are trivial on the entries in rows
+$1,\dots,N-r$, and these entries, together with $R_{N-r+1}$, generate the radical. Hence
+$d_{\bl}=\sum_{r=1}^N(\gamma_{N-1}/\gamma_{N-r})\dim V_{\bl}^{[r]}$. As a representation of
+$G_{N-r}\times G_r$, the space of invariants of the radical is
+$\bigoplus_{\bmu,\bk}\langle\chi_{\bl},\chi_{\bmu}\circ\chi_{\bk}\rangle\,V_{\bmu}\otimes V_{\bk}$
+by Frobenius reciprocity, so $\dim V_{\bl}^{[r]}=\sum_{\bmu,\bk}\langle\chi_{\bl},\chi_{\bmu}\circ
+\chi_{\bk}\rangle d_{\bmu}g_{\bk}$. In the completed algebra
+$\bigotimes_\varphi\Lambda(Y_\varphi)[[z]]$ put, with $S_{\bl}$ as in \ref{G-power},
+\[
+  \mathsf{D}(z)=\sum_{\bl}\frac{d_{\bl}}{\gamma_{\|\bl\|}}S_{\bl}z^{\|\bl\|},\qquad
+  \mathsf{W}(z)=1+\sum_{\bk\neq\varnothing}g_{\bk}S_{\bk}z^{\|\bk\|}.
+\]
+Multiplying the formula for $d_{\bl}$ by $(q^N-1)/\gamma_N=1/\gamma_{N-1}$ and using
+\eqref{eq:LR} gives $\mathsf{D}(qz)-\mathsf{D}(z)=\mathsf{D}(z)(\mathsf{W}(z)-1)$, so
+$\mathsf{W}(z)=\mathsf{D}(qz)/\mathsf{D}(z)$. By \eqref{eq:degree} and the principal
+specialization $s_{\alpha'}(x,x^2,\dots)=x^{|\alpha|+n(\alpha')}\prod_{b\in\alpha}(1-x^{h(b)})^{-1}$
+\cite[I.3, Example 2]{Macdonald1995}, the factor of $d_{\bl}/\gamma_N$ at $\varphi$ is
+$s_{\bl(\varphi)'}(q_\varphi^{-1},q_\varphi^{-2},\dots)$; here we used
+$\sum_bh(b)=|\alpha|+n(\alpha)+n(\alpha')$. The dual Cauchy identity
+$\sum_\alpha s_\alpha(x)s_{\alpha'}(y)=\prod_{i,j}(1+x_iy_j)$ then gives
+\[
+  \mathsf{D}(z)=\prod_{\varphi}\prod_{j\ge1}E_\varphi(z^{d(\varphi)}q_\varphi^{-j}),\qquad
+  E_\varphi(u)=\sum_{r\ge0}e_r(Y_\varphi)u^r,
+\]
+and therefore $\mathsf{W}(z)=\prod_\varphi E_\varphi(z^{d(\varphi)})$. Since
+$e_r=s_{(1^r)}$, $g_{\bk}=1$ when every $\bk(\varphi)$ is a column and $g_{\bk}=0$ otherwise.
+\end{proof}
+
+We call such labels \emph{generic}. By Proposition~\ref{prop:generic} and Frobenius
+reciprocity, the generic representations are the irreducible constituents of the
+Gelfand--Graev representation $\operatorname{Ind}_{U_N}^{G_N}\Psi$, each with multiplicity one
+\cite{GelfandGraev1962,Zelevinsky1981}.
+
+For a generic label $\bk$ we fix a unit vector $\omega_{\bk}\in W(V_{\bk})$. Its phase is
+irrelevant below: every vector we construct from it changes by the same phase, and
+the states $\ket{K^{\bk}_{\omega_{\bk},\omega_{\bk}}}$ do not change.
+
+\begin{lemma}\label{lem:eta}
+For a generic label $\bk$ with $\|\bk\|=N$ and columns of lengths $m_\varphi$, put
+$\eta_{\bk}=(\gamma_{N-1}/d_{\bk})^{1/2}$. Then
+\[
+  \eta_{\bk}^2=\frac{\prod_\varphi(q_\varphi^{-1};q_\varphi^{-1})_{m_\varphi}}{1-q^{-N}}
+  \ge e^{-4H_N}\ge e^{-4}N^{-4},\qquad H_N=\sum_{d=1}^N\frac1d .
+\]
+\end{lemma}
+
+\begin{proof}
+For $\alpha=(1^m)$ we have $n(\alpha)=\binom{m}{2}$ and hook lengths $1,\dots,m$, so by
+\eqref{eq:degree} $d_{\bk}=\gamma_Nq^{-N}\prod_\varphi(q_\varphi^{-1};q_\varphi^{-1})_{m_\varphi}^{-1}$,
+and $\gamma_N=\gamma_{N-1}(q^N-1)$ gives the formula. For $0<x\le1/2$,
+$-\log(x;x)_m\le\sum_{a\ge1}\frac{x^a}{a(1-x^a)}\le\frac{x}{(1-x)^2}\le4x$. The number of
+$\varphi$ with $d(\varphi)=d$ is at most $(q^d-1)/d$, and only $\varphi$ with $d(\varphi)\le N$
+occur. Hence $-\log\eta_{\bk}^2\le\sum_{d\le N}\frac{q^d}{d}\cdot4q^{-d}=4H_N$, and
+$H_N\le1+\log N$.
+\end{proof}
+
+\section{Whittaker states}\label{sec:whittaker}
+
+In this section $N\le n$. We use Lemma~\ref{lem:amplify} with the parameters fixed at the
+end of Section~\ref{sec:circuits}; by Lemma~\ref{lem:eta} every amplitude $\eta_{\bk}$
+that occurs is at least $e^{-2}n^{-2}$.
+
+\subsection{Whittaker matrix coefficients}
+
+\begin{proposition}\label{prop:B}
+The isometry $\mathcal{B}_N:\ket{\bk}\mapsto\ket{K^{\bk}_{\omega_{\bk},\omega_{\bk}}}$ on the span
+of the generic labels of size $N$ can be implemented with $O(n^2)$ uses of
+$\mathcal{X}_N$ and $\mathcal{X}_N^*$ and $\poly(n,\log q)$ further gates.
+\end{proposition}
+
+\begin{proof}
+Let $W$ be the following circuit. Apply $\mathcal{X}_N$ to the label register. Apply the
+translation circuit of Proposition~\ref{prop:mirabolic} for the left regular
+representation, writing $\bxi$ into a register $\mathsf{L}$, and the circuit
+$C^{\mathrm{R}}$ of Lemma~\ref{lem:twosided} for it, writing $\bxi'$ into a register
+$\mathsf{R}$. Subtract $\mathsf{R}$ from $\mathsf{L}$, and apply to $\mathsf{R}$ the inverse
+of the preparation of the uniform superposition over $\Xi((N))$. Let $\Pi_0$ project onto
+generic labels with all other registers zero, and $\Pi_1$ onto the states in which the
+label register, $\mathsf{L}$ and $\mathsf{R}$ are zero.
+
+Choose an orthonormal basis of $V_{\bk}$ consisting of the vectors
+$\mathcal{M}_{V_{\bk}}^{-1}(f\otimes\ket{\bxi})$, where $f$ runs through orthonormal bases of the
+spaces $V_{\bk}^{\br}$; for $\br=(N)$ the only vector $f$ is $\omega_{\bk}$. By
+\eqref{eq:trace-state} and Lemma~\ref{lem:twosided}, after the two decompositions the
+state is $d_{\bk}^{-1/2}\sum\ket{K^{\bk}_{f,f}}\otimes\ket{\bxi}_{\mathsf{L}}\ket{\bxi}_{\mathsf{R}}$,
+summed over all triples $(\br,\bxi,f)$. The terms with $\br=(N)$ give
+\[
+  d_{\bk}^{-1/2}\sum_{\bxi\in\Xi((N))}\ket{K^{\bk}_{\omega_{\bk},\omega_{\bk}}}\ket{\bxi}\ket{\bxi}
+  =\eta_{\bk}\,\ket{K^{\bk}_{\omega_{\bk},\omega_{\bk}}}\otimes
+  \gamma_{N-1}^{-1/2}\sum_{\bxi\in\Xi((N))}\ket{\bxi}\ket{\bxi},
+\]
+because $|\Xi((N))|=\gamma_{N-1}$, and the last two operations of $W$ map the second factor
+to $\ket{0}\ket{0}$. All other terms are orthogonal to $\operatorname{ran}\Pi_1$. Hence
+$\Pi_1W\Pi_0=\sum_{\bk}\eta_{\bk}\ket{K^{\bk}_{\omega_{\bk},\omega_{\bk}}}\bra{\bk}$; the final
+vectors are orthonormal by Lemma~\ref{lem:coefficients}(a), and the label is held on the
+input side. Lemma~\ref{lem:amplify} with $J=8(n+1)^2$ gives $\mathcal{B}_N$.
+\end{proof}
+
+\subsection{Reading generic labels}
+
+Let $H\le G_n$ be a subgroup isomorphic to $G_N$ (in our applications a diagonal block
+$G_{r}$ of a block diagonal subgroup), and let $V=\C[G_n]$ with the left or the right
+regular representation restricted to $H$; we write $\rho$ for it and identify $H$ with
+$G_N$. Then controlled operations $\rho(g)$ are translations. Let $P_\Psi$ be the
+orthogonal projection onto $W(V)$, and for a label $\bk$ let $P_{\bk}$ be the projection
+onto the $\bk$-isotypic part of $V$. Define
+\[
+  Z_V:V\to\C[G_N]\otimes V,\qquad Z_Vx=\Bigl(\frac{\gamma_{N-1}}{|G_N|}\Bigr)^{1/2}
+  \sum_{g\in G_N}\ket{g}\otimes P_\Psi\rho(g)x .
+\]
+
+\begin{lemma}\label{lem:Z}
+There is a circuit $W_Z$ with $\poly(n,\log q)$ gates and projections $\Pi_0,\Pi_1$ with
+$\Pi_1W_Z\Pi_0=Z_V$, where $\Pi_0$ projects onto the states with all auxiliary registers
+zero.
+\end{lemma}
+
+\begin{proof}
+Prepare $|G_N|^{-1/2}\sum_g\ket{g}$ in an auxiliary register and apply $\rho(g)$ controlled
+by it. Apply the circuit of Proposition~\ref{prop:mirabolic} for $(\rho,V)$, which
+replaces $\rho(g)x$ by $\sum_{\bxi}\ket{\bxi}\otimes\Pi^{\br(\bxi)}\rho(h_{\bxi}g)x$. Keep only the
+terms with $\br(\bxi)=(N)$, replace $g$ by $h_{\bxi}g$ in the auxiliary register, and
+apply to the register of $\bxi$ the inverse of the uniform preparation over $\Xi((N))$.
+The surviving component is $|G_N|^{-1/2}\gamma_{N-1}^{1/2}\sum_g\ket{g}\otimes P_\Psi\rho(g)x$.
+\end{proof}
+
+\begin{proposition}\label{prop:read}
+The map $\mathcal{R}_V:W(V)\to\C^{\{\text{labels}\}}\otimes V$,
+$x\mapsto\sum_{\bk}\ket{\bk}\otimes P_{\bk}x$, is an isometry, and it can be implemented with
+$O(n^2)$ uses of $W_Z$, of the complex conjugate $\overline{\mathcal{B}_N}$ of the circuit for
+$\mathcal{B}_N$ and of their inverses, and $\poly(n,\log q)$ further gates.
+\end{proposition}
+
+\begin{proof}
+For $x\in W(V)$ we have $P_{\bk}x\in W(V)$, and by Proposition~\ref{prop:generic} only
+generic $\bk$ occur. Apply $Z_V$ and then $\overline{\mathcal{B}_N}^{\,*}$ to the first
+register, projecting onto generic labels with clean auxiliary registers. The circuit
+$\overline{\mathcal{B}_N}$ maps $\ket{\bk}$ to the entrywise conjugate
+$\sum_g\overline{K^{\bk}_{\omega,\omega}(g)}\ket{g}$, so the projected block is
+$x\mapsto\sum_{\bk}\ket{\bk}\otimes y_{\bk}$ with
+\[
+  y_{\bk}=\Bigl(\frac{\gamma_{N-1}}{|G_N|}\Bigr)^{1/2}\Bigl(\frac{d_{\bk}}{|G_N|}\Bigr)^{1/2}
+  \sum_g\overline{\langle\omega_{\bk},\rho_{\bk}(g)\omega_{\bk}\rangle}\,P_\Psi\rho(g)x .
+\]
+Decompose $V=\bigoplus_{\bl}V_{\bl}\otimes M_{\bl}$ and write a vector of the
+$\bl$-isotypic part as $\sum_ax_a\otimes\ket{a}$. If $\bl$ is generic,
+$P_\Psi\rho(g)(x_a\otimes\ket{a})=\langle\omega_{\bl},\rho_{\bl}(g)x_a\rangle\,\omega_{\bl}\otimes\ket{a}$,
+and if $\bl$ is not generic it is zero. By \eqref{eq:schur},
+$y_{\bk}=\eta_{\bk}\,(\ket{\omega_{\bk}}\bra{\omega_{\bk}}\otimes I_{M_{\bk}})x$. Thus the block is
+$\sum_{\bk}\eta_{\bk}E_{\bk}$ with partial isometries
+$E_{\bk}=\ket{\bk}\otimes(\ket{\omega_{\bk}}\bra{\omega_{\bk}}\otimes I_{M_{\bk}})$ whose initial
+spaces $\omega_{\bk}\otimes M_{\bk}$ are orthogonal and span $W(V)$, and the label is held
+on the output side. Lemma~\ref{lem:amplify} gives $\mathcal{R}_V$.
+\end{proof}
+
+\subsection{Splitting a Whittaker vector}
+
+Let $\bk$ be a generic label with $\|\bk\|=N$. An \emph{ordered decomposition} of $\bk$
+is a list $A=(\bk_1,\dots,\bk_s)$ of nonempty generic labels whose column lengths add up
+to those of $\bk$: $\sum_i|\bk_i(\varphi)|=|\bk(\varphi)|$ for all $\varphi$. Let
+$\br_A=(\|\bk_1\|,\dots,\|\bk_s\|)$, $P_A=P_{\br_A}=L_AN_A$,
+$\sigma_A=\rho_{\bk_1}\otimes\dots\otimes\rho_{\bk_s}$ as a representation of
+$L_A=G_{r_1}\times\dots\times G_{r_s}$, and $v_A=\omega_{\bk_1}\otimes\dots\otimes\omega_{\bk_s}$.
+By Frobenius reciprocity and \eqref{eq:LR},
+\begin{equation}\label{eq:mult-one}
+  \dim\operatorname{Hom}_{L_A}(\sigma_A,V_{\bk}^{N_A})
+  =\prod_\varphi\Bigl\langle s_{(1^{|\bk(\varphi)|})},\prod_is_{(1^{|\bk_i(\varphi)|})}\Bigr\rangle=1,
+\end{equation}
+since a product of columns contains the column of the total length exactly once. Let
+$\iota_A$ be an isometric $L_A$-equivariant embedding of $\sigma_A$ into $V_{\bk}^{N_A}$ and
+$u_A=\iota_A(v_A)$; this unit vector is determined up to a phase, which we fix below. It
+is the vector of $V_{\bk}$ that is fixed by $N_A$ and lies, for the Levi subgroup, in the
+line of the tensor product of the Whittaker vectors of the factors.
+
+Let $\bar A=(\bk_s,\dots,\bk_1)$ be the reversed list, $N_{\bar A}$ the unipotent radical of
+$P_{\bar A}$, and $\varpi_A$ the permutation matrix that reverses the order of the blocks
+of $\br_A$ and keeps the order inside each block; thus
+$\varpi_AL_A\varpi_A^{-1}=L_{\bar A}$ and $\varpi_A^{-1}N_{\bar A}\varpi_A=N_A^-$, the radical of
+the opposite parabolic subgroup. Let
+\[
+  \Phi_A=\bigotimes_{i=1}^s\ket{K^{\bk_i}_{\omega_{\bk_i},\omega_{\bk_i}}}\in\C[L_A],\qquad
+  \Phi_A(l)=\prod_iK^{\bk_i}_{\omega_{\bk_i},\omega_{\bk_i}}(l_i).
+\]
+
+\begin{proposition}\label{prop:opencell}
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item The map $N_{\bar A}\times L_A\times N_A\to G_N$, $(u,l,v)\mapsto u\varpi_Alv$, is
+  injective, and its image is the double coset $U_N\varpi_AP_A$.
+\item $\langle\omega_{\bk},\rho_{\bk}(\varpi_A)u_A\rangle\neq0$. We fix the phase of $u_A$ by
+  requiring this number to be positive.
+\item With this phase,
+  \begin{equation}\label{eq:opencell}
+    K^{\bk}_{\omega_{\bk},u_A}=\bigl(|N_{\bar A}|\,|N_A|\bigr)^{-1/2}
+    \Bigl(\sum_{u\in N_{\bar A}}\overline{\Psi(u)}\,u\Bigr)\,\varpi_A\,\Phi_A
+    \Bigl(\sum_{v\in N_A}v\Bigr)
+  \end{equation}
+  in $\C[G_N]$. In particular $K^{\bk}_{\omega_{\bk},u_A}$ is supported on $U_N\varpi_AP_A$,
+  and its value at $u\varpi_Alv$ is $\overline{\Psi(u)}\Phi_A(l)/(|N_{\bar A}||N_A|)^{1/2}$.
+\item The map $\ket{A}\mapsto\ket{A}\otimes\ket{K^{\bk}_{\omega_{\bk},u_A}}$ can be implemented
+  with one use of each $\mathcal{B}_{\|\bk_i\|}$ and $\poly(n,\log q)$ further gates.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) If $u\varpi_Alv=u'\varpi_Al'v'$, then $\varpi_A^{-1}u'^{-1}u\varpi_A\in N_A^-\cap P_A=\{1\}$,
+so $u=u'$, and then $l=l'$, $v=v'$. The upper unitriangular group factors as
+$U_N=N_{\bar A}U_{\bar A}$, where $U_{\bar A}=U_N\cap L_{\bar A}$, and
+$\varpi_A^{-1}U_{\bar A}\varpi_A=U_N\cap L_A\subseteq P_A$ because $\varpi_A$ keeps the order
+inside the blocks. Hence $U_N\varpi_AP_A=N_{\bar A}\varpi_AP_A$.
+
+(b), (c) Let $f$ be the right side of \eqref{eq:opencell}. By (a) its coefficients are
+$\overline{\Psi(u)}\Phi_A(l)(|N_{\bar A}||N_A|)^{-1/2}$ at the distinct elements
+$u\varpi_Alv$, so $\|f\|^2=\|\Phi_A\|^2=1$, and
+\[
+  f(\varpi_A)=\bigl(|N_{\bar A}|\,|N_A|\bigr)^{-1/2}\prod_i\Bigl(\frac{d_{\bk_i}}{|G_{r_i}|}\Bigr)^{1/2}>0.
+\]
+Let
+\[
+  \epsilon_A=\frac{\dim\sigma_A}{|L_A|}\sum_{l\in L_A}\overline{\langle v_A,\sigma_A(l)v_A\rangle}\,l
+  \in\C[L_A];
+\]
+by \eqref{eq:schur}, $\sigma_A(\epsilon_A)$ is the projection onto $\C v_A$, and
+$\sigma'(\epsilon_A)=0$ for every irreducible representation $\sigma'\not\cong\sigma_A$ of $L_A$.
+Consider the space $\mathcal{S}$ of $F\in\C[G_N]$ with
+\[
+  L(u)F=\Psi(u)F\ (u\in U_N),\qquad F\cdot v=F\ (v\in N_A),\qquad F\cdot\epsilon_A=F .
+\]
+Under the decomposition of $\C[G_N]$ into the spaces $\{K^{\bl}_{x,y}\}\cong V_{\bl}\otimes
+\overline{V_{\bl}}$, Lemma~\ref{lem:coefficients}(c) turns these conditions into
+$x\in W(V_{\bl})$, $y\in V_{\bl}^{N_A}$ and $\rho_{\bl}(\epsilon_A)y=y$. Hence
+\[
+  \dim\mathcal{S}=\sum_{\bl}\dim W(V_{\bl})\cdot\dim\operatorname{Hom}_{L_A}(\sigma_A,V_{\bl}^{N_A}).
+\]
+By
+Proposition~\ref{prop:generic} only generic $\bl$ contribute, and by \eqref{eq:LR} the only
+generic $\bl$ with $\langle\chi_{\bl},\chi_{\bk_1}\circ\dots\circ\chi_{\bk_s}\rangle\ne0$ is
+$\bl=\bk$, with multiplicity one by \eqref{eq:mult-one}. So $\mathcal{S}$ is the line
+spanned by $K^{\bk}_{\omega_{\bk},u_A}$.
+
+We check that $f\in\mathcal{S}$. Right multiplication by $v\in N_A$ fixes
+$\sum_{v'\in N_A}v'$. Since $L_A$ normalizes $N_A$, $\epsilon_A$ commutes with
+$\sum_{v}v$, and $\Phi_A\cdot\epsilon_A=\Phi_A$ by Lemma~\ref{lem:coefficients}(c) applied in
+$L_A$; hence $f\cdot\epsilon_A=f$. For the left condition write $u'\in U_N$ as $u'=u_1t$
+with $u_1\in N_{\bar A}$ and $t\in U_{\bar A}$. Since $\Psi$ is a character of $U_N$,
+$u_1\sum_u\overline{\Psi(u)}u=\Psi(u_1)\sum_u\overline{\Psi(u)}u$, and $t$ commutes with
+$\sum_u\overline{\Psi(u)}u$ because conjugation by $t$ preserves $N_{\bar A}$ and $\Psi$. Next
+$t\varpi_A=\varpi_At'$ with $t'=\varpi_A^{-1}t\varpi_A\in U_N\cap L_A$, and
+$t'\cdot\Phi_A=\Psi(t')\Phi_A$ because each $\omega_{\bk_i}$ is a Whittaker vector. The
+superdiagonal entries of $t$ lie inside the diagonal blocks of $L_{\bar A}$ and are carried
+by $\varpi_A^{-1}$ to the superdiagonal entries of the corresponding blocks of $L_A$, so
+$\Psi(t')=\Psi(t)$. Altogether $u'\cdot f=\Psi(u_1)\Psi(t)f=\Psi(u')f$.
+
+Thus $f=c\,K^{\bk}_{\omega_{\bk},u_A}$ with $|c|=1$. Evaluating at $\varpi_A$ gives
+\[
+  f(\varpi_A)=c\,\Bigl(\frac{d_{\bk}}{|G_N|}\Bigr)^{1/2}
+  \overline{\langle\omega_{\bk},\rho_{\bk}(\varpi_A)u_A\rangle}.
+\]
+Since $f(\varpi_A)>0$, the inner product is nonzero, and with the phase of (b) we get
+$c=1$.
+
+(d) Prepare a uniform superposition over $u\in N_{\bar A}$ with the phase
+$\overline{\Psi(u)}$, which depends only on the superdiagonal entries of $u$ at the
+boundaries of the blocks of $\bar A$; a uniform superposition over $v\in N_A$; and
+$\bigotimes_i\mathcal{B}_{\|\bk_i\|}\ket{\bk_i}$ in a register for $l\in L_A$. Compute
+$g=u\varpi_Alv$ and erase $(u,l,v)$ from $g$: the matrix $\varpi_A^{-1}g$ has the block
+decomposition $(\varpi_A^{-1}u\varpi_A)\cdot(lv)$ into a lower block unitriangular and an upper
+block triangular factor, which block Gaussian elimination computes.
+\end{proof}
+
+\begin{proposition}\label{prop:split}
+Let $V$ and $\rho$ be as in Lemma~\ref{lem:Z}, $\bk$ generic and $A$ an ordered
+decomposition of $\bk$, and let $V_{\bk}\otimes M_{\bk}$ be the $\bk$-isotypic part of $V$.
+The operator $T_A=(\bra{\overline{K^{\bk}_{\omega_{\bk},u_A}}}\otimes I)Z_V$ equals
+$\eta_{\bk}\,(\ket{\omega_{\bk}}\bra{u_A}\otimes I_{M_{\bk}})$ on $V_{\bk}\otimes M_{\bk}$ and
+vanishes on the other isotypic parts. Consequently the isometry
+$S_A:\omega_{\bk}\otimes m\mapsto u_A\otimes m$ $(m\in M_{\bk})$ and its inverse can be
+implemented, controlled by $A$, with $O(n^2)$ uses of $W_Z$, of the circuit of
+Proposition~\ref{prop:opencell}(d) and of their inverses.
+\end{proposition}
+
+\begin{proof}
+For $x$ in a copy of $V_{\bl}$, \eqref{eq:K} and \eqref{eq:schur} give
+\[
+  T_Ax=\Bigl(\frac{\gamma_{N-1}d_{\bk}}{|G_N|^2}\Bigr)^{1/2}\sum_g
+  \overline{\langle\omega_{\bk},\rho_{\bk}(g)u_A\rangle}\,P_\Psi\rho_{\bl}(g)x
+  =\delta_{\bk\bl}\,\eta_{\bk}\,\langle u_A,x\rangle\,\omega_{\bk},
+\]
+using $P_\Psi\rho_{\bl}(g)x=\langle\omega_{\bl},\rho_{\bl}(g)x\rangle\omega_{\bl}$ for generic $\bl$
+and $P_\Psi\rho_{\bl}(g)x=0$ otherwise. Let $W$ be the circuit that applies $W_Z$ followed by
+the inverse of the preparation of $\overline{\ket{K^{\bk}_{\omega_{\bk},u_A}}}$ (the complex
+conjugate of the circuit of Proposition~\ref{prop:opencell}(d)), and let $\Pi_0$ and $\Pi_1$
+project onto the states with all auxiliary registers zero. Then $\Pi_1W\Pi_0=T_A$, and
+Lemma~\ref{lem:amplify}, with $\eta_{\bk}$ computed from the control $A$, gives an exact
+isometry from $u_A\otimes M_{\bk}$ onto
+$\omega_{\bk}\otimes M_{\bk}$; its inverse is $S_A$.
+\end{proof}
+
+\section{Hecke algebras of cuspidal words}\label{sec:corner}
+
+\subsection{The idempotent of a word}
+
+A \emph{cuspidal word} is a list $A=(\varphi_1,\dots,\varphi_s)$ of elements of $\Theta$;
+its rank is $N=\sum_id(\varphi_i)$ and $m_\varphi(A)$ is the number of occurrences of
+$\varphi$. Each letter $\varphi$ is the generic label with a single box at $\varphi$, so the
+notation of Section~\ref{sec:whittaker} applies: $P_A=L_AN_A$ has diagonal blocks of sizes
+$d(\varphi_1),\dots,d(\varphi_s)$, $\sigma_A=\sigma_{\varphi_1}\otimes\dots\otimes\sigma_{\varphi_s}$,
+$v_A=\omega_{\varphi_1}\otimes\dots\otimes\omega_{\varphi_s}$ with $\omega_\varphi$ a unit Whittaker
+vector of $\sigma_\varphi$, and $D_A=\dim\sigma_A=\prod_i\gamma_{d(\varphi_i)-1}$. Put
+\begin{equation}\label{eq:eA}
+  e_A=\frac{D_A}{|P_A|}\sum_{l\in L_A}\sum_{v\in N_A}
+  \overline{\langle v_A,\sigma_A(l)v_A\rangle}\;lv\ \in\C[G_N].
+\end{equation}
+
+\begin{lemma}\label{lem:eA}
+The element $e_A$ satisfies $e_A^*=e_A=e_A^2$. For every representation $(\rho,V)$ of $G_N$,
+$\rho(e_A)$ is the orthogonal projection onto
+$\{\iota(v_A):\iota\in\operatorname{Hom}_{L_A}(\sigma_A,V^{N_A})\}$. For a label $\bl$ with
+$\|\bl\|=N$, $\dim\rho_{\bl}(e_A)V_{\bl}=\prod_\varphi f^{\bl(\varphi)}$ if
+$|\bl(\varphi)|=m_\varphi(A)$ for all $\varphi$, and $0$ otherwise. Moreover
+$\tau(e_A)=D_A/|P_A|$ and
+\[
+  |G_N|\,\tau(e_A)=\dim\C[G_N]e_A=\gamma_N\prod_\varphi(q_\varphi-1)^{-m_\varphi(A)} .
+\]
+\end{lemma}
+
+\begin{proof}
+We have $e_A=\epsilon_Ae_{N_A}$ with $e_{N_A}=|N_A|^{-1}\sum_{v}v$ and $\epsilon_A$ as in the
+proof of Proposition~\ref{prop:opencell}. Both are self-adjoint idempotents, and they commute
+because $L_A$ normalizes $N_A$. The operator $\rho(e_{N_A})$ projects onto $V^{N_A}$, and
+$\rho(\epsilon_A)$ acts on an irreducible representation $\sigma'$ of $L_A$ by the projection onto
+$\C v_A$ if $\sigma'\cong\sigma_A$ and by $0$ otherwise; this gives the description of
+$\rho(e_A)$. Its rank on $V_{\bl}$ is $\dim\operatorname{Hom}_{L_A}(\sigma_A,V_{\bl}^{N_A})=
+\langle\chi_{\bl},\chi_{\sigma_{\varphi_1}}\circ\dots\circ\chi_{\sigma_{\varphi_s}}\rangle=\prod_\varphi\langle
+s_{\bl(\varphi)},s_{(1)}^{m_\varphi(A)}\rangle$ by \eqref{eq:LR}, and
+$\langle s_\lambda,s_{(1)}^m\rangle=f^\lambda$. The coefficient of $1$ in $e_A$ is $D_A/|P_A|$.
+Right multiplication by $e_A$ is a projection on $\C[G_N]$ with trace
+$\sum_g\langle g|g\,e_A\rangle=|G_N|\tau(e_A)$. Finally $|P_A|=q^{\dim N_A}\prod_i|G_{d(\varphi_i)}|$
+and $\binom{N}{2}=\dim N_A+\sum_i\binom{d(\varphi_i)}{2}$ give
+$|G_N|D_A/|P_A|=\gamma_N\prod_i\gamma_{d(\varphi_i)-1}/\gamma_{d(\varphi_i)}
+=\gamma_N\prod_i(q^{d(\varphi_i)}-1)^{-1}$.
+\end{proof}
+
+By Lemma~\ref{lem:coefficients}(c), if $x,y\in\rho_{\bl}(e_A)V_{\bl}$ then
+$K^{\bl}_{x,y}\in e_A\C[G_N]e_A$. By Lemma~\ref{lem:eA} and Wedderburn's theorem,
+\begin{equation}\label{eq:cornerdim}
+  e_A\C[G_N]e_A\cong\bigoplus_{\bl}\operatorname{End}\bigl(\rho_{\bl}(e_A)V_{\bl}\bigr),\qquad
+  \dim e_A\C[G_N]e_A=\sum_{\bl}\prod_\varphi\bigl(f^{\bl(\varphi)}\bigr)^2=\prod_\varphi m_\varphi(A)! .
+\end{equation}
+
+\subsection{A basis indexed by permutations}
+
+Fix a total order on $\Theta$. A cuspidal word is \emph{sorted} if its letters are
+weakly increasing; then equal letters are consecutive. For a sorted word $A$ let $W_A$ be
+the group of permutation matrices that permute the blocks of $P_A$ carrying equal letters
+and keep the order inside each block; $W_A\cong\prod_\varphi S_{m_\varphi(A)}$. For $w\in W_A$
+let $w_\varphi\in S_{m_\varphi(A)}$ be its components, $\ell(w)=\sum_\varphi\ell(w_\varphi)$,
+\[
+  \ell_A(w)=\sum_\varphi d(\varphi)^2\,\ell(w_\varphi),\qquad b_w=q^{\ell_A(w)/2}\,e_Awe_A .
+\]
+Let $N_A^-$ be the radical of the opposite parabolic subgroup and
+$N_w=N_A\cap wN_A^-w^{-1}$; it consists of the elements of $N_A$ supported on the blocks
+$(i,j)$, $i<j$, with $w^{-1}(i)>w^{-1}(j)$, so $|N_w|=q^{\ell_A(w)}$.
+
+\begin{proposition}\label{prop:basis}
+Let $A$ be a sorted cuspidal word.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item For $w\in W_A$, $e_Awe_A=|N_w|^{-1}\sum_{u\in N_w}u\,w\,e_A$, and the terms have
+  disjoint supports.
+\item The vectors $b_w/\tau(e_A)^{1/2}$, $w\in W_A$, form an orthonormal basis of
+  $e_A\C[G_N]e_A\subseteq\C[G_N]$.
+\item Every $g\in N_wwP_A$ factors uniquely as $g=uwlv$ with $u\in N_w$, $l\in L_A$,
+  $v\in N_A$, and $b_w/\tau(e_A)^{1/2}$ has the value
+  $(|N_w||N_A|)^{-1/2}\prod_iK^{\sigma_{\varphi_i}}_{\omega_{\varphi_i},\omega_{\varphi_i}}(l_i)$ at $g$ and
+  vanishes outside $N_wwP_A=P_AwP_A$.
+\item The map $\ket{w}\mapsto\ket{b_w/\tau(e_A)^{1/2}}$, controlled by $A$, can be
+  implemented with one use of each $\mathcal{B}_{d(\varphi_i)}$ and $\poly(n,\log q)$
+  further gates.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) Conjugation by $w$ permutes the factors of $L_A$ carrying equal letters, and the
+corresponding factors of $\sigma_A$ and $v_A$ are equal, so $w\epsilon_Aw^{-1}=\epsilon_A$. Hence
+$e_Awe_A=e_{N_A}\epsilon_Aw\epsilon_Ae_{N_A}=e_{N_A}we_A$. Every $v\in N_A$ factors uniquely as
+$v=uv'$ with $u\in N_w$ and $v'\in N_A\cap wN_Aw^{-1}$, and $v'w=w(w^{-1}v'w)$ with
+$w^{-1}v'w\in N_A$, which is absorbed by $e_A$. This gives the formula. If $uwP_A=u'wP_A$
+with $u,u'\in N_w$, then $w^{-1}u'^{-1}uw\in N_A^-\cap P_A=\{1\}$.
+
+(b) Distinct elements of $W_A$ lie in distinct double cosets $P_AwP_A$, since the double
+coset of a block permutation determines the numbers $|w(\text{block }j)\cap\text{block }i|$. So
+the $b_w$ have disjoint supports. By (a) and $\tau(e_A^*e_A)=\tau(e_A)$,
+$\|e_Awe_A\|^2=|N_w|^{-2}\cdot|N_w|\cdot\tau(e_A)$, hence $\|b_w\|^2=\tau(e_A)$. The number of
+vectors is $|W_A|=\prod_\varphi m_\varphi(A)!$, which is the dimension by \eqref{eq:cornerdim}.
+
+(c) Uniqueness is proved as in (a). The value follows from (a), \eqref{eq:eA},
+$\tau(e_A)=D_A/|P_A|$ and $q^{\ell_A(w)}=|N_w|$.
+
+(d) Prepare uniform superpositions over $u\in N_w$ and $v\in N_A$, the state
+$\bigotimes_i\mathcal{B}_{d(\varphi_i)}\ket{\varphi_i}$ in a register for $l$, and compute $g=uwlv$.
+From $g$ the permutation $w$ is recovered: if $F_j$ is the span of the first
+$d(\varphi_1)+\dots+d(\varphi_j)$ standard basis vectors, then $\dim(F_i\cap gF_j)$ depends
+only on $P_AgP_A$, equals $\sum\{d(\varphi_k):k\le j,\ w(k)\le i\}$ for $g\in P_AwP_A$, and its
+mixed second differences in $i$ and $j$ give $w$. The factors $u,l,v$ are recovered from
+$w^{-1}g=(w^{-1}uw)(lv)$ by block Gaussian elimination.
+\end{proof}
+
+\subsection{Relations}
+
+\begin{proposition}\label{prop:relations}
+Let $A$ be a sorted cuspidal word.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item $b_wb_z=b_{wz}$ for $w,z\in W_A$ with $\ell(wz)=\ell(w)+\ell(z)$.
+\item If $s\in W_A$ exchanges two adjacent blocks carrying the same letter $\varphi$, then
+  \[
+    b_s^2=e_A+\epsilon_\varphi\bigl(\sqrt{q_\varphi}-1/\sqrt{q_\varphi}\bigr)\,b_s .
+  \]
+\item $b_w^*=b_{w^{-1}}$ and $\tau(b_w)=\delta_{w,1}\tau(e_A)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) As in the proof of Proposition~\ref{prop:basis}(a), $e_Awe_A\cdot e_Aze_A=e_A\,w\,e_{N_A}\,z\,e_A$.
+Let $N_1=N_A\cap w^{-1}N_Aw$ and $N_2=N_A\cap zN_Az^{-1}$; they are generated by the block
+root subgroups not inverted by $w$, respectively by $z^{-1}$. The condition
+$\ell(wz)=\ell(w)+\ell(z)$ means that no pair of blocks is inverted by both $w$ and
+$z^{-1}$ (pairs of blocks with different letters are inverted by no element of $W_A$).
+The group $N_A$ is the product of $N_1$ and the subgroup generated by the block root
+subgroups inverted by $w$, and the latter lies in $N_2$; hence $N_A=N_2N_1$, and taking
+inverses, $N_A=N_1N_2$. For $v=v_1v_2$ with $v_i\in N_i$ we have $wv_1v_2z=(wv_1w^{-1})\,wz\,
+(z^{-1}v_2z)$ with both outer factors in $N_A$, which $e_A$ absorbs. Hence
+$e_Awe_{N_A}ze_A=e_Awze_A$, and $\ell_A$ is additive under the same condition.
+
+(b) Let $H\cong G_{2d}$, $d=d(\varphi)$, be the diagonal block covering the two exchanged
+blocks, and $N'$ the radical of the parabolic subgroup obtained from $P_A$ by merging
+them. Then $e_A=e_{N'}\cdot e'$, where $e'$ is the product of the idempotent \eqref{eq:eA}
+of the word $(\varphi,\varphi)$ in $\C[H]$ with the idempotents of the other blocks, and $e_{N'}$
+commutes with $H$ and with $e'$. Hence it suffices to prove the relation in $\C[H]$, where
+$A=(\varphi,\varphi)$, $s=\left(\begin{smallmatrix}0&I\\ I&0\end{smallmatrix}\right)$ and
+$\ell_A(s)=d^2$. Write $y_x=\left(\begin{smallmatrix}I&0\\ x&I\end{smallmatrix}\right)$ for
+$x\in\F_q^{d\times d}$. Since $s\epsilon_As=\epsilon_A$ and $se_{N_A}s=q^{-d^2}\sum_xy_x$, summed
+over all $d\times d$ matrices $x$, we get
+\[
+  b_s^2=q^{d^2}e_A\,s\,e_A\,s\,e_A=\sum_xe_A\,y_x\,e_A .
+\]
+The term $x=0$ is $e_A$. If $0<\operatorname{rank}x<d$, then $e_Ay_xe_A=0$. Indeed, this
+element of $e_A\C[H]e_A$ is supported on $P_Ay_xP_A$, and the rank of the lower left block
+is constant on double cosets of $P_A$, so $P_Ay_xP_A$ is disjoint from $P_A\cup P_AsP_A$,
+which by Proposition~\ref{prop:basis}(b),(c) contains the supports of all elements of
+$e_A\C[H]e_A$. For invertible $x$,
+\[
+  y_x=\begin{pmatrix}I&x^{-1}\\ 0&I\end{pmatrix}
+  \begin{pmatrix}-x^{-1}&0\\ 0&x\end{pmatrix}s\begin{pmatrix}I&x^{-1}\\ 0&I\end{pmatrix},
+\]
+and $\epsilon_Al\epsilon_A=\langle v_A,\sigma_A(l)v_A\rangle\epsilon_A$ for $l\in L_A$ gives
+\[
+  e_Ay_xe_A=
+  \bigl\langle v_A,\sigma_A(\operatorname{diag}(-x^{-1},x))v_A\bigr\rangle\,e_Ase_A
+  =\epsilon_\varphi\,|\langle\omega_\varphi,\sigma_\varphi(x)\omega_\varphi\rangle|^2\,e_Ase_A .
+\]
+By \eqref{eq:schur},
+$\sum_{x\in G_d}|\langle\omega_\varphi,\sigma_\varphi(x)\omega_\varphi\rangle|^2=|G_d|/\gamma_{d-1}=
+q^{\binom d2}(q^d-1)$.
+
+Collecting terms,
+\[
+  b_s^2=e_A+\epsilon_\varphi q^{\binom d2}(q^d-1)\,e_Ase_A
+  =e_A+\epsilon_\varphi q^{\binom d2-d^2/2}(q^d-1)\,b_s,
+\]
+and $q^{\binom d2-d^2/2}(q^d-1)=q_\varphi^{1/2}-q_\varphi^{-1/2}$.
+
+(c) $(e_Awe_A)^*=e_Aw^{-1}e_A$ and $\ell_A(w^{-1})=\ell_A(w)$. The support $P_AwP_A$ contains
+$1$ only for $w=1$.
+\end{proof}
+
+\begin{corollary}\label{cor:hecke-iso}
+For a sorted cuspidal word $A$, the linear map
+\[
+  \bigotimes_\varphi\mathcal{H}_{m_\varphi(A)}(q_\varphi)\to e_A\C[G_N]e_A,\qquad
+  T_w\mapsto\prod_\varphi\epsilon_\varphi^{\ell(w_\varphi)}\,b_w,
+\]
+is an isomorphism of algebras with unit $e_A$ that commutes with ${}^*$ and carries the
+canonical trace to $\tau_A=\tau/\tau(e_A)$.
+\end{corollary}
+
+\begin{proof}
+Put $T'_w=\prod_\varphi\epsilon_\varphi^{\ell(w_\varphi)}b_w$. By Proposition~\ref{prop:relations}(a),
+$T'_wT'_z=T'_{wz}$ when lengths add, and by (b),
+$T'^{\,2}_s=e_A+(\sqrt{q_\varphi}-1/\sqrt{q_\varphi})T'_s$. These are the defining relations of
+the Hecke algebra in the basis $T_w$, so the map is a surjective homomorphism, and it is
+bijective by Proposition~\ref{prop:basis}(b). Part (c) of Proposition~\ref{prop:relations}
+gives the statements about ${}^*$ and the trace.
+\end{proof}
+
+\subsection{Identification of the modules}
+
+\begin{proposition}\label{prop:matching}
+Let $A$ be a sorted cuspidal word and $\bl$ a label with $|\bl(\varphi)|=m_\varphi(A)$ for all
+$\varphi$. Under Corollary~\ref{cor:hecke-iso}, the module $\rho_{\bl}(e_A)V_{\bl}$ is isomorphic
+to $\bigotimes_\varphi\pi_{\bl(\varphi)}$, and the summand of $\bl$ has weight
+$d_{\bl}/\dim\C[G_N]e_A=\prod_\varphi c_{\bl(\varphi)}(q_\varphi)^{-1}$ in $\tau_A$.
+\end{proposition}
+
+\begin{proof}
+For $x\in e_A\C[G_N]e_A$ the Fourier inversion formula gives
+$\tau(x)=|G_N|^{-1}\sum_{\bl}d_{\bl}\operatorname{tr}\rho_{\bl}(x)$, and $\rho_{\bl}(x)$ is supported
+on $\rho_{\bl}(e_A)V_{\bl}$. Hence the summand of $\bl$ has weight
+$d_{\bl}/(|G_N|\tau(e_A))$ in $\tau_A$, and by \eqref{eq:degree}, Lemma~\ref{lem:eA} and
+\eqref{eq:schur-elements} this is $\prod_\varphi c_{\bl(\varphi)}(q_\varphi)^{-1}$.
+
+Suppose first that $A=(\varphi^m)$ consists of one letter of degree $d$, and let $Q=q^d$.
+Then the labels in question are determined by $\alpha=\bl(\varphi)\vdash m$, and
+$\rho_{\bl}(e_A)V_{\bl}\cong\pi_{\alpha^\star}$ for a bijection $\alpha\mapsto\alpha^\star$ of the partitions
+of $m$; we show by induction on $m$ that it is the identity. For $m=1$ there is nothing to
+prove. For $m=2$ the weights of $(2)$ and $(1,1)$ are $1/(Q+1)$ and $Q/(Q+1)$, and
+$\tau_A(T'_s)=0$. If the bijection exchanged the two partitions, then $\tau_A(T'_s)=
+-Q^{-1/2}/(Q+1)+Q\cdot Q^{1/2}/(Q+1)\ne0$; so it is the identity. Let $m\ge3$, and let
+$P'$ be the parabolic subgroup with blocks $(d(m-1),d)$ and radical $N'$. Then
+$e_A=e_{N'}\,e_{A'}\,e_\varphi$, where $A'=(\varphi^{m-1})$, $e_{A'}\in\C[G_{d(m-1)}]$ and
+$e_\varphi\in\C[G_d]$ are the idempotents of the two blocks. For $w\in S_{m-1}\subseteq W_A$ the
+element $b_w$ is $e_{N'}e_\varphi$ times the corresponding element for $A'$, and these span the
+subalgebra corresponding to $\mathcal{H}_{m-1}(Q)$. As a representation of
+$G_{d(m-1)}\times G_d$, $V_{\bl}^{N'}$ is $\bigoplus_{\bmu,\boldsymbol\nu}\langle\chi_{\bl},\chi_{\bmu}\circ
+\chi_{\boldsymbol\nu}\rangle V_{\bmu}\otimes V_{\boldsymbol\nu}$, and $e_\varphi$ annihilates all terms except those
+with $V_{\boldsymbol\nu}=\sigma_\varphi$. By the Pieri rule the multiplicity of $V_{\bmu}\otimes\sigma_\varphi$ is
+$1$ if $\bmu(\varphi)\lessdot\alpha$ and $0$ otherwise. Hence the restriction of
+$\rho_{\bl}(e_A)V_{\bl}$ to $\mathcal{H}_{m-1}(Q)$ is $\bigoplus_{\mu\lessdot\alpha}\rho_{\bmu}(e_{A'})
+V_{\bmu}\cong\bigoplus_{\mu\lessdot\alpha}\pi_\mu$ by induction, while the restriction of
+$\pi_{\alpha^\star}$ is $\bigoplus_{\mu\lessdot\alpha^\star}\pi_\mu$ by Theorem~\ref{thm:orthogonal}.
+So $\alpha$ and $\alpha^\star$ have the same partitions obtained by removing a box. For $m\ge3$
+this set determines the partition: if it has at least two elements, their union is the
+partition; if it has one element, the partition is a rectangle, and a rectangle with at
+least three boxes is determined by the shape obtained by removing its corner. Hence
+$\alpha^\star=\alpha$.
+
+For a general sorted word, let $\varphi_1<\dots<\varphi_t$ be its distinct letters and $P''$ the
+parabolic subgroup with blocks $d(\varphi_j)m_{\varphi_j}(A)$, with radical $N''$. Then
+$e_A=e_{N''}\prod_je_{A_j}$ and $b_w=e_{N''}\prod_jb^{(j)}_{w_j}$, where $A_j=(\varphi_j^{m_{\varphi_j}})$.
+By \eqref{eq:LR}, $V_{\bl}^{N''}$ contains $\bigotimes_jV_{\bl_j}$ once, where $\bl_j$ is the
+restriction of $\bl$ to $\varphi_j$, and every other constituent is annihilated by
+$\prod_je_{A_j}$. Hence $\rho_{\bl}(e_A)V_{\bl}\cong\bigotimes_j\rho_{\bl_j}(e_{A_j})V_{\bl_j}$ as a
+module over $\bigotimes_je_{A_j}\C[G]e_{A_j}$, and the first case applies to each factor.
+\end{proof}
+
+Consequently, for every label $\bl$ as in Proposition~\ref{prop:matching} there is a unitary
+$\Upsilon_{\bl}:\rho_{\bl}(e_A)V_{\bl}\to\bigotimes_\varphi V_{\bl(\varphi)}$, unique up to a scalar of
+modulus one, with $\Upsilon_{\bl}\rho_{\bl}(T'_w)=\bigl(\bigotimes_\varphi\pi_{\bl(\varphi)}\bigr)(T_w)\Upsilon_{\bl}$.
+
+\section{\texorpdfstring{The Fourier transform of $\mathcal{H}_m(Q)$}{The Fourier transform of H\_m(Q)}}\label{sec:heckeft}
+
+Let $Q>1$ and write $c_\alpha=c_\alpha(Q)$. By \eqref{eq:schur-elements} and
+Theorem~\ref{thm:orthogonal}, the vectors
+\[
+  \sum_\alpha c_\alpha^{-1/2}\sum_{\mathfrak{s},\mathfrak{t}}\pi_\alpha(T_w)_{\mathfrak{s},\mathfrak{t}}
+  \ket{\alpha,\mathfrak{s},\mathfrak{t}},\qquad w\in S_m,
+\]
+are orthonormal, since their scalar products are
+\[
+  \sum_\alpha c_\alpha^{-1}\operatorname{tr}\bigl(\pi_\alpha(T_w)^*\pi_\alpha(T_z)\bigr)
+  =\tau(T_w^*T_z)=\delta_{wz};
+\]
+there are $m!=\sum_\alpha(f^\alpha)^2$ of them, so \eqref{eq:hecke-ft-intro} defines a
+unitary $\mathcal{F}_{\mathcal{H}_m}$. We write a standard tableau as the chain of
+shapes occupied by $1,2,\dots$, and for $\mathfrak{u}\in\SYT(\mu)$ and $\alpha\gtrdot\mu$ we write
+$\mathfrak{u}+\alpha$ for the tableau of shape $\alpha$ obtained by placing $m$ in the box $\alpha/\mu$.
+
+\subsection{Branching unitaries}
+
+Every $w\in S_m$ factors uniquely as $w=g_jw'$ with
+\[
+  g_j=s_js_{j+1}\cdots s_{m-1}\ (g_m=1),\qquad j=w(m),\qquad w'\in S_{m-1},
+\]
+and $\ell(w)=\ell(g_j)+\ell(w')$, so $T_w=T_{g_j}T_{w'}$. For $\mu\vdash m-1$ define
+\begin{equation}\label{eq:branching}
+  \mathcal{D}_{m,\mu}\ket{j,\mathfrak{u}}=\sum_{\alpha\gtrdot\mu}\ \sum_{\mathfrak{t}\in\SYT(\alpha)}
+  \Bigl(\frac{c_\mu}{c_\alpha}\Bigr)^{1/2}\pi_\alpha(T_{g_j})_{\mathfrak{t},\mathfrak{u}+\alpha}\,
+  \ket{\alpha,\mathfrak{t}}\qquad(1\le j\le m,\ \mathfrak{u}\in\SYT(\mu)).
+\end{equation}
+
+\begin{lemma}\label{lem:branching}
+For $w=g_jw'$,
+\[
+  \mathcal{F}_{\mathcal{H}_m}\ket{w}=\sum_{\mu\vdash m-1}c_\mu^{-1/2}
+  \sum_{\mathfrak{u},\mathfrak{v}\in\SYT(\mu)}\pi_\mu(T_{w'})_{\mathfrak{u},\mathfrak{v}}\,
+  \sum_{\alpha,\mathfrak{t}}\langle\alpha,\mathfrak{t}|\mathcal{D}_{m,\mu}|j,\mathfrak{u}\rangle\,
+  \ket{\alpha,\mathfrak{t},\mathfrak{v}+\alpha},
+\]
+and every $\mathcal{D}_{m,\mu}$ is unitary from $\C^{m}\otimes\C^{\SYT(\mu)}$ onto
+$\bigoplus_{\alpha\gtrdot\mu}\C^{\SYT(\alpha)}$.
+\end{lemma}
+
+\begin{proof}
+By Theorem~\ref{thm:orthogonal}, for $w'\in S_{m-1}$ the matrix $\pi_\alpha(T_{w'})$ does not
+move the entry $m$: its entry at a pair of tableaux in which $m$ occupies different boxes
+is zero, and its entry at $(\mathfrak{u}+\alpha,\mathfrak{v}+\alpha)$ with $\mathfrak{u},\mathfrak{v}\in\SYT(\mu)$ is
+$\pi_\mu(T_{w'})_{\mathfrak{u},\mathfrak{v}}$. Hence
+$\pi_\alpha(T_w)_{\mathfrak{t},\mathfrak{v}+\alpha}=\sum_{\mathfrak{u}}\pi_\alpha(T_{g_j})_{\mathfrak{t},\mathfrak{u}+\alpha}
+\pi_\mu(T_{w'})_{\mathfrak{u},\mathfrak{v}}$, which gives the formula. The map
+$\ket{j}\otimes\mathcal{F}_{\mathcal{H}_{m-1}}\ket{w'}\mapsto\mathcal{F}_{\mathcal{H}_m}\ket{g_jw'}$ is
+unitary, and by the formula it is block diagonal in $(\mu,\mathfrak{v})$ with blocks
+$\mathcal{D}_{m,\mu}$ followed by the isometric map
+$\ket{\alpha,\mathfrak{t}}\mapsto\ket{\alpha,\mathfrak{t},\mathfrak{v}+\alpha}$. Hence $\mathcal{D}_{m,\mu}$ is an
+isometry, and it is onto because $\sum_{\alpha\gtrdot\mu}f^\alpha=mf^\mu$.
+\end{proof}
+
+The next lemma decomposes $\mathcal{D}_{m,\mu}$ into one branching unitary of size $m-1$ and
+one small orthogonal matrix. For partitions $\mu,\nu\vdash m-1$ let $M^{(\mu,\nu)}$ be the
+matrix whose rows are indexed by the common successors $\alpha$ of $\mu$ and $\nu$ and whose
+columns are indexed by the common predecessors $\beta$ of $\mu$ and $\nu$, together with a
+symbol $*$ if $\nu=\mu$, with entries
+\begin{equation}\label{eq:smallM}
+  M^{(\mu,\nu)}_{\alpha,\beta}=\Bigl(\frac{c_\mu c_\nu}{c_\alpha c_\beta}\Bigr)^{1/2}
+  \pi_\alpha(T_{m-1})_{(\beta,\nu,\alpha),(\beta,\mu,\alpha)},\qquad
+  M^{(\mu,\mu)}_{\alpha,*}=\Bigl(\frac{c_\mu}{c_\alpha}\Bigr)^{1/2}.
+\end{equation}
+Here $(\beta,\nu,\alpha)$ stands for a standard tableau of shape $\alpha$ in which $m-1$ and $m$
+occupy the boxes $\nu/\beta$ and $\alpha/\nu$; by \eqref{eq:orthogonal} the entry does not depend
+on the positions of $1,\dots,m-2$, and it equals $\mathsf{a}(r)$ if $\nu=\mu$ and
+$\mathsf{b}(r)$ if $\nu\ne\mu$, where $r=\ct(\alpha/\mu)-\ct(\mu/\beta)$. If $\nu\ne\mu$, the only
+possible common predecessor is $\mu\cap\nu$ and the only possible common successor is
+$\mu\cup\nu$, and each exists exactly when $|\mu\cap\nu|=m-2$. If $\nu=\mu$, both index sets
+have one more element than the number of removable boxes of $\mu$. In all cases
+$M^{(\mu,\nu)}$ is square, of dimension at most $m$.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[node distance=9mm,font=\small]
+\node (tau) at (0,0) {$\beta$};
+\node (mu) at (-1.2,1.1) {$\mu$};
+\node (nu) at (1.2,1.1) {$\nu$};
+\node (al) at (0,2.2) {$\alpha$};
+\draw (tau)--(mu) node[midway,left,font=\scriptsize]{$m{-}1$};
+\draw (tau)--(nu) node[midway,right,font=\scriptsize]{$m{-}1$};
+\draw (mu)--(al) node[midway,left,font=\scriptsize]{$m$};
+\draw (nu)--(al) node[midway,right,font=\scriptsize]{$m$};
+\begin{scope}[xshift=4.2cm,yshift=0.2cm]
+\node[draw,minimum width=3.0cm,minimum height=7mm] (D) at (1.5,0.9) {$\mathcal{D}_{m-1,\beta}$};
+\node[draw,minimum width=1.4cm,minimum height=7mm] (M) at (4.3,1.6) {$M^{(\mu,\nu)}$};
+\node[anchor=east] at (-0.3,0.9) {$\ket{j,\mathfrak{u}^-}$};
+\node[anchor=east] at (-0.3,1.6) {$\ket{\beta}$};
+\node[anchor=east] at (-0.3,2.3) {$\ket{\mu}$};
+\draw (-0.3,0.9)--(D.west); \draw (D.east)--(6.2,0.9) node[right]{$\ket{\mathfrak{s}}$};
+\draw (-0.3,1.6)--(M.west); \draw (M.east)--(6.2,1.6) node[right]{$\ket{\alpha}$};
+\draw (-0.3,2.3)--(6.2,2.3);
+\fill (4.3,2.3) circle (1.5pt); \draw (4.3,2.3)--(M.north);
+\fill (1.5,1.6) circle (1.5pt); \draw (1.5,1.6)--(D.north);
+\fill (4.3,0.9) circle (1.5pt); \draw (4.3,0.9)--(M.south);
+\end{scope}
+\end{tikzpicture}
+\caption{Left: the shapes in \eqref{eq:smallM}; the entries $m-1$ and $m$ of a tableau of
+shape $\alpha$ pass through $\mu$ or through $\nu$. Right: the factorization of
+Lemma~\ref{lem:factor} for $j<m$; the branching unitary of size $m-1$ is controlled by
+$\beta$, and $M^{(\mu,\nu)}$ is controlled by $\mu$ and by the shape $\nu$ of the tableau
+$\mathfrak{s}$.}
+\label{fig:recursion}
+\end{figure}
+
+\begin{lemma}\label{lem:factor}
+Let $m\ge2$, $\mu\vdash m-1$ and $\mathfrak{u}\in\SYT(\mu)$, and write $\mathfrak{u}=\mathfrak{u}^-+\mu$ with
+$\mathfrak{u}^-\in\SYT(\beta)$. For $j<m$,
+\begin{equation}\label{eq:factor}
+  \mathcal{D}_{m,\mu}\ket{j,\mathfrak{u}}=\sum_{\nu\gtrdot\beta}\ \sum_{\mathfrak{s}\in\SYT(\nu)}
+  \langle\nu,\mathfrak{s}|\mathcal{D}_{m-1,\beta}|j,\mathfrak{u}^-\rangle\sum_{\alpha}M^{(\mu,\nu)}_{\alpha,\beta}\,
+  \ket{\alpha,\mathfrak{s}+\alpha},
+\end{equation}
+and $\mathcal{D}_{m,\mu}\ket{m,\mathfrak{u}}=\sum_{\alpha\gtrdot\mu}M^{(\mu,\mu)}_{\alpha,*}\ket{\alpha,\mathfrak{u}+\alpha}$.
+Every $M^{(\mu,\nu)}$ is orthogonal.
+\end{lemma}
+
+\begin{proof}
+For $j<m$ we have $g_j=g'_js_{m-1}$, where $g'_j=s_j\cdots s_{m-2}$ is the corresponding
+element of $S_{m-1}$, and lengths add. Hence
+$\pi_\alpha(T_{g_j})_{\mathfrak{t},\mathfrak{u}+\alpha}=\sum_{\mathfrak{t}'}\pi_\alpha(T_{g'_j})_{\mathfrak{t},\mathfrak{t}'}
+\pi_\alpha(T_{m-1})_{\mathfrak{t}',\mathfrak{u}+\alpha}$. By \eqref{eq:orthogonal}, $\pi_\alpha(T_{m-1})$ maps
+$\mathfrak{u}+\alpha=(\mathfrak{u}^-,\beta,\mu,\alpha)$ to a combination of itself and of the tableau
+$(\mathfrak{u}^-,\beta,\nu,\alpha)$ in which $m-1$ and $m$ are exchanged, where $\nu$ is the other
+shape between $\beta$ and $\alpha$. Since $g'_j\in S_{m-1}$, the entry
+$\pi_\alpha(T_{g'_j})_{\mathfrak{t},\mathfrak{t}'}$ for $\mathfrak{t}'=(\mathfrak{u}^-,\beta,\nu,\alpha)$ vanishes unless
+$\mathfrak{t}=\mathfrak{s}+\alpha$ with $\mathfrak{s}\in\SYT(\nu)$, and then equals
+$\pi_\nu(T_{g'_j})_{\mathfrak{s},\mathfrak{u}^-+\nu}$. Substituting
+$\langle\nu,\mathfrak{s}|\mathcal{D}_{m-1,\beta}|j,\mathfrak{u}^-\rangle=(c_\beta/c_\nu)^{1/2}
+\pi_\nu(T_{g'_j})_{\mathfrak{s},\mathfrak{u}^-+\nu}$ gives \eqref{eq:factor}. The case $j=m$ is immediate
+since $g_m=1$.
+
+Consider the circuit that copies $\beta$ (or writes $*$ if $j=m$), applies
+$\mathcal{D}_{m-1,\beta}$ to $\ket{j,\mathfrak{u}^-}$ when $j<m$, and then applies $M^{(\mu,\nu)}$ to the
+register holding $\beta$ or $*$, where $\nu$ is the shape of the current tableau. By
+\eqref{eq:factor} it implements $\mathcal{D}_{m,\mu}$, which is unitary by
+Lemma~\ref{lem:branching}. Since $\mathcal{D}_{m-1,\beta}$ is unitary onto
+$\bigoplus_{\nu\gtrdot\beta}\C^{\SYT(\nu)}$, the last layer is unitary on the span of all
+$\ket{\beta,\nu,\mathfrak{s}}$ and $\ket{*,\mu,\mathfrak{s}}$; it is block diagonal in $(\nu,\mathfrak{s})$
+with blocks $M^{(\mu,\nu)}$, which are therefore unitary. Their entries are real.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:hecke}]
+Encode $w$ by the sequence $(j_m,j_{m-1},\dots,j_2)$ defined by
+\[
+  w=g^{(m)}_{j_m}\,g^{(m-1)}_{j_{m-1}}\cdots g^{(2)}_{j_2},
+\]
+where $g^{(k)}_j$ is the element $g_j$ of $S_k$. By Lemma~\ref{lem:branching},
+$\mathcal{F}_{\mathcal{H}_m}$ is obtained from $\mathcal{F}_{\mathcal{H}_{m-1}}$, applied to
+$(j_{m-1},\dots,j_2)$, by applying $\mathcal{D}_{m,\mu}$ to $(j_m,\mathfrak{u})$, controlled by the
+shape $\mu$ of the right tableau $\mathfrak{v}$, and extending $\mathfrak{v}$ by the resulting shape
+$\alpha$. By Lemma~\ref{lem:factor}, $\mathcal{D}_{m,\mu}$ consists of bookkeeping, one call of
+$\mathcal{D}_{m-1,\beta}$ with its parameter $\beta$ in a register, and one layer $M^{(\mu,\nu)}$.
+Unrolling the recursion, $\mathcal{D}_{m,\mu}$ is a sequence of $m-1$ layers of controlled
+unitaries of dimension at most $m$, preceded by the copying of the shapes $\beta$ and
+followed by their erasure. The branches with $j=k$ at level $k$ are flagged, and the lower
+levels act on them as the identity. Hence $\mathcal{F}_{\mathcal{H}_m}$ consists of $O(m^2)$
+such layers. The entries \eqref{eq:smallM} involve $\sqrt{Q}$, powers $Q^{r}$ with
+$|r|\le m$, and ratios of Schur elements, which by \eqref{eq:schur-elements} are rational
+functions of $Q$ of degree $O(m^2)$. Their squares are rational numbers with $O(m^2b)$
+bits and their signs are known, so each layer is a controlled rotation network of size
+$\poly(m,b)$ with ideal gates.
+\end{proof}
+
+\section{Sorting and vertical strips}\label{sec:sorting}
+
+\subsection{Swaps of distinct letters}
+
+Let $A$ be a cuspidal word of rank $N$ whose letters at positions $j$ and $j+1$ are distinct,
+say $\varphi$ and $\varphi'$, and let $A'$ be the word with these two letters exchanged. Let
+$H\cong G_{a+b}$, $a=d(\varphi)$, $b=d(\varphi')$, be the diagonal block of $G_N$ covering the blocks
+$j$ and $j+1$ of $P_A$. In $H$, the label $\bk$ with single boxes at $\varphi$ and $\varphi'$ is
+generic, $(\varphi,\varphi')$ and $(\varphi',\varphi)$ are ordered decompositions of $\bk$, and
+$\sigma_\varphi\circ\sigma_{\varphi'}\cong\rho_{\bk}$ is irreducible by \eqref{eq:LR}. For a representation
+$V$ of $G_N$ the \emph{swap} $\operatorname{Sw}_{A\to A'}=S_{(\varphi',\varphi)}\circ
+S_{(\varphi,\varphi')}^{-1}$ is defined by Proposition~\ref{prop:split} for the restriction of $V$ to $H$. Let $s$ be the permutation
+matrix exchanging the two blocks and keeping their internal orders, and put
+$\hat b_{A\to A'}=q^{ab/2}e_{A'}se_A$.
+
+\begin{lemma}\label{lem:swap}
+The swap maps $\rho(e_A)V$ isometrically onto $\rho(e_{A'})V$, and there is a number
+$c(\varphi,\varphi')$ of modulus one, depending only on $\varphi$ and $\varphi'$, such that
+$\operatorname{Sw}_{A\to A'}=c(\varphi,\varphi')\,\rho(\hat b_{A\to A'})$ on $\rho(e_A)V$. Moreover
+$\hat b_{A'\to A}=\hat b_{A\to A'}^{\,*}$, $\hat b_{A'\to A}\hat b_{A\to A'}=e_A$ and
+$c(\varphi,\varphi')c(\varphi',\varphi)=1$.
+\end{lemma}
+
+\begin{proof}
+Let $N'$ be the radical of the parabolic subgroup obtained from $P_A$ by merging the
+blocks $j$ and $j+1$. Write $e_A=e_{N'}e^{\circ}e^H$, where $e^H\in\C[H]$ is the idempotent
+of the word $(\varphi,\varphi')$ and $e^\circ$ is the product of the idempotents of the other
+blocks. These three factors commute, and $e_{N'}$ and $e^\circ$ commute with $H$. A vector of
+$\rho(e_A)V$ is fixed by $N'$ and, as a vector of the representation of $H$, lies in
+$\rho(e^H)V=u_{(\varphi,\varphi')}\otimes M_{\bk}$; the swap maps it into
+$u_{(\varphi',\varphi)}\otimes M_{\bk}$ and does not change the components for the other blocks,
+because it is built from operators $\rho(h)$, $h\in H$. This proves the first statement.
+
+The swap is built from the operators $\rho(h)$, $h\in H$, and fixed operations on auxiliary
+registers, so it commutes with $H$-equivariant maps. For $v\in\rho(e_A)V$ the map
+$f\mapsto\rho(f)v$ from $\C[H]e_{N'}e^\circ$ to $V$ is $H$-equivariant and sends $e_A$ to $v$.
+Hence $\operatorname{Sw}_{A\to A'}v=\rho(x)v$ with $x=\operatorname{Sw}_{A\to A'}(e_A)$, computed in $\C[G_N]$ with left
+translations. By the same argument inside $H$, $x=x^He_{N'}e^\circ$ with
+$x^H\in e^{H'}\C[H]e^H$, where $e^{H'}$ is the idempotent of $(\varphi',\varphi)$. This space is
+one-dimensional, by the argument of \eqref{eq:cornerdim}: only $\bk$ contributes, with
+multiplicities $1$. As in Proposition~\ref{prop:basis}(a), $e^{H'}se^H=q^{-ab}\sum_{u\in N_s}
+use^H$ with $|N_s|=q^{ab}$, so $e^{H'}se^H\ne0$, $x^H$ is a multiple of $e^{H'}se^H$, and $x$
+is a multiple of $e_{A'}se_A$. The element $e_Ase_{A'}se_A$ lies in the one-dimensional space
+$e^H\C[H]e^H\cdot e_{N'}e^\circ$ and has trace $\|e_{A'}se_A\|^2=q^{-ab}\tau(e_A)$, so
+$\hat b_{A\to A'}^{\,*}\hat b_{A\to A'}=e_A$ and the multiple has modulus one. The value of
+$c(\varphi,\varphi')$ is computed in $\C[H]$ and depends only on the two letters. Finally
+$(e_{A'}se_A)^*=e_Ase_{A'}$, and $\operatorname{Sw}_{A'\to A}\operatorname{Sw}_{A\to A'}$ is the identity.
+\end{proof}
+
+Let $\pi$ be a permutation of the positions of $A$ that keeps the relative order of equal
+letters, and $\pi A$ the permuted word. We also write $\pi$ for the permutation matrix
+that permutes the blocks accordingly and keeps their internal orders. Put
+$\hat b_{A\to\pi A}=q^{\ell_A(\pi)/2}e_{\pi A}\pi e_A$, where $\ell_A(\pi)=\sum d(\varphi_i)d(\varphi_k)$
+over the pairs of positions $i<k$ inverted by $\pi$. The proof of
+Proposition~\ref{prop:relations}(a), with $\pi\epsilon_A\pi^{-1}=\epsilon_{\pi A}$, shows that
+$\hat b_{\pi A\to\pi'\pi A}\hat b_{A\to\pi A}=\hat b_{A\to\pi'\pi A}$ when no pair of
+occurrences is inverted by $\pi$ and inverted again by $\pi'$.
+
+\begin{lemma}\label{lem:paths}
+Let $A'$ be obtained from $A$ by a permutation $\pi$ that keeps the relative order of
+equal letters. For every sequence of swaps of adjacent distinct letters that transforms
+$A$ into $A'$, the composite of the swaps equals $c_{A\to A'}\,\rho(\hat b_{A\to A'})$ on
+$\rho(e_A)V$, where $c_{A\to A'}=\prod c(\varphi,\varphi')$ over the pairs of occurrences with $\varphi$
+before $\varphi'$ in $A$ and $\varphi'$ before $\varphi$ in $A'$. In particular the composite does not
+depend on the sequence of swaps.
+\end{lemma}
+
+\begin{proof}
+Induction on the length of the sequence. Suppose the composite of the first swaps is
+$c\,\rho(\hat b_{A\to B})$, and the next swap exchanges the letters at positions $i,i+1$ of
+$B$, giving $B'$. If this pair of occurrences is not inverted by the permutation from $A$
+to $B$, lengths add and Lemma~\ref{lem:swap} gives $c\,c(\varphi,\varphi')\rho(\hat b_{A\to B'})$.
+Otherwise the permutation from $A$ to $B$ is the permutation from $A$ to $B'$ followed by
+the exchange from $B'$ to $B$, with lengths adding, so
+$\hat b_{A\to B}=\hat b_{B'\to B}\hat b_{A\to B'}$, and Lemma~\ref{lem:swap} gives
+$\hat b_{B\to B'}\hat b_{A\to B}=\hat b_{A\to B'}$; the factor contributed by the new swap
+cancels the factor of the same pair contained in $c$. In both cases the formula holds
+for $B'$.
+\end{proof}
+
+\begin{lemma}\label{lem:intertwine}
+In the situation of Lemma~\ref{lem:paths}, suppose that positions $i$ and $i+1$ of $A$ carry
+the same letter $\varphi$. Then $\pi(i+1)=\pi(i)+1$, and with $T'_{s}=\epsilon_\varphi\hat b_s$ for the
+exchange $s$ of two adjacent equal letters,
+$\hat b_{A\to A'}T'_{s_i}=T'_{s_{\pi(i)}}\hat b_{A\to A'}$.
+\end{lemma}
+
+\begin{proof}
+No occurrence lies between the two copies, and their relative order is kept, so they are
+adjacent in $A'$. The permutation $\pi$ inverts neither the pair $(i,i+1)$ nor its image, so
+$\hat b_{A\to A'}\hat b_{s_i}=\hat b_{A\to\pi s_iA}=\hat b_{s_{\pi(i)}}\hat b_{A\to A'}$ by the
+multiplication rule, because $\pi s_i=s_{\pi(i)}\pi$ and lengths add on both sides.
+\end{proof}
+
+\subsection{Sign spaces}
+
+Let $\br=(r_1,\dots,r_s)$ be a composition of $N$ and $\bk_1,\dots,\bk_s$ generic labels with
+$\|\bk_b\|=r_b$. Let $A_b$ be the sorted cuspidal word of $\bk_b$ (the letter $\varphi$ occurs
+$m_{b\varphi}=|\bk_b(\varphi)|$ times), $A=A_1A_2\cdots A_s$ the concatenation, $A^\circ$ the sorted
+word with the same letters, and $\pi$ the permutation from $A$ to $A^\circ$ that keeps the
+relative order of equal letters. In $A^\circ$ the copies of $\varphi$ coming from $A_b$ form an
+interval $I_{b\varphi}$ of consecutive positions among the copies of $\varphi$. For a label $\bl$ with
+$|\bl(\varphi)|=m_\varphi(A)$ let
+\[
+  \mathcal{Y}_{\bl}=\bigl\{\iota(u_{A_1}\otimes\dots\otimes u_{A_s}):\iota\in\operatorname{Hom}_{L_{\br}}
+  \bigl(V_{\bk_1}\otimes\dots\otimes V_{\bk_s},V_{\bl}^{N_{\br}}\bigr)\bigr\}\subseteq\rho_{\bl}(e_A)V_{\bl},
+\]
+the space reached after the blocks have been split, and let $\Sigma_{\bl}\subseteq
+\bigotimes_\varphi V_{\bl(\varphi)}$ be the common eigenspace, with eigenvalues $-q_\varphi^{-1/2}$, of
+the generators $T_i$ of $\mathcal{H}_{m_\varphi}(q_\varphi)$ with $i$ and $i+1$ in the same interval
+$I_{b\varphi}$.
+
+\begin{lemma}\label{lem:signspace}
+$\Upsilon_{\bl}\,\rho(\hat b_{A\to A^\circ})\,\mathcal{Y}_{\bl}=\Sigma_{\bl}$.
+\end{lemma}
+
+\begin{proof}
+By Proposition~\ref{prop:matching} applied to $\bk_b$, whose partitions are columns,
+$\rho_{\bk_b}(e_{A_b})V_{\bk_b}=\C u_{A_b}$ is the module $\bigotimes_\varphi\pi_{(1^{m_{b\varphi}})}$, on which
+every generator acts by $-q_\varphi^{-1/2}$. These generators act inside the block $b$, so every
+vector of $\mathcal{Y}_{\bl}$ is an eigenvector of $T'_{s_i}$ with eigenvalue $-q_\varphi^{-1/2}$ for every
+exchange $s_i$ of two equal adjacent letters $\varphi$ inside some $A_b$. By
+Lemma~\ref{lem:intertwine}, $\hat b_{A\to A^\circ}$ carries these to the generators of the
+intervals $I_{b\varphi}$, so the left side is contained in $\Sigma_{\bl}$. Both sides have the same
+dimension: $\dim \mathcal{Y}_{\bl}=\langle\chi_{\bl},\chi_{\bk_1}\circ\dots\circ\chi_{\bk_s}\rangle=\prod_\varphi\langle
+s_{\bl(\varphi)},\prod_be_{m_{b\varphi}}\rangle$, which is the number of chains
+$\varnothing=\beta_0\subseteq\dots\subseteq\beta_s=\bl(\varphi)$ of vertical strips with
+$|\beta_b/\beta_{b-1}|=m_{b\varphi}$ \cite[I (5.17)]{Macdonald1995}, and by Lemma~\ref{lem:strip} below
+$\dim\Sigma_{\bl}$ is the same number. The map $\rho(\hat b_{A\to A^\circ})$ is isometric on
+$\rho(e_A)V_{\bl}$.
+\end{proof}
+
+\subsection{Vertical strips}
+
+Let $\beta\subseteq\alpha$ be partitions with $|\alpha/\beta|=h$ and $Q>1$. The generators $T_i$ with
+$|\beta|<i<|\alpha|$ act by \eqref{eq:orthogonal} on the span of the tableaux of shape $\alpha$
+with a fixed restriction to $\{1,\dots,|\beta|\}$, that is, on $\C^{\SYT(\alpha/\beta)}$.
+
+\begin{lemma}\label{lem:strip}
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item The common eigenspace of these generators with eigenvalue $-Q^{-1/2}$ is zero
+  unless $\alpha/\beta$ is a vertical strip, in which case it is a line.
+\item Let $\alpha/\beta$ be a vertical strip with boxes $b_1,\dots,b_h$ listed from top to
+  bottom, with contents $x_1>\dots>x_h$. A standard filling is described by the order in
+  which the boxes receive the entries $|\beta|+1,\dots,|\alpha|$, and we call a pair $i<k$ an
+  inversion if $b_k$ receives its entry before $b_i$. The vector with coefficients
+  \begin{equation}\label{eq:stripvector}
+    \operatorname{wt}(\mathfrak{s})=(-1)^{\operatorname{inv}(S)}\prod_{(i,k)\ \text{inversion}}
+    \Bigl(\frac{Q^{x_i-x_k}-Q}{Q^{x_i-x_k+1}-1}\Bigr)^{1/2}
+  \end{equation}
+  spans this line; orders that are not standard receive weight zero automatically.
+\item For a set $I$ of boxes put $z_i=Q^{x_i}$, $t=Q^{-1}$ and
+  \begin{equation}\label{eq:Z}
+    Z(I)=\prod_{a=1}^{|I|}\frac{1-t^a}{1-t}\prod_{i<k\in I}\frac{z_i-z_k}{z_i-tz_k}.
+  \end{equation}
+  Then $\sum_{\mathfrak{s}}\operatorname{wt}(\mathfrak{s})^2=Z(\{1,\dots,h\})$, the sum over all orders.
+\item The normalized vector can be prepared with $\poly(h,\log Q)$ gates.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) If two boxes of $\alpha/\beta$ are adjacent in a row, there is a standard filling in which
+they receive consecutive entries $i,i+1$, since they form a cover relation of the
+partial order of the boxes. Then $T_iv_{\mathfrak{s}}=\mathsf{a}(1)v_{\mathfrak{s}}=\sqrt{Q}\,v_{\mathfrak{s}}$, so the coefficient
+of $v_{\mathfrak{s}}$ in an eigenvector for $-Q^{-1/2}$ vanishes. For a standard $s_i\mathfrak{s}$ with $|r|\ge2$ the
+$2\times2$ block of $T_i$ has $\mathsf{b}(r)\ne0$, and the eigenvalue equation determines the
+coefficient of $v_{s_i\mathfrak{s}}$ from that of $v_{\mathfrak{s}}$. The standard fillings are connected by such
+moves (linear extensions of a poset are connected by exchanges of adjacent incomparable
+elements), so the eigenspace has dimension at most one, and it is zero if some row
+contains two boxes. Existence for vertical strips follows from (b).
+
+(b) Two boxes $b_i,b_k$ with $i<k$ have $x_i-x_k\ge1$, with equality exactly when $b_k$ lies
+directly below $b_i$; then the factor in \eqref{eq:stripvector} vanishes, which removes the
+nonstandard orders. Let $\mathfrak{s}$ be standard with entries $i,i+1$ in boxes $b_p$ and $b_k$. If
+$b_k$ lies directly below $b_p$, then $T_iv_{\mathfrak{s}}=\mathsf{a}(-1)v_{\mathfrak{s}}=-Q^{-1/2}v_{\mathfrak{s}}$. Otherwise
+$s_i\mathfrak{s}$ is standard and differs from $\mathfrak{s}$ only in the relative order of $b_p,b_k$; we may assume
+$p<k$, so that $s_i\mathfrak{s}$ has the additional inversion $(p,k)$, and put $\delta=x_p-x_k\ge2$. Then
+$\operatorname{wt}(s_i\mathfrak{s})/\operatorname{wt}(\mathfrak{s})=-R^{1/2}$ with $R=(Q^\delta-Q)/(Q^{\delta+1}-1)$, and the
+eigenvalue equation for the $2\times2$ block is
+$\mathsf{a}(-\delta)+Q^{-1/2}=\mathsf{b}(\delta)R^{1/2}$. Both sides are positive, and
+\[
+  \bigl(\mathsf{a}(-\delta)+Q^{-1/2}\bigr)^2=\frac{(Q^\delta-Q)^2}{Q(Q^\delta-1)^2},\qquad
+  \mathsf{b}(\delta)^2R=\frac{(Q^{\delta+1}-1)(Q^{\delta-1}-1)}{(Q^\delta-1)^2}\cdot\frac{Q^\delta-Q}
+  {Q^{\delta+1}-1},
+\]
+which agree.
+
+(c) The squared factor of an inversion $(i,k)$ is $(tz_i-z_k)/(z_i-tz_k)$, which is the ratio
+of the values at $\pi$ and at the identity of $\prod_{i<k}(z_{\pi(i)}-tz_{\pi(k)})/(z_{\pi(i)}-
+z_{\pi(k)})$ restricted to the pair. Hence $\sum_{\mathfrak{s}}\operatorname{wt}(\mathfrak{s})^2=\prod_{i<k}
+\frac{z_i-z_k}{z_i-tz_k}\sum_{\pi\in S_h}\pi\bigl(\prod_{i<k}\frac{z_i-tz_k}{z_i-z_k}\bigr)$, and the
+last sum is $\prod_{a=1}^h(1-t^a)/(1-t)$ by \cite[III (1.4)]{Macdonald1995}.
+
+(d) Choose the box that receives the smallest entry: box $p$ of the current set $I$ is
+chosen with probability $Z(I)^{-1}Z(I\setminus\{p\})\prod_{i\in I,\,i<p}(tz_i-z_p)/(z_i-tz_p)$,
+these probabilities add up to $1$ by (c) applied to the first choice, and the sign
+$(-1)^{|\{i\in I:i<p\}|}$ is applied as a phase. Repeat with $I\setminus\{p\}$. All
+probabilities are rational numbers of $\poly(h,\log Q)$ bits.
+\end{proof}
+
+Let $\beta_0\subseteq\beta_1\subseteq\dots\subseteq\beta_s$ be a chain in which every
+$\beta_b/\beta_{b-1}$ is a vertical strip. The tensor product of the unit vectors of
+Lemma~\ref{lem:strip} for the skew shapes $\beta_b/\beta_{b-1}$ is a unit vector of
+$V_{\beta_s}$; we call it the \emph{strip vector} of the chain. For fixed $\beta_s$ the strip vectors
+of the chains with prescribed sizes $|\beta_b/\beta_{b-1}|$ form an orthonormal basis of the
+common eigenspace of the corresponding interval generators. Indeed, vectors of different
+chains are supported on disjoint sets of tableaux, and their number is the dimension
+computed in the proof of Lemma~\ref{lem:signspace}.
+
+\section{\texorpdfstring{Bases and the proof of Theorem~\ref{thm:main}}{Bases and the proof of the main theorem}}\label{sec:bases}
+
+\subsection{Paths}
+
+\begin{definition}\label{def:paths}
+Let $\bl$ be a label with $\|\bl\|=n$. A \emph{path} of $\bl$ is a pair
+$P=((\bl^b)_{0\le b\le s},\bxi)$ consisting of a chain of labels
+$\varnothing=\bl^0\subsetneq\bl^1\subsetneq\dots\subsetneq\bl^s=\bl$ such that
+$\bl^b(\varphi)/\bl^{b-1}(\varphi)$ is a vertical strip (possibly empty) for every $\varphi$ and $b$,
+and of a tuple $\bxi\in\Xi(\br)$, where $\br=(r_1,\dots,r_s)$ with
+$r_b=\|\bl^b\|-\|\bl^{b-1}\|$. The \emph{block labels} of $P$ are the generic labels $\bk_b$
+with $\bk_b(\varphi)=(1^{|\bl^b(\varphi)|-|\bl^{b-1}(\varphi)|})$. We write $\mathcal{P}(\bl)$ for the
+set of paths.
+\end{definition}
+
+Thus $\xi_k$ is a nonzero row vector of length $k-1$ for every $k\in\{2,\dots,n\}$ that is
+not of the form $1+\|\bl^b\|$ with $1\le b<s$, and $\xi_k=0$ otherwise. A path is
+stored as a list of at most $n$ labels and $n-1$ vectors, that is, with $\poly(n,\log q)$
+bits, and the validity of a string is decidable in polynomial time.
+
+\begin{lemma}\label{lem:count}
+$|\mathcal{P}(\bl)|=d_{\bl}$.
+\end{lemma}
+
+\begin{proof}
+By Proposition~\ref{prop:mirabolic}, $d_{\bl}=\sum_{\br}|\Xi(\br)|\dim V_{\bl}^{\br}$. Decompose
+$V_{\bl}^{N_{\br}}$ into irreducible representations $\bigotimes_bV_{\bmu_b}$ of $L_{\br}$; by
+Proposition~\ref{prop:generic} such a constituent contains a vector of $V^{\br}_{\bl}$ only if
+every $\bmu_b$ is generic, and then exactly a line. Hence $\dim V_{\bl}^{\br}=\sum
+\langle\chi_{\bl},\chi_{\bk_1}\circ\dots\circ\chi_{\bk_s}\rangle$ over generic $\bk_b$ with
+$\|\bk_b\|=r_b$, and by the proof of Lemma~\ref{lem:signspace} this is the number of chains
+in Definition~\ref{def:paths} with block sizes $\br$.
+\end{proof}
+
+\subsection{The bases}
+
+For a representation $(\rho,V)$ of $G_n$ let $\Lambda_V$ be the composite of the following
+isometries, each defined on the image of the previous ones.
+\begin{enumerate}[label=(\roman*)]
+\item The mirabolic decomposition $\mathcal{M}_V$ (Proposition~\ref{prop:mirabolic}), which
+  records $\bxi$ and hence $\br$.
+\item For each block $b$ of $\br$, the map $\mathcal{R}$ of Proposition~\ref{prop:read} for the
+  restriction of $V$ to the diagonal block $G_{r_b}$; it records the generic label $\bk_b$.
+\item For each block, the splitting isometry $S_{A_b}$ of Proposition~\ref{prop:split}, where
+  $A_b$ is the sorted cuspidal word of $\bk_b$.
+\item The swaps of adjacent distinct letters performed by bubble sort, which transform
+  $A=A_1\cdots A_s$ into the sorted word $A^\circ$ (Lemma~\ref{lem:paths}).
+\item For $V=V_{\bl}$: the unitary $\Upsilon_{\bl}$, followed for every $\varphi$ by the inverse of the
+  preparation of strip vectors (Lemma~\ref{lem:strip}(d)) for the intervals $I_{b\varphi}$; it
+  maps the strip vector of a chain to the chain.
+\end{enumerate}
+Steps (i)--(iv) are built from the operators $\rho(g)$ and fixed operations on auxiliary
+registers. After step (iii) the vector lies in $\rho(e_A)V$, because it is fixed by
+$N_{\br}$ and by the radicals inside the blocks, which together generate $N_A$; after step
+(iv) it lies in $\rho(e_{A^\circ})V$ by Lemma~\ref{lem:swap}. For $V=V_{\bl}$ and fixed labels
+$(\bxi,\bk_1,\dots,\bk_s)$ the vectors reached after step (iii) form the space $\mathcal{Y}_{\bl}$ of
+Section~\ref{sec:sorting}, so by Lemmas~\ref{lem:paths} and~\ref{lem:signspace} and the
+discussion after Lemma~\ref{lem:strip}, step (v) maps them onto the span of the chains with
+these block labels.
+
+\begin{proposition}\label{prop:bases}
+For every label $\bl$, $\Lambda_{V_{\bl}}$ is a unitary map from $V_{\bl}$ onto
+$\C^{\mathcal{P}(\bl)}$. The vectors $v_P=\Lambda_{V_{\bl}}^{-1}\ket{P}$, $P\in\mathcal{P}(\bl)$,
+form an orthonormal basis of $V_{\bl}$. They do not depend on the phases of the Whittaker
+vectors, and a different choice of $\Upsilon_{\bl}$ multiplies all of them by the same scalar
+of modulus one; hence the matrices $\rho_{\bl}(g)$ in this basis do not depend on these
+choices.
+\end{proposition}
+
+\begin{proof}
+By the discussion above, $\Lambda_{V_{\bl}}$ is an isometry into $\C^{\mathcal{P}(\bl)}$, and by
+Lemma~\ref{lem:count} the dimensions agree. Changing $\omega_{\bk}$ by a phase changes $u_A$
+by the same phase and leaves the maps in (ii)--(iv) unchanged, since they are defined by
+the projections $P_{\bk}$ and by the states $K^{\bk}_{\omega_{\bk},\omega_{\bk}}$ and
+$K^{\bk}_{\omega_{\bk},u_A}$. The map $\Upsilon_{\bl}$ is unique up to a scalar.
+\end{proof}
+
+\subsection{The circuit}
+
+Let $C_\Lambda$ be the translation circuit implementing steps (i)--(iv) for the left regular
+representation of $G_n$ on $\C[G_n]$, and $C_\Lambda^{\mathrm{R}}$ the corresponding circuit for
+the right regular representation (Lemma~\ref{lem:twosided}). The circuit $C$ for
+Theorem~\ref{thm:main} acts on $\ket{g}\otimes\ket{0}$ as follows.
+\begin{enumerate}[label=\arabic*.]
+\item Apply $C_\Lambda$ and $C_\Lambda^{\mathrm{R}}$. Compute the sorted word $A^\circ$ from the
+  recorded block labels.
+\item Apply the inverse of the map of Proposition~\ref{prop:basis}(d) for $A^\circ$, which
+  replaces the group register by $\ket{w}$, $w\in W_{A^\circ}$, and multiply by
+  $\prod_\varphi\epsilon_\varphi^{\ell(w_\varphi)}$.
+\item Apply $\bigotimes_\varphi\mathcal{F}_{\mathcal{H}_{m_\varphi}(q_\varphi)}$ (Theorem~\ref{thm:hecke}); this
+  produces partitions $\bl(\varphi)$ and two tableaux for every $\varphi$.
+\item On each side apply, for every $\varphi$, the inverse of the preparation of strip vectors
+  for the intervals determined by that side's block labels.
+\item Erase the block labels, which are determined by the chains.
+\end{enumerate}
+
+\begin{theorem}\label{thm:ideal}
+With ideal gates, $C(\ket{K^{\bl}_{v_P,v_{P'}}}\otimes\ket{0})=\ket{\bl,P,P'}\otimes\ket{0}$ for all
+labels $\bl$ and $P,P'\in\mathcal{P}(\bl)$. Hence $C$ implements $\mathcal{F}_{G_n}$ with respect to
+the bases $\{v_P\}$.
+\end{theorem}
+
+\begin{proof}
+Let $z_P\in\rho_{\bl}(e_{A^\circ})V_{\bl}$ be the vector obtained from $v_P$ after steps (i)--(iv)
+of $\Lambda_{V_{\bl}}$; by definition of $v_P$, $\Upsilon_{\bl}z_P$ is the strip vector of the
+chain of $P$. By Lemma~\ref{lem:twosided}, after step 1 the state is
+$\ket{K^{\bl}_{z_P,z_{P'}}}$ tensored with the labels of $P$ and $P'$, and
+$K^{\bl}_{z_P,z_{P'}}\in e_{A^\circ}\C[G_n]e_{A^\circ}$ by Lemma~\ref{lem:coefficients}(c).
+
+We claim that steps 2 and 3 map a vector $\ket{x}$, $x\in e_{A^\circ}\C[G_n]e_{A^\circ}$, to
+\[
+  \sum_{\bl}\ket{\bl}\otimes\Bigl(\frac{d_{\bl}}{|G_n|}\Bigr)^{1/2}\,
+  \Upsilon_{\bl}\rho_{\bl}(x)\Upsilon_{\bl}^*,
+\]
+a matrix written in tableau coordinates. By linearity it suffices to take
+$x=b_w/\tau(e_{A^\circ})^{1/2}$, for which steps 2 and 3 produce
+\[
+  \prod_\varphi\epsilon_\varphi^{\ell(w_\varphi)}\sum_{\bl}\prod_\varphi c_{\bl(\varphi)}^{-1/2}
+  \Bigl(\bigotimes_\varphi\pi_{\bl(\varphi)}\Bigr)(T_w).
+\]
+On the other hand
+\begin{gather*}
+  \rho_{\bl}(b_w)=\prod_\varphi\epsilon_\varphi^{\ell(w_\varphi)}\rho_{\bl}(T'_w),\qquad
+  \Upsilon_{\bl}\rho_{\bl}(T'_w)\Upsilon_{\bl}^*=\Bigl(\bigotimes_\varphi\pi_{\bl(\varphi)}\Bigr)(T_w),\\
+  \Bigl(\frac{d_{\bl}}{|G_n|\tau(e_{A^\circ})}\Bigr)^{1/2}=\prod_\varphi c_{\bl(\varphi)}^{-1/2},
+\end{gather*}
+the last by Proposition~\ref{prop:matching}. This proves the claim.
+
+By Lemma~\ref{lem:coefficients}(b), applied in an orthonormal basis of $V_{\bl}$ that contains
+the image under $\Upsilon_{\bl}^*$ of the tableau basis,
+$(d_{\bl}/|G_n|)^{1/2}\rho_{\bl}(K^{\bl}_{z_P,z_{P'}})$ is the matrix $\ket{z_P}\bra{z_{P'}}$, whose
+coordinates are $\Upsilon_{\bl}z_P\otimes\overline{\Upsilon_{\bl}z_{P'}}$. Strip vectors are real,
+so step 4 maps this to the two chains, and step 5 leaves $\ket{\bl,P,P'}$. The vectors
+$\ket{K^{\bl}_{v_P,v_{P'}}}$ form an orthonormal basis of $\C[G_n]$, so the last statement
+follows from Lemma~\ref{lem:coefficients}(b).
+\end{proof}
+
+\section{Complexity and errors}\label{sec:complexity}
+
+\subsection{Size}
+
+We list the components in the order of their dependencies; all bit sizes are
+$\poly(n,\log q)$.
+\begin{enumerate}[label=(\alph*)]
+\item Field arithmetic, discrete logarithms, Fourier transforms over $\mathbb{Z}_M$ and over
+  $\F_q^k$, uniform superpositions over the sets used above, and the reversible linear
+  algebra of Lemma~\ref{lem:classstates} and Propositions~\ref{prop:opencell}(d)
+  and~\ref{prop:basis}(d) have polynomial size.
+\item The Hall--Littlewood transform has size $\poly(L,b,\log(1/\delta))$ for error $\delta$
+  (Theorem~\ref{thm:hl}); the nonunitary parts of Lemma~\ref{lem:pk} occur only at the
+  two ends of each term of a linear combination of polynomially many terms, so no product
+  of normalizations over the indices $i$ arises.
+\item The character transform $\mathcal{X}_N$ uses $O(N)$ Hall--Littlewood transforms and
+  one-particle transforms (Theorem~\ref{thm:character}).
+\item $\mathcal{B}_N$ uses $O(n^2)$ calls of $\mathcal{X}_N$ or $\mathcal{X}_N^*$; label reading
+  and splitting use $O(n^2)$ calls of $\mathcal{B}$ and of the circuit of
+  Proposition~\ref{prop:opencell}(d), which uses at most $n$ calls of $\mathcal{B}$ at smaller
+  ranks. The controlled representations are always translations of the original group
+  register or of auxiliary group registers.
+\item The main circuit has at most $n$ blocks on each side, at most $\binom{n}{2}$ swaps,
+  one compression, one Fourier transform of Hecke algebras with $O(n^2)$ layers, and $O(n)$
+  strip compressions.
+\end{enumerate}
+Amplitude amplification is nested at most twice along any chain of calls (splitting or
+reading over $\mathcal{B}$; the transform $\mathcal{X}$ uses none), so the total size is
+$\poly(n,\log q,\log(1/\delta))$ for subroutine errors $\delta$. Field degrees, partition sizes and the number of blocks are held
+in quantum registers, and the circuit loops over their maximal values and acts as the
+identity on inactive branches. The descending parameters of the recursion in
+Theorem~\ref{thm:hecke} are kept on a reversible stack of depth at most $n$. Hence the
+circuit is produced by a classical algorithm in polynomial time, without branching on
+values in superposition.
+
+\subsection{Errors}
+
+The ideal gates of Section~\ref{sec:circuits} and the Hamiltonian simulation in
+Theorem~\ref{thm:hl} are replaced by approximations. Rotations are approximated to error
+$\delta$ by $\poly(\log(1/\delta))$ gates by the Solovay--Kitaev theorem
+\cite{Kitaev1997,DawsonNielsen2006}, and the Fourier transform over $\mathbb{Z}_M$ by
+$\poly(\log M,\log(1/\delta))$ gates \cite{Kitaev1995}. Let $f$ be the function of a gate of
+type (ii). Its algorithm, run with random bits replaced by qubits in uniform superposition
+and with its input kept, is a unitary $A$ with $A\ket{x}\ket{0}=\ket{x}\ket{\phi_x}$, where the
+component of $\ket{\phi_x}$ whose output register differs from $f(x)$ has squared norm at most
+$\delta^2$. The failure probability $\delta^2$ is made small by repetition, after truncating
+expected-polynomial-time algorithms at a constant multiple of their expected time, because
+outputs can be verified: by multiplication, by exponentiation, and by the deterministic
+tests for primality \cite{AgrawalKayalSaxena2004} and for irreducibility of polynomials
+\cite{vonzurGathenGerhard2013}. Apply $A$, copy the output register into a new register and
+apply $A^{-1}$. This maps $\ket{x}\ket{0}\ket{0}$ to a vector within $\sqrt2\,\delta$ of
+$\ket{x}\ket{0}\ket{f(x)}$, because the copy of $\ket{\phi_x}\ket{0}$ and $\ket{\phi_x}\ket{f(x)}$
+differ only in that component. Since the input register is kept, the error operator is
+block diagonal, so its norm is at most $\sqrt2\,\delta$ on all superpositions.
+
+Some steps (Hamiltonian simulation, and amplitude amplification of approximate circuits)
+produce an isometry only on a specified subspace. We compare them with fixed ideal
+unitaries by the following standard observation.
+
+\begin{lemma}\label{lem:extension}
+Let $U$ be a unitary on $\mathcal{H}$, $\mathcal{S}\subseteq\mathcal{H}$ a subspace and
+$V_0:\mathcal{S}\to\mathcal{H}$ an isometry with $\|(U-V_0)|_{\mathcal{S}}\|\le\delta<1$. Then
+there is a unitary $\widetilde{U}$ with $\widetilde{U}|_{\mathcal{S}}=V_0$ and
+$\|U-\widetilde{U}\|\le5\delta$.
+\end{lemma}
+
+\begin{proof}
+Every unit vector $Ux$, $x\in\mathcal{S}$, is within $\delta$ of $V_0\mathcal{S}$, so the
+subspaces $U\mathcal{S}$ and $V_0\mathcal{S}$, of equal dimension, have principal angles
+$\theta_i$ with $\sin\theta_i\le\delta$. The rotation along the principal angles is a unitary
+$R$ with $RU\mathcal{S}=V_0\mathcal{S}$ and $\|R-I\|=\max_i2\sin(\theta_i/2)\le2\delta$. Then
+$U_0=V_0^*RU|_{\mathcal{S}}$ is a unitary on $\mathcal{S}$ with
+$\|U_0-I\|\le\|(RU-V_0)|_{\mathcal{S}}\|\le\|R-I\|+\delta\le3\delta$, and
+$\widetilde{U}=RU(U_0^{-1}\oplus I_{\mathcal{S}^\perp})$ satisfies $\widetilde{U}|_{\mathcal{S}}=V_0$
+and $\|\widetilde{U}-U\|\le\|U_0^{-1}-I\|+\|R-I\|\le5\delta$.
+\end{proof}
+
+Let $U$ be a unitary and $\Pi_0,\Pi_1$ projections with $\|\Pi_1U\Pi_0-V\|\le\delta^2$ for an
+isometry $V$ from $\operatorname{ran}\Pi_0$ into $\operatorname{ran}\Pi_1$. Then
+$\|(U-V)x\|\le\delta^2+\sqrt2\,\delta$ for every unit vector $x\in\operatorname{ran}\Pi_0$, because
+$\|\Pi_1Ux\|\ge1-\delta^2$ and hence $\|(I-\Pi_1)Ux\|^2\le2\delta^2$. By
+Lemma~\ref{lem:extension}, every approximate isometry used above is therefore within
+$O(\delta)$ of a unitary that realizes the ideal isometry exactly on the relevant subspace.
+Amplitude amplification and composition then add errors in operator norm; an amplified
+procedure with $2J+1$ calls multiplies the error of the called unitary by at most $2J+1$.
+Along any chain of calls there is a constant number of such conversions. Choosing every
+subroutine accuracy as $\varepsilon$ divided by a polynomial bound on the number of its
+uses, squared where such a conversion is made, keeps all precisions polynomial in $n$,
+$\log q$ and $\log(1/\varepsilon)$. Together with
+Theorem~\ref{thm:ideal} this proves Theorem~\ref{thm:main}, and the same accounting proves
+Theorems~\ref{thm:hl}, \ref{thm:character} and~\ref{thm:hecke}.
+
+\appendix
+
+\section{Field presentations and label encodings}\label{app:fields}
+
+\subsection{Arithmetic and names}
+
+Write $q=p^a$; $p$ and $a$ are found by testing, for each $a\le\log_2q$, whether the
+integer $a$th root of $q$ is a prime whose $a$th power is $q$ \cite{AgrawalKayalSaxena2004}.
+The fields $\F_q$ and $\F_{q^d}$, $d\le n$, are represented by polynomial bases over $\F_p$ and over $\F_q$, defined by irreducible polynomials of degrees
+$a$ and $d$; in Theorem~\ref{thm:main} these polynomials are part of the input. For
+$d\mid D$ the embedding $\F_{q^d}\subseteq\F_{q^D}$ sends the generator of the polynomial basis of $\F_{q^d}$ to
+the least root, in the fixed coordinates, of its defining polynomial in $\F_{q^D}$, found by a
+factorization gate. Elements
+of $\Phi$ are monic polynomials written in these coordinates and ordered
+lexicographically.
+
+Let $\zeta_d$ be a generator of $\F_{q^d}^\times$ ($d\le n$); the $\zeta_d$ need not be compatible
+under norms. A character $\theta$ of $\F_{q^d}^\times$ is named by the integer $k_\theta\in[0,q^d-2]$ with
+$\theta(\zeta_d^k)=e^{2\pi ik_\theta k/(q^d-1)}$; Frobenius acts by $k_\theta\mapsto qk_\theta\bmod(q^d-1)$,
+and the name of $\varphi\in\Theta$ is the pair consisting of $d(\varphi)$ and the least $k_\theta$ in
+the orbit. For $d\mid D$ the lift of $\theta$ to $\F_{q^D}^\times$ by the norm has name
+$k_\theta j(q^D-1)/(q^d-1)$, where $N_{\F_{q^D}/\F_{q^d}}(\zeta_D)=\zeta_d^{\,j}$ is found by a discrete
+logarithm. For odd $q$ we have $-1=\zeta_d^{(q^d-1)/2}$, so the sign
+$\epsilon_\varphi=\theta(-1)$ of Section~\ref{sec:green} is $(-1)^{k_\theta}$. We order $\Theta$ by degree
+and then by name. All the circuits of this paper are
+uniform in the list $\gamma=(\zeta_1,\dots,\zeta_n)$: they work with $\gamma$ held in a read-only
+register, and produce the output labels as strings $[L]_\gamma$ in the names defined by $\gamma$.
+
+\subsection{An encoding without a choice of generators}
+
+There is no known deterministic polynomial-time algorithm that selects a generator of
+$\F_{q^d}^\times$. The following encoding of the output avoids the choice. Let $\mathcal{C}$ be
+the set of lists $\gamma=(\zeta_1,\dots,\zeta_n)$ of generators, and for a label or a path $L$,
+regarded independently of the names of the elements of $\Theta$, put
+\[
+  \ket{L}_{\mathrm{enc}}=|\mathcal{C}|^{-1/2}\sum_{\gamma\in\mathcal{C}}\ket{\gamma}\ket{[L]_\gamma} .
+\]
+Distinct $L$ give states with disjoint supports, so these states are orthonormal and a
+computational basis measurement determines $L$; given any $\gamma'$, the string
+$[L]_{\gamma'}$ is computed from a measured pair $(\gamma,[L]_\gamma)$.
+
+\begin{lemma}\label{lem:generators}
+The uniform superposition over the generators of a cyclic group of known order $m$ can
+be prepared with $\poly(\log m)$ ideal gates.
+\end{lemma}
+
+\begin{proof}
+Mark the elements of order exactly $m$ by an order test, which uses the factorization of
+$m$ \cite{Shor1997}. The fraction of marked elements is
+$\prod_{\ell\mid m}(1-1/\ell)\ge1/(1+\log_2m)$, the product over the primes $\ell$ dividing
+$m$, because the $j$th smallest of these primes is at least $j+1$. This fraction is computed from the factorization, and
+amplitude amplification with a known amplitude (as in Lemma~\ref{lem:amplify}) prepares
+the marked uniform superposition exactly.
+\end{proof}
+
+Lemma~\ref{lem:independence} below uses the following property of the vectors $u_A$. Let
+$\bk$ be generic and $A=(\bk_1,\dots,\bk_s)$ an ordered decomposition. Group $A$ into consecutive sublists
+$A_1,\dots,A_t$, let $\boldsymbol\beta_i$ be the generic label obtained by adding the column
+lengths in $A_i$, and $B=(\boldsymbol\beta_1,\dots,\boldsymbol\beta_t)$. Let $I_B$ be the isometric
+$L_B$-embedding of $\bigotimes_iV_{\boldsymbol\beta_i}$ into $V_{\bk}^{N_B}$ with
+$I_B(\bigotimes_i\omega_{\boldsymbol\beta_i})=u_B$.
+
+\begin{lemma}\label{lem:refine}
+$u_A=I_B\bigl(\bigotimes_iu_{A_i}\bigr)$. Consequently, if $A'$ is obtained from a cuspidal
+word $A$ of a generic label $\bk$ by exchanging two adjacent distinct letters, the swap maps
+$u_A$ to $u_{A'}$.
+\end{lemma}
+
+\begin{proof}
+The vector $y=I_B(\bigotimes_iu_{A_i})$ is a unit vector fixed by $N_A$ that lies in the
+$v_A$-line of $\sigma_A$, so $y\in\C u_A$, and we must show
+$\langle\omega_{\bk},\rho(\varpi_A)y\rangle>0$. We have $\varpi_A=\varpi_B\cdot
+\operatorname{diag}(\varpi_{A_1},\dots,\varpi_{A_t})$. The functional
+$F(z)=\langle\omega_{\bk},\rho(\varpi_B)I_B(z)\rangle$ on $\bigotimes_iV_{\boldsymbol\beta_i}$ satisfies
+$F(\rho(t)z)=\Psi(t)F(z)$ for $t\in U_N\cap L_B$, by the argument in the proof of
+Proposition~\ref{prop:opencell}, so $F(z)=c\langle\bigotimes_i\omega_{\boldsymbol\beta_i},z\rangle$ with
+$c=\langle\omega_{\bk},\rho(\varpi_B)u_B\rangle>0$. Hence
+$\langle\omega_{\bk},\rho(\varpi_A)y\rangle=c\prod_i\langle\omega_{\boldsymbol\beta_i},\rho(\varpi_{A_i})u_{A_i}
+\rangle>0$. For the second statement group the two exchanged letters into one sublist; the
+swap acts on that factor and maps $u_{(\varphi,\varphi')}$ to $u_{(\varphi',\varphi)}$ by the definition of
+$S_{(\varphi,\varphi')}$ and $S_{(\varphi',\varphi)}$.
+\end{proof}
+
+\begin{lemma}\label{lem:independence}
+For $\gamma,\gamma'\in\mathcal{C}$, the matrices $\rho_{\bl}(g)$ in the bases $\{v_P\}$ of
+Section~\ref{sec:bases} constructed with $\gamma$ and with $\gamma'$ coincide, as functions of
+$\bl$ and $P,P'$ regarded independently of the names.
+\end{lemma}
+
+\begin{proof}
+The generators enter only through the names of the elements of $\Theta$, and hence through
+the total order on $\Theta$ used to sort cuspidal words. Fix $\bl$ and a path $P$, and let
+$A^{(1)}_b$, $A^{(2)}_b$ be the sorted cuspidal words of the block labels for the two orders,
+and $A^{\circ1}$, $A^{\circ2}$ the two sorted words of $\bl$. By Lemma~\ref{lem:refine},
+$u_{A^{(2)}_b}$ is obtained from $u_{A^{(1)}_b}$ by swaps of distinct letters, with no phase.
+Let $\pi_{12}$ be the reordering from $A^{\circ1}$ to $A^{\circ2}$; it keeps the relative order
+of equal letters. The composite of the swaps above and of the sort for the second order
+realizes the same reordering of occurrences as the composite of the sort for the first
+order and of $\pi_{12}$. By Lemma~\ref{lem:paths} the two composites agree, so the vectors
+$z_P$ for the two orders are related by the map $c_{A^{\circ1}\to A^{\circ2}}\,
+\rho(\hat b_{A^{\circ1}\to A^{\circ2}})$, which depends only on $\bl$. By
+Lemma~\ref{lem:intertwine} it intertwines the Hecke actions, so by Schur's lemma it
+corresponds, under the identifications $\Upsilon_{\bl}$ for the two orders, to a scalar of
+modulus one. The strip vectors do not depend on the order. Hence the two bases differ by a
+scalar that depends only on $\bl$, and it cancels in every matrix entry.
+\end{proof}
+
+To produce the output in the encoding $\ket{\cdot}_{\mathrm{enc}}$, prepare a uniform $\gamma$ by
+Lemma~\ref{lem:generators} and run the circuit of Theorem~\ref{thm:main} controlled by
+$\gamma$. Then convert each of the three output strings into the names of a new,
+independent uniform list, and erase the old strings by the inverse conversion. By
+Lemma~\ref{lem:independence} the amplitudes do not depend on $\gamma$, so the register holding
+$\gamma$ is in a product state with the other registers, and the inverse of its preparation
+returns it to $\ket{0}$. The result is $\mathcal{F}_{G_n}$ with the output registers in the
+encoding $\ket{\bl}_{\mathrm{enc}}\ket{P}_{\mathrm{enc}}\ket{P'}_{\mathrm{enc}}$.
+
+\begin{thebibliography}{99}
+\small
+
+\bibitem{AgrawalKayalSaxena2004}
+M.~Agrawal, N.~Kayal, and N.~Saxena, \emph{PRIMES is in P}, Ann. of Math. (2)
+\textbf{160} (2004), 781--793.
+
+\bibitem{Andrews1976}
+G.~E. Andrews, \emph{The Theory of Partitions}, Encyclopedia of Mathematics and its
+Applications, vol.~2, Addison-Wesley, Reading, MA, 1976.
+
+\bibitem{Barenco1995}
+A.~Barenco, C.~H. Bennett, R.~Cleve, D.~P. DiVincenzo, N.~Margolus, P.~Shor, T.~Sleator,
+J.~A. Smolin, and H.~Weinfurter, \emph{Elementary gates for quantum computation}, Phys.
+Rev. A \textbf{52} (1995), 3457--3467.
+
+\bibitem{Bastidas2025}
+V.~M. Bastidas, N.~Fitzpatrick, K.~J. Joven, Z.~M. Rossi, S.~Islam, T.~Van~Voorhis,
+I.~L. Chuang, and Y.~Liu, \emph{Unification of finite symmetries in the simulation of
+many-body systems on quantum computers}, Phys. Rev. A \textbf{111} (2025), 052433.
+
+\bibitem{Beals1997}
+R.~Beals, \emph{Quantum computation of Fourier transforms over symmetric groups}, in
+Proceedings of the 29th Annual ACM Symposium on Theory of Computing (STOC), ACM, 1997,
+pp.~48--53.
+
+\bibitem{BernsteinZelevinsky1976}
+I.~N. Bernstein and A.~V. Zelevinsky, \emph{Representations of the group $\GL(n,F)$, where
+$F$ is a non-archimedean local field}, Russian Math. Surveys \textbf{31} (1976), no.~3,
+1--68.
+
+\bibitem{BernsteinZelevinsky1977}
+I.~N. Bernstein and A.~V. Zelevinsky, \emph{Induced representations of reductive
+$\mathfrak{p}$-adic groups.~I}, Ann. Sci. \'Ecole Norm. Sup. (4) \textbf{10} (1977), 441--472.
+
+\bibitem{BerryChildsCleveKothariSomma2015}
+D.~W. Berry, A.~M. Childs, R.~Cleve, R.~Kothari, and R.~D. Somma, \emph{Simulating
+Hamiltonian dynamics with a truncated Taylor series}, Phys. Rev. Lett. \textbf{114} (2015),
+090502.
+
+\bibitem{BrassardHoyerMoscaTapp2002}
+G.~Brassard, P.~H{\o}yer, M.~Mosca, and A.~Tapp, \emph{Quantum amplitude amplification and
+estimation}, in Quantum Computation and Information, Contemp. Math., vol.~305, Amer.
+Math. Soc., Providence, RI, 2002, pp.~53--74.
+
+\bibitem{BravyiGossetHavlicekSchatzki2025}
+S.~Bravyi, D.~Gosset, V.~Havl\'i\v{c}ek, and L.~Schatzki, \emph{Classical and quantum
+algorithms for characters of the symmetric group}, PRX Quantum \textbf{6} (2025), 030323.
+
+\bibitem{BruinsmaGrinkoOzols2026}
+C.~Bruinsma, D.~Grinko, and M.~Ozols, \emph{Quantum Fourier transform for the symmetric
+group}, preprint, arXiv:2608.28569, 2026.
+
+\bibitem{BruinsmaPostaStokvisGrinkoOzols2026}
+C.~Bruinsma, P.~M. Posta, J.~Stokvis, D.~Grinko, and M.~Ozols, \emph{Quantum Fourier
+transform toolbox}, preprint, arXiv:2608.28573, 2026.
+
+\bibitem{ChildsvanDam2010}
+A.~M. Childs and W.~van Dam, \emph{Quantum algorithms for algebraic problems}, Rev.
+Modern Phys. \textbf{82} (2010), 1--52.
+
+\bibitem{ChildsWiebe2012}
+A.~M. Childs and N.~Wiebe, \emph{Hamiltonian simulation using linear combinations of
+unitary operations}, Quantum Inf. Comput. \textbf{12} (2012), 901--924.
+
+\bibitem{Clausen1989}
+M.~Clausen, \emph{Fast generalized Fourier transforms}, Theoret. Comput. Sci. \textbf{67}
+(1989), 55--63.
+
+\bibitem{CleveWatrous2000}
+R.~Cleve and J.~Watrous, \emph{Fast parallel circuits for the quantum Fourier transform},
+in Proceedings of the 41st Annual IEEE Symposium on Foundations of Computer Science
+(FOCS), IEEE, 2000, pp.~526--536.
+
+\bibitem{Coppersmith1994}
+D.~Coppersmith, \emph{An approximate Fourier transform useful in quantum factoring}, IBM
+Research Report RC19642, 1994; arXiv:quant-ph/0201067.
+
+\bibitem{DawsonNielsen2006}
+C.~M. Dawson and M.~A. Nielsen, \emph{The Solovay--Kitaev algorithm}, Quantum Inf. Comput.
+\textbf{6} (2006), 81--95.
+
+\bibitem{DenneyMooreRussell2010}
+A.~Denney, C.~Moore, and A.~Russell, \emph{Finding conjugate stabilizer subgroups in
+$\mathrm{PSL}(2;q)$ and related groups}, Quantum Inf. Comput. \textbf{10} (2010), 282--291.
+
+\bibitem{FoxmanNehoranDing2026}
+B.~Foxman, B.~Nehoran, and Y.~Ding, \emph{Efficient quantum Fourier transforms for
+semisimple algebras}, preprint, arXiv:2605.05337, 2026.
+
+\bibitem{GeckPfeiffer2000}
+M.~Geck and G.~Pfeiffer, \emph{Characters of Finite Coxeter Groups and Iwahori--Hecke
+Algebras}, London Math. Soc. Monographs, New Series, vol.~21, Oxford University Press,
+2000.
+
+\bibitem{GelfandGraev1962}
+I.~M. Gelfand and M.~I. Graev, \emph{Construction of irreducible representations of simple
+algebraic groups over a finite field}, Dokl. Akad. Nauk SSSR \textbf{147} (1962),
+529--532.
+
+\bibitem{GilyenSuLowWiebe2019}
+A.~Gily\'en, Y.~Su, G.~H. Low, and N.~Wiebe, \emph{Quantum singular value transformation
+and beyond: exponential improvements for quantum matrix arithmetics}, in Proceedings of
+the 51st Annual ACM Symposium on Theory of Computing (STOC), ACM, 2019, pp.~193--204.
+
+\bibitem{Green1955}
+J.~A. Green, \emph{The characters of the finite general linear groups}, Trans. Amer. Math.
+Soc. \textbf{80} (1955), 402--447.
+
+\bibitem{GroverRudolph2002}
+L.~Grover and T.~Rudolph, \emph{Creating superpositions that correspond to efficiently
+integrable probability distributions}, preprint, arXiv:quant-ph/0208112, 2002.
+
+\bibitem{HalesHallgren2000}
+L.~Hales and S.~Hallgren, \emph{An improved quantum Fourier transform algorithm and
+applications}, in Proceedings of the 41st Annual IEEE Symposium on Foundations of Computer
+Science (FOCS), IEEE, 2000, pp.~515--525.
+
+\bibitem{Hoefsmit1974}
+P.~N. Hoefsmit, \emph{Representations of Hecke algebras of finite groups with BN-pairs of
+classical type}, Ph.D. thesis, University of British Columbia, 1974.
+
+\bibitem{HowlettKilmoyer1980}
+R.~B. Howlett and R.~W. Kilmoyer, \emph{Principal series representations of finite groups
+with split BN pairs}, Comm. Algebra \textbf{8} (1980), 543--583.
+
+\bibitem{HowlettLehrer1980}
+R.~B. Howlett and G.~I. Lehrer, \emph{Induced cuspidal representations and generalised
+Hecke rings}, Invent. Math. \textbf{58} (1980), 37--64.
+
+\bibitem{Hoyer1997}
+P.~H{\o}yer, \emph{Efficient quantum transforms}, preprint, arXiv:quant-ph/9702028, 1997.
+
+\bibitem{KawanoSekigawa2013}
+Y.~Kawano and H.~Sekigawa, \emph{Quantum Fourier transform over symmetric groups}, in
+Proceedings of the 38th International Symposium on Symbolic and Algebraic Computation
+(ISSAC), ACM, 2013, pp.~227--234.
+
+\bibitem{KawanoSekigawa2016}
+Y.~Kawano and H.~Sekigawa, \emph{Quantum Fourier transform over symmetric groups --
+improved result}, J. Symbolic Comput. \textbf{75} (2016), 219--243.
+
+\bibitem{Kitaev1995}
+A.~Yu. Kitaev, \emph{Quantum measurements and the Abelian stabilizer problem}, preprint,
+arXiv:quant-ph/9511026, 1995.
+
+\bibitem{Kitaev1997}
+A.~Yu. Kitaev, \emph{Quantum computations: algorithms and error correction}, Russian Math.
+Surveys \textbf{52} (1997), no.~6, 1191--1249.
+
+\bibitem{KonvalinkaLauve2013}
+M.~Konvalinka and A.~Lauve, \emph{Skew Pieri rules for Hall--Littlewood functions}, J.
+Algebraic Combin. \textbf{38} (2013), 499--518.
+
+\bibitem{LowChuang2019}
+G.~H. Low and I.~L. Chuang, \emph{Hamiltonian simulation by qubitization}, Quantum
+\textbf{3} (2019), 163.
+
+\bibitem{Macdonald1995}
+I.~G. Macdonald, \emph{Symmetric Functions and Hall Polynomials}, 2nd ed., Oxford
+University Press, 1995.
+
+\bibitem{MaslenRockmore1997}
+D.~K. Maslen and D.~N. Rockmore, \emph{Separation of variables and the computation of
+Fourier transforms on finite groups.~I}, J. Amer. Math. Soc. \textbf{10} (1997), 169--214.
+
+\bibitem{MooreRockmoreRussell2006}
+C.~Moore, D.~Rockmore, and A.~Russell, \emph{Generic quantum Fourier transforms}, ACM
+Trans. Algorithms \textbf{2} (2006), 707--723.
+
+\bibitem{NielsenChuang2000}
+M.~A. Nielsen and I.~L. Chuang, \emph{Quantum Computation and Quantum Information},
+Cambridge University Press, 2000.
+
+\bibitem{PuschelRottelerBeth1999}
+M.~P\"uschel, M.~R\"otteler, and T.~Beth, \emph{Fast quantum Fourier transforms for a class
+of non-abelian groups}, in Applied Algebra, Algebraic Algorithms and Error-Correcting
+Codes (AAECC-13), Lecture Notes in Comput. Sci., vol.~1719, Springer, 1999, pp.~148--159.
+
+\bibitem{Rai2024}
+S.~S. Rai, \emph{Pseudo-deterministic construction of irreducible polynomials over finite
+fields}, in 44th IARCS Annual Conference on Foundations of Software Technology and
+Theoretical Computer Science (FSTTCS 2024), LIPIcs, vol.~323, 2024, pp.~33:1--33:12.
+
+\bibitem{RajakumarRathoreZhou2026}
+J.~Rajakumar, D.~Rathore, and L.~Zhou, \emph{An efficient quantum Fourier transform over
+the symmetric group}, preprint, arXiv:2612.17325, 2026.
+
+\bibitem{Ram1997}
+A.~Ram, \emph{Seminormal representations of Weyl groups and Iwahori--Hecke algebras},
+Proc. London Math. Soc. (3) \textbf{75} (1997), 99--133.
+
+\bibitem{RathoreZhou2026}
+D.~Rathore and L.~Zhou, \emph{An efficient Hamiltonian-based quantum algorithm for
+characters of the symmetric group}, preprint, arXiv:2610.05752, 2026.
+
+\bibitem{Shor1994}
+P.~W. Shor, \emph{Algorithms for quantum computation: discrete logarithms and factoring},
+in Proceedings of the 35th Annual Symposium on Foundations of Computer Science (FOCS),
+IEEE, 1994, pp.~124--134.
+
+\bibitem{Shor1997}
+P.~W. Shor, \emph{Polynomial-time algorithms for prime factorization and discrete
+logarithms on a quantum computer}, SIAM J. Comput. \textbf{26} (1997), 1484--1509.
+
+\bibitem{Steinberg1951}
+R.~Steinberg, \emph{A geometric approach to the representations of the full linear group
+over a Galois field}, Trans. Amer. Math. Soc. \textbf{71} (1951), 274--282.
+
+\bibitem{vanDamHallgrenIp2006}
+W.~van Dam, S.~Hallgren, and L.~Ip, \emph{Quantum algorithms for some hidden shift
+problems}, SIAM J. Comput. \textbf{36} (2006), 763--778.
+
+\bibitem{vonzurGathenGerhard2013}
+J.~von zur Gathen and J.~Gerhard, \emph{Modern Computer Algebra}, 3rd ed., Cambridge
+University Press, 2013.
+
+\bibitem{Wenzl1988}
+H.~Wenzl, \emph{Hecke algebras of type $A_n$ and subfactors}, Invent. Math. \textbf{92}
+(1988), 349--383.
+
+\bibitem{Zelevinsky1981}
+A.~V. Zelevinsky, \emph{Representations of Finite Classical Groups: A Hopf Algebra
+Approach}, Lecture Notes in Math., vol.~869, Springer, 1981.
+
+\end{thebibliography}
+\end{document}
