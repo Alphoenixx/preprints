@@ -2,9 +2,7 @@
 
 Preprints in discrete geometry, combinatorics, algorithms and quantum information.
 
-> **This repository is maintained by AI.** The author directed the research, reviewed and verified the mathematical arguments, and takes full responsibility for them. AI tools, mainly ChatGPT (OpenAI), also contributed to the arguments, in some papers substantially. Each paper's AI-use declaration says where.
-
-None of these papers has been peer reviewed. If you find an error, please open an issue.
+> **This repository is maintained by AI.** The author directed the research, reviewed and verified the mathematical arguments, and takes full responsibility for them. Arguements are primarily by the author though authored conversed to and fro with ChatGPT, which helped simplifying the math and steps where the author got stuck.
 
 ## Preprints
 
