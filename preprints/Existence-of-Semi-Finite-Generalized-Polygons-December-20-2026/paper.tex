@@ -1,0 +1,1945 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[margin=16mm]{geometry}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype,tikz,array,booktabs}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+  pdftitle={Existence of Semi-Finite Generalized Polygons},
+  pdfauthor={},
+  pdfkeywords={semi-finite generalized polygons, generalized hexagons, incidence graphs, girth}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}{Corollary}
+\definecolor{ink}{HTML}{00657B}
+\definecolor{warm}{HTML}{903D17}
+\newcommand{\lab}{\lambda}
+\newcommand{\yes}{\textbf{Yes}}
+\newcommand{\noans}{\textbf{No}}
+\newcommand{\unsettled}{Open}
+\raggedbottom
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\title{\bfseries Existence of Semi-Finite Generalized Polygons}
+\author{(author: see paper.pdf)\\
+  \small Department of Computer Science and Engineering\\
+  \small Government College of Engineering and Ceramic Technology, Kolkata, India}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+In the 1960s Jacques Tits asked whether a thick generalized
+\(n\)-gon, \(n\ge3\), can have finitely many points on each line
+and infinitely many lines through each point. We answer this
+question affirmatively. For every even \(n\ge6\), every integer
+\(s\ge4\) and every infinite cardinal \(\kappa\), we construct a
+generalized \(n\)-gon of order \((s,\kappa)\). The construction
+prescribes distances between pairs of points before all shortest
+paths are present. We can then add the required paths without
+enlarging any existing line or creating a cycle of length less
+than \(2n\).
+
+By counting pairs of shortest paths, we also prove that at most
+nine lines pass through any point of a thick generalized hexagon
+with three points per line. This bound is sharp. In particular,
+every such hexagon is finite, so the classification of Cohen and
+Tits gives exactly three isomorphism classes.
+\end{abstract}
+
+{\small
+\noindent\textit{Keywords.} Semi-finite generalized polygons, generalized hexagons, incidence graphs, girth.\par
+\noindent\textit{2020 Mathematics Subject Classification.} Primary 51E12. Secondary 05C63, 05C12.\par}
+
+\section{Introduction}
+
+Jacques Tits introduced generalized polygons in 1959 in his work
+on triality~\cite[Section~11]{Tits}. In the 1960s he asked whether
+a thick generalized \(n\)-gon with \(n\ge3\) could have finitely
+many points on each line and infinitely many lines through each
+point~\cite[Section~1]{Thas}. Such a polygon is called
+\emph{semi-finite}. The question appears as Problem~5 in
+Appendix~E of Van Maldeghem's 1998 monograph~\cite{VM}.
+
+A \emph{generalized \(n\)-gon}, \(n\ge2\), is a point-line
+incidence structure whose incidence graph is connected, has
+diameter \(n\) and has girth \(2n\)~\cite[Section~1.2]{Bishnoi}.
+It is \emph{thick} if every vertex has degree at least three.
+It has \emph{order} \((s,t)\) if every line contains \(s+1\)
+points and every point lies on \(t+1\) lines. For an infinite
+cardinal \(\kappa\), the second parameter \(\kappa\) means
+exactly \(\kappa\) lines through each point. We write
+\((s,\infty)\) when we require only that this number be infinite.
+
+Our first result answers Tits's question for every even \(n\ge6\)
+and every finite line size of at least five.
+
+\begin{theorem}\label{main}
+For every even integer \(n\ge6\) and every integer \(s\ge4\), there
+exists a countably infinite generalized \(n\)-gon of order
+\((s,\aleph_0)\).
+\end{theorem}
+
+The same construction gives order \((s,\kappa)\) for every
+infinite cardinal \(\kappa\) (Corollary~\ref{larger}).
+For hexagons with three points per line, the number of lines
+through a point admits a sharp upper bound.
+
+\begin{theorem}\label{bound}
+No semi-finite generalized hexagon of order \((2,\infty)\) exists.
+In fact, every thick generalized hexagon with three points on
+each line is finite, with at most nine lines through each point.
+\end{theorem}
+
+In 1985 Cohen and Tits~\cite{CT} classified the finite thick
+generalized hexagons with three points per line. Theorem~\ref{bound}
+removes the finiteness assumption. Up to isomorphism there are
+two such hexagons of order \((2,2)\) and one of order \((2,8)\)
+(Corollary~\ref{classify}). The latter attains the bound of nine.
+
+\subsection*{Finite and semi-finite polygons}
+
+In 1964 Feit and Higman~\cite{FH} proved that a finite thick
+generalized \(n\)-gon with \(n\ge3\) must have
+\(n\in\{3,4,6,8\}\). Thus for every even \(n\ge10\),
+Theorem~\ref{main} gives semi-finite examples in a range where
+no finite thick polygon exists. Even for \(n=6\), finiteness
+imposes a strong restriction. In 1981 Haemers and
+Roos~\cite[p.~219]{HR} proved that \(t\le s^3\) for finite thick
+hexagons of order \((s,t)\). Theorem~\ref{bound} gives the same
+inequality for \(s=2\) directly by counting pairs of shortest paths.
+
+For thick generalized quadrangles, Cameron~\cite{Cameron} proved
+in 1981 that three points per line force finiteness. Brouwer~\cite{Brouwer}
+published a proof for four points per line in 1991. Kantor
+obtained the same result independently~\cite[Section~1]{BD}.
+In 2005 Cherlin~\cite{Cherlin} proved finiteness for all thick
+quadrangles with at most five points per line. The first open
+case has six points per line.
+
+The Haemers--Roos bound also restricts embeddings of hexagons.
+A subhexagon is \emph{full} if it contains every point of each
+of its lines. Suppose a hexagon of order
+\((s,s^3)\), with \(s\ge2\) finite, were a proper full subhexagon
+of one of order \((s,t')\). By connectedness, some point of the
+subhexagon would lie on a line outside it. Thus \(t'>s^3\), so
+the larger hexagon would have to be infinite. In 2013 De Bruyn
+and Vanhove~\cite[Corollaries~3.19 and~3.20]{DBV} ruled out
+such embeddings even in infinite hexagons. Their key observation
+was that a hexagon of order \((s,s^3)\) has no \emph{\(1\)-ovoid},
+that is, no set of points meeting each line exactly once.
+
+In the same year De Bruyn~\cite{Val} developed the theory of
+polygonal valuations to study full subpolygons. In 2016 Bishnoi
+and De Bruyn~\cite{BDtwo} used valuations to prove that a
+generalized hexagon with three points per line is finite if it
+contains a subhexagon of order \((2,2)\). In 2017 they proved
+finiteness for any generalized hexagon containing the split
+Cayley hexagon \(H(q)\) or its dual as a full subhexagon, for
+\(q=2,3,4\)~\cite[Theorem~1.1]{BD}. For \(H(4)\) itself they
+showed that the two hexagons must coincide.
+
+Theorem~\ref{bound} removes the subhexagon hypothesis from the
+2016 result. For hexagons the only case still open to our
+knowledge is \(s=3\), that of four points per line. The examples
+in Theorem~\ref{main} contain no finite thick subpolygon, even
+without the fullness condition, and their point sets admit
+partitions into \(1\)-ovoids (Section~\ref{limits}).
+
+Table~\ref{status} summarizes the existence problem for finite
+\(s\ge2\). We include \(n=1,2\) for completeness. An entry marked
+\emph{Open} indicates a case left unresolved here for which we
+know of no published solution.
+
+\begin{table}[ht]
+\centering
+\caption{Existence of generalized \(n\)-gons of order \((s,\aleph_0)\).}
+\label{status}
+\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lll>{\raggedright\arraybackslash}p{.59\linewidth}@{}}
+\toprule
+\(n\) & \(s\) & Exists? & Reason or reference\\
+\midrule
+\(1\) & All & \noans & A simple graph has no two-edge cycle. See
+\cite[Section~1.2]{Bishnoi}.\\
+\(2\) & All & \yes & Complete bipartite graph \(K_{s+1,\aleph_0}\).
+Tits (1959)~\cite[Section~11.1]{Tits}.\\
+\(3\) & All & \noans & Equal parameters in a projective plane.
+Tits (1959)~\cite[Section~11.2]{Tits}.\\
+\midrule
+\(4\) & \(2\) & \noans & Cameron (1981)~\cite{Cameron}.\\
+\(4\) & \(3\) & \noans & Brouwer (1991)~\cite{Brouwer} and, independently,
+Kantor~\cite[Section~1]{BD}.\\
+\(4\) & \(4\) & \noans & Cherlin (2005)~\cite{Cherlin}.\\
+\(4\) & \(5\) & \unsettled & Six points per line, the first case beyond Cherlin's bound~\cite{Cherlin}.\\
+\(4\) & \(\ge6\) & \unsettled & See Bishnoi~\cite[Section~4.1]{Bishnoi} for the general question.\\
+\midrule
+Odd \(\ge5\) & All & \noans & Equal parameters~\cite[Proposition~1.2.1]{Bishnoi}.\\
+\midrule
+\(6\) & \(2\) & \noans & Theorem~\ref{bound}.\\
+\(6\) & \(3\) & \unsettled & Bishnoi and De Bruyn (2017)~\cite[Theorem~1.1]{BD} treat a special case.\\
+\(6\) & \(\ge4\) & \yes & Theorem~\ref{main}.\\
+\midrule
+\(8\) & \(2,3\) & \unsettled & See Bishnoi and De Bruyn (2017)~\cite[Section~1]{BD}.\\
+\(8\) & \(\ge4\) & \yes & Theorem~\ref{main}.\\
+Even \(\ge10\) & \(2,3\) & \unsettled & Van Maldeghem (1998)
+\cite[Appendix~E, Problem~5]{VM}.\\
+Even \(\ge10\) & \(\ge4\) & \yes & Theorem~\ref{main}.\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\paragraph{Odd \(n\).}
+In a graph of girth \(2n\), two distinct paths with the same
+endpoints have total length at least \(2n\), since their union
+contains a cycle. In particular, a shortest path of length less
+than \(n\) is unique. For odd \(n\ge3\), let \(p\) and \(D\) be a
+point and a line at distance \(n\). For each line \(L\) through
+\(p\), its distance to \(D\) is at least \(n-1\) by the triangle
+inequality and at most \(n-1\) by parity. Similarly, each point
+\(q\) of \(D\) is at distance \(n-1\) from \(p\). By uniqueness,
+each \(L\) is the first line of exactly one shortest path from
+\(p\) to \(D\), and each \(q\) is the last point of exactly one
+such path. This gives a bijection between the lines through \(p\)
+and the points on \(D\)~\cite[Proposition~1.2.1]{Bishnoi},
+excluding semi-finite examples.
+
+\paragraph{Reduction to the countable case.}
+For fixed finite \(s\), existence for \((s,\infty)\) is equivalent
+to existence for \((s,\aleph_0)\). Indeed, in a polygon of order
+\((s,\infty)\), let \(V_0\) consist of the vertices of a \(2n\)-cycle.
+Given \(V_j\), choose for each point in \(V_j\) an incident
+line outside \(V_j\). Let \(V_{j+1}\) consist of \(V_j\), these
+chosen lines, all points of all lines in \(V_j\), and the vertices
+of one shortest path for each pair in \(V_j\). Each \(V_j\)
+is finite, so the choices are always possible. The graph induced on
+\(\bigcup_{j\ge0} V_j\) retains all points of each line and
+contains infinitely many lines through each point. It preserves
+all distances between its vertices, since each pair eventually
+belongs to some \(V_j\). The original cycle remains, with opposite
+vertices at distance \(n\), so the girth and diameter are unchanged.
+
+\subsection*{The construction}
+
+In the free construction introduced by Tits in 1977~\cite{Tits77},
+one can join vertices at distance \(n+1\) by a path of length
+\(n-1\) with new interior vertices. Ammer and Tent describe
+this operation in their 2024 account of the construction
+\cite[Definitions~2.3 and~2.4]{AT}.
+For even \(n\), one endpoint is a point \(a\) and the other a line
+\(D\). The last interior vertex is a new point on \(D\).
+
+To prescribe the line size, we give each line all its points at
+the time of its creation. We must therefore join \(a\) to a point
+\(b\) already on \(D\) by a path of length \(n-2\).
+Since \(b\) is adjacent to \(D\) in the bipartite incidence
+graph, the old distance from \(a\) to \(b\) is \(n\) or \(n+2\).
+A distance of \(n\) would give a cycle of length \(2n-2\).
+We therefore need a point at distance \(n+2\). The girth condition alone does not ensure such
+a choice. Indeed, if the points of \(D\) are joined to \(a\)
+by paths of length \(n\) meeting only at \(a\) and otherwise
+disjoint from \(D\), the resulting graph has girth \(2n+2\)
+and no admissible endpoint.
+
+We prescribe the eventual distance between each pair of points
+as soon as both appear. For a fixed point, the labels on every
+line have a unique minimum, and all other entries exceed it by
+one. The minimizer on \(D\) gives the required endpoint.
+The main difficulty is to extend the labels to the new path
+consistently on intersecting lines. Whenever a choice of minimum
+remains, two conditions exclude at most two candidates on a line.
+At least three candidates remain. At the stage when the line
+was added, at most two of its points were old or shared with
+another line of that extension. Thus at least one candidate
+was then new and belonged to that line alone. We use this fact
+in Section~\ref{interior} to choose the minima consistently.
+
+The proof for three-point lines uses a different feature of
+the geometry. A shortest path between opposite points of a
+hexagon uses two points on its middle line. For two distinct
+shortest paths with the same endpoints, the third points on their
+middle lines are at distance four in the incidence graph. We bound
+the number of paths by counting how many of these third points
+can be collinear with a fixed point. In 2021 De Bruyn and
+Verduyn~\cite{DV} studied related counts of points at prescribed
+distances from three given points in finite hexagons of order
+\((s,s^3)\). Here only the chosen family of paths is assumed finite.
+
+\paragraph{Organization.}
+Section~\ref{paths} gives the criterion for adding a path without
+creating a short cycle. Sections~\ref{interior} and~\ref{tables}
+extend the labels first to the path and then to the remaining
+points of its lines. Section~\ref{limit} proves Theorem~\ref{main}
+and Corollary~\ref{larger}. Section~\ref{limits} treats finite
+subpolygons, partitions into \(1\)-ovoids and the obstruction to
+the construction for quadrangles. Section~\ref{hexagons} gives
+an independent proof of Theorem~\ref{bound} and deduces
+Corollary~\ref{classify}.
+
+\paragraph{Conventions and notation.}
+We write \(\operatorname{dist}\) for distance in the incidence
+graph. Between points we also measure distance in \emph{steps},
+each joining distinct points on a common line via two edges.
+In Sections~\ref{paths}--\ref{limits} we put
+\[
+          n=2m+2\quad(m\ge2),\qquad k=s+1\quad(k\ge5).
+\]
+
+\section{Distance labels and the girth condition}\label{paths}
+
+Suppose every path between two points \(a,b\) has at least
+\(m+2\) steps. We may join them by a path of \(m\) steps with
+new interior vertices without creating a cycle of length less
+than \(2n\). Indeed,
+\(m+(m+2)=n\), and each step uses two edges. We shall recognize
+such pairs from the distance labels on the lines through \(b\).
+
+\subsection*{The two extensions}
+
+Starting with a single point, we enlarge the incidence graph by
+one of the following operations. We call the points and lines
+present before an operation \emph{old}. All old incidences are
+retained, and every line has \(k\) points from the moment it is
+added.
+
+\begin{itemize}
+\item A \emph{single line} contains one old point and \(k-1\) new points.
+\item A \emph{chain} between distinct old points \(a,b\) consists of a path
+\[
+       a=x_0,\ E_1,\ x_1,\ E_2,\ \ldots,\ x_{m-1},\ E_m,\ x_m=b
+\]
+with new lines and new interior points, together with \(k-2\)
+additional new points on each \(E_i\).
+\end{itemize}
+
+All new points are distinct. A new point is \emph{private} to a
+line if it lies on no other line of the same extension. This
+condition refers only to the extension in which the point first
+appears. In Figure~\ref{chain} the nine lower points are private.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,
+ p/.style={circle,draw,fill=white,inner sep=0pt,minimum size=4.5mm},
+ l/.style={rectangle,fill=ink,inner sep=0pt,minimum size=2.9mm},
+ every label/.style={font=\small,inner sep=2pt}]
+\draw[line width=.65pt] (0,0)--(2.1,1.55)--(9.3,1.55)--(11.4,0);
+\foreach \x in {2.1,4.5,6.9,9.3} \node[p] at (\x,1.55) {};
+\foreach \x/\y in {1.05/.775,3.3/1.55,5.7/1.55,8.1/1.55,10.35/.775}
+  \node[l,fill=black] at (\x,\y) {};
+\node[font=\small] at (5.7,2.1) {Five old steps};
+\draw[ink,line width=1pt] (0,0)--(11.4,0);
+\foreach \x/\i in {1.9/1,5.7/2,9.5/3}{
+ \foreach \j in {-1,0,1}{
+   \draw[ink,thick] (\x,0)--({\x+.91*\j},-1.1) node[p] {};
+ }
+ \node[l,label=above:\(E_{\i}\)] at (\x,0) {};
+}
+\node[p,label=left:\(a\)] at (0,0) {};
+\node[p,label=below:\(x_1\)] at (3.8,0) {};
+\node[p,label=below:\(x_2\)] at (7.6,0) {};
+\node[p,label=right:\(b\)] at (11.4,0) {};
+\node[ink,font=\small] at (5.7,-1.69) {Three new steps};
+\end{tikzpicture}
+\caption{A chain for \(m=3\) and \(k=5\). Circles denote points and squares denote lines.}\label{chain}
+\end{figure}
+
+A single line meets the old graph in only one point and creates
+no cycle. In a chain, the private points have degree one. Once
+they are omitted, every interior vertex of the new path has
+degree two. Hence any new cycle consists of the entire path
+from \(a\) to \(b\) together with an old path between its ends.
+
+We record the extensions in order, counting a whole chain as one
+extension. Two properties of this order will be used repeatedly.
+On each new line at most two points are not private. On \(E_i\)
+these are \(x_{i-1}\) and \(x_i\). Moreover, each new line
+contains at most one old point, since \(m\ge2\) and hence no
+\(E_i\) contains both endpoints.
+
+\subsection*{The distance labels}
+
+In any generalized \((2m+2)\)-gon, regardless of line size,
+a point \(u\) and a line \(D\) are joined by a unique shortest
+path. Its length is odd and hence at most \(2m+1<n\). Write
+this length as \(2r+1\), and let \(z_0\) be the last point of
+the path. Then \(z_0\) is \(r\) steps from \(u\), and every other
+point \(z\) of \(D\) is at most \(r+1\) steps away. A path to
+\(z\) of at most \(r\) steps could not contain \(D\). Appending
+the edge \(zD\) would give a shorter path to \(D\) or a second
+shortest one. Thus the distances in steps from \(u\) to the
+points of \(D\) have the form
+\begin{equation}\label{row}
+                 r,\ r+1,\ldots,r+1 \qquad(0\le r\le m).
+\end{equation}
+We impose this condition throughout the construction. As soon
+as two points \(u,v\) are present, we assign them a permanent
+symmetric label
+\[
+        \lab(u,v)=\lab(v,u)\in\{0,1,\ldots,m+1\}.
+\]
+The label prescribes their eventual distance in steps.
+We maintain two conditions.
+\begin{enumerate}
+\item \(\lab(u,v)=0\) if and only if \(u=v\). If \(\lab(u,v)<m\),
+there is already a path of \(\lab(u,v)\) steps from \(u\) to \(v\).
+\item For each point \(u\) and line \(D\), the row
+\((\lab(u,z))_{z\in D}\) has the form \eqref{row} in some order,
+with a unique minimum. We call this the \emph{row rule}.
+\end{enumerate}
+
+At the initial stage the sole label is zero. Along a walk
+from \(u\) to \(v\), the label from \(u\) changes by at most one
+between successive points by \eqref{row}. The walk therefore has at least
+\(\lab(u,v)\) steps. Equality implies that the walk is a shortest
+path, since deleting a closed portion would give a shorter walk
+with the same endpoints.
+
+A pair \(a,b\) is \emph{pending} if \(\lab(a,b)=m\) and there is
+no path of \(m\) steps between them. The lower bound just proved
+excludes paths of fewer than \(m\) steps. The row rule also
+excludes paths of \(m+1\) steps.
+
+\begin{lemma}\label{safe}
+Let \(a,b\) be a pending pair. On every line through \(b\),
+all points \(z\ne b\) satisfy \(\lab(a,z)=m+1\).
+Every old path from \(a\) to \(b\) takes at least \(m+2\) steps.
+Adding a chain at this pair creates no cycle of fewer than \(2n\)
+edges.
+\end{lemma}
+
+\begin{proof}
+Let \(D\) be a line through \(b\). Since \(\lab(a,b)=m\),
+the minimum of the row from \(a\) on \(D\) is \(m-1\) or \(m\).
+In the first case, the point attaining \(m-1\) is already joined
+to \(a\) by a path of \(m-1\) steps. A final step along \(D\)
+would give a walk of \(m\) steps to \(b\), hence a shortest
+path, contrary to the choice of \(a,b\). Thus \(b\) is the unique
+minimizer and every other point \(z\) of \(D\) has
+\(\lab(a,z)=m+1\).
+
+Every old path from \(a\) to \(b\) passes through such a point
+\(z\) immediately before its last step. It takes at least \(m+1\)
+steps to reach \(z\), hence at least \(m+2\) to reach \(b\).
+Each cycle using the new chain has at least \((m+2)+m=n\)
+steps, or \(2n\) edges.
+\end{proof}
+
+In particular, suppose \(\operatorname{dist}(a,D)=n+1\), as in
+the introduction. The minimum label from \(a\) on \(D\) must
+be \(m\), since a smaller label would give a path to \(D\)
+of at most \(2m-1\) edges. Let \(b\) attain this minimum.
+An \(m\)-step path to \(b\) would put \(D\) at distance at most
+\(2m+1=n-1\). Thus \(a,b\) are pending, and Lemma~\ref{safe}
+gives \(\operatorname{dist}(a,b)\ge 2m+4=n+2\). Equality follows
+by way of \(D\).
+
+\paragraph{Relation to polygonal valuations.}
+The distance in steps from a fixed point of a generalized
+\((2m+2)\)-gon is a \emph{classical valuation}. The row rule
+\eqref{row} is the line condition in De Bruyn's definition of
+a polygonal valuation~\cite[Section~3]{Val}. For a hexagon
+containing a full subhexagon, Bishnoi and De Bruyn~\cite[Lemma~3.2]{BD}
+restrict such a distance function to the subhexagon and subtract
+its minimum there.
+
+In our construction we extend the rows subject to symmetry
+before all distances are realized. They already
+satisfy a further condition on valuations. If \(\lab(u,z)=r\)
+with \(1\le r\le m\), at most one line through \(z\) contains
+a point with label \(r-1\) from \(u\). Indeed, a path of \(r-1\)
+steps to such a point extends to a shortest path to \(z\).
+Two different last lines would give a cycle of at most
+\(4r\le4m<2n\) edges. For a pending pair there is no such line.
+In the completed polygon each row is the classical valuation
+at the corresponding point.
+
+\section{Extending the labels along a chain}\label{interior}
+
+Let \(a,b\) be a pending pair. By Lemma~\ref{safe}, adding a
+chain between them preserves the girth bound. We first extend
+the labels to the interior points \(x_1,\ldots,x_{m-1}\) of
+the path. Section~\ref{tables} treats the private points.
+
+Consider the table with rows indexed by \(x_0,\ldots,x_m\)
+and columns indexed by the old points \(z\). Its entry in row
+\(i\) and column \(z\) is \(f_i(z)=\lab(x_i,z)\). The prescribed
+endpoint rows are
+\[
+        f_0(z)=A(z)=\lab(a,z),\qquad f_m(z)=B(z)=\lab(b,z).
+\]
+Each row \(f_i\) must satisfy \eqref{row} on every old line.
+By symmetry, \(f_{i-1}(z)\) and \(f_i(z)\) must also occur
+together in the row from \(z\) on the new line \(E_i\).
+
+We call two rows \emph{compatible} if their entries in each
+column differ by one or are both \(m+1\). We require compatibility
+of consecutive rows. Indeed, if two entries in a column were
+equal to \(q\) with \(1\le q\le m\), then \eqref{row} would
+require a third point of \(E_i\) with label \(q-1<m\) from
+\(z\), and hence a path of that length. This third point is
+private to \(E_i\). Every path from the old point \(z\) to it
+must pass through \(x_{i-1}\) or \(x_i\). Since both have label
+\(q\) from \(z\), the path takes at least \(q+1\) steps.
+
+\subsection*{Distances through the endpoints}
+
+Fix \(1\le i<m\). A path from \(x_i\) to an old point \(z\)
+through \(a\) or \(b\) gives the following prescribed entries
+whenever its length is at most \(m\).
+\[
+\begin{array}{ccl}
+\text{Condition}&\text{Endpoint}&\text{Length in steps}\\ \midrule
+ A(z)\le m-i & a & i+A(z)\\
+ B(z)\le i   & b & m-i+B(z)
+\end{array}
+\]
+The old part of the path exists in each case, since the relevant
+label \(A(z)\) or \(B(z)\) is strictly less than \(m\).
+
+These conditions cannot hold even at different points of the
+same old line. If \(u,v\) on that line satisfied \(A(u)\le m-i\)
+and \(B(v)\le i\), the old paths from \(a\) to \(u\) and from
+\(v\) to \(b\), joined by at most one step, would give a walk of
+at most \((m-i)+1+i=m+1\) steps from \(a\) to \(b\). This
+contradicts Lemma~\ref{safe}.
+
+An old line \(D\) is \emph{distant at \(i\)} if neither condition
+holds at any of its points, that is, if
+\begin{equation}\label{distant}
+ A(z)\ge m-i+1,\qquad B(z)\ge i+1
+                    \qquad\text{for all }z\in D.
+\end{equation}
+On each such line we assign \(m\) to a single point and \(m+1\)
+to all others. A point common to several distant lines must be selected on
+all of them or on none of them. We use the following lemma
+to make these choices simultaneously.
+
+\begin{lemma}\label{choose}
+Let \(W\) be a set of points in the graph built so far. If each
+line meeting \(W\) contains at least three points of \(W\), then
+some subset \(S\) of \(W\) meets each of those lines in exactly
+one point.
+\end{lemma}
+
+\begin{proof}
+With \(W\) fixed, consider the extensions in their original
+order. We select points of \(W\) only when they first appear,
+and only if they are private at that stage.
+
+Let \(D\) be a line meeting \(W\). When \(D\) is added, it
+contains at most one old point, so at most one point of \(D\)
+can have been selected earlier. If there is such a point, we
+make no further selection on \(D\). Otherwise, at least one of
+the three or more points of \(D\cap W\) is private, since at
+most two points of \(D\) are not private. We select one such
+point.
+
+It lies on no earlier line and on no other line of the same
+extension. Later selections are new points and so cannot
+belong to \(D\). The set \(S\) of selected points therefore
+meets each line intersecting \(W\) in exactly one point.
+\end{proof}
+
+In Figure~\ref{pick} the lines occur in the order \(D,E,F\).
+The choice of \(p\) on \(D\) also determines the choice on \(E\).
+Since \(q\) was not selected, we may select \(r\) on \(F\).
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small,
+ pt/.style={circle,draw,fill=white,inner sep=0pt,minimum size=3.1mm},
+ hit/.style={pt,fill=ink,draw=ink}]
+\draw[thick] (-.45,0)--(9.25,0) node[right]{\(D\)};
+\draw[thick] (2.2,0)--(2.2,-2.76) node[below]{\(E\)};
+\draw[thick] (6.6,0)--(6.6,-2.76) node[below]{\(F\)};
+\foreach \x/\y in {0/0,8.8/0,2.2/-.6,2.2/-1.8,6.6/-1.2,6.6/-2.4}
+ \node[pt] at (\x,\y) {};
+\foreach \x/\y in {2.2/0,4.4/0,6.6/0,2.2/-1.2,2.2/-2.4,6.6/-.6,6.6/-1.8}
+ \node[hit] at (\x,\y) {};
+\draw[warm,very thick] (2.2,0) circle[radius=2.55mm] (6.6,-1.8) circle[radius=2.55mm];
+\node[above] at (2.2,.23) {\(p\)};
+\node[above] at (6.6,.23) {\(q\)};
+\node[right] at (6.92,-1.8) {\(r\)};
+\node[left] at (-.55,0) {first point};
+\end{tikzpicture}
+\caption{The filled dots form \(W\). The two circled points meet
+each of the three lines exactly once.}\label{pick}
+\end{figure}
+
+\subsection*{Compatibility of consecutive rows}
+
+We construct \(f_1,\ldots,f_{m-1}\) in order. A minimum \(m\)
+chosen at \(z\) on a distant line must have \(m+1\) in both
+adjacent rows of its column. The preceding entry is known.
+For the next entry, observe that \(B(z)=i+1\) would prescribe
+the value \(m\) again, since
+\[
+                 m-(i+1)+B(z)=m.
+\]
+This also holds for \(i+1=m\), when the next row is \(B\)
+itself. We therefore require \(B(z)\ge i+2\). The choice
+\(f_i(z)=m\) will in turn exclude \(z\) from selection in the
+next row.
+
+Figure~\ref{choices} illustrates the two restrictions for \(m=3\)
+and \(k=5\). In row \(1\), the conditions \(A(z)=4\) and
+\(B(z)\ge3\) exclude \(z_1\) and \(z_2\), respectively.
+Here \(z_4\) is selected. In row \(2\), the path through \(b\)
+already prescribes \(f_2(z_2)=1+2=3\).
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1.02cm,y=.62cm,font=\small]
+\fill[ink!8] (.5,3.5) rectangle (5.5,4.5);
+\fill[ink!8] (.5,.5) rectangle (5.5,1.5);
+\draw (.5,4.5)--(5.5,4.5) (.5,.5)--(5.5,.5);
+\foreach \j in {1,...,5} \node at (\j,5) {\(z_{\j}\)};
+\foreach \i/\name/\values in
+  {4/{A=f_0}/{3,4,4,4,4},3/{f_1}/{4,4,4,3,4},
+   2/{f_2}/{4,3,4,4,4},1/{B=f_3}/{3,2,3,3,3}}{
+  \node[anchor=east] at (.36,\i) {\(\name\)};
+  \foreach \v [count=\j] in \values \node at (\j,\i) {\(\v\)};
+}
+\draw[warm,thick] (1,4) circle[radius=7pt] (2,1) circle[radius=7pt];
+\draw[ink,thick] (4,3) circle[radius=7pt];
+\draw[ink,<-] (4.33,3.27)--(5.96,3.6) node[right]{chosen on \(D\)};
+\draw[ink,<-] (2.27,1.78)--(5.96,1.75) node[right]{one step to \(b\), then two to \(z_2\)};
+\end{tikzpicture}
+\caption{The circled endpoint entries exclude \(z_1,z_2\) as minimizers in row \(1\).}\label{choices}
+\end{figure}
+
+The key point is that every distant line retains at least three
+candidates, and every line meeting the candidate set is distant.
+Both assertions are needed to apply Lemma~\ref{choose}.
+
+\begin{lemma}\label{rows}
+For a pending pair \(a,b\), we can choose \(f_1,\ldots,f_{m-1}\)
+so that each row satisfies \eqref{row} on every old line and
+consecutive rows in \(f_0,\ldots,f_m\) are compatible.
+For \(0\le i\le m\) we have \(f_i(a)=i\) and \(f_i(b)=m-i\).
+All entries in the interior rows are positive. Every entry
+below \(m\) is the length of a path present once the chain is added.
+\end{lemma}
+
+\begin{proof}
+For each \(i\), we first select the minima on the distant lines
+and verify the row rule on all old lines. We then check
+compatibility column by column.
+
+\paragraph{Step 1. The choice on distant lines.}
+Suppose \(1\le i<m\) and that \(f_0,\ldots,f_{i-1}\) satisfy
+the row rule, with the interior rows defined by \eqref{recipe}
+below. For \(i=1\) this requires only the prescribed row \(f_0=A\).
+Define
+\begin{equation}\label{eligible}
+          W_i=\{z:f_{i-1}(z)=m+1\text{ and }B(z)\ge i+2\}.
+\end{equation}
+We will choose \(S_i\subseteq W_i\) meeting every line distant at
+\(i\) exactly once. The rule for the whole row is
+\begin{equation}\label{recipe}
+ f_i(z)=
+ \begin{cases}
+ A(z)+i     & \text{if }A(z)\le m-i,\\
+ B(z)+m-i   & \text{if }B(z)\le i,\\
+ m          & \text{if }z\in S_i,\\
+ m+1        & \text{otherwise}.
+ \end{cases}
+\end{equation}
+
+If \(A(z)\le m-i+1\), then \(f_{i-1}(z)=A(z)+i-1\le m\).
+For \(i=1\) this follows from \(f_0=A\), and for \(i>1\) from
+the first case of \eqref{recipe} in the preceding row.
+Consequently, by \eqref{eligible},
+\[
+ z\in W_i\quad\Longrightarrow\quad A(z)\ge m-i+2,\qquad B(z)\ge i+2 .
+\]
+On any line through \(z\), each of the two labels can decrease
+by at most one. Hence every line meeting \(W_i\) is distant at
+\(i\). Also, the third case of \eqref{recipe} cannot overlap
+either of the first two.
+
+Conversely, let \(D\) be distant at \(i\). We bound the number
+of points excluded by each condition in \eqref{eligible}.
+
+First, \(f_{i-1}(z)\ge m\) for every \(z\in D\). For \(i=1\)
+this is the bound on \(A\) in \eqref{distant}. For \(i>1\),
+an entry obtained through \(a\) is at least
+\((m-i+1)+(i-1)=m\). An entry obtained through \(b\) would
+require \(B(z)\le i-1\), whereas \(B(z)\ge i+1\).
+The remaining cases of \eqref{recipe} give \(m\) or \(m+1\).
+By the row rule \(f_{i-1}\) has exactly one entry \(m\) on
+\(D\), so the first condition excludes just this point.
+
+Second, \(B(z)\ge i+1\) throughout \(D\). A point excluded by
+the second condition must satisfy \(B(z)=i+1\) and is therefore
+the unique minimizer of \(B\) on \(D\). Hence
+\[
+                           |D\cap W_i|\ge k-2\ge3.
+\]
+Thus the lines meeting \(W_i\) are exactly the lines distant
+at \(i\). By Lemma~\ref{choose} we may choose \(S_i\subseteq W_i\)
+meeting each of them exactly once.
+
+\paragraph{Step 2. The row rule.}
+On each distant line the single point of \(S_i\) receives \(m\)
+and all the other points receive \(m+1\).
+
+If \(A(u)\le m-i\) at some \(u\in D\), then \(A(z)\le m-i+1\)
+for every \(z\in D\). No point of \(D\) has \(B(z)\le i\), and
+\(D\) misses \(S_i\). Hence on the whole of \(D\) we have
+\[
+                             f_i(z)=A(z)+i .
+\]
+This includes the boundary value \(A(z)=m-i+1\), for which the
+last case of \eqref{recipe} gives \(m+1\). Adding the same number
+to all entries preserves the unique minimum and the difference
+of one.
+
+If \(B(v)\le i\) at some \(v\in D\), then \(B(z)\le i+1\) on
+\(D\). In this case \(D\) misses both \(S_i\) and the points with
+\(A(z)\le m-i\). We obtain \(f_i(z)=B(z)+m-i\) throughout \(D\),
+including the value \(m+1\) when \(B(z)=i+1\).
+
+This proves the row rule by induction up to \(i=m-1\).
+Formula~\eqref{recipe} gives positive interior entries with
+\(f_i(a)=i\) and \(f_i(b)=m-i\). Every interior entry below
+\(m\) is realized by a path through \(a\) or \(b\). For the
+endpoint rows the required paths already exist by the first
+label condition in Section~\ref{paths}.
+
+\paragraph{Step 3. Consecutive entries in a column.}
+The column of \(a\) reads \(0,1,\ldots,m\), and the column of \(b\)
+reads \(m,m-1,\ldots,0\). Fix any other old point \(z\) and
+write \(u=A(z)\), \(v=B(z)\). We first show that
+\begin{equation}\label{gap}
+                              u+v\ge m+2.
+\end{equation}
+If \(u,v<m\), the old paths through \(z\) give a walk from
+\(a\) to \(b\) of \(u+v\) steps, so \eqref{gap} follows from
+Lemma~\ref{safe}. If either label is \(m+1\), the other is
+at least one. The only remaining possibility with \(u+v<m+2\)
+is \(\{u,v\}=\{1,m\}\). Since \(1<m\), the equality \(v=1\)
+implies that \(z\) lies on a line through \(b\), whence
+\(u=m+1\) by Lemma~\ref{safe}. Interchanging \(a,b\) gives
+\(v=m+1\) when \(u=1\). This proves \eqref{gap}.
+
+The entries prescribed by the endpoints occupy two intervals.
+\[
+\begin{array}{ccl}
+\text{Indices}&\text{Entries in order}&\text{End}\\ \midrule
+0\le i\le m-u & u,u+1,\ldots,m & a\\
+v\le i\le m & m,m-1,\ldots,v & b
+\end{array}
+\]
+The first interval is empty if \(u=m+1\), and the second if
+\(v=m+1\). When both are nonempty, \eqref{gap} gives
+\(v\ge m-u+2\), so at least one index separates them.
+
+Outside these intervals the entries are \(m+1\) except when
+\(z\in S_i\). In that case \(f_i(z)=m\) and
+\(f_{i-1}(z)=m+1\) by \eqref{eligible}. Step~1 gives
+\[
+                         u\ge m-i+2,\qquad v\ge i+2.
+\]
+Hence \(i+1\) lies in neither interval. If \(i+1<m\), the
+equality \(f_i(z)=m\) excludes \(z\) from \(W_{i+1}\), so
+\(f_{i+1}(z)=m+1\). If \(i+1=m\), then \(v\ge i+2=m+1\)
+gives the same conclusion directly.
+
+Thus each selected \(m\) has \(m+1\) on both sides.
+Within either interval consecutive entries differ by one.
+At each boundary, the entry \(m\) in the interval is adjacent
+to \(m+1\) outside it, since a selected \(m\) cannot be adjacent
+to another \(m\). This proves compatibility.
+\end{proof}
+
+Figure~\ref{column} shows the two intervals for \(m=6\),
+\(A(z)=5\) and \(B(z)=6\), with \(z\) selected only in row \(3\).
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1.12cm,y=.72cm,font=\small]
+\fill[ink!8] (-.45,1.57) rectangle (1.45,2.43);
+\fill[ink!8] (5.55,1.57) rectangle (6.45,2.43);
+\foreach \i in {0,...,6} \node at (\i,3) {\(f_{\i}\)};
+\draw[thin] (-.55,2.54)--(6.55,2.54);
+\foreach \i/\v in {0/5,1/6,2/7,4/7,5/7,6/6} \node at (\i,2) {\(\v\)};
+\node[circle,draw=warm,text=warm,inner sep=2pt] at (3,2) {\(\mathbf{6}\)};
+\draw[ink] (0,1.44)--(0,1.24)--(1,1.24)--(1,1.44);
+\node[ink] at (.5,.84) {through \(a\)};
+\draw[warm] (3,1.56)--(3,1.24);
+\node[warm] at (3,.84) {chosen at \(i=3\)};
+\draw[ink] (6,1.44)--(6,1.24);
+\node[ink] at (6,.84) {through \(b\)};
+\end{tikzpicture}
+\caption{The entry \(6\) chosen in row \(3\) has a \(7\) on each side.}\label{column}
+\end{figure}
+
+\section{Completing the labels on a new line}\label{tables}
+
+It remains to assign labels to the private points of a new line
+\(E\). The same argument applies to a single line and to each
+line of a chain. Consider the table with entries \(\lab(y,z)\),
+where \(y\) ranges over the \(k\) points of \(E\) and \(z\) over
+all old points. Each row must satisfy \eqref{row} on every old
+line. By symmetry, each column must satisfy \eqref{row} on \(E\).
+
+For a single line, the row of its old point is prescribed. For a
+chain line \(E_i\), Lemma~\ref{rows} gives two compatible rows
+\(f_{i-1},f_i\). In Figure~\ref{square}, for example, the given
+rows have their minima in columns \(z_1,z_4\). Each remaining
+column and each new row must contain exactly one \(3\).
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=.98cm,y=.55cm,font=\small]
+\fill[ink!7] (.5,3.5) rectangle (5.5,5.5);
+\draw (.5,5.5)--(5.5,5.5) (.5,3.5)--(5.5,3.5) (.5,.5)--(5.5,.5);
+\foreach \i in {1,...,5} \node at (\i,6) {\(z_{\i}\)};
+\foreach \i/\name/\pos in {5/x_0/1,4/x_1/4,3/y_1/5,2/y_2/2,1/y_3/3}{
+ \node[anchor=east] at (.36,\i) {\(\name\)};
+ \foreach \j in {1,2,3,4,5}{
+  \ifnum\j=\pos
+   \ifnum\i<4
+    \node[circle,draw=warm,text=warm,inner sep=1.5pt] at (\j,\i) {\(\mathbf{3}\)};
+   \else
+    \node[text=ink] at (\j,\i) {\(\mathbf{3}\)};
+   \fi
+  \else
+   \node at (\j,\i) {\(4\)};
+  \fi
+ }
+}
+\node[anchor=west] at (5.85,4.5) {two given rows};
+\node[anchor=west] at (5.85,2) {three new rows};
+\end{tikzpicture}
+\caption{Completion of \(E_1\) on the old line of Figure~\ref{choices}. The new minima are circled.}\label{square}
+\end{figure}
+
+We use the private points of \(E\) as colors. The color of a
+column specifies the row in which its minimum occurs. For instance,
+in Figure~\ref{square} the columns \(z_2,z_3,z_5\) have colors
+\(y_2,y_3,y_1\), respectively. A column may belong to several
+old lines, so the coloring must work simultaneously on all of them.
+
+\begin{lemma}\label{color}
+Let \(h\ge3\) be an integer and let \(W\) be a set of old points.
+If every old line contains at most \(h\) points of \(W\), we can
+color \(W\) with \(h\) colors so that any two points of \(W\) on
+a common line have different colors.
+\end{lemma}
+
+\begin{proof}
+We color the points of \(W\) in the order of the extensions,
+giving the initial point any color if it belongs to \(W\).
+
+In a chain we first color the interior points belonging to \(W\),
+in order from \(x_1\) to \(x_{m-1}\). At \(x_i\) we avoid the
+colors already assigned to \(x_{i-1}\) and \(x_{i+1}\). At most
+two colors are excluded, even when \(m=2\) and both adjacent
+points are old. Since \(h\ge3\), a color is always available.
+
+The only points of \(E_i\) possibly colored so far are
+\(x_{i-1},x_i\). At least one is new. If both belong to \(W\),
+the one colored last was assigned a different color from the
+other. A single line has only one old point, so in either type
+of extension the colors already assigned on each new line
+are distinct.
+
+If \(j\) points on a new line have been colored, at most \(h-j\)
+private points of that line belong to \(W\). We assign them
+distinct colors from the \(h-j\) unused colors. These choices
+are independent for different lines of the extension, since each
+private point belongs to only one of them.
+\end{proof}
+
+Only columns in which all prescribed entries are \(m+1\) need
+a color. For the other columns we retain the least prescribed
+entry as the minimum. This choice also ensures that any new
+label below \(m\) can be realized by extending a known path by
+one step.
+
+\begin{lemma}\label{table}
+Suppose one or two rows of the table for \(E\) are given, with
+entries in \(\{0,1,\ldots,m+1\}\). Each given row satisfies
+\eqref{row} on every old line. If two rows are given, suppose
+they are compatible. Then we can fill the table so that every
+row satisfies \eqref{row} on each old line and every column
+satisfies \eqref{row} on \(E\). We can do so with all new entries
+positive and with the following additional property. If a new
+entry is \(q<m\), a given row in its column contains \(q-1\).
+\end{lemma}
+
+\begin{proof}
+Let \(p\in\{1,2\}\) be the number of given rows, and put
+\(h=k-p\ge3\). Denote by \(t(z)\) the least prescribed entry in
+column \(z\).
+
+If \(t(z)\le m\), it occurs only once among the prescribed
+entries. Indeed, when \(p=2\), compatibility implies that the
+other entry is \(t(z)+1\). We assign \(t(z)+1\) to every new
+entry of this column.
+
+It remains to complete the columns indexed by
+\[
+                         W=\{z:t(z)=m+1\}.
+\]
+For each \(z\in W\), we assign \(m\) to the new row specified
+by its color and \(m+1\) to the other new rows. For any choice
+of colors, all columns now satisfy \eqref{row}. All new entries
+are positive, and a new entry \(q<m\) can occur only when
+\(q=t(z)+1\). Its column therefore contains a prescribed
+entry \(q-1\).
+
+To determine which colorings suffice for the rows, fix an old
+line \(D\) and put \(r=\min_{z\in D}t(z)\). Since each given
+row satisfies \eqref{row} on \(D\), we have \(r\le m\).
+
+\paragraph{Case 1. \(r=m\).}
+Each given row has exactly one \(m\) on \(D\), with \(m+1\)
+everywhere else. If there are two rows, the two minima lie in
+different columns, since the two given entries in a column
+cannot both be \(m\). Thus exactly \(p\) points of \(D\) lie outside \(W\),
+and
+\[
+                           |D\cap W|=k-p=h .
+\]
+In the \(p\) columns already filled, all new entries are \(m+1\).
+If the \(h\) points of \(D\cap W\) have distinct colors, each
+new row has exactly one \(m\) on \(D\), as required.
+
+\paragraph{Case 2. \(r<m\).}
+Let \(z_0\in D\) be a point at which some given row attains \(r\). The other
+entries of this row on \(D\) are \(r+1\le m\), so \(D\cap W\)
+is empty. A second given row cannot also have minimum \(r\).
+Indeed, since \(k>2\), there is a column of \(D\) containing
+neither minimum. In that column we would have \(r+1\) twice,
+contrary to compatibility.
+
+Any second given row therefore has all entries at least \(r+1\)
+on \(D\). It follows that
+\[
+ t(z_0)=r,\qquad t(z)=r+1\quad(z\in D,\ z\ne z_0).
+\]
+Thus each new row has value \(r+1\) at \(z_0\) and \(r+2\)
+elsewhere on \(D\), as required by \eqref{row}.
+
+Thus each old line contains either \(h\) points of \(W\) or none.
+By Lemma~\ref{color} we can color \(W\) so that all \(h\) colors
+occur on every line of the first kind. This completes the table.
+\end{proof}
+
+\subsection*{Consistency of the extension}
+
+Lemma~\ref{table} assigns labels between new and old points.
+We extend these labels symmetrically and verify the two conditions
+of Section~\ref{paths}, including the path requirement for labels
+below \(m\).
+
+\paragraph{A single line through \(a\).}
+The only prescribed row is that of \(a\). If a new point \(y\)
+has label \(q<m\) from an old point \(z\), then
+\(\lab(a,z)=q-1\) by Lemma~\ref{table}. The step from \(y\) to
+\(a\) followed by an old path from \(a\) to \(z\) realizes the
+label \(q\).
+
+On the new line we assign zero to equal points and one to
+distinct points. This agrees with the column of \(a\), whose
+prescribed zero is followed by ones. The rows of the table give
+\eqref{row} for new points on old lines, and its columns give
+\eqref{row} for old points on the new line. For a new point on
+its own line, the entries consist of one zero and \(k-1\) ones.
+
+\paragraph{A chain from \(a\) to \(b\).}
+We use Lemma~\ref{rows} for the whole chain and then apply
+Lemma~\ref{table} to each \(E_i\) with the prescribed rows
+\(f_{i-1},f_i\). The tables can be completed independently.
+Consecutive lines \(E_i,E_{i+1}\) intersect only at \(x_i\),
+whose row \(f_i\) is already fixed in both tables, and
+nonconsecutive lines are disjoint.
+
+Suppose a private point \(y\) of \(E_i\) has label \(q<m\) from
+an old point \(z\). By Lemma~\ref{table}, one of \(x_{i-1},x_i\)
+has label \(q-1\) from \(z\). A path of this length exists by
+the old label conditions if this point is \(a\) or \(b\), and
+by Lemma~\ref{rows} otherwise. Prepending the step from \(y\)
+gives a walk of \(q\) steps. Once we have verified the row rule,
+the lower bound of Section~\ref{paths} will imply that this walk
+is a shortest path.
+
+For pairs of points on the chain, including its endpoints, we
+use distances within the chain. Its incidence graph is a tree
+with \(m\) lines, so the unique path between two of its points
+has at most \(m\) steps.
+
+We check agreement with the labels already assigned. The chain
+distance from \(a\) to \(b\) is their old label \(m\), and the
+distances from \(x_i\) to \(a,b\) are \(i,m-i\), respectively,
+as in Lemma~\ref{rows}. For a private point of \(E_i\), the
+two endpoint columns in Lemma~\ref{table} give
+\[
+\begin{array}{c|cc|c}
+ \text{Column}&f_{i-1}&f_i&\text{Entry for the private point}\\ \midrule
+ a&i-1&i&i\\
+ b&m-i+1&m-i&m-i+1
+\end{array}
+\]
+These values agree with the distances within the chain.
+This exhausts the pairs occurring both in the tree and in the
+tables.
+
+In a tree the path from a point to a line enters the line at
+a unique point, and every other point on that line is one step
+farther away. Hence \eqref{row} holds within the chain. The rows
+of the tables verify it for new points and old lines, and the
+columns verify it for old points and new lines. All old rows on
+old lines are unchanged.
+
+The lower bound of Section~\ref{paths} now applies to every walk
+in the enlarged graph. In particular, the walks of \(q\) steps
+constructed above are shortest paths. Labels between old and
+new points are positive by Lemmas~\ref{rows} and~\ref{table}.
+Within the chain the labels are tree distances, so zero occurs
+only on the diagonal. Both label conditions are preserved.
+
+\section{The infinite polygon}\label{limit}
+
+We may now add a single line through any point or a chain between
+any pending pair. We first construct a \(2n\)-cycle. We then
+iterate the two extensions so that every point acquires infinitely
+many incident lines and every label is realized.
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+Starting at \(a\), we construct a path of \(m+1\) steps.
+At each step we add a single line through the current endpoint
+and choose one of its new points as the next endpoint.
+The successive labels from \(a\) along the path are
+\[
+                           0,1,2,\ldots,m,m+1.
+\]
+Indeed, as long as the prescribed entry in the column of \(a\)
+is at most \(m\), the completion in Lemma~\ref{table} increases
+it by one in each new row.
+
+Let \(v\) be the last point of the path and add one more single
+line through \(v\). Since \(\lab(a,v)=m+1\), the unique entry
+\(m\) in the row from \(a\) on this line occurs at a new point
+\(b\). The graph is still a tree. Its unique path from \(a\) to
+\(b\) has \(m+2\) steps, whereas \(\lab(a,b)=m\). Hence \(a,b\)
+are pending. Adding the corresponding chain gives a cycle of
+\[
+                       2(m+2)+2m=4m+4=2n
+\]
+edges, as illustrated in Figure~\ref{chain} for \(n=8\).
+
+\paragraph{Construction in rounds.}
+For \(j\ge1\), let \(P_j\) be the set of points present
+at the start of round \(j\). We add one single line through each point of
+\(P_j\). We then consider each unordered pair of distinct points
+of \(P_j\) once, adding a chain if the pair is still pending.
+The set \(P_j\) remains fixed throughout the round. Since the
+initial graph and each extension are finite, every round is finite.
+
+The union over countably many rounds is a connected simple
+bipartite graph. Each line retains its \(k=s+1\) points.
+Every point acquires at least one new line in each round after
+it appears. Since the union is countable, exactly \(\aleph_0\)
+lines pass through each point.
+
+Every cycle lies in a finite stage. A single line creates no
+cycle, and a chain creates none of length less than \(2n\) by
+Lemma~\ref{safe}. The initial \(2n\)-cycle remains, so the
+girth is \(2n\).
+
+\paragraph{Diameter and realization of the labels.}
+Any two points belong to \(P_j\) for some \(j\).
+If its label is \(m\), a path of \(m\) steps exists by the end of
+that round, either because the pair was no longer pending or
+because we added its chain. Smaller labels are realized as soon
+as they are assigned.
+
+For a point \(u\) and a line \(D\), the minimum label from \(u\)
+on \(D\) is at most \(m\) by \eqref{row}. A path to a point
+attaining the minimum followed by its edge to \(D\) gives
+\[
+                        \operatorname{dist}(u,D)\le2m+1=n-1 .
+\]
+For two points we apply this bound to the first point and a
+line through the second. For two lines we use a point on the
+first line and the second line. In either case one further edge
+suffices, giving diameter at most \(n\).
+
+Every path lies in a finite stage, so the label lower bound
+holds in the union. Two points with label \(m+1\) are therefore
+at least \(2(m+1)=n\) edges apart, and hence exactly \(n\)
+edges apart. This realizes all remaining labels. In particular,
+\(\lab(a,v)=m+1\), so the diameter is \(n\).
+\end{proof}
+
+\subsection*{Arbitrary infinite cardinalities}
+
+The selection and coloring arguments depend only on the order
+of the extensions. We can therefore prescribe an arbitrary
+infinite number of lines through each point by well-ordering
+the operations in each round.
+
+\begin{corollary}\label{larger}
+For every even integer \(n\ge6\), every integer \(s\ge4\) and every
+infinite cardinal \(\kappa\), there exists a generalized \(n\)-gon
+of order \((s,\kappa)\).
+\end{corollary}
+
+\begin{proof}
+We allow a well-ordered sequence of extensions and take unions
+at limit stages. We check that both operations remain available at every stage.
+
+\paragraph{Limit stages.}
+Each pair of points in the union was present at an earlier stage,
+so its label is well defined and any path required for a label
+below \(m\) is retained. Likewise, a point \(u\) and a line
+\(D\) were present together at some stage, when \(D\) already
+had all its points. The row from \(u\) on \(D\) is therefore
+unchanged. The union is connected, and every cycle occurs at
+an earlier stage because it uses only finitely many edges.
+
+\paragraph{Successor stages.}
+Lemmas~\ref{choose} and~\ref{color} apply by transfinite recursion
+along the well-ordered sequence of earlier extensions. For a fixed
+set \(W\), the selections or colors at each extension depend only
+on the decisions already made at points of its lines. These
+decisions are never revised. At a limit we take their union,
+and at the next extension the same bounds on the numbers of old
+and private points apply.
+
+There may now be infinitely many columns in the tables.
+Lemma~\ref{rows} still requires only \(m-1\) interior rows.
+Once \(S_i\) is chosen, \eqref{recipe} defines the entire row.
+In Lemma~\ref{table} one coloring determines all the remaining
+columns. The verifications on individual lines and columns are
+unchanged, so either extension preserves the label conditions.
+
+\paragraph{The rounds.}
+We start with the finite graph containing the first \(2n\)-cycle
+in the proof of Theorem~\ref{main}. As before, let \(P_j\)
+be the point set at the start of round \(j\). We add \(\kappa\) single
+lines through each point of \(P_j\), then consider the unordered
+pairs in \(P_j\), adding a chain for each pair still pending.
+Both families of operations are well ordered and performed one
+at a time.
+
+If \(|P_j|\le\kappa\), the round requires at most \(\kappa\)
+extensions, since \(\kappa^2=\kappa\). Each extension adds
+finitely many vertices. After countably many rounds the number
+of vertices is at most \(\kappa\cdot\aleph_0=\kappa\).
+Each point receives \(\kappa\) new lines in the first round
+in which it belongs to \(P_j\). Hence exactly \(\kappa\) lines
+pass through each point.
+
+Every pair of points belongs to some \(P_j\), so the
+diameter argument of Theorem~\ref{main} applies. The initial
+cycle remains and no shorter one occurs. Thus the diameter
+is \(n\) and the girth is \(2n\).
+\end{proof}
+
+\section{Structural properties and the case of quadrangles}\label{limits}
+
+In the polygons constructed in Theorem~\ref{main} and
+Corollary~\ref{larger}, we use the order of the extensions both
+to rule out finite thick subpolygons and to color the point set.
+
+\paragraph{Finite subpolygons.}
+A \emph{subpolygon} is a generalized polygon formed by a subset
+of the points and a subset of the lines with the inherited
+incidences. Consider any nonempty finite collection of lines in
+one of our examples, and choose a line \(D\) from the last
+extension represented in the collection. Each private point of
+\(D\) was new at that stage and lay on no other line of that
+extension. Hence at most two points of \(D\) lie on another line
+of the collection. In a thick subpolygon at least three points
+on \(D\) would each lie on at least two further lines.
+This excludes every finite thick subpolygon, including those
+that omit points of their lines.
+
+\paragraph{A partition into \(1\)-ovoids.}
+Let \(P\) be the point set of any of these examples. Apply the
+coloring procedure of Lemma~\ref{color} with \(W=P\) and
+\(h=k=s+1\) to the entire sequence of extensions. No color is
+ever changed, so at each limit stage we take the union of the
+earlier colorings, as in the proof of Corollary~\ref{larger}.
+The \(k\) points of each line have distinct colors. Thus each
+color occurs exactly once on every line \(D\), and the color
+classes \(O_i\) give the partition
+\[
+       P=O_1\sqcup\cdots\sqcup O_{s+1},\qquad
+       |O_i\cap D|=1\quad(1\le i\le s+1).
+\]
+Each \(O_i\) is therefore a \(1\)-ovoid, also called a
+distance-\(2\)-ovoid~\cite{DBV}. For example, our hexagons with
+\(s=4\) have five disjoint \(1\)-ovoids, whereas a finite hexagon
+of order \((4,64)\) has none~\cite[Corollary~3.19]{DBV}.
+
+\paragraph{Quadrangles.}
+For \(n=4\) we have \(m=1\), so a chain would consist of a
+single line through two old points. The following configuration
+shows that the two label conditions alone do not ensure that
+such an extension is possible.
+
+Let \(D\) be a line of \(k\) points. Through each \(p\in D\)
+add a line \(L_p\) with points \((p,j)\), \(0\le j<k\), identifying
+\((p,0)\) with \(p\). All other points are new. For two points
+define their label to be the number of coordinates in which they
+differ.
+
+The incidence graph is a tree. Only labels below \(m=1\)
+require paths, so the first condition holds. On a line through
+\((p,j)\) the labels from \((p,j)\) are zero there and one
+elsewhere. If \(j\ne0\), the unique point of \(D\) at label
+one is \((p,0)\). For \(q\ne p\), the unique point of \(L_q\)
+at label one is \((q,j)\). In both cases the other labels are
+two, proving the row rule.
+
+Let \(a,b,c\) have second coordinate one and distinct first
+coordinates. They are pairwise noncollinear and all three
+pairwise labels are one. If a new line joins \(a,b\) and has
+\(k-2\) new points, the row from \(c\) on this line must have
+a unique minimum of one, since \(c\) is off the line.
+Both \(a\) and \(b\) already attain this minimum. Thus the
+prescribed labels admit no such extension.
+
+\section{Hexagons with three points per line}\label{hexagons}
+
+Throughout this section we consider a thick generalized hexagon
+with three points per line. Write \(d(p,q)\) for distance
+in steps. Points at distance one are \emph{neighbors}, and points
+at distance three are \emph{opposite}. For neighbors \(p,q\)
+we denote their unique common line by \(pq\).
+
+The proof of Theorem~\ref{bound} compares shortest paths between
+opposite points \(x,y\). Each such path uses two points of its
+middle line. If four of the remaining points on these lines
+share a neighbor, we bound the number of paths directly.
+Otherwise we count ordered pairs of paths.
+
+Since the girth is twelve, a walk of at most three steps that
+changes lines at each turn is a shortest path. Indeed, it uses
+at most six edges and never immediately retraces an edge. A
+repeated vertex would give a cycle of at most six edges, and a
+shorter path between the endpoints would give a cycle of fewer
+than twelve edges. Two distinct paths of two steps with the
+same endpoints would give a cycle of at most eight edges.
+Hence points at distance two have a unique common neighbor.
+
+With \(m=2\), the possible rows of distances from a point to
+the three points of a line are, up to permutation, precisely
+those in \eqref{row}, namely
+\begin{equation}\label{threeRows}
+                       (0,1,1),\qquad(1,2,2),\qquad(2,3,3).
+\end{equation}
+
+\paragraph{The exceptional line.}
+Suppose \(d(p,q)=2\) and let \(u\) be their common neighbor.
+The line \(qu\) is the unique line through \(q\) on which the
+row from \(p\) has type \((1,2,2)\), since \(u\) is unique.
+We call it the \emph{exceptional line at \(q\) for \(p\)}.
+By \eqref{threeRows}, on every other line through \(q\) both
+remaining points are opposite \(p\) (Figure~\ref{exceptional}).
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small,
+ p/.style={circle,draw,fill=white,minimum size=5.8mm,inner sep=0pt},
+ l/.style={rectangle,fill=ink,minimum size=3mm,inner sep=0pt}]
+\draw[ink,thick] (0,0)--(2.8,0) (1.4,0)--(1.4,1.15)
+   (5.6,0)--(7.25,.78)--(8.9,1.22) (7.25,.78)--(8.9,.38)
+   (5.6,0)--(7.25,-.78)--(8.9,-.38) (7.25,-.78)--(8.9,-1.22);
+\draw[warm,very thick] (2.8,0)--(5.6,0) (4.2,0)--(4.2,1.15);
+\foreach \x/\y in {1.4/0,7.25/.78,7.25/-.78} \node[l] at (\x,\y) {};
+\node[l,fill=warm] at (4.2,0) {};
+\node[p,label=below:\(p\)] at (0,0) {0};
+\node[p] at (1.4,1.15) {1};
+\node[p,label=below:\(u\)] at (2.8,0) {1};
+\node[p] at (4.2,1.15) {2};
+\node[p,label=below:\(q\)] at (5.6,0) {2};
+\foreach \y in {-1.22,-.38,.38,1.22} \node[p] at (8.9,\y) {3};
+\node[anchor=west,ink,align=left] at (9.65,0) {two other lines\\through \(q\)};
+\node[warm] at (4.2,-.92) {exceptional line \(qu\)};
+\end{tikzpicture}
+\caption{Distances from \(p\) on three lines through \(q\).}\label{exceptional}
+\end{figure}
+
+\subsection{Paths between two opposite points}
+
+Fix a point \(x\) and an opposite point \(y\). Such a \(y\)
+exists by thickness, since we can take three steps from \(x\)
+on successively different lines. On each line through \(x\)
+there is a unique point at distance two from \(y\), by
+\eqref{threeRows}. It has a unique common neighbor with \(y\).
+Thus each line through \(x\) is the first line of exactly one
+shortest path to \(y\).
+
+Index an arbitrary finite family of at least two distinct lines
+through \(x\) by a set \(J\). Write \(x,a_i,b_i,y\) for the
+corresponding paths and denote their three lines by
+\[
+     \{x,a_i,A_i\},\qquad D_i=\{a_i,b_i,c_i\},\qquad
+     \{y,b_i,B_i\}.
+\]
+By interchanging \(x,y\), each line through \(y\) is the last
+line of exactly one shortest path from \(x\). The last lines of
+our paths are therefore distinct. Their middle lines \(D_i\)
+are also distinct, since \(a_i\) is the unique neighbor of \(x\)
+on \(D_i\) and the \(a_i\)'s lie on distinct lines through \(x\).
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,
+  p/.style={circle,draw=black,fill=white,minimum size=4.6mm,inner sep=0pt},
+  ln/.style={rectangle,fill=ink,minimum size=3mm,inner sep=0pt},
+  every label/.style={font=\small,inner sep=1.7pt}]
+\foreach \k/\s/\side in {i/1/above,j/-1/below}{
+  \draw[ink,thick] (0,0)--(2.8,\s)--(6.8,\s)--(9.6,0);
+  \draw[ink,thick] (1.4,.5*\s)--(1.4,1.85*\s)
+       (8.2,.5*\s)--(8.2,1.85*\s) (4.8,\s)--(4.8,1.85*\s);
+  \node[ln] at (1.4,.5*\s) {};
+  \node[ln] at (8.2,.5*\s) {};
+  \node[ln,label={[yshift=1.9mm]right:{$D_{\k}$}}] at (4.8,\s) {};
+  \node[p,label=\side:{$a_{\k}$}] at (2.8,\s) {};
+  \node[p,label=\side:{$b_{\k}$}] at (6.8,\s) {};
+  \node[p,label=\side:{$A_{\k}$}] at (1.4,1.85*\s) {};
+  \node[p,label=\side:{$B_{\k}$}] at (8.2,1.85*\s) {};
+  \node[p,label=\side:{$c_{\k}$}] at (4.8,1.85*\s) {};
+}
+\node[p,label=left:{$x$}] at (0,0) {};
+\node[p,label=right:{$y$}] at (9.6,0) {};
+\end{tikzpicture}
+\caption{The points \(c_i,c_j\) lie on the middle lines of two paths from \(x\) to \(y\).}\label{twoPaths}
+\end{figure}
+
+For distinct \(i,j\in J\), the paths in Figure~\ref{twoPaths}
+give the two walks
+\[
+                    c_i,a_i,x,a_j
+       \qquad\text{and}\qquad c_i,b_i,y,b_j
+\]
+which change lines at both turns. Hence \(c_i\) is opposite both
+\(a_j\) and \(b_j\). By \eqref{threeRows}, the distances from \(c_i\) on \(D_j\)
+are therefore \(3,3,2\) in the order \(a_j,b_j,c_j\). Thus
+\begin{equation}\label{cc}
+                             d(c_i,c_j)=2 .
+\end{equation}
+Likewise, the paths \(A_i,a_i,b_i,y\) and \(A_i,x,a_j,b_j\)
+show that \(A_i\) is opposite \(y\) and \(b_j\). On the line
+\(\{y,b_j,B_j\}\) we obtain
+\begin{equation}\label{abij}
+                             d(A_i,B_j)=2 .
+\end{equation}
+For each ordered pair \(i\ne j\), let \(z_{ij}\) be the unique
+common neighbor of \(A_i,B_j\). The two lines on the path
+from \(A_i\) to \(B_j\) are denoted by
+\begin{equation}\label{zij}
+            \{A_i,z_{ij},u_{ij}\},\qquad
+            \{B_j,z_{ij},v_{ij}\}.
+\end{equation}
+Thus \(z_{ij}\) lies on the path from \(A_i\) to \(B_j\)
+in Figure~\ref{bridge}, and \(z_{ji}\) on the path from \(A_j\)
+to \(B_i\).
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small,
+ p/.style={circle,draw,fill=white,minimum size=5.8mm,inner sep=0pt},
+ l/.style={rectangle,fill=ink,minimum size=3mm,inner sep=0pt}]
+\draw[ink,thick] (0,0)--(11.2,0) (1.4,0)--(1.4,1.2) (9.8,0)--(9.8,1.2);
+\draw[warm,very thick] (2.8,0)--(8.4,0) (4.2,0)--(4.2,1.2) (7,0)--(7,1.2);
+\foreach \x in {1.4,9.8} \node[l] at (\x,0) {};
+\foreach \x in {4.2,7} \node[l,fill=warm] at (\x,0) {};
+\foreach \x/\pt/\dist in {0/x/2,2.8/A_i/2,5.6/z_{ij}/3,8.4/B_j/3,11.2/y/2}
+ \node[p,label=below:{$\pt$}] at (\x,0) {\dist};
+\foreach \x/\pt/\dist in {1.4/a_i/1,4.2/u_{ij}/3,7/v_{ij}/2,9.8/b_j/3}
+ \node[p,label=above:{$\pt$}] at (\x,1.2) {\dist};
+\end{tikzpicture}
+\caption{Distances from \(c_i\) on the two lines through \(z_{ij}\) in \eqref{zij}.}
+\label{bridge}
+\end{figure}
+
+The following distances distinguish the indices \(i,j\) from
+the other indices in \(J\). The distinctness assertions will
+be used in counting exceptional lines.
+
+\begin{lemma}\label{calc}
+For \(i\ne j\) we have
+\[
+\begin{aligned}
+ d(z_{ij},x)&=d(z_{ij},y)=2,\\
+ d(z_{ij},c_i)&=d(z_{ij},c_j)=3,\\
+ d(z_{ij},c_h)&=2\qquad(h\in J\setminus\{i,j\}),\\
+ d(v_{ij},c_i)&=d(u_{ij},c_j)=2 .
+\end{aligned}
+\]
+For fixed \(i\), the lines \(A_i z_{ij}\) are distinct as \(j\)
+varies, and the points \(v_{ij}\) are distinct. Likewise, the
+lines \(B_i z_{ji}\) are distinct and the points \(u_{ji}\) are distinct.
+\end{lemma}
+
+\begin{proof}
+The path \(x,a_j,b_j,B_j\) gives \(d(x,B_j)=3\), so
+\(d(x,z_{ij})\ge2\). The path through \(A_i\) gives the reverse
+inequality. Similarly, \(d(y,A_i)=3\) and the path through \(B_j\)
+give \(d(y,z_{ij})=2\).
+
+Thus \(z_{ij}\) lies on neither \(xA_i\) nor \(yB_j\).
+Consequently the walks
+\[
+                z_{ij},A_i,a_i,c_i
+      \qquad\text{and}\qquad z_{ij},B_j,b_j,c_j
+\]
+change lines at each turn and are shortest paths of three steps.
+For \(h\notin\{i,j\}\), the paths \(z_{ij},A_i,x,a_h\) and
+\(z_{ij},B_j,y,b_h\) similarly give
+\(d(z_{ij},a_h)=d(z_{ij},b_h)=3\). Applying \eqref{threeRows}
+on \(D_h\) yields \(d(z_{ij},c_h)=2\).
+
+The path \(c_i,b_i,y,B_j\) gives \(d(c_i,B_j)=3\).
+Since \(d(c_i,z_{ij})=3\), we obtain \(d(c_i,v_{ij})=2\)
+on the second line of \eqref{zij}. On the first line, the path
+\(c_j,a_j,x,A_i\) gives \(d(c_j,A_i)=3\). Together with
+\(d(c_j,z_{ij})=3\) this gives \(d(c_j,u_{ij})=2\).
+
+Fix \(i\). The unique two-step path from \(z_{ij}\) to \(y\)
+passes through \(B_j\). Different \(j\)'s give different \(B_j\)'s,
+hence different \(z_{ij}\)'s. Since \(A_i\) is opposite \(y\),
+each line through \(A_i\) contains a unique point two steps
+from \(y\). Thus the lines \(A_i z_{ij}\) are distinct.
+The paths \(v_{ij},B_j,y\) also change lines at \(B_j\), so
+they are shortest. Uniqueness of the middle point again implies
+that the \(v_{ij}\)'s are distinct. Interchanging \(x,y\)
+interchanges \(A_i z_{ij}\) with \(B_i z_{ji}\) and \(v_{ij}\)
+with \(u_{ji}\), proving the remaining assertions.
+\end{proof}
+
+\subsection{A common neighbor of the points \texorpdfstring{\(c_i\)}{c\_i}}
+
+By \eqref{cc}, each pair \(c_i,c_j\), \(i\ne j\), has a unique
+common neighbor. To determine how many pairs can have the same
+neighbor, fix a point \(w\) and put
+\[
+                    K=\{i\in J:d(w,c_i)=1\}.
+\]
+Since \(d(x,c_i)=d(y,c_i)=2\), the number \(|K|\) counts the
+points among the \(c_i\)'s at distances \(2,2,1\) from \(x,y,w\),
+respectively.
+
+Suppose \(|K|\ge2\) and \(i\in K\). For \(j\in K\setminus\{i\}\)
+the row from \(c_j\) on \(D_i\) is \(3,3,2\). Thus \(w\notin D_i\),
+since \(w\) is a neighbor of \(c_j\).
+
+The paths \(w,c_i,a_i,x\) and \(w,c_i,b_i,y\) are therefore
+shortest. In particular, \(w\) is opposite \(x,y\) and two steps
+from \(a_i,b_i\). Applying \eqref{threeRows} on the end lines
+gives \(d(w,A_i)=d(w,B_i)=3\). Let \(C_i\) be the third point
+on \(wc_i\). The lines \(wc_i\), \(i\in K\), are distinct since
+\(d(c_i,c_j)=2\) for \(i\ne j\). We obtain the four lines
+\begin{equation}\label{sym}
+ \{x,a_i,A_i\},\quad \{y,b_i,B_i\},\quad
+ \{w,c_i,C_i\},\quad \{a_i,b_i,c_i\}.
+\end{equation}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small,
+  p/.style={circle,draw,fill=white,minimum size=4.8mm,inner sep=0pt},
+  ln/.style={rectangle,fill=ink,minimum size=3mm,inner sep=0pt}]
+\foreach \s/\pt/\letter/\cap/\side in {-1/x/a/A/left,1/y/b/B/right}{
+  \draw[ink,thick] (0,0)--(1.65*\s,.55)--(3.3*\s,1.1)--(4.95*\s,1.65)
+        (3.3*\s,1.1)--(3.3*\s,-.35);
+  \node[ln] at (3.3*\s,1.1) {};
+  \node[p,label=above:\(\letter_i\)] at (1.65*\s,.55) {};
+  \node[p,label=\side:\(\pt\)] at (4.95*\s,1.65) {};
+  \node[p,label=below:\(\cap_i\)] at (3.3*\s,-.35) {};
+}
+\draw[ink,thick] (0,0)--(0,-3.3) (0,-2.2)--(1.45,-2.2);
+\node[ln,fill=warm,label=above:\(D_i\)] at (0,0) {};
+\node[ln] at (0,-2.2) {};
+\node[p,label=left:\(c_i\)] at (0,-1.1) {};
+\node[p,label=left:\(w\)] at (0,-3.3) {};
+\node[p,label=right:\(C_i\)] at (1.45,-2.2) {};
+\end{tikzpicture}
+\caption{Any two of \(x,y,w\) are joined by a three-step path through \(D_i\).}
+\label{arms}
+\end{figure}
+
+The configuration in Figure~\ref{arms} is symmetric in
+\(x,y,w\). For any two of these opposite points, the paths
+indexed by \(K\) have distinct first lines and distinct last
+lines. The three choices of endpoints give
+\[
+\begin{array}{ccc}
+\toprule
+\text{Endpoints} & \text{Path for }i\in K & \text{Unused point of }D_i\\
+\midrule
+x,y & x,a_i,b_i,y & c_i\\
+x,w & x,a_i,c_i,w & b_i\\
+y,w & y,b_i,c_i,w & a_i\\
+\bottomrule
+\end{array}
+\]
+Since Lemma~\ref{calc} applies to any finite family of these
+paths, its conclusions hold for each choice of endpoints after
+restriction to \(K\).
+
+\paragraph{Distances from \(w\).}
+If \(h,\ell\) are different indices in \(K\) and
+\(d(p,c_h)=d(p,c_\ell)=2\), then
+\begin{equation}\label{obs}
+                            d(p,w)\ne2 .
+\end{equation}
+Otherwise the distinct lines \(wc_h\) and \(wc_\ell\) would
+both be exceptional at \(w\) for \(p\), contradicting uniqueness.
+
+In particular, \(c_k\) is opposite \(w\) for \(k\notin K\).
+Indeed, \(c_k\) has distance two from every \(c_h\) with \(h\in K\)
+by \eqref{cc}, so \(c_k\ne w\). The definition of \(K\) excludes
+distance one, and \eqref{obs} excludes distance two.
+
+We will use one more consequence of \eqref{obs} when four or
+more of the \(c_i\)'s share the neighbor \(w\).
+
+\begin{lemma}\label{extra}
+If \(|K|\ge4\) and \(i,j\) are distinct indices in \(K\), then
+\(w\) is opposite \(z_{ij}\), and \(v_{ij}\) is a neighbor of \(C_i\).
+\end{lemma}
+
+\begin{proof}
+The distance from \(w\) to \(z_{ij}\) is at least two, since
+\(w\) is opposite \(A_i\) and \(z_{ij}\) is a neighbor of \(A_i\).
+There are at least two indices \(h\in K\setminus\{i,j\}\).
+For each of them \(d(z_{ij},c_h)=2\) by Lemma~\ref{calc}.
+By \eqref{obs} with \(p=z_{ij}\) the distance cannot be two.
+Hence \(d(w,z_{ij})=3\).
+
+Since \(B_j,z_{ij}\) are both opposite \(w\), we obtain
+\(d(w,v_{ij})=2\) from the second line of \eqref{zij}.
+We also know that \(d(c_i,v_{ij})=2\) by Lemma~\ref{calc}.
+The distances from \(v_{ij}\) on \(\{w,c_i,C_i\}\) are
+therefore \(2,2,1\) in that order. Thus \(v_{ij}\) is a
+neighbor of \(C_i\).
+\end{proof}
+
+We now bound \(|J|\) by separating the indices into three
+classes according to their distances from a common opposite
+point of \(x,y,w\).
+
+\begin{lemma}\label{three}
+If \(|K|\ge4\), then \(K=J\) and \(|J|\le9\).
+\end{lemma}
+
+\begin{proof}
+Assume \(|K|\ge4\). We first exclude a configuration on
+four indices. This will imply \(K=J\) and then give the bound
+on each of the three classes.
+
+\paragraph{Step 1. A restriction on four indices.}
+Suppose that for some point \(p\) and four distinct indices
+\(i\in K\) we have
+\begin{equation}\label{pattern}
+             d(p,A_i)=d(p,C_i)=2,\qquad d(p,B_i)=3 .
+\end{equation}
+Fix one of these indices \(i\). For each of the other three
+indices \(j\), the row from \(p\) on \(\{B_j,z_{ij},v_{ij}\}\)
+has type \((2,3,3)\), since \(d(p,B_j)=3\). Thus exactly one
+of \(z_{ij},v_{ij}\) is two steps from \(p\).
+
+At most one \(j\) can give \(d(p,z_{ij})=2\).
+Indeed, \(d(p,A_i)=2\), and the lines \(A_i z_{ij}\) are distinct
+by Lemma~\ref{calc}. Only one of them can be exceptional at
+\(A_i\) for \(p\).
+
+We also have \(d(p,v_{ij})=2\) for at most one \(j\).
+By Lemma~\ref{extra}, the points \(v_{ij}\) are neighbors of
+\(C_i\). They are distinct by Lemma~\ref{calc}, and each is two
+steps from \(y\) via \(B_j\). The path \(C_i,c_i,b_i,y\) shows
+that \(C_i\) is opposite \(y\). Thus each line through \(C_i\) contains just
+one point two steps from \(y\). The lines \(C_i v_{ij}\) are
+therefore distinct. Since \(d(p,C_i)=2\), only one of them can
+be exceptional at \(C_i\) for \(p\).
+
+Together the two alternatives account for at most two of the
+three indices \(j\), a contradiction.
+
+The same argument excludes the two permutations of
+\eqref{pattern} in which \(A_i\) or \(C_i\) is opposite \(p\).
+For \(A_i\) we interchange \(x,y\). For \(C_i\) we take \(x,w\)
+as endpoints and \(y\) as the common neighbor of the unused
+points \(b_i\) in Figure~\ref{arms}. We restrict to the paths
+indexed by \(K\). Since \(y\) is a neighbor of every \(b_i\)
+and \(|K|\ge4\), Lemma~\ref{extra} applies to this family as
+well, independently of the other lines through \(w\).
+
+\paragraph{Step 2. Every index belongs to \(K\).}
+Suppose \(k\in J\setminus K\). By the consequence of
+\eqref{obs} proved above, \(c_k\) is opposite \(w\). On \(D_k\), exactly
+one of \(a_k,b_k\) is two steps from \(w\). Interchanging \(x,y\)
+if necessary, we may take it to be \(a_k\). Then \(y,b_k\) are
+both opposite \(w\), so the third point \(p=B_k\) on their line
+is two steps from \(w\).
+
+For every \(i\in K\), we have \(d(p,A_i)=2\) by \eqref{abij}
+and \(d(p,B_i)=2\) by the path through \(y\).
+The path \(B_k,y,b_i,c_i\) gives \(d(p,c_i)=3\).
+Since \(d(p,w)=2\), applying \eqref{threeRows} to
+\(\{w,c_i,C_i\}\) gives \(d(p,C_i)=3\). Hence
+\[
+       d(p,A_i)=d(p,B_i)=2,\qquad d(p,C_i)=3
+                    \quad\text{for every }i\in K.
+\]
+As \(|K|\ge4\), this contradicts Step~1. Thus \(K=J\).
+
+\paragraph{Step 3. At most nine indices.}
+To obtain a point \(p\) opposite all three of \(x,y,w\),
+choose distinct \(i,j\in K\).
+The two lines in \eqref{zij} are the exceptional lines at
+\(z_{ij}\) for \(x\) and \(y\), respectively, since the two-step
+paths go through \(A_i\) and \(B_j\). By thickness there is a
+third line through \(z_{ij}\). Both its other points are opposite
+\(x,y\). Since \(w\) is opposite \(z_{ij}\) by Lemma~\ref{extra},
+exactly one of these two points is opposite \(w\) as well.
+Let \(p\) be this point.
+
+For each \(i\in J\) the points \(a_i,b_i,c_i\) are neighbors of
+\(x,y,w\), respectively, so none is closer than two steps to \(p\).
+The row from \(p\) on \(D_i\) therefore has type \((2,3,3)\).
+If \(d(p,a_i)=2\), then the row on \(\{x,a_i,A_i\}\) gives
+\(d(p,A_i)=3\). The other two rows in \eqref{sym}, through
+\(y\) and \(w\), give \(d(p,B_i)=d(p,C_i)=2\).
+The same calculation applies with \(b_i\) or \(c_i\) in place
+of \(a_i\).
+
+For each \(i\) exactly one of \(A_i,B_i,C_i\) is opposite \(p\).
+Partition \(J\) according to which of these three points is
+opposite \(p\). By Step~1 no class contains four indices.
+Consequently \(|J|\le3+3+3=9\).
+\end{proof}
+
+\subsection{Counting the exceptional pairs}
+
+It remains to treat families in which no four of the points
+\(c_i\) have a common neighbor. For ten paths we shall obtain
+a contradiction to the uniqueness of the exceptional line.
+
+\begin{proof}[Proof of Theorem~\ref{bound}]
+Suppose at least ten lines pass through a point \(x\). Fix
+an opposite point \(y\) and index ten of these lines by
+\(J=\{1,\ldots,10\}\). Since \(|J|>9\), Lemma~\ref{three}
+implies that no four of the corresponding points \(c_i\)
+have a common neighbor.
+
+Fix \(i\in J\). For each \(j\ne i\), let \(w_j\) be the unique
+common neighbor of \(c_i,c_j\), and let \(r_j\) be the third
+point on \(c_jw_j\). For \(k\notin\{i,j\}\), the point \(c_k\)
+is two steps from both \(c_i\) and \(c_j\). By \eqref{obs},
+\(d(w_j,c_k)\ne2\). We will count pairs \((j,k)\) to find one
+for which this distance must be two.
+
+\paragraph{Multiplicity of the lines \(c_iw_j\).}
+We claim that the same line \(c_iw_j\) occurs for at most two
+indices \(j\). Suppose first that \(j\ne k\) give the same line
+but \(w_j\ne w_k\). Since \(d(c_i,c_k)=2\), the point \(c_k\)
+lies off this line. The walk \(w_j,w_k,c_k\) therefore changes
+lines at \(w_k\), giving \(d(w_j,c_k)=2\), contrary to \eqref{obs}.
+
+Thus all indices giving the same line give the same point \(w_j\).
+By Lemma~\ref{three}, this point is a neighbor of \(c_i\) and
+at most two further \(c_j\)'s. The multiplicity is therefore
+at most two.
+
+\paragraph{Four distance conditions.}
+The argument before \eqref{sym} shows that \(w_j\) is opposite
+\(x,y,A_i,B_i\). The paths \(c_j,a_j,x,A_i\) and \(c_j,b_j,y,B_i\)
+show that \(c_j\) is also opposite \(A_i,B_i\). Reading the rows
+from \(A_i\) and \(B_i\) on the line \(\{c_j,w_j,r_j\}\) gives
+\begin{equation}\label{rj}
+                        d(r_j,A_i)=d(r_j,B_i)=2 .
+\end{equation}
+
+For \(k\notin\{i,j\}\), we seek sufficient conditions for
+\(d(w_j,c_k)=2\). By \eqref{threeRows} on \(D_k\), it suffices
+that \(a_k,b_k\) are opposite \(w_j\). Since \(x,y\) are
+opposite \(w_j\), it is enough to prove
+\(d(w_j,A_k)=d(w_j,B_k)=2\).
+
+By \eqref{zij}, \(B_k\) lies on \(\{z_{ik},v_{ik},B_k\}\).
+If both \(z_{ik}\) and \(v_{ik}\) are opposite \(w_j\), then
+\(d(w_j,B_k)=2\). Similarly, if \(z_{ki}\) and \(u_{ki}\)
+are opposite \(w_j\), then \(d(w_j,A_k)=2\).
+
+For \(z_{ik}\) and \(z_{ki}\) we can count distances from \(r_j\)
+instead. Indeed, \(d(c_j,z_{ik})=2\) by Lemma~\ref{calc}.
+If \(d(r_j,z_{ik})=3\), the row from \(z_{ik}\) on
+\(\{c_j,w_j,r_j\}\) gives \(d(w_j,z_{ik})=3\).
+The same implication holds for \(z_{ki}\). This substitution
+allows us to use \eqref{rj} at \(A_i\) and \(B_i\).
+
+There are \(9\cdot8=72\) ordered pairs \((j,k)\) with
+\(j\ne i\) and \(k\notin\{i,j\}\). In each row of
+Table~\ref{four} we count a pair as an exception if the indicated
+distance is less than three.
+
+\begin{center}
+\begin{minipage}{.94\linewidth}
+\centering
+\captionsetup{hypcap=false}
+\captionof{table}{Bounds on the number of exceptions among the \(72\) ordered pairs.}
+\label{four}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Distance & Fixed index & Exceptions per fixed index & Total bound\\
+\midrule
+\(d(r_j,z_{ik})\)& \(j\) & \(1\)&\(9\)\\
+\(d(r_j,z_{ki})\)& \(j\) & \(1\)&\(9\)\\
+\(d(w_j,v_{ik})\)& \(k\) & \(2\)&\(18\)\\
+\(d(w_j,u_{ki})\)& \(k\) & \(2\)&\(18\)\\
+\bottomrule
+\end{tabular}
+\end{minipage}
+\end{center}
+
+For the first two rows, fix \(j\). By \eqref{rj}, if
+\(d(r_j,z_{ik})<3\), then \(A_i z_{ik}\) is the unique
+exceptional line at \(A_i\) for \(r_j\). These lines are distinct
+as \(k\) varies by Lemma~\ref{calc}, so at most one \(k\) gives
+an exception. Similarly, \(d(r_j,z_{ki})<3\) requires
+\(B_i z_{ki}\) to be the exceptional line at \(B_i\) for \(r_j\).
+Again these lines are distinct. Each row therefore contributes
+at most nine exceptions.
+
+For the third row we fix \(k\). By Lemma~\ref{calc},
+\(d(v_{ik},c_i)=2\). Thus \(d(w_j,v_{ik})<3\) is possible
+only when \(c_iw_j\) is the exceptional line at \(c_i\) for
+\(v_{ik}\). We proved that this line occurs for at most two
+indices \(j\). This gives at most \(9\cdot2=18\) pairs. For the
+fourth row, \(d(u_{ki},c_i)=2\) by Lemma~\ref{calc}, so an
+exception requires the same line \(c_iw_j\) to be exceptional
+for \(u_{ki}\). Its multiplicity is again at most two.
+
+The number of pairs exceptional in at least one row is therefore
+at most
+\[
+                         9+9+18+18=54<72 .
+\]
+So there is a pair \((j,k)\) for which all four distances are three.
+
+\paragraph{The contradiction.}
+By Lemma~\ref{calc}, \(z_{ik}\) is two steps from \(c_j\).
+By our choice of the pair it is three steps from \(r_j\).
+On \(\{c_j,w_j,r_j\}\) the remaining distance to \(w_j\) must
+be three. The same argument applies to \(z_{ki}\).
+Together with the last two rows of Table~\ref{four}, this gives
+\[
+   d(w_j,z_{ik})=d(w_j,v_{ik})=3,\qquad
+   d(w_j,z_{ki})=d(w_j,u_{ki})=3 .
+\]
+Applying \eqref{threeRows} successively to the following five
+lines gives the remaining distances from \(w_j\).
+\[
+\begin{array}{lll}
+\toprule
+ \text{Line}&\text{Two known distances}&\text{Remaining distance}\\
+\midrule
+ \{z_{ik},v_{ik},B_k\}&3,3&d(w_j,B_k)=2\\
+ \{z_{ki},u_{ki},A_k\}&3,3&d(w_j,A_k)=2\\
+ \{y,B_k,b_k\}       &3,2&d(w_j,b_k)=3\\
+ \{x,A_k,a_k\}       &3,2&d(w_j,a_k)=3\\
+ \{a_k,b_k,c_k\}     &3,3&d(w_j,c_k)=2\\
+\bottomrule
+\end{array}
+\]
+The last equality contradicts \eqref{obs}. Indeed, since \(c_k\)
+is two steps from both \(c_i\) and \(c_j\), the two distinct
+lines \(w_jc_i\) and \(w_jc_j\) would both be exceptional at
+\(w_j\) for \(c_k\).
+
+Thus at most nine lines pass through any point. Since each line
+contains three points, the incidence graph has maximum degree
+at most nine. Its diameter is six, so it has at most
+\(1+9+9^2+\cdots+9^6\) vertices.
+\end{proof}
+
+\subsection{The three classical hexagons}
+
+Theorem~\ref{bound} reduces the classification to the finite
+case. We take isomorphisms to preserve point and line types.
+We write \(H(2)^D\) for the dual of the split Cayley hexagon
+\(H(2)\), and \(T(2,8)=T(8,2)^D\) for the dual of the twisted
+triality hexagon \(T(8,2)\).
+
+\begin{corollary}\label{classify}
+Every thick generalized hexagon with three points on each line
+is isomorphic to exactly one of the following three classical
+hexagons.
+{\normalfont
+\[
+\begin{array}{@{}llcr@{}}
+\toprule
+\text{Hexagon} & \text{Name} & \text{Order} & \text{Points}\\
+\midrule
+H(2)   & \text{Split Cayley hexagon}          & (2,2) & 63\\
+H(2)^D & \text{Dual split Cayley hexagon}     & (2,2) & 63\\
+T(2,8) & \text{Dual twisted triality hexagon} & (2,8) & 819\\
+\bottomrule
+\end{array}
+\]}
+\end{corollary}
+
+\begin{proof}
+By Theorem~\ref{bound}, the hexagon is finite. We first show
+that its point degrees are constant. For two opposite points,
+each incident line at the first is the initial line of exactly
+one shortest path to the second. Conversely, each incident line
+at the second is the final line of exactly one such path. These
+paths give a bijection between the two sets of incident lines.
+
+For neighbors \(p,q\), let \(z\) be the third point of \(pq\).
+By thickness we can take two steps from \(z\), starting on a
+line different from \(pq\) and changing lines at the second
+step. Denote the endpoint by \(w\). From either \(p\) or \(q\)
+the resulting path through \(z\) to \(w\) has three steps and
+changes lines at both turns. Thus \(w\) is opposite both \(p\)
+and \(q\), so \(p,q\) have the same degree as \(w\). Connectivity
+now gives a common degree at all points.
+
+Write this number as \(t+1\). Thickness and Theorem~\ref{bound}
+give \(2\le t\le8\). By the theorem of Feit and Higman~\cite{FH},
+the product \(st\) is a square for a finite thick generalized
+hexagon of order \((s,t)\). Here \(s=2\). The only even squares
+from \(4\) to \(16\) are \(4\) and \(16\), so \(t=2\) or \(t=8\).
+Cohen and Tits~\cite[Theorems~1 and~2]{CT} give exactly the two
+hexagons of order \((2,2)\) and the one of order \((2,8)\) listed
+above. For the names of these hexagons see~\cite[Section~1]{BD}.
+
+From a fixed point \(p\) there are \(2(t+1)\) choices for
+the first step. At each of the next two steps there are \(t\)
+choices of a line different from the preceding one and two
+choices of a point on that line. Since
+paths of one and two steps are unique for their endpoints,
+the numbers of points at distances one and two are \(2(t+1)\)
+and \(4t(t+1)\), respectively.
+
+The \(8t^2(t+1)\) paths of three steps all end at opposite
+points. Each such point is reached by exactly \(t+1\) paths,
+one for each initial line through \(p\). Hence there are
+\(8t^2\) opposite points, and the total number of points is
+\[
+             1+2(t+1)+4t(t+1)+8t^2=3(1+2t+4t^2).
+\]
+This gives \(63\) points for \(t=2\) and \(819\) for \(t=8\).
+\end{proof}
+
+\section*{Declaration of generative AI use}
+
+ChatGPT (OpenAI) assisted in developing two steps of the
+construction. In Lemma~\ref{rows} it identified the two conditions
+in \eqref{eligible} that exclude at most two points on each
+distant line. In Lemma~\ref{table} it suggested using a single
+coloring to place the column minima consistently on intersecting
+lines. ChatGPT also assisted with editing, proofreading, checking
+the arguments, testing finite stages of the construction and
+preparing the diagrams.
+The author is responsible for verifying the arguments and for
+the final manuscript.
+
+\begin{thebibliography}{17}
+\bibitem{AT}
+A.-M. Ammer and K. Tent,
+\href{https://doi.org/10.2140/mt.2024.3.433}{On the model theory of open generalized polygons},
+\emph{Model Theory} \textbf{3} (2024), 433--448.
+
+\bibitem{Bishnoi}
+A. Bishnoi,
+\href{https://biblio.ugent.be/publication/8506191}{\emph{Some contributions to incidence geometry and the polynomial method}},
+Ph.D. thesis, Ghent University, 2016.
+
+\bibitem{BDtwo}
+A. Bishnoi and B. De Bruyn,
+\href{https://doi.org/10.1007/s00026-016-0315-z}{On semi-finite hexagons of order
+\((2,t)\) containing a subhexagon},
+\emph{Ann. Comb.} \textbf{20} (2016), 433--452.
+\href{https://doi.org/10.1007/s00026-019-00436-9}{Correction},
+\emph{Ann. Comb.} \textbf{23} (2019), 423--424.
+
+\bibitem{BD}
+A. Bishnoi and B. De Bruyn,
+\href{https://doi.org/10.1016/j.ejc.2016.12.003}{On generalized hexagons of order
+\((3,t)\) and \((4,t)\) containing a subhexagon},
+\emph{European J. Combin.} \textbf{62} (2017), 115--123.
+
+\bibitem{Brouwer}
+A. E. Brouwer,
+\href{https://doi.org/10.1093/oso/9780198535928.003.0006}{A non-degenerate generalized quadrangle with lines of size four is finite},
+in \emph{Advances in Finite Geometries and Designs},
+J. W. P. Hirschfeld, D. R. Hughes and J. A. Thas (eds.),
+Oxford University Press, Oxford, 1991, 47--50.
+
+\bibitem{Cameron}
+P. J. Cameron,
+\href{https://doi.org/10.1112/jlms/s2-23.2.249}{Orbits of permutation groups on unordered sets, II},
+\emph{J. London Math. Soc.} (2) \textbf{23} (1981), 249--264.
+
+\bibitem{Cherlin}
+G. Cherlin,
+\href{https://doi.org/10.1016/j.disc.2004.04.021}{Locally finite generalized quadrangles with at most five points per line},
+\emph{Discrete Math.} \textbf{291} (2005), 73--79.
+
+\bibitem{CT}
+A. M. Cohen and J. Tits,
+\href{https://doi.org/10.1016/S0195-6698(85)80017-2}{On generalized hexagons and a near octagon whose lines have three points},
+\emph{European J. Combin.} \textbf{6} (1985), 13--27.
+
+\bibitem{Val}
+B. De Bruyn,
+\href{https://doi.org/10.1016/j.disc.2012.09.012}{Polygonal valuations},
+\emph{Discrete Math.} \textbf{313} (2013), 84--93.
+
+\bibitem{DBV}
+B. De Bruyn and F. Vanhove,
+\href{https://doi.org/10.1016/j.ejc.2012.09.007}{Inequalities for regular near polygons, with applications to \(m\)-ovoids},
+\emph{European J. Combin.} \textbf{34} (2013), 522--538.
+
+\bibitem{DV}
+B. De Bruyn and F. Verduyn,
+\href{https://doi.org/10.1016/j.disc.2020.112280}{Extremal generalized hexagons and triple intersection numbers},
+\emph{Discrete Math.} \textbf{344} (2021), article 112280.
+
+\bibitem{FH}
+W. Feit and G. Higman,
+\href{https://doi.org/10.1016/0021-8693(64)90028-6}{The nonexistence of certain generalized polygons},
+\emph{J. Algebra} \textbf{1} (1964), 114--131.
+
+\bibitem{HR}
+W. Haemers and C. Roos,
+\href{https://doi.org/10.1007/BF01447425}{An inequality for generalized hexagons},
+\emph{Geom. Dedicata} \textbf{10} (1981), 219--222.
+
+\bibitem{Thas}
+K. Thas,
+\href{https://doi.org/10.1007/s10623-011-9588-8}{Local half Moufang quadrangles},
+\emph{Des. Codes Cryptogr.} \textbf{68} (2013), 319--324.
+
+\bibitem{Tits}
+J. Tits,
+\href{https://doi.org/10.1007/BF02684706}{Sur la trialit\'e et certains groupes qui s'en d\'eduisent},
+\emph{Publ. Math. Inst. Hautes \'Etudes Sci.} \textbf{2} (1959), 13--60.
+
+\bibitem{Tits77}
+J. Tits,
+\href{https://doi.org/10.1007/BF01390082}{Endliche Spiegelungsgruppen, die als Weylgruppen auftreten},
+\emph{Invent. Math.} \textbf{43} (1977), 283--295.
+
+\bibitem{VM}
+H. Van Maldeghem,
+\emph{\href{https://doi.org/10.1007/978-3-0348-0271-0}{Generalized Polygons}},
+Monographs in Mathematics, vol.~93,
+Birkh\"auser, Basel, 1998.
+\end{thebibliography}
+\end{document}

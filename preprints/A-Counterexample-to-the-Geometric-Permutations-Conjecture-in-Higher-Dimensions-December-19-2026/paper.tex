@@ -1,0 +1,1085 @@
+
+\documentclass[11pt,a4paper]{article}
+\usepackage{graphicx}
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
+\usepackage[margin=15mm,includefoot]{geometry}
+\usepackage{tikz}
+\usepackage[hidelinks]{hyperref}
+\newcommand{\R}{\mathbb R}
+\definecolor{fixedmark}{RGB}{20,88,157}
+\definecolor{movingmark}{RGB}{177,67,16}
+
+\newcommand{\doi}[2]{\href{https://doi.org/#1}{\emph{#2}}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\definecolor{topline}{RGB}{14,97,143}
+\definecolor{marked}{RGB}{174,65,24}
+\definecolor{guide}{RGB}{99,108,115}
+\definecolor{faint}{RGB}{147,155,162}
+
+\hypersetup{pdftitle={A Counterexample to the Geometric Permutations Conjecture in Higher Dimensions},
+            pdfauthor={}}
+\title{\bfseries A Counterexample to the Geometric Permutations Conjecture in Higher Dimensions}
+\author{(author: see paper.pdf)\\
+\small Department of Computer Science and Engineering\\
+\small Government College of Engineering and Ceramic Technology, Kolkata, India}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+In 1992 Katchalski, Lewis and Liu asked whether the number of
+orders in which a line can meet \(n\) pairwise disjoint compact
+convex sets in \(\R^d\) is \(O_d(n^{d-1})\), up to reversal.
+We disprove this conjecture for every fixed \(d\ge3\).
+We construct \(n\) disjoint convex polytopes with
+\(\Omega_d(n^{2d-3})\) geometric permutations. In three dimensions
+our construction gives at least \((m^2+1)(m+1)\) orders on \(3m\)
+polytopes for every \(m\ge2\).
+
+The construction places successive blocks of marked points at
+widely separated scales along each line. Within each block,
+independent choices generate distinct relative orders, while a
+single affine separating hyperplane works for each pair of labels
+across all chosen lines. The resulting convex polytopes can all
+be chosen with nonempty interiors.
+
+The lower bound and the upper bound of Rubin, Kaplan and Sharir
+agree in the exponent of \(n\) and differ by a factor of \(\log n\).
+We also use transitivity to sharpen Wenger's finite upper bound.
+For \(d+2\) sets we attain the new bound and obtain the exact
+maximum \(d(d+1)!/2\).
+\end{abstract}
+
+\noindent\textbf{Keywords.} Geometric permutations, line transversals,
+disjoint convex sets, convex polytopes.
+
+\noindent\textbf{2020 Mathematics Subject Classification.}
+Primary 52A35. Secondary 52C35.
+
+\section{Introduction}
+
+A \emph{line transversal} to a family of sets is a line that meets
+every member of the family. If the sets are pairwise disjoint,
+compact and convex, their intersections with the line are disjoint
+closed intervals, possibly single points. Reading the intervals in
+one direction gives a permutation of the sets. Reading in the
+opposite direction reverses it. We count the two lists as one
+\emph{geometric permutation}~\cite{KLZ,KLL86}. Let \(g_d(n)\) denote
+the largest number of geometric permutations of a single family of
+\(n\) such sets in \(\R^d\).
+
+The same maximum applies if the sets need only be convex and
+pairwise disjoint. Indeed, choose one line for each realized order
+and mark a point in each set on each chosen line. Replacing each
+set by the convex hull of its finitely many marks preserves all
+these orders. Families without a transversal contribute no orders.
+
+In the plane the maximum is \(2n-2\) for \(n\ge4\).
+Katchalski, Lewis and Zaks~\cite[Theorem~1]{KLZ} gave the construction
+in 1985, and Edelsbrunner and Sharir~\cite{ES} proved the matching
+upper bound in 1990. In 1992 Katchalski, Lewis and Liu~\cite[Section~2]{KLL}
+constructed \((d-1)m\) sets in \(\R^d\) with at least \(m^{d-1}\)
+geometric permutations. They asked whether a constant times
+\(n^{d-1}\) also bounds \(g_d(n)\) from above~\cite[p.~205, Question~2]{KLL}.
+Holmsen and Wenger state the conjecture explicitly in the
+\emph{Handbook of Discrete and Computational Geometry}%
+~\cite[p.~109, Conjecture~4.2.11]{HW}. In our notation it reads
+\[
+                         g_d(n)=\Theta_d(n^{d-1}).
+\]
+
+In three dimensions this would give a quadratic upper bound.
+Our construction gives a cubic lower bound. In each higher
+dimension the exponent in the construction increases by two.
+
+\begin{theorem}\label{thm:lower}
+For integers \(d\ge3,\ m\ge2\) and \(p\ge1\), there is a family of
+\(2m(d-2)+p\) pairwise disjoint compact convex polytopes in \(\R^d\)
+with at least
+\begin{equation}\label{eq:lower}
+                         (m^2+1)^{d-2}(p+1)
+\end{equation}
+geometric permutations. Each polytope has nonempty interior.
+Consequently, for every fixed \(d\ge3\),
+\[
+                        g_d(n)=\Omega_d(n^{2d-3}).
+\]
+\end{theorem}
+
+Wenger~\cite[Corollary~1]{W} proved in 1990 that
+\(g_d(n)=O_d(n^{2d-2})\). In 2012 Rubin, Kaplan and
+Sharir~\cite[Theorem~4.5 in the preprint]{RKS} reduced the bound
+to \(O_d(n^{2d-3}\log n)\). The exponent of \(n\) in this bound
+agrees with that in Theorem~\ref{thm:lower}.
+
+\begin{corollary}\label{cor:exponent}
+For every fixed \(d\ge3\), as \(n\to\infty\),
+\[
+                       g_d(n)=n^{2d-3+o(1)}.
+\]
+\end{corollary}
+
+\begin{proof}
+For some positive constants \(c_d,C_d\) and all sufficiently large \(n\),
+\begin{equation}\label{eq:gap}
+ c_d n^{2d-3}\le g_d(n)\le C_d n^{2d-3}\log n .
+\end{equation}
+Taking logarithms and dividing by \(\log n\), we get
+\[
+ \frac{\log c_d}{\log n}
+ \le \frac{\log g_d(n)}{\log n}-(2d-3)
+ \le \frac{\log C_d+\log\log n}{\log n}.
+\]
+Both ends tend to zero.
+\end{proof}
+
+Consider~\eqref{eq:lower} with \(d=3\) and \(p=m\).
+To see where the quadratic factor comes from, imagine sliding \(m\)
+points past \(m\) fixed points on a line. Each moving point passes
+each fixed point once. If all \(m^2\) crossings occur at different
+times, we see \(m^2+1\) orders. The difficulty is to realize all
+these orders with a single family of disjoint convex sets.
+We put each order on a different line and choose the lines so that
+for each pair of labels one plane separates their marks on every
+line. By varying the direction slightly we can also place \(m\)
+more marks at the two ends in \(m+1\) ways. This gives the factor
+\((m^2+1)(m+1)\) in three dimensions.
+
+The conjectured exponent \(d-1\) holds for two restricted versions
+of the problem.
+Smorodinsky, Mitchell and Sharir~\cite{SMS} proved that the maximum
+for pairwise disjoint balls is \(\Theta_d(n^{d-1})\).
+Katz and Varadarajan~\cite{KV} extended the upper bound in 2001 to
+uniformly fat convex objects. This includes families in which each
+object contains a ball of radius \(r\) and lies in a concentric
+ball of radius \(Cr\), where \(r\) may vary from object to object
+and \(C\) is fixed.
+
+The second restriction concerns the lines. In 2005 Aronov and
+Smorodinsky~\cite{AS} proved that if all transversals must pass
+through one prescribed point, the maximum for arbitrary disjoint
+convex sets is \(\Theta_d(n^{d-1})\). In the construction of
+Section~\ref{sec:lower} both the position and the direction of the
+line vary.
+
+\subsection{Finite bounds and the first missing orders}
+
+For small families, a bound with explicit coefficients can give
+more information than an asymptotic estimate.
+Write \([u^k]P(u)\) for the coefficient of \(u^k\) in \(P(u)\),
+with an empty product equal to one.
+
+\begin{theorem}\label{thm:upper}
+For \(d\ge3\) and \(n\ge2\),
+\begin{equation}\label{eq:U}
+  g_d(n)\le U_d(n):=\sum_{k=0}^{d-1}[u^k]\prod_{j=2}^{n-1}(1+ju).
+\end{equation}
+\end{theorem}
+
+A separating hyperplane for each pair tells us which set comes
+first on a directed transversal. The comparisons must agree on
+every triple. If \(i\) precedes \(j\) and \(j\) precedes \(k\),
+then \(i\) precedes \(k\). Using this restriction gives a bound
+strictly smaller than Wenger's expression for every \(n\ge3\).
+Both expressions have order \(n^{2d-2}\) for fixed \(d\), so the
+upper bound in~\eqref{eq:gap} is stronger for large \(n\).
+
+Katchalski, Lewis and Liu~\cite[Theorem~4.4]{KLL} realized all
+\((d+1)!/2\) orders of \(d+1\) sets, even by translates. With one
+more set, the maximum falls short of \((d+2)!/2\) by exactly \((d+1)!\).
+
+\begin{theorem}\label{thm:exact}
+For every \(d\ge3\),
+\begin{equation}\label{eq:exact}
+                 g_d(d+2)=\frac{(d+2)!}{2}-(d+1)!
+                         =\frac{d(d+1)!}{2}.
+\end{equation}
+One family realizes every order in which label \(d+2\) is neither
+first nor last.
+\end{theorem}
+
+For example, five sets in \(\R^3\) admit at most \(36\) of the \(60\)
+possible orders. The \(24\) missing orders in our example are
+precisely those that can be read starting with label \(5\).
+
+\subsection{Orders of transversals and projections}
+
+Order also enters the question of whether a transversal exists.
+Hadwiger~\cite{Had} proved in 1957 that a finite family of at least
+three pairwise disjoint compact convex sets in the plane has a
+transversal if its members can be numbered so that every triple
+admits a transversal in the prescribed order. The line may vary
+with the triple~\cite[Theorem~4.2.1]{HW}.
+
+A related question asks which lists can occur together.
+Asinowski and Katchalski~\cite{AK} showed in 2005 that any \(k\)
+permutations can be realized together in dimension \(2k-1\).
+In 2021 Goaoc, Holmsen and Nicaud~\cite{GHN} proved that any three
+permutations on five labels can be realized in \(\R^3\), and
+classified the forbidden triples on six labels. Thus every three
+of the \(60\) orders on five labels can occur together, although
+Theorem~\ref{thm:exact} rules out any collection of \(37\).
+
+Cheong, Goaoc and Nicaud~\cite{CGN} studied how the size of a
+family of permutations depends on the number of orders seen on
+small subsets of labels. They pointed out the following connection
+with geometric permutations. Orient all lines so that \(1\) precedes
+\(2\). For \(1\le b\le n-2\), take any \(b\) labels and enlarge
+this set to \(b+2\) labels including \(1,2\). The enlarged set
+has at most \(g_d(b+2)\) induced orders, since \(1,2\) fix the
+orientation. Deleting the two added labels cannot increase this
+number. Thus \(g_d(b+2)\) bounds the number of restrictions, or
+\emph{traces}, on the original \(b\) labels.
+
+The number \(U_d(n)\) also occurs in a different problem.
+For \(n\ge2\) sufficiently generic points
+\(p_1,\ldots,p_n\) in \(\R^d\), Cover's 1967 formula~\cite[eq.~(4)]{Cover}
+gives \(2U_d(n)\) strict orders of the numbers \(v\cdot p_i\)
+as \(v\) varies. Opposite directions give reverse orders.
+Padrol and Philippe~\cite{PP} study such orders as sweeps.
+
+The affine general position condition stated by Cover does not
+suffice in general. For instance, no three vertices of a square
+are collinear. A tie occurs when \(v\) is perpendicular to a side
+or a diagonal. There are only four such lines through the origin,
+so there are eight sectors of strict orders. The generic count is
+\(2(1+2+3)=12\). We give a sufficient condition for the formula
+at the end of Section~\ref{sec:upper}.
+
+Three noncollinear points illustrate the distinction between the
+two problems. They give all six directed projection orders, although
+no line meets the three singleton sets. For a family of convex sets
+the points of intersection can change with the transversal. The proof of
+Theorem~\ref{thm:upper} needs no genericity assumption.
+
+\noindent\textbf{Organization.}
+In Section~\ref{sec:lower} we realize independent shifts of two
+lists at different distances along each line. Section~\ref{sec:upper}
+bounds the number of orders by counting products of comparisons.
+In Section~\ref{sec:construction} we construct a family attaining
+that bound for \(d+2\) sets. Section~\ref{sec:open} gives the
+remaining questions.
+
+\noindent\textbf{Conventions and notation.}
+Our three theorems concern \(d\ge3\). A directed order records one
+orientation of a line. Subscripts \(d\) in asymptotic notation allow
+the constants to depend on \(d\).
+
+\section{A Counterexample to the Geometric Permutations Conjecture}\label{sec:lower}
+
+We will mark one point for each label on each of finitely many
+lines. The marks specify the orders we want. To obtain disjoint
+convex sets it suffices to separate
+the marks of each pair of labels on all the lines at once.
+
+\begin{lemma}\label{lem:marks}
+Let a nonempty finite collection of lines carry one mark per line
+for each of finitely many labels. Suppose that for each pair of
+labels a hyperplane strictly separates all marks of one label
+from all marks of the other. Then a single family of pairwise disjoint
+compact convex polytopes with nonempty interior realizes the marked
+orders on these lines.
+\end{lemma}
+
+\begin{proof}
+For each pair of labels fix one separating hyperplane. Center a
+closed cube at each mark. There are only finitely many marks and
+hyperplanes, so we can choose a common positive side length small
+enough that each cube misses every hyperplane used to separate
+its label from another.
+
+For each label take the convex hull of its cubes. This is a compact
+polytope, since it is the convex hull of finitely many vertices.
+It contains a cube, so its interior is nonempty. The separating
+hyperplanes still separate the polytopes, since each open half-space
+is convex. On each line the disjoint intersection intervals contain
+the prescribed marks and hence occur in their order.
+\end{proof}
+
+\subsection{Two lists on a line}
+
+Fix an integer \(m\ge2\). On a line with coordinate \(u\), we
+keep \(m\) marks fixed and shift another \(m\) marks by an amount
+\(s\in\{1,3,\ldots,2m^2+1\}\). We choose their positions as follows.
+\begin{equation}\label{eq:marks}
+\begin{array}{lll}
+ A_i & u=a_i,   & a_i=2m^2+2i,\quad 1\leq i\leq m,\\
+ B_j & u=s+b_j, & b_j=2mj,\quad 1\leq j\leq m .
+\end{array}
+\end{equation}
+For \(m=2\), the fixed positions are \(10,12\) and the moving ones are
+\(s+4,s+8\). At \(s=1\) both moving marks come first. At \(s=3\)
+the mark \(B_2\) has passed \(A_1\) and lies between \(A_1\) and \(A_2\).
+Figure~\ref{fig:orders} shows all five orders. For every \(m\),
+the fixed positions are even and the moving positions are odd, so
+no two marks coincide.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=0.49cm,y=-0.36cm,font=\small,
+     fixed/.style={text=fixedmark},moving/.style={text=movingmark}]
+  \node at (3.3,-0.8) {\(s\)};
+  \node at (11,-0.8) {Position \(u\)};
+  \node at (22,-0.8) {Order};
+  \foreach \s in {1,3,5,7,9}{
+    \node at (3.3,\s) {\(\s\)};
+    \draw[guide!65,thin,->] (4.35,\s) -- (17.9,\s);
+  }
+  \foreach \u in {10,12}
+    \draw[fixedmark,semithick] (\u,1)--(\u,9);
+  \foreach \b in {4,8}
+    \draw[movingmark,densely dashed,semithick] ({1+\b},1)--({9+\b},9);
+  \foreach \s in {1,3,5,7,9}{
+    \foreach \u in {10,12}
+      \fill[fixedmark] (\u,\s) ++(-2.25pt,-2.25pt) rectangle ++(4.5pt,4.5pt);
+    \foreach \b in {4,8}
+      \fill[movingmark] ({\s+\b},\s) circle (2.4pt);
+  }
+  \foreach \u in {5,...,17}
+    \node[font=\footnotesize] at (\u,10.25) {\(\u\)};
+  \foreach \s/\a/\b/\c/\d in
+       {1/B_1/B_2/A_1/A_2,3/B_1/A_1/B_2/A_2,5/B_1/A_1/A_2/B_2,
+        7/A_1/B_1/A_2/B_2,9/A_1/A_2/B_1/B_2}{
+    \node at (22,\s) {\(\a\quad\b\quad\c\quad\d\)};
+  }
+\end{tikzpicture}
+\caption{The circles \(B_1,B_2\) pass the squares \(A_1,A_2\) one pair at a time.}
+\label{fig:orders}
+\end{figure}
+
+In general, \(A_i\) comes before \(B_j\) precisely when \(s>a_i-b_j\).
+Our choice of spacings in~\eqref{eq:marks} gives
+\[
+                  \frac{a_i-b_j}{2}=m(m-j)+i.
+\]
+For \(j=m\) the right side runs from \(1\) to \(m\). For \(j=m-1\)
+it runs from \(m+1\) to \(2m\), and so on, ending at \(m^2\) for \(j=1\)
+and \(i=m\). Thus the differences \(a_i-b_j\) are exactly the even
+numbers \(2,4,\ldots,2m^2\), each used once. From one allowed value of
+\(s\) to the next, exactly one pair changes order. There are
+\((s-1)/2\) positive even numbers below the odd number \(s\), so
+\begin{equation}\label{eq:count}
+ \text{number of pairs \((i,j)\) with \(A_i\) before \(B_j\)}
+       =\frac{s-1}{2}.
+\end{equation}
+We can therefore read \(s\) from the order alone.
+
+\subsection{The separating plane}
+
+We now realize all \(m^2+1\) orders in three dimensions. For each allowed \(s\)
+we use the line
+\begin{equation}\label{eq:model}
+                 (u,v,w)=(u,su,s),\qquad u\in\R,
+\end{equation}
+and place the marks at the positions in~\eqref{eq:marks}.
+Every mark of \(A_i\) has \(u=a_i\), so a plane of constant \(u\)
+between two such values separates the corresponding labels.
+Similarly, \(u-w=b_j\) at every mark of \(B_j\). It remains to
+separate \(A_i\) from \(B_j\).
+
+Fix one such pair and write \(a=a_i\), \(b=b_j\) and \(c=a-b\).
+At an \(A_i\) mark we have \(u-a=0\). At a \(B_j\) mark we have
+\(u-a=s-c\), which can have either sign. Multiplying by \(s-c\)
+gives zero at the first mark and a positive square at the second.
+The reason for the extra two coordinates in~\eqref{eq:model} is that
+we can write this product as an affine function of the point. Indeed,
+\begin{align*}
+ (s-c)(u-a)
+   &=su-cu-as+ac\\
+   &=v-cu-aw+ac.
+\end{align*}
+We therefore use the affine function
+\begin{equation}\label{eq:F}
+                 F(u,v,w)=v-cu-aw+ac .
+\end{equation}
+Its coefficients are independent of \(s\). On each line, the values
+at the two marks satisfy
+\begin{equation}\label{eq:square}
+      F(A_i)=0,\qquad F(B_j)=(s-c)^2\geq1 ,
+\end{equation}
+where the inequality holds because \(s\) is odd and \(c\) is even.
+Thus the plane \(F=1/2\) separates the two labels even when their
+order changes.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1.02cm,y=0.405cm,font=\small]
+  \fill[movingmark!9] (-3,9)--(-1,1)--(1,1)--(3,9)--cycle;
+  \draw[->,guide] (-4.1,0)--(4.12,0) node[below right,black] {\(u-12\)};
+  \draw[->,guide] (0,-.65)--(0,10.45) node[above,black] {\(F\)};
+  \draw[guide,dashed,semithick] (-4.05,.5)--(4.14,.5)
+     node[above right,black] {\(F=\tfrac12\)};
+  \draw[movingmark,semithick] (-3,9)--(-1,1)--(1,1)--(3,9)--cycle;
+  \foreach \x/\y/\s in {-3/9/1,-1/1/3,1/1/5,3/9/7}{
+    \fill[movingmark] (\x,\y) circle (2.5pt);
+      \ifnum\y=9
+      \node[above=2pt] at (\x,\y) {\(s=\s\)};
+    \else
+      \node at ({2.18*\x},2.02) {\(s=\s\)};
+    \fi
+  }
+  \foreach \x in {-3,-1,1,3}{
+    \draw[guide] (\x,0)--++(0,-2pt) node[below,black] {\(\x\)};
+  }
+  \node[above left=1pt] at (0,1) {\(1\)};
+  \node[above left=1pt] at (0,9) {\(9\)};
+  \fill[fixedmark] (0,0) ++(-2.25pt,-2.25pt) rectangle ++(4.5pt,4.5pt);
+  \node[below=2pt,text=fixedmark] at (0,0) {\(A_2\)};
+\end{tikzpicture}
+\caption{For \(A_2,B_2\) in the first four rows of Figure~\ref{fig:orders},
+the line \(F=1/2\) separates the common image of the \(A_2\) marks
+at the origin from the shaded convex hull of the \(B_2\) marks.}
+\label{fig:separation}
+\end{figure}
+
+For instance, take \(A_2,B_2\) in Figure~\ref{fig:orders}.
+Here \(a=12\), \(b=8\) and \(c=4\). As \(s\) goes from \(3\) to \(5\),
+the \(B_2\) mark passes from \(u=11\) to \(u=13\).
+At both positions \(F=1\). In Figure~\ref{fig:separation} the segment
+between these two points passes directly above the \(A_2\) mark,
+one unit higher.
+
+\subsection{Independent choices on a single line}
+
+The three coordinates in~\eqref{eq:model} serve different purposes.
+The first gives the position, the second supplies the product \(su\),
+and the third records \(s\). We can use the third coordinate a second
+time. If it has a small slope, its value is still close to \(s\) at
+the first pair of lists. Farther along the line, the same slope
+supplies the product needed for the next two lists.
+
+For example, take a large number \(Q\) and consider a line in four
+dimensions of the form
+\[
+ \left(x,\ \frac{s_1 x}{Q},\
+             s_1+\frac{s_2 x}{Q^3},\
+             s_2+\frac{t x}{Q^5}\right).
+\]
+The first pair of lists uses shift \(s_1\) at \(x=Q^2u\), and
+the second uses shift \(s_2\) at \(x=Q^4u\).
+At the first group the third coordinate is \(s_1+s_2u/Q\).
+At the second group that coordinate divided by \(Q\) is
+\(s_2u+s_1/Q\). Both errors can be made small by the same choice of
+\(Q\). We use the last slope, determined by \(t\), to place the
+remaining \(p\) marks.
+
+\begin{proof}[Proof of Theorem~\ref{thm:lower}]
+We first put \(d-2\) pairs of lists on each line and verify all their
+separations. We then use the last coordinate to place the remaining
+marks and count the orders.
+
+\medskip
+\noindent\textbf{Step 1. The lines and the positions of the marks.}
+Put
+\[
+ L=4m^2+2p+2,\qquad Q=8L^3,\qquad s_0=0.
+\]
+Choose \(s_1,\ldots,s_{d-2}\) independently from
+\(\{1,3,\ldots,2m^2+1\}\) and choose \(s_{d-1}=t\) from
+\(\{1,3,\ldots,2p+1\}\). All the parameters \(s_j\) satisfy \(0\le s_j<L\).
+For each choice we use the line in coordinates \((x,y_1,\ldots,y_{d-1})\) given by
+\begin{equation}\label{eq:lines}
+      y_r=s_{r-1}+\frac{s_r x}{Q^{2r-1}},
+      \qquad 1\le r\le d-1,\quad x\in\R.
+\end{equation}
+We follow each line in order of increasing \(x\).
+
+For \(1\le r\le d-2\), group \(r\) has its own \(2m\) labels
+\(A_{r,i},B_{r,j}\). Using \(a_i,b_j\) from~\eqref{eq:marks}, put
+\[
+ \begin{array}{c|cc}
+ \text{label} & A_{r,i}&B_{r,j}\\ \hline
+ x & Q^{2r}a_i & Q^{2r}(s_r+b_j).
+ \end{array}
+\]
+In group \(r\), the largest possible value of \(u=x/Q^{2r}\)
+is \(2m^2+1+2m^2=4m^2+1<L\). Hence on every line
+\[
+                 Q^{2r}\le x<LQ^{2r}<Q^{2(r+1)},
+\]
+where the last inequality follows from \(L<Q^2\).
+A hyperplane of constant \(x\) therefore separates any two groups.
+
+\medskip
+\noindent\textbf{Step 2. Separating labels in the same group.}
+Fix \(r\in\{1,\ldots,d-2\}\). We use the same three linear
+functions \(u,v,w\) on the whole space. On each line,
+substitution from~\eqref{eq:lines} gives
+\begin{equation}\label{eq:local}
+ u=\frac{x}{Q^{2r}},\qquad
+ v=\frac{y_r}{Q}=s_r u+\frac{s_{r-1}}{Q},\qquad
+ w=y_{r+1}=s_r+\frac{s_{r+1}u}{Q}.
+\end{equation}
+As before, the values \(u=a_i\) distinguish the fixed marks. At a mark
+\(B_{r,j}\) we have
+\[
+       |(u-w)-b_j|=\frac{s_{r+1}u}{Q}<\frac{L^2}{Q}<\frac14 .
+\]
+The \(b_j\) differ by at least \(2m\), so a level of \(u-w\)
+separates any two of these labels.
+
+For the pair \(A_{r,i},B_{r,j}\) write \(a=a_i\) and \(c=a_i-b_j\).
+Substituting~\eqref{eq:local} into~\eqref{eq:F} gives
+\[
+       F=(s_r-c)(u-a)+\frac{s_{r-1}-a s_{r+1}u}{Q}.
+\]
+Since \(a,u,s_{r-1},s_{r+1}\) are all between \(0\) and \(L\)
+at the marks of this group, the error is at most
+\((L+L^3)/Q<1/4\) in absolute value. By~\eqref{eq:square},
+the main term is zero on \(A_{r,i}\) and at least one on \(B_{r,j}\).
+Thus \(F<1/4\) on the first set of marks and \(F>3/4\) on the
+second. The hyperplane \(F=1/2\) depends only on \(r,i,j\) and
+the fixed constants. It works for every choice of the shifts.
+
+\medskip
+\noindent\textbf{Step 3. The last \(p\) labels.}
+We place \(C_1,\ldots,C_p\) in turn. At the \(k\)-th step consider
+the linear function
+\begin{equation}\label{eq:end}
+ H_k=y_{d-1}-\frac{2kx}{Q^{2d-3}}
+    =s_{d-2}+\frac{(t-2k)x}{Q^{2d-3}}
+             \quad\text{on each line}.
+\end{equation}
+Let \(M_k\) be the maximum of \(H_k\) over all marks already
+placed on all the lines, including the earlier \(C\)-marks.
+This is a maximum of a nonempty finite set of numbers. On each
+line we place \(C_k\) at the unique point where \(H_k=M_k+1\).
+The point exists and is unique because \(t\) is odd, so \(t-2k\ne0\).
+The hyperplane \(H_k=M_k+1/2\) separates all marks of \(C_k\)
+from all earlier marks.
+
+If \(t>2k\), then \(H_k\) increases with \(x\) by~\eqref{eq:end}.
+Its new value exceeds all previous values, so \(C_k\) comes last.
+If \(t<2k\), the function decreases and \(C_k\) comes first.
+Write \(W\) for the list from the first \(d-2\) groups. For
+example, when \(p=2\) we obtain
+\[
+\begin{array}{c|ccc}
+ t & 1 & 3 & 5\\ \hline
+ \text{order} & C_2\,C_1\,W & C_2\,W\,C_1 & W\,C_1\,C_2 .
+\end{array}
+\]
+
+\medskip
+\noindent\textbf{Step 4. Counting up to reversal.}
+Deleting the \(C\)-labels recovers \(W\). Within group \(r\),
+we recover \(s_r\) by counting the pairs \(A_{r,i},B_{r,j}\)
+in that order, as in~\eqref{eq:count}. A label \(C_k\) follows
+\(W\) exactly when \(2k<t\), and later insertions leave this
+comparison unchanged. There are \((t-1)/2\) such labels, so we
+recover \(t\) as well.
+The independent choices therefore give
+\((m^2+1)^{d-2}(p+1)\) different directed orders.
+Since \(A_{1,1}\) always precedes \(A_{1,2}\), no two are reversals.
+Lemma~\ref{lem:marks} gives the required polytopes.
+
+For \(n\ge2(2d-3)\) take
+\[
+         m=\left\lfloor\frac{n}{2d-3}\right\rfloor,\qquad
+         p=n-2m(d-2).
+\]
+Then \(p\ge m\) since \(n\ge(2d-3)m\), and \(m\ge2\) by the
+choice of \(n\). Using \(\lfloor z\rfloor\ge z/2\) for \(z\ge2\),
+we obtain
+\[
+   g_d(n)\ge(m^2+1)^{d-2}(p+1)
+       \ge m^{2d-3}\ge\left(\frac{n}{2(2d-3)}\right)^{2d-3}.
+ \qedhere
+\]
+\end{proof}
+
+For every fixed \(d\ge3\) the ratio \(g_d(n)/n^{d-1}\) thus grows
+at least as fast as a positive constant times \(n^{d-2}\).
+This disproves the conjecture in every such dimension.
+
+\section{An Improved Finite Upper Bound}\label{sec:upper}
+
+The construction in Section~\ref{sec:lower} used a separating
+hyperplane for each pair of labels. We now take any \(n\ge2\)
+pairwise disjoint compact
+convex sets \(K_1,\ldots,K_n\) and use their separating hyperplanes
+to count orders. If there is no transversal, the bound is immediate.
+Otherwise we orient each transversal so that it meets \(K_1\)
+before \(K_2\). Each geometric permutation now has exactly one
+representative.
+
+Following Wenger~\cite[Theorem~1]{W}, choose for each \(i<j\) an
+affine function \(h_{ij}(x)=a_{ij}\cdot x+b_{ij}\) strictly negative on
+\(K_i\) and strictly positive on \(K_j\). Such a separator exists by
+compactness and convexity. Indeed, compactness gives a closest
+pair \(p\in K_i\), \(q\in K_j\). Put \(a=q-p\ne0\).
+For \(x\in K_i\) and \(0<t\le1\), the point \(p+t(x-p)\) belongs
+to \(K_i\), so it is at least as far from \(q\) as \(p\) is. Thus
+\[
+ |a-t(x-p)|^2\ge |a|^2,\qquad
+ 2a\cdot(x-p)\le t|x-p|^2 .
+\]
+Letting \(t\) decrease to zero gives \(a\cdot x\le a\cdot p\).
+Similarly \(a\cdot y\ge a\cdot q\) for \(y\in K_j\).
+Since \(a\cdot q-a\cdot p=|a|^2>0\), the perpendicular
+bisector of \(pq\) separates the sets strictly.
+
+For \(i<j\), let \(x_{ij}=1\) if \(i\) precedes \(j\) and
+\(x_{ij}=-1\) otherwise. Along a transversal \(p_0+tv\),
+the function \(h_{ij}(p_0+tv)\) takes both negative and positive
+values. Its slope is therefore nonzero, and it is positive exactly
+when the line meets \(K_i\) before \(K_j\). Hence
+\[
+             x_{ij}=\operatorname{sgn}(a_{ij}\cdot v),
+             \qquad a_{12}\cdot v>0 .
+\]
+Figure~\ref{fig:axes} illustrates the test for one pair.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=.92cm,y=.92cm,>=stealth,font=\small]
+  \draw[guide,dashed,line width=.8pt] (-2.46,-2.46)--(2.36,2.36)
+     node[above,black] {$x=y$};
+  \draw[->,line width=.85pt] (-3.96,0)--(3.38,0) node[right] {$x$};
+  \draw[->,line width=.85pt] (0,-3.96)--(0,3.32) node[above] {$y$};
+  \draw[topline,line cap=round,line width=2.5pt] (-3.5,.5)--(.5,-3.5);
+  \draw[topline,line cap=round,line width=2.5pt] (-1.25,-.5)--(.35,2.7);
+  \draw[topline,line cap=round,line width=2.5pt] (-.5,-1.25)--(2.7,.35);
+  \node[above,topline] at (-3.5,.56) {$K_1$};
+  \node[above right,topline] at (.36,2.6) {$K_2$};
+  \node[right,topline] at (2.76,.39) {$K_3$};
+  \foreach \x/\y in {-3/0,-1/0,2/0,0/-3,0/-1,0/2}{
+    \filldraw[marked,draw=white,line width=.45pt] (\x,\y) circle (2.8pt);}
+  \begin{scope}[shift={(5.05cm,-.3cm)}]
+    \node[anchor=west] at (0,1.4) {Along the positive $x$-direction};
+    \node[anchor=west] at (0,.72) {$K_1\quad\longrightarrow\quad K_2
+                                      \quad\longrightarrow\quad K_3$};
+    \node[anchor=west] at (0,-.55) {Along the positive $y$-direction};
+    \node[anchor=west] at (0,-1.23) {$K_1\quad\longrightarrow\quad K_3
+                                      \quad\longrightarrow\quad K_2$};
+  \end{scope}
+\end{tikzpicture}
+\caption{The line \(x=y\) separates \(K_2\) in \(x<y\) from \(K_3\) in \(x>y\).
+The two axes meet this pair in opposite orders when followed in their positive directions.}
+\label{fig:axes}
+\end{figure}
+
+\subsection{Counting products of comparisons}
+
+The signs of all pairwise comparisons determine an order. We
+will count orders by expressing their indicator functions as
+linear combinations of products of signs. The dimension limits
+the number of factors we need. Transitivity lets us use at most
+one factor \(x_{ij}\) for each second index \(j\).
+
+\begin{proof}[Proof of Theorem~\ref{thm:upper}]
+Let \(\mathcal O\) be the set of chosen representatives. For
+\(\pi\in\mathcal O\) write \(\epsilon_{ij}=x_{ij}(\pi)\).
+The function
+\[
+            I_\pi=\prod_{i<j}\frac{1+\epsilon_{ij}x_{ij}}2
+\]
+takes the value one at \(\pi\). At any other order at least one
+comparison differs, so a factor vanishes. Thus the functions
+\(I_\pi\) are linearly independent. Indeed, evaluating
+\(\sum_{\pi\in\mathcal O}b_\pi I_\pi\) at any \(\sigma\in\mathcal O\)
+gives \(b_\sigma\). We expand each \(I_\pi\) and simplify the
+resulting products in two steps.
+
+\medskip
+\noindent\textbf{Degree.}
+Since \(x_{ij}^2=1\) and \(x_{12}=1\), we can cancel pairs of
+equal factors and omit \(x_{12}\). If a product still has at least
+\(d\) factors, select \(d\) of them, say \(y_1,\ldots,y_d\).
+Write \(u_1,\ldots,u_d\) for their normals and \(u_0=a_{12}\).
+The \(d+1\) vectors lie in \(\R^d\), so there is a relation
+\(\sum_{j=0}^d c_j u_j=0\) with some \(c_j\ne0\). Indeed, the
+coordinate equations are \(d\) homogeneous linear equations in
+\(d+1\) unknowns. Changing the sign of every coefficient if needed, we may
+assume that \(c_0\ge0\).
+
+For \(1\le j\le d\), prescribe the sign
+\(\epsilon_j=\operatorname{sgn}(c_j)\) when \(c_j\ne0\) and
+either sign otherwise. Suppose an oriented transversal has all
+these signs. Then \(c_0(u_0\cdot v)\ge0\), and each term with
+\(c_j\ne0\) is strictly positive. Taking the dot product of the
+relation with \(v\) gives the contradiction
+\[
+            0=\sum_{j=0}^d c_j(u_j\cdot v)>0 .
+\]
+Consequently \(\prod_{j=1}^d(1+\epsilon_j y_j)=0\) on \(\mathcal O\).
+In the expansion, \(y_1\cdots y_d\) has coefficient
+\(\epsilon_1\cdots\epsilon_d=\pm1\), and every other term has fewer
+factors. Solving for \(y_1\cdots y_d\) and multiplying by the
+unselected factors therefore lowers the degree in every term.
+Repeating this step leaves only products of degree at most \(d-1\).
+
+\medskip
+\noindent\textbf{Transitivity.}
+For \(i<k<j\), every total order satisfies
+\begin{equation}\label{eq:triangle}
+               x_{ij}x_{kj}=1-x_{ik}x_{ij}+x_{ik}x_{kj}.
+\end{equation}
+If \(i,k\) are on the same side of \(j\), both sides are one.
+Otherwise \(x_{ik}=x_{ij}=-x_{kj}\), and both sides are \(-1\).
+In each resulting product the sum of the second indices decreases,
+since \(2j\) is replaced by \(k+j\) or zero. The degree never increases.
+Removing squares and any new \(x_{12}\) as we go, we reach products
+in which no two factors have the same second index.
+
+For \(j=3,\ldots,n\) there are \(j-1\) choices for a factor ending
+in \(j\), and one choice to omit it. Recording a chosen factor by \(u\)
+gives \(1+(j-1)u\) for this index. Multiplying over \(j\) and
+summing the coefficients through degree \(d-1\) gives exactly
+\(U_d(n)\) formal products, including the constant \(1\).
+Their span contains all \(|\mathcal O|\) independent functions
+\(I_\pi\). Since its dimension is at most the number of products,
+\(|\mathcal O|\le U_d(n)\).
+\end{proof}
+
+\subsection{Comparison with Wenger's estimate}
+
+Wenger's separation argument~\cite[Corollary~1]{W}
+gives, with \(N=\binom n2\),
+\[
+                 g_d(n)\le\sum_{k=0}^{d-1}\binom{N-1}{k}.
+\]
+To compare this with~\eqref{eq:U}, partition \(N-1\) objects into
+groups of sizes \(2,3,\ldots,n-1\). The coefficient of \(u^k\) in
+\eqref{eq:U} counts the \(k\)-subsets using at most one object per
+group. Wenger's expression counts all \(k\)-subsets. For \(n\ge3\)
+and \(d\ge3\) the improvement is strict already at \(k=2\),
+since Wenger's count includes the pair in the group of size two.
+For example, when \(d=3\) and \(n=5\), the difference is
+\(\binom22+\binom32+\binom42=10\).
+
+\[
+\begin{array}{c|r|r|r}
+ (d,n)&n!/2&\text{Wenger}&U_d(n)\\ \hline
+ (3,5)&60&46&36\\
+ (3,6)&360&106&86\\
+ (4,6)&360&470&240
+\end{array}
+\]
+For fixed \(d\), the last two bounds both have order \(n^{2d-2}\).
+To see the lower estimate, put \(k=d-1\). For \(n\ge4\) there are
+\(\lfloor n/2\rfloor\) groups of size at least \(\lceil n/2\rceil\).
+Choosing \(k\) of them and one object from each gives at least
+\[
+ \binom{\lfloor n/2\rfloor}{k}\lceil n/2\rceil^k
+ =\Theta_d(n^{2k})
+\]
+choices as \(n\) grows. The estimate from above follows from
+\(\binom{N-1}{j}\le N^j\) for \(0\le j\le d-1\).
+Thus the saving over Wenger's expression concerns finite values of
+\(n\). For large \(n\) the upper bound in~\eqref{eq:gap} is stronger.
+
+\paragraph{Connection with the Varchenko--Gel'fand algebra.}
+Normalize \(a_{12}\cdot v=1\) by positive rescaling. The remaining
+equations \(a_{ij}\cdot v=0\) that meet this affine space define a
+hyperplane arrangement. Its chambers are the regions left after
+we remove the hyperplanes. On these regions define \(x_{ij}\)
+by the sign of \(a_{ij}\cdot v\), whether or not \(v\) is a
+transversal direction. The functions \((1+x_{ij})/2\) are the
+indicators of the positive sides, called Heaviside functions.
+A comparison with no zero on the affine space is constant.
+On all chambers, products of at most \(k\) such functions span
+the part of degree at most \(k\) in the Varchenko--Gel'fand
+algebra over \(\R\)~\cite{Mos,VG}. Replacing each generator
+\(z=(1+x_{ij})/2\) by \(x_{ij}=2z-1\) leaves this span unchanged.
+Dorpalen-Barry~\cite{DB} studies the restriction to chambers in a
+convex cone. Here we restrict to chambers containing a transversal
+direction. The signs are constant on each chamber we keep and
+come from a total order, so they satisfy~\eqref{eq:triangle}.
+
+\paragraph{Generic projection orders.}
+Here is a sufficient hypothesis for Cover's counting
+argument~\cite{Cover}. For \(d\ge1\), suppose that the vectors
+\(p_j-p_i\) are linearly independent for every choice of at most
+\(d\) edges \(ij\) that forms a forest, a graph without cycles.
+This condition can be met by arbitrarily small changes to the
+points. For one forest, start from a vertex in each tree and
+add one adjacent vertex at a time. Move each new vertex, if
+necessary, so that its edge vector
+lies outside the span of the preceding vectors. This is possible
+because fewer than \(d\) vectors precede it. Once the vectors of
+a forest are independent, they remain so under sufficiently small
+changes, since a nonzero determinant stays nonzero. We can therefore
+treat the finitely many forests in turn.
+
+Let \(P_d(n)\) count the strict projection orders. Each order
+occupies one open convex region of directions \(v\), since strict
+linear inequalities specify it. For \(d\ge2\) and \(n\ge3\),
+start with the regions for the first \(n-1\) points and insert
+the hyperplanes \(H_i=\{v:v\cdot(p_n-p_i)=0\}\) in turn,
+\(1\le i<n\). Each region meeting \(H_i\) splits in two.
+On \(H_i\), points \(n\) and \(i\) tie, so every earlier \(H_j\)
+cuts \(H_i\) along an old tie between \(i\) and \(j\). Thus the
+pieces of \(H_i\) correspond exactly to the strict projection
+orders of the first \(n-1\) points for directions in \(H_i\).
+
+Project these \(n-1\) points orthogonally onto \(H_i\). They
+satisfy the forest condition in dimension \(d-1\). Otherwise a
+nontrivial linear combination of at most \(d-1\) original edge
+vectors from a forest would be a multiple of \(p_n-p_i\).
+Adjoining the edge \(\{i,n\}\) gives a dependence in a forest,
+since \(n\) is a new vertex. We conclude by induction that
+\[
+       P_d(n)=P_d(n-1)+(n-1)P_{d-1}(n-1).
+\]
+The initial values are \(P_d(2)=P_1(n)=2\) for \(n\ge2\).
+Use the expression for \(U_d(n)\) in~\eqref{eq:U} also for
+\(d=1,2\). Multiplication by the last factor \(1+(n-1)u\)
+gives the same recurrence for \(2U_d(n)\), with the same initial
+values. Thus \(P_d(n)=2U_d(n)\).
+
+\section{Exact Determination for \texorpdfstring{\(d+2\)}{d+2} Convex Sets}\label{sec:construction}
+
+For \(n=d+2\) the sum in~\eqref{eq:U} omits just the leading
+coefficient. We construct a family attaining this bound by keeping
+one prescribed label away from the two ends of the order.
+
+\begin{proof}[Proof of Theorem~\ref{thm:exact}]
+Put \(n=d+2\). The product in~\eqref{eq:U} has degree \(d\).
+Its value at \(u=1\) is \(3\cdot4\cdots n=n!/2\), and its leading
+coefficient is \(2\cdot3\cdots(n-1)=(n-1)!\). Hence
+\[
+                   g_d(n)\le n!/2-(n-1)!.
+\]
+
+For the construction we work in the affine space
+\[
+ E=\{x\in\R^n:x_n=0,\ \textstyle\sum_j x_j=-1\}
+\]
+and identify it with \(\R^d\) by retaining the first \(d\)
+coordinates. They determine \(x_{d+1}=-1-\sum_{i=1}^d x_i\),
+while \(x_n=0\). For each \(i\) let
+\[
+                 V_i=\{x\in E:x_i>x_j\text{ for all }j\ne i\}.
+\]
+Each region is convex, and two regions cannot meet since only
+one coordinate can be strictly largest. We shall visit the regions
+in any prescribed order with at least one label on each side of \(n\).
+
+\newpage
+Fix such an order. We need distinct slopes \(s_1,\ldots,s_n\)
+increasing in this order, with \(s_n=0\) and \(\sum_j s_j=0\).
+Assign increasing negative numbers to the labels before \(n\)
+and increasing positive numbers to those after it. The two groups
+are nonempty, so their sums are \(-a\) and \(b\) for some
+\(a,b>0\). Multiplying the positive numbers by \(a/b\) preserves
+their order and brings the total to zero.
+
+We adapt the square identity of Katchalski, Lewis and
+Liu~\cite[Lemma~4.3]{KLL}. With \(Q=\sum_j s_j^2\), set
+\[
+            x_j(t)=s_jt-s_j^2/Q,\qquad t_i=2s_i/Q.
+\]
+Since \(s_n=0\), we have \(x_n(t)=0\). Also
+\[
+                 \sum_j x_j(t)=t\sum_j s_j-\frac{\sum_j s_j^2}{Q}=-1,
+\]
+so the whole line lies in \(E\). For \(j\ne i\),
+\[
+ x_i(t_i)-x_j(t_i)=\frac{s_i^2-2s_is_j+s_j^2}{Q}
+                 =\frac{(s_i-s_j)^2}{Q}>0 .
+\]
+Hence \(x(t_i)\in V_i\), and the times \(t_i\) occur in the required
+order. Figure~\ref{fig:heights} shows the choice
+\(s=(-2,-1,1,2,0)\), with \(Q=10\).
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1.12cm,y=.48cm,>=stealth,font=\small]
+  % Horizontal drawing coordinate u=10t. The five heights are 10x_i(t).
+  \draw[->,guide] (-5.3,-3.25)--(5.67,-3.25) node[right,black] {$t$};
+  \draw[->,guide] (-5.3,-3.25)--(-5.3,7.45)
+     node[above right,black] {$10x_i(t)$};
+  \foreach \v in {0,1,4,6}{
+     \draw[guide] (-5.4,\v)--(-5.3,\v) node[left=3pt,black] {$\v$};}
+  \begin{scope}
+    \clip (-5.29,-2.75) rectangle (5.25,7);
+    \foreach \s in {-2,-1,0,1,2}
+      \draw[faint,line width=.65pt] (-5.3,{-5.3*\s-\s*\s})--(5.3,{5.3*\s-\s*\s});
+  \end{scope}
+  \draw[topline,line width=1.65pt,line join=round]
+     (-5.25,6.5)--(-3,2)--(-1,0)--(1,0)--(3,2)--(5.25,6.5);
+  \foreach \u/\v/\i/\t in {-4/4/1/{-0.4},-2/1/2/{-0.2},0/0/5/0,2/1/3/{0.2},4/4/4/{0.4}}{
+    \draw[guide,densely dashed] (\u,-3.25)--(\u,\v);
+    \node[below=2pt] at (\u,-3.25) {$\t$};
+    \fill[marked] (\u,\v) circle (2.4pt);
+    \node[above=5pt,topline] at (\u,\v) {$x_{\i}$};}
+\end{tikzpicture}
+\caption{The largest coordinate at the five marked times has index \(1,2,5,3,4\), respectively.}
+\label{fig:heights}
+\end{figure}
+
+Choose one such line for each prescribed order and keep its
+marked points. Let \(K_i\) be the convex hull of the marks with
+index \(i\). There are only finitely many orders, so each hull
+is compact. Since \(V_i\) is convex, \(K_i\subset V_i\), and
+the hulls are pairwise disjoint. On each chosen line their
+intersection intervals contain the marks in the prescribed order.
+
+There are \(n-2\) choices for the position of \(n\) and
+\((n-1)!\) ways to fill the other positions. Since
+the reverse of each list is also present, we have
+\[
+            g_d(n)\ge (n-2)(n-1)!/2=n!/2-(n-1)! .
+\]
+This matches the upper bound and gives~\eqref{eq:exact}.
+\end{proof}
+
+Deleting \(K_n\) leaves all orders on \(d+1\) labels, since we may
+insert \(n\) between the first two entries of any list. Further
+deletions give \(g_d(n)=n!/2\) for \(2\le n\le d+1\). Thus \(d+2\)
+is the first family size at which some orders must be absent.
+
+\newpage
+\section{Concluding Remarks and Open Problems}\label{sec:open}
+
+Corollary~\ref{cor:exponent} determines the exponent for each
+fixed \(d\ge3\). A factor of \(\log n\) remains between the two bounds
+in~\eqref{eq:gap}. Removing it would answer a question of Rubin, Kaplan and
+Sharir~\cite[Section~5 in the preprint]{RKS}.
+
+\paragraph{Open problem 1.}
+Can one remove the factor \(\log n\) from the upper bound?
+Equivalently, does \(g_d(n)=\Theta_d(n^{2d-3})\) hold for each fixed
+\(d\ge3\)? In dimension three this asks whether \(g_3(n)=O(n^3)\).
+
+\paragraph{Open problem 2.}
+What is the exact value of \(g_d(d+3)\)?
+For this family size the product in~\eqref{eq:U} has degree \(d+1\).
+The two omitted coefficients are \((d+2)!\) and
+\((d+2)!\sum_{j=2}^{d+2}1/j\), since a term of degree \(d\)
+uses the constant term from exactly one factor. Thus
+\[
+ g_d(d+3)\le \frac{(d+3)!}{2}
+      -(d+2)!\left(1+\sum_{j=2}^{d+2}\frac1j\right).
+\]
+In particular, \(g_3(6)\le86\). Can six pairwise disjoint
+compact convex sets in \(\R^3\) have \(86\) geometric permutations?
+
+\section*{Declaration of generative AI use}
+ChatGPT (OpenAI) assisted in developing the counterexample and
+the initial proof using ordered graphs and recursive constructions.
+The author reformulated the argument in terms of elementary counting
+and coordinate geometry. ChatGPT also assisted with the explicit
+coordinates in Section~\ref{sec:lower}, the proofs of the finite
+bounds and the preparation of the figures. It also helped check
+the arguments and references and edit the manuscript. The author
+takes full responsibility for the manuscript.
+
+\refstepcounter{section}
+\renewcommand{\refname}{\thesection\quad References}
+\begin{thebibliography}{99}
+
+\bibitem{AS}
+B. Aronov and S. Smorodinsky,
+\doi{10.1007/s00454-005-1174-2}{Geometric permutations induced by line
+transversals through a fixed point},
+Discrete Comput. Geom. \textbf{34} (2005), 285--294.
+
+\bibitem{AK}
+A. Asinowski and M. Katchalski,
+\doi{10.1007/s00454-004-1110-x}{Forbidden families of geometric permutations in \(\R^d\)},
+Discrete Comput. Geom. \textbf{34} (2005), 1--10.
+
+\bibitem{CGN}
+O. Cheong, X. Goaoc and C. Nicaud,
+\doi{10.1016/j.ejc.2012.06.007}{Set systems and families of permutations
+with small traces}, European J. Combin. \textbf{34} (2013), 229--239.
+
+\bibitem{Cover}
+T. M. Cover,
+\doi{10.1137/0115039}{The number of linearly inducible orderings of
+points in \(d\)-space}, SIAM J. Appl. Math. \textbf{15} (1967), 434--439.
+
+\bibitem{DB}
+G. Dorpalen-Barry,
+\doi{10.1016/j.jalgebra.2022.11.010}{The Varchenko--Gel'fand ring of a cone},
+J. Algebra \textbf{617} (2023), 500--521.
+
+\bibitem{ES}
+H. Edelsbrunner and M. Sharir,
+\doi{10.1007/BF02187778}{The maximum number of ways to stab \(n\) convex
+nonintersecting sets in the plane is \(2n-2\)},
+Discrete Comput. Geom. \textbf{5} (1990), 35--42.
+
+\bibitem{GHN}
+X. Goaoc, A. Holmsen and C. Nicaud,
+\doi{10.20382/jocg.v11i2a6}{An experimental study of forbidden patterns
+in geometric permutations by combinatorial lifting},
+J. Comput. Geom. \textbf{11} (2021), no.~2, 131--161.
+
+\bibitem{Had}
+H. Hadwiger,
+\emph{\"Uber Eibereiche mit gemeinsamer Treffgeraden},
+Portugal. Math. \textbf{16} (1957), 23--29.
+
+\bibitem{HW}
+A. Holmsen and R. Wenger,
+\href{https://www.csun.edu/~ctoth/Handbook/chap4.pdf}{\emph{Helly-type
+theorems and geometric transversals}}, in \emph{Handbook of Discrete
+and Computational Geometry}, J. E. Goodman, J. O'Rourke and
+C. D. T\'oth (eds.), 3rd ed., CRC Press, Boca Raton, FL, 2017,
+Chapter~4, 91--123.
+
+\bibitem{KLL86}
+M. Katchalski, T. Lewis and A. Liu,
+\doi{10.1007/BF02187708}{Geometric permutations and common transversals},
+Discrete Comput. Geom. \textbf{1} (1986), 371--377.
+
+\bibitem{KLL}
+M. Katchalski, T. Lewis and A. Liu,
+\doi{10.1007/BF02187836}{The different ways of stabbing disjoint convex sets},
+Discrete Comput. Geom. \textbf{7} (1992), 197--206.
+
+\bibitem{KLZ}
+M. Katchalski, T. Lewis and J. Zaks,
+\doi{10.1016/0012-365X(85)90111-6}{Geometric permutations for convex sets},
+Discrete Math. \textbf{54} (1985), 271--284.
+
+\bibitem{KV}
+M. J. Katz and K. R. Varadarajan,
+\doi{10.1007/s00454-001-0044-9}{A tight bound on the number of geometric
+permutations of convex fat objects in \(\R^d\)},
+Discrete Comput. Geom. \textbf{26} (2001), 543--548.
+
+\bibitem{Mos}
+D. Moseley,
+\doi{10.1016/j.jalgebra.2016.10.010}{Equivariant cohomology and the
+Varchenko--Gelfand filtration},
+J. Algebra \textbf{472} (2017), 95--114.
+
+\bibitem{PP}
+A. Padrol and E. Philippe,
+\doi{10.1007/s00493-023-00062-3}{Sweeps, polytopes, oriented matroids,
+and allowable graphs of permutations},
+Combinatorica \textbf{44} (2024), 63--123.
+
+\bibitem{RKS}
+N. Rubin, H. Kaplan and M. Sharir,
+\doi{10.1137/110835918}{Improved bounds for geometric permutations},
+SIAM J. Comput. \textbf{41} (2012), 367--390.
+\href{https://arxiv.org/abs/1007.3244}{arXiv:1007.3244}.
+
+\bibitem{SMS}
+S. Smorodinsky, J. S. B. Mitchell and M. Sharir,
+\doi{10.1007/s004549910016}{Sharp bounds on geometric permutations
+of pairwise disjoint balls in \(\R^d\)},
+Discrete Comput. Geom. \textbf{23} (2000), 247--259.
+
+\bibitem{VG}
+A. N. Varchenko and I. M. Gel'fand,
+\doi{10.1007/BF01077800}{Heaviside functions of a configuration of hyperplanes},
+Funct. Anal. Appl. \textbf{21} (1987), 255--270.
+
+\bibitem{W}
+R. Wenger,
+\doi{10.1007/BF02187777}{Upper bounds on geometric permutations for convex sets},
+Discrete Comput. Geom. \textbf{5} (1990), 27--33.
+\end{thebibliography}
+\end{document}

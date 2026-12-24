@@ -1,0 +1,596 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=0.5in,top=18mm,bottom=18mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,microtype,tikz}
+\usepackage[font=small,labelfont=bf,labelsep=period,hypcap=false]{caption}
+\definecolor{navy}{RGB}{14,46,91}
+\usepackage[colorlinks=true,allcolors=navy]{hyperref}
+\hypersetup{pdfauthor={},pdftitle={A disproof of the strong translative plank conjecture}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\clubpenalty=10000\widowpenalty=10000
+\newcommand{\step}[1]{\par\medskip\noindent\textbf{#1.}\enspace\ignorespaces}
+\newcommand{\R}{\mathbb R}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\setlength{\parindent}{1.35em}
+\setlength{\emergencystretch}{1em}
+\AtBeginDocument{%
+  \setlength{\abovedisplayskip}{6pt plus 2pt minus 1pt}%
+  \setlength{\belowdisplayskip}{6pt plus 2pt minus 1pt}%
+  \setlength{\abovedisplayshortskip}{2pt plus 1pt}%
+  \setlength{\belowdisplayshortskip}{4pt plus 1pt}%
+}
+\makeatletter
+\renewcommand{\section}{\@startsection{section}{1}{0pt}%
+  {-9pt plus -2pt minus -1pt}{4pt plus 1pt}{\normalfont\large\bfseries}}
+\makeatother
+\raggedbottom
+\definecolor{plank}{RGB}{30,70,116}
+\definecolor{gap}{RGB}{9,105,86}
+\definecolor{guide}{RGB}{147,155,163}
+\begin{document}
+
+
+\begin{center}
+{\Large A disproof of the strong translative plank conjecture\par}
+\bigskip
+\bigskip
+{\large (author: see paper.pdf)\par}
+\smallskip
+{\small Department of Computer Science and Engineering\\
+Government College of Engineering and Ceramic Technology, Kolkata, India\par}
+\end{center}
+\bigskip
+{\small\noindent\textbf{Abstract.}
+We disprove the strong translative plank conjecture, resolving a problem
+posed by Groemer in 1981 and independently by Makai and Pach in 1983.
+For every $d\ge3$, we construct a sequence of planks in $\R^d$ of divergent
+total width whose translates cannot cover a ball of diameter one.
+In particular, finite families of arbitrarily large total width need not
+admit such a covering. The proof combines uniform quadratic overlap
+estimates for planks with directions on a two-dimensional slope grid
+and a multiscale argument that converts averaged estimates into pointwise
+noncoverage.\par}
+
+
+\smallskip
+{\small\noindent\textbf{Keywords.} Planks, translative coverings, convex geometry.\\
+\textbf{2020 Mathematics Subject Classification.} Primary 52C17. Secondary 52A40.\par}
+\bigskip
+\section{Introduction}
+A \emph{plank} is the closed region between two parallel hyperplanes.
+Its width is their distance apart. In 1951 Bang~\cite{Bang} proved Tarski's
+plank conjecture. If finitely many planks cover a convex body, their widths
+sum to at least its minimum width, the width of the narrowest plank
+containing it. For a ball of diameter one the lower bound is one.
+Parallel planks attain it by lying side by side. For a survey see
+Verreault~\cite{V}.
+
+What can a large total width guarantee when the directions are prescribed?
+Groemer~\cite{G} in 1981 and Makai and Pach~\cite{MP} in 1983 asked
+whether some constant $c_d$ suffices in each dimension $d$. Given any
+sequence of planks of total width at least $c_d$, can we translate them
+individually to cover a ball of diameter one? This converse question is
+the \emph{strong translative plank conjecture}. Brass, Moser, and Pach
+record it in \cite[Section~3.4, Conjecture~10]{BMP}. Changing the diameter
+only rescales the constant. In 2026 Kupavskii and Pach~\cite{KP26}
+still listed the general problem as open for $d\ge3$ and improved the
+bound for non-dissective coverings by equal-width planks in dimension three.
+
+On the line, intervals of total length greater than one cover a unit
+interval when placed end to end. Makai and Pach~\cite{MP} settled the planar case.
+Erd\H{o}s and Straus independently proved the planar result in unpublished
+work, as reported by Kupavskii and Pach~\cite[p.~67:2]{KP26}.
+We show that the answer changes in dimension three.
+
+\begin{theorem}\label{main}
+For every $d\ge3$ there is a sequence of planks in $\R^d$ of infinite total
+width such that no choice of translates covers a ball of diameter one.
+\end{theorem}
+
+The \emph{infinite translative plank conjecture} asks whether divergent
+total width suffices to cover all of $\R^d$. The strong conjecture would
+imply it. List countably many unit-diameter balls covering space and
+assign to each a fresh finite group of planks of total width at least
+$c_d$. Removing finitely many terms always leaves a divergent sum.
+Kupavskii and Pach~\cite[Section~6]{KP} credit Imre Z.~Ruzsa with the
+reverse implication in each fixed dimension. Our example disproves both
+statements directly. It misses part of every such ball, and even finite
+families can defeat any proposed threshold.
+
+\begin{corollary}
+For $d\ge3$ and any $M,\varepsilon>0$, a finite family of planks exists
+with total width greater than $M$ and every width at most $\varepsilon$
+such that no translates cover a ball of diameter one.
+\end{corollary}
+\begin{proof}
+In our construction block $k$ consists of $m_k^2$ planks of width
+$1/(64k m_k^2)$, with $m_k$ a positive integer. Discard enough initial
+blocks that $1/(64k)\le\varepsilon$ thereafter. The remaining block totals
+still sum to infinity. Take finitely many of them with sum greater than
+$M$. Any cover by this selection would extend to the full sequence by
+placing the other planks anywhere, contrary to Theorem~\ref{main}.
+\end{proof}
+
+The distinction between small widths and equal widths matters.
+Kupavskii and Pach~\cite[Conjecture~1]{KP26} ask whether a constant
+$C_d$ suffices for $n$ planks of a common width $w$ whenever $nw\ge C_d$
+in our normalization. Each of our blocks has a common width, but its
+total is only $1/(64k)$. We obtain large totals by combining many
+different widths. This leaves the equal-width question untouched.
+
+\subsection*{Known sufficient conditions}
+Write the widths in nonincreasing order $a_1\ge a_2\ge\cdots>0$ with
+$a_n\to0$, and put $S_n=\sum_{i=1}^n a_i$. Groemer~\cite{G} proved
+that $\sum_i a_i^{(d+1)/2}=\infty$ suffices to cover space by translations.
+Kupavskii and Pach~\cite[Theorem~1]{KP} proved that it suffices to have
+\[
+ \limsup_{n\to\infty}\frac{S_n}{\log(1/a_n)}>0 .
+\]
+For example, $a_n=1/n$ meets this test because its partial sums grow
+like $\log n$, although Groemer's series converges for $d\ge2$.
+
+Our block totals also form a harmonic sequence up to a constant.
+The difference is how many planks share each term. The rule
+\eqref{scales} below forces $m_k\ge4^{4(k+1)}$ and $m_{k+1}>m_k$
+by its second and first terms, respectively. Thus the widths already
+occur in decreasing order. For \emph{every} index $n$ in block $k$,
+\[
+ S_n\le\frac{1+\log k}{64},\qquad
+ \log(1/a_n)=\log(64k m_k^2)\ge8(k+1)\log4 .
+\]
+The ratio tends to zero even though $S_n$ tends to infinity. Groemer's
+series also converges. For $\alpha=(d+1)/2>1$, block $k$ contributes
+$(64k)^{-\alpha}m_k^{2-2\alpha}\le(64k)^{-\alpha}$.
+Falling outside these tests only explains why the known guarantees
+do not apply. We must still rule out every placement.
+
+\subsection*{The role of dimension}
+A nonvertical plane in three dimensions has two slope coordinates.
+We choose them on a square grid. The closer two slopes are, the longer
+their planks can stay together. At a distance of $\ell$ grid steps the
+overlap bound decreases like $1/\ell$, while the number of possible
+partners grows at most linearly in $\ell$. These factors cancel.
+With only one slope coordinate there are at most two partners at each
+distance, and summing the corresponding bounds leaves a harmonic sum.
+The square grid is what makes our estimate independent of the grid size.
+
+\section{Reduction to finite coverings}
+We will construct a sequence of \emph{open} planks in $\R^3$ such that
+no finite subfamily can cover $D=[0,1]^3$ by translations. An open plank
+omits its two boundary planes. In block $k$ we will use $m_k^2$ open
+planks, each of width strictly greater than $1/(32k m_k^2)$.
+
+Suppose for the moment that we have done this. Inside each open plank
+put a closed plank with the same middle plane and width $1/(32k m_k^2)$.
+If some translates of the closed planks covered $D$, the same translations
+of the open planks would give an open cover of $D$. Since the cube is
+compact, finitely many would already cover it. This contradicts the
+property we will prove.
+
+Now scale the cube and the closed planks by $1/2$. The smaller cube has
+diameter $\sqrt3/2<1$, so it lies inside a ball of diameter one. If the planks covered any such ball, we could translate the whole cover
+until the ball and cube had the same center. Doubling would then give
+a cover of the original cube. The scaled block has total width
+\[
+ m_k^2\cdot\frac1{2}\cdot\frac{1}{32k m_k^2}=\frac1{64k},
+\]
+and these totals sum to infinity by divergence of the harmonic series.
+For $d>3$ replace each plank $S$ by $S\times\R^{d-3}$, of the same width.
+Fix the last $d-3$ coordinates at those of the ball's center. This slices
+the ball into a three-dimensional ball of diameter one and each translated
+plank into a translate of $S$. Such a cover is impossible.
+
+\step{Idea of the construction}
+We average the number of planks covering a point over a short vertical segment.
+Squaring this average lets us estimate overlaps one pair at a time.
+The bounds have a finite sum over the blocks. We remove the averages one by one
+to find a point missed by any given finite family.
+
+\section{Construction of a single block}
+Write a point of $\R^3$ as $(x,z)$ with $x=(x_1,x_2)\in\R^2$ and
+$z\in\R$.
+
+Fix an integer $m\ge2$ and $\delta>0$. Set $w=\delta/m^2$.
+Within a single block write $t_p$ for $t_{k,p}$. For each slope $p$ in the grid $P_m$, choose a real number $t_p$ and take the open plank given by
+\[
+ P_m=\{0,1/m,\ldots,(m-1)/m\}^2,\qquad
+ |z-p\cdot x-t_p|<w/2 .
+\]
+Here $p\cdot x=p_1x_1+p_2x_2$. On the vertical line through $x$ the plank cuts out
+an interval of length $w$ centered at $p\cdot x+t_p$. Thus the $m^2$
+intervals have total length $\delta$, counting overlaps. Translating the
+plank by $(b,c)$ replaces $t_p$ by $t_p+c-p\cdot b$.
+Thus arbitrary offsets $t_p$ allow all translations.
+
+The normal vector $(-p_1,-p_2,1)$ has length $\sqrt{1+p_1^2+p_2^2}<2$.
+Dividing the two bounding plane equations by this length gives a unit normal,
+so the actual width is $w/\sqrt{1+p_1^2+p_2^2}>w/2$.
+In block $k$, setting $m=m_k$ and $\delta=\delta_k=1/(16k)$ gives
+$w/2=1/(32km_k^2)$ as required.
+
+\step{Averaging over a segment}
+Let $F(x,z)$ count the planks of this block containing $(x,z)$. Write
+$U(x,z)=1$ if $F(x,z)=0$ and $U(x,z)=0$ otherwise. For a function $f$ put
+\[
+  (\tau_h f)(x,z)=f(x,z+h),\qquad
+  (Af)(x,z)=m\int_0^{1/m} f(x,z+s)\,ds .
+\]
+The factor $m$ divides by the segment length $1/m$. Thus $AU$ is the
+uncovered fraction. Its complement $1-AU$ is at most $G=AF$, since $G$
+counts overlaps with multiplicity (Figure~\ref{seg}).
+\begin{center}
+\begin{minipage}{\linewidth}\centering
+\begin{tikzpicture}[x=0.99cm,y=1cm,font=\small,line cap=round]
+  \foreach \i in {0,...,8}
+    \draw[guide,thin,densely dotted] (\i,-.04)--(\i,1.04);
+  \node[anchor=east] at (-.15,.82) {Plank sections};
+  \node[anchor=east] at (-.15,.12) {Uncovered};
+  \node[anchor=west] at (8.15,.82) {$G=6/8$};
+  \node[anchor=west] at (8.15,.12) {$AU=3/8$};
+  \foreach \a/\b/\y in {1/3/.85,2/4/.54,5/7/.85}
+    \draw[plank,fill=plank!19,semithick] (\a,\y) rectangle (\b,{\y+.18});
+  \draw[black!60] (0,.12)--(8,.12);
+  \foreach \a/\b in {0/1,4/5,7/8}
+    \fill[gap] (\a,.03) rectangle (\b,.21);
+  \foreach \i in {0,8}
+    \draw[black!75] (\i,-.03)--(\i,.27);
+  \node[below] at (0,-.03) {$z$};
+  \node[below] at (8,-.03) {$z+1/m$};
+\end{tikzpicture}
+\captionsetup{skip=4pt}
+\captionof{figure}{A vertical segment drawn horizontally. For $m=2$ and $\delta=1/2$,
+each section has length $1/8$. Three meet the segment and one misses it.
+They cover $5/8$ of the segment.}\label{seg}
+\end{minipage}
+\end{center}
+
+We have $AU\ge1-G$. The difficulty is that on every vertical line
+the integral of $G$ is $\delta$. Indeed, each vertical shift preserves the
+integral of $F$, which is the total length of the $m^2$ intervals. These losses
+would sum to infinity over the blocks.
+
+We can replace $G$ by $G^2$ if we double $AU$. Put
+$V=\max\{0,1-G^2\}$. If $G<1$, then
+$V=(1-G)(1+G)\le2(1-G)\le2AU$. If $G\ge1$, then $V=0$. Hence
+\begin{equation}\label{bridge}
+   V\le 2AU\qquad\text{and}\qquad 1-V\le G^2 .
+\end{equation}
+Our aim is to bound the integral of $G^2$ by a constant times $\delta^2$.
+This will help because $\sum_k\delta_k^2\le1/128$ by
+$\sum_{k\ge1}1/k^2\le1+\int_1^\infty s^{-2}\,ds=2$.
+
+\step{The estimates we need}
+Write $Q=[0,1]^2$ and $\Omega=Q\times\R$. We integrate over all heights
+so that a vertical translation does not change the domain.
+\begin{lemma}
+For any offsets $t_p$ and any $|h|\le1$,
+\begin{equation}\label{loss}
+   \int_\Omega(1-V)\le20\delta^2,\qquad
+   \int_\Omega|\tau_h V-V|\le80\delta^2|h|^{1/4}.
+\end{equation}
+\end{lemma}
+For our small values of $\delta$, the first bound says that $V$ is close to one
+on average in the cube. The second says how little it changes on average under a small vertical shift.
+
+\step{Choosing the size of a block}
+Starting at $k=1$, take the smallest integer $m_k\ge2$ satisfying
+\begin{equation}\label{scales}
+  \frac{2}{m_k}\left(1+\sum_{j<k}m_j^2\right)+m_k^{-1/4}\le4^{-k-1}.
+\end{equation}
+With the earlier blocks fixed, the left side tends to zero as $m_k$ grows.
+Thus we fix all the sizes before anyone translates a plank. The two terms
+bound the errors from earlier and later blocks. We allow an error of
+$4^{-k-1}$ because even after multiplication by $2^k$ these errors have a finite sum.
+
+
+\section{Pairwise overlap estimates}
+We will expand $G^2$ as a sum over pairs of planks. Two planks with nearly
+equal slopes can stay close for a long distance. We first measure how
+the overlap depends on the difference of the slopes, then count the pairs.
+
+\step{The contribution of one plank}
+Put $I=(-w/2,w/2)$ and write $\ind_E$ for the function equal to one on $E$
+and zero elsewhere. Define
+\[
+ g(y)=m\int_0^{1/m}\ind_I(y+s)\,ds,\qquad
+ g_p(x,z)=g(z-p\cdot x-t_p).
+\]
+Then $G=\sum_{p\in P_m}g_p$. The length of $I$ gives $0\le g\le mw$.
+Also $\int_\R g(y)\,dy=w$, since for each $s$ the integral of
+$\ind_I(y+s)$ over $y$ equals $w$. Here and below, the functions we integrate are piecewise continuous.
+For bounded $x$, only a bounded range of heights meets any of the finitely many
+planks or their averaging segments. We may therefore integrate in either order.
+
+\step{Moving the crossing}
+Write $x=(u,v)$. We want to estimate how much an overlap
+changes when it slides past the boundary of $Q$. To avoid an abrupt cutoff, give
+each coordinate a continuous weight $\rho$ equal to one on $[0,1]$, zero outside
+$(-1,2)$, and linear on $[-1,0]$ and $[1,2]$. The rectangle and two
+triangles under its graph have total area $2$, and
+$|\rho(u)-\rho(u')|\le|u-u'|$. Put $W(x)=\rho(u)\rho(v)$.
+Since $W=1$ on $Q$ and $W\ge0$ elsewhere, an upper bound for a weighted
+integral of a nonnegative function over $\R^3$ also bounds its integral over $\Omega$.
+
+For an ordered pair $p,q$ define
+\[
+ J_{pq}(h)=\int_{\R^3}W(x)\,g_p(x,z)\,g_q(x,z+h)\,du\,dv\,dz .
+\]
+Suppose $p\ne q$ and set $r=\max\{|p_1-q_1|,|p_2-q_2|\}$. Relabel the two horizontal axes, if needed, so that $a=p_1-q_1$ satisfies $|a|=r$.
+At fixed $v$ put $y=z-p\cdot x-t_p$. In these coordinates the two factors are
+\[
+ g(y)\qquad\text{and}\qquad g(y+au+b+h),
+ \qquad b=(p_2-q_2)v+t_p-t_q .
+\]
+At fixed $u,v$, changing from $z$ to $y$ just translates the vertical line.
+At fixed $y,v$, the substitution $s=y+au+b+h$ multiplies lengths by
+$|a|=r$. The product vanishes unless both $y$ and $s$ are bounded,
+so even without the weights we can integrate first in $u$, obtaining
+\[
+ \int_{\R^2}g(y)g(y+au+b+h)\,du\,dy
+ =\int_\R g(y)\left(\frac1r\int_\R g(s)\,ds\right)dy
+ =\frac{w^2}{r}.
+\]
+
+\begin{center}
+\begin{minipage}{.395\linewidth}
+\centering
+\begin{tikzpicture}[x=1.31cm,y=1.00cm,>=stealth,font=\small]
+  \draw[->,thin] (-.12,0)--(3.18,0) node[right] {$u$};
+  \draw[->,thin] (0,-.06)--(0,2.66) node[above] {$z$};
+  \draw[guide,densely dotted] (1,0)--(1,1) (2,0)--(2,1.75);
+  \draw[plank,thick] (0,.25)--(3,2.5) node[right] {$p$};
+  \draw[gap,thick] (0,1.25)--(3,2) node[right] {$q$};
+  \draw[gap,thick,dashed] (0,.75)--(3,1.5) node[right] {$q$ shifted};
+  \draw[black,<->] (.36,.84)--(.36,1.34) node[midway,right,inner sep=1pt] {$h$};
+  \fill (1,1) circle(1.65pt) (2,1.75) circle(1.65pt);
+  \draw[<->] (1,.32)--(2,.32) node[midway,above,inner sep=1.3pt] {$h/a$};
+  \node[below] at (1,0) {$1$};
+  \node[below] at (2,0) {$2$};
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}{.58\linewidth}
+\captionof{figure}{The two middle lines in a section at fixed $v$.
+In this example the slopes are $3/4$ and $1/4$.
+Lowering the second line by $h=1/2$ moves the crossing from $u=2$
+to $u=1$. In general the displacement has magnitude $|h|/r$.}
+\label{cross}
+\end{minipage}
+\end{center}
+
+Since $\rho(u)\le1$ and $\int\rho(v)\,dv=2$, we have $J_{pq}(h)\le2w^2/r$.
+For the change from $0$ to $h$, substitute $u'=u+h/a$ at fixed $y,v$.
+This removes $h$ from the second $g$ factor (Figure~\ref{cross}).
+Writing $u$ again for the new variable gives
+\[
+ J_{pq}(h)=\int_{\R^3}\rho(u-h/a)\rho(v)\,g(y)g(y+au+b)\,du\,dv\,dy .
+\]
+Only $\rho(u-h/a)$ depends on $h$. It differs from $\rho(u)$ by at most
+$|h|/r$ since $\rho$ has slopes $0,\pm1$, and by at most one since $0\le\rho\le1$.
+The other factors have integral $2w^2/r$, so
+\begin{equation}\label{pair}
+ |J_{pq}(h)-J_{pq}(0)|\le\frac{2w^2}{r}\min\{1,|h|/r\}.
+\end{equation}
+
+
+\section{Summation over the slope grid}
+\step{Pairs with the same slope}
+Each slope occurs once, so these pairs have $p=q$.
+The weight $W$ has integral $2\cdot2=4$. Translating $z$ to $y$ as before
+and using $g\le mw$ gives
+\[
+ J_{pp}(0)=4\int_\R g(y)^2\,dy\le4mw^2.
+\]
+For $g(y+h)$ the substitution $s'=s+h$ gives
+$g(y+h)=m\int_h^{h+1/m}\ind_I(y+s')\,ds'$.
+Subtracting $g(y)$ cancels the common part of the two averaging intervals.
+The portions removed and added have combined length at most $2|h|$.
+For every $s$ in either portion, $\int_\R\ind_I(y+s)\,dy=w$. Thus
+$\int_\R|g(y+h)-g(y)|\,dy\le 2mw|h|$. Multiplying by the other factor
+$g(y)\le mw$ and integrating the horizontal weight gives
+\[
+ |J_{pp}(h)-J_{pp}(0)|
+ \le4mw\int_\R|g(y+h)-g(y)|\,dy\le8m^2w^2|h|.
+\]
+
+\step{Counting distinct slopes}
+Fix $p$. Since both coordinates are multiples of $1/m$, every nonzero distance $r$
+is $\ell/m$ for a positive integer $\ell$. At most $8\ell$ slopes $q$ have that distance
+from $p$. In the full grid the square of radius $\ell$ grid steps has
+$(2\ell+1)^2-(2\ell-1)^2=8\ell$ boundary points. The edge of our finite
+grid can only reduce this count.
+
+\begin{center}
+\begin{minipage}{.33\linewidth}
+\centering
+\begin{tikzpicture}[x=.405cm,y=.405cm,font=\small]
+  \draw[guide,very thin,step=1] (-3,-3) grid (3,3);
+  \draw[plank,thick] (-2,-2) rectangle (2,2);
+  \foreach \a in {-3,...,3}{
+    \foreach \b in {-3,...,3}{
+      \pgfmathtruncatemacro{\ringdist}{max(abs(\a),abs(\b))}
+      \ifnum\ringdist=2
+        \fill[plank] (\a,\b) circle(1.85pt);
+      \else
+        \fill[guide] (\a,\b) circle(.95pt);
+      \fi
+    }
+  }
+  \fill[gap] (-.15,-.15) rectangle (.15,.15);
+  \node[above left,inner sep=1.5pt] at (0,0) {$p$};
+  \draw[->] (3.15,1.36)--(2.16,1.04);
+  \node[right] at (3.1,1.4) {$r=2/m$};
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}{.64\linewidth}
+\captionof{figure}{For $m=7$ the highlighted square has $16$ boundary points.
+There are twice as many as on the next smaller square, but the bound $2w^2/r$
+for each pair is half as large.}
+\label{grid}
+\end{minipage}
+\end{center}
+
+For fixed $p$ and $\ell$, the sum of $2w^2/r$ is at most
+$8\ell\cdot2w^2m/\ell=16mw^2$ (Figure~\ref{grid}). There are $m^2$ choices
+of $p$ and at most $mt$ positive integers $\ell$ with $\ell/m\le t$. Since
+$m^2w=\delta$, this gives
+\begin{equation}\label{ring}
+ \sum_{p,q:\,0<r\le t}\frac{2w^2}{r}\le16m^4w^2t=16\delta^2t
+ \qquad(0\le t\le1).
+\end{equation}
+Putting $t=1$ and adding the $m^2$ terms with $p=q$ gives
+\[
+ \int_\Omega G^2\le\int_{\R^3}WG^2
+ =\sum_{p,q}J_{pq}(0)\le16\delta^2+4m^3w^2\le20\delta^2 .
+\]
+Here $m^3w^2=\delta^2/m\le\delta^2$. Since $1-V\le G^2$, this proves the first bound in \eqref{loss}.
+
+\step{The effect of a shift}
+For $0<|h|\le1$ put $t=\sqrt{|h|}$. For $0<r\le t$,
+\eqref{pair} and \eqref{ring} bound the sum of the absolute changes by
+$16\delta^2t$. For $r>t$ the extra factor $|h|/r$ in \eqref{pair} is
+at most $t$, so \eqref{ring} with upper limit one gives another
+$16\delta^2t$. The terms with $p=q$ add at most $8m^4w^2|h|\le8\delta^2t$.
+In total the change is at most $(16+16+8)\delta^2t=40\delta^2t$.
+
+The weight $W$ does not depend on $z$, so $\int W(\tau_hG)^2=\int WG^2$.
+The cross term $\int WG\,\tau_hG$ equals $\sum_{p,q}J_{pq}(h)$.
+Expanding the square therefore gives
+\[
+ \int_\Omega(\tau_hG-G)^2
+ \le \int_{\R^3}W(\tau_hG-G)^2
+ =2\sum_{p,q}\bigl(J_{pq}(0)-J_{pq}(h)\bigr)
+ \le80\delta^2t.
+\]
+Replacing negative numbers by zero can only bring two values closer together.
+Apply this to $1-(\tau_hG)^2$ and $1-G^2$ and factor the difference of squares.
+We obtain $|\tau_hV-V|\le|\tau_hG-G|(\tau_hG+G)$.
+Since $(a+b)^2\le2a^2+2b^2$ and vertical translation preserves
+$\int_\Omega G^2$, we have $\int_\Omega(\tau_hG+G)^2\le4\int_\Omega G^2$.
+Applying Cauchy--Schwarz to the two factors and using $\sqrt t=|h|^{1/4}$ gives
+\[
+ \int_\Omega|\tau_hV-V|
+ \le \left(\int_\Omega(\tau_hG-G)^2\right)^{1/2}
+      \left(4\int_\Omega G^2\right)^{1/2}
+ \le80\delta^2 |h|^{1/4}.
+\]
+For $h=0$ both sides vanish. This proves the lemma.\hfill$\square$
+
+
+\section{The multiscale argument}\label{sec:multiscale}
+Fix $N\ge1$. Choose arbitrary offsets $t_{k,p}$ for $1\le k\le N$
+and $p\in P_{m_k}$. Even when two blocks share a slope, their offsets
+are independent. Write $A_j,U_j,V_j$ for the quantities in block $j$.
+To track the replacement of each $V_j$ by $2U_j$, set
+\[
+ I_k=2^k\int_D\prod_{1\le j\le k}U_j\prod_{k<j\le N}V_j
+ \qquad(0\le k\le N).
+\]
+Empty products equal one. Thus $I_0$ uses only averaged information,
+while $I_N$ is $2^N$ times the volume missed by all $N$ blocks.
+We will prove
+\[
+ I_0\ge\frac{27}{32},\qquad I_{k-1}-I_k\le2^{-k-2}\quad(1\le k\le N).
+\]
+
+\step{The initial integral}
+For numbers in $[0,1]$, the absolute change in a product is at most the sum
+of the absolute changes of its factors. Indeed, change one factor at a time.
+Each difference is multiplied by a product of size at most one. Comparing
+$\prod V_j$ with the product of $N$ ones and using \eqref{loss} yields
+\[
+ I_0=\int_D\prod_{j=1}^N V_j\ge 1-\sum_{j=1}^N\int_D(1-V_j)
+ \ge1-20\sum_{j=1}^N\delta_j^2\ge1-\frac{20}{128}=\frac{27}{32} .
+\]
+
+\step{Replacing one factor}
+The product of the $U_j$ equals one precisely at points
+missed by every block. Equation~\eqref{bridge} bounds $V_k$ by $2A_kU_k$, but
+we need $2U_k$ itself. We replace $V_k$ by $2U_k$ in the order $k=1,\ldots,N$.
+At step $k$, the integrand extended by zero outside $D$ changes from
+$2^{k-1}HV_k$ to $2^kHU_k$, where
+\[
+ H=\ind_D\prod_{j<k}U_j\prod_{k<j\le N}V_j .
+\]
+Thus $H$ uses $U_j$ for earlier blocks and $V_j$
+for later ones. We move the average to $H$ because it changes little under small shifts.
+
+On a vertical line, an interval and its translate by $h$ differ on a set
+of length at most $2|h|$, one piece at each end. This applies to $D$ and
+to each earlier plank. If $U_j$ changes, at least one of the $m_j^2$ plank
+indicators changes. Integrating over $Q$, which has area one, bounds the
+contribution of this block by $2m_j^2|h|$. For later blocks we use the second
+bound in \eqref{loss}. By the product inequality above, for $|h|\le1/m_k$,
+\[
+ \int_\Omega|\tau_hH-H|
+ \le 2|h|\left(1+\sum_{j<k}m_j^2\right)
+      +80|h|^{1/4}\sum_{j>k}\delta_j^2
+ \le4^{-k-1},
+\]
+since $80\sum_{j>k}\delta_j^2\le80/128<1$ and $m_k$ satisfies \eqref{scales}.
+
+\step{Moving the average}
+In $\int_\Omega H\tau_hU_k$ substitute $z'=z+h$. The result is
+$\int_\Omega U_k\tau_{-h}H$. Thus, for $0\le h\le 1/m_k$,
+\[
+ \int_\Omega H(\tau_hU_k-U_k)=\int_\Omega U_k(\tau_{-h}H-H)
+ \le\int_\Omega|\tau_{-h}H-H|\le4^{-k-1}.
+\]
+Averaging over $h$ replaces $\tau_hU_k$ by $A_kU_k$. Since $H\ge0$ and
+$V_k\le 2A_kU_k$ by \eqref{bridge}, the old integral minus the new one satisfies
+\[
+ I_{k-1}-I_k=2^{k-1}\int_\Omega H(V_k-2U_k)
+ \le 2^k\int_\Omega H(A_kU_k-U_k)\le2^k\,4^{-k-1}=2^{-k-2}.
+\]
+Adding these inequalities cancels every intermediate integral. Hence
+\[
+ I_N=I_0-\sum_{k=1}^N(I_{k-1}-I_k)
+ \ge\frac{27}{32}-\sum_{k=1}^N2^{-k-2}
+ >\frac{27}{32}-\frac14=\frac{19}{32}.
+\]
+The uncovered volume exceeds $19/(32\cdot 2^N)$.
+Every finite subfamily lies in the first $N$ blocks for some $N$.
+The bound shrinks with $N$, but all we need is that each finite family
+misses a point. The open-cover argument now proves Theorem~\ref{main}.\hfill$\square$
+
+\section*{Declaration of generative AI use}
+\begingroup\small
+ChatGPT (OpenAI) was used to find the step of
+transferring the vertical average from the uncovered set of one block
+to the product of the other factors and controlling earlier and
+later blocks by separate estimates. This contribution appears in
+Section~\ref{sec:multiscale}, particularly in the steps
+\textquotedblleft Replacing one factor\textquotedblright{} and
+\textquotedblleft Moving the average\textquotedblright.
+ChatGPT (OpenAI) also assisted with proofreading and editing
+the exposition, and preparing the diagrams. The author reviewed and
+verified the mathematical argument, directed the revisions, and takes
+responsibility for the manuscript.
+
+\par\endgroup
+\begingroup
+\fontsize{9}{9.6}\selectfont
+\begin{thebibliography}{9}
+\setlength{\itemsep}{0pt}\setlength{\parsep}{0pt}
+\bibitem{Bang} T.~Bang, A solution of the \lq\lq Tarski problem\textquotedblright{} on convex bodies,
+\emph{Proc. Amer. Math. Soc.} \textbf{2} (1951), 990--993.
+\bibitem{BMP} P.~Brass, W.~Moser, and J.~Pach,
+\href{https://doi.org/10.1007/0-387-29929-7}{\emph{Research Problems in Discrete Geometry}},
+Springer, New York, 2005.
+\bibitem{G} H.~Groemer, \href{https://doi.org/10.1090/S0002-9939-1981-0609663-7}{On coverings of convex sets by translates of slabs},
+\emph{Proc. Amer. Math. Soc.} \textbf{82} (1981), 261--266.
+\bibitem{KP} A.~Kupavskii and J.~Pach, \href{https://doi.org/10.4169/amer.math.monthly.124.6.494}{From Tarski's plank problem to simultaneous approximation},
+\emph{Amer. Math. Monthly} \textbf{124} (2017), 494--505.
+\bibitem{KP26} A.~Kupavskii and J.~Pach, \href{https://doi.org/10.4230/LIPIcs.SoCG.2026.67}{Non-dissective coverings by planks},
+\emph{Proc. 42nd Int. Symp. Comput. Geom.}, LIPIcs \textbf{367} (2026), 67:1--67:11.
+\bibitem{MP} E.~Makai, Jr., and J.~Pach, Controlling function classes and covering Euclidean space,
+\emph{Studia Sci. Math. Hungar.} \textbf{18} (1983), 435--459.
+\bibitem{V} W.~Verreault, \href{https://doi.org/10.1112/blms.70230}{Plank theorems and their applications: A survey},
+\emph{Bull. Lond. Math. Soc.} \textbf{58} (2026), no.~1, e70230.
+\end{thebibliography}
+\endgroup
+
+
+\end{document}

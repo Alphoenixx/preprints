@@ -1,0 +1,2370 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=17mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{microtype,xcolor}
+\usepackage{hyperref}
+\definecolor{linkblue}{RGB}{21,69,122}
+\definecolor{shortcut}{RGB}{0,132,122}
+\hypersetup{colorlinks=true,linkcolor=linkblue,citecolor=linkblue,urlcolor=linkblue,
+ pdfauthor={},
+ pdftitle={A Deterministic PTAS for Node-Weighted Steiner Tree in Planar Graphs}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{corollary}[lemma]{Corollary}
+\newtheorem{proposition}[lemma]{Proposition}
+\newtheorem*{mainlemma}{Main Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+\newtheorem{construction}[lemma]{Construction}
+\numberwithin{equation}{section}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\ST}{\operatorname{ST}}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\ML}{\hyperref[sec:mainlemma]{Main Lemma}}
+\title{A Deterministic PTAS for Node-Weighted Steiner Tree in~Planar~Graphs}
+\author{(author: see paper.pdf)\\
+\small Department of Computer Science and Engineering\\
+\small Government College of Engineering and Ceramic Technology, Kolkata, India}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We give a deterministic polynomial-time approximation scheme for
+node-weighted Steiner tree in planar graphs with arbitrary nonnegative
+vertex weights. To our knowledge, this is the first PTAS for the
+unrestricted planar problem. For rational weights the running time is
+$n^{O(1/\eps)}$ times a polynomial in the input bit length.
+
+For rational weights, including zero by perturbation, we construct
+$O(n\log n)$ graphs of treewidth $O((\log n)/\eps)$ before the
+terminals are specified. For every terminal set $R$, the least of
+the corresponding Steiner optima lies between the original optimum
+and $1+\eps$ times that optimum. Each vertex is represented by a
+connected subgraph of average cost at most $1+\eps$ times its weight.
+Free edges join representations of adjacent vertices. For real
+weights in the comparison model, the algorithm first uses $R$ to
+reduce to integer weights. We also give deterministic PTASes for
+node-weighted prize-collecting Steiner tree, quota Steiner tree and
+$k$-MST, where $k$ counts vertices of the original graph.
+\end{abstract}
+
+{\small\noindent\textbf{Keywords.} Node-weighted Steiner tree, planar
+graphs, approximation schemes, treewidth, graph embeddings.\par
+\noindent\textbf{2020 Mathematics Subject Classification.}
+Primary 68W25. Secondary 05C85, 05C10.\par}
+
+\section{Introduction}
+
+Given a connected graph $G=(V,E)$ with nonnegative vertex weights
+$w$ and terminals $R\subseteq V$, the node-weighted Steiner tree
+problem asks for a connected set of minimum weight containing all
+the terminals. We denote the optimum by
+\[
+ \ST_G(R)=\min\{w(S):R\subseteq S\subseteq V,\ G[S]\text{ is connected}\},
+ \qquad w(S)=\sum_{v\in S}w(v).
+\]
+We may equivalently ask for a tree spanning $R$, since every
+spanning tree of $G[S]$ has cost $w(S)$.
+
+Borradaile, Klein and Mathieu~\cite[Theorem~1.2]{BKM} gave a PTAS for
+edge-weighted Steiner tree in planar graphs. Their problem is a special
+case of ours. Subdivide each edge once, give the new vertex the weight
+of the edge and give the original vertices weight zero.
+
+To see the difficulty in charging vertex costs to edges, consider
+a star with $d\ge 2$ leaves. The leaves are terminals of weight zero
+and the center $v$ has weight one. The optimum is one, yet assigning
+each edge $uv$ weight $w(u)+w(v)$ gives a tree of cost $d$. Even if
+we charge only the approximation error to the edges, an allowance
+of $\eps w(v)$ per incident edge permits an error of $d\eps$ at the
+center. Cutting the graph open along the tree likewise puts $v$ on
+the boundary $d$ times~\cite[Section~1.2]{Map}.
+
+\paragraph{Algorithmic result.}
+Demaine, Hajiaghayi and Klein~\cite{DHK} gave a constant-factor
+approximation for the planar problem in 2009. We give a polynomial-time
+approximation scheme.
+
+\begin{theorem}\label{thm:ptas}
+For every $0<\eps\le 1$ there is a deterministic algorithm that, given
+a connected $n$-vertex planar graph $G$, nonnegative rational vertex
+weights $w$ and a terminal set $R$, finds a set $S\supseteq R$ such
+that $G[S]$ is connected and
+\[
+                     w(S)\le (1+\eps)\ST_G(R).
+\]
+The running time is $n^{O(1/\eps)}$ times a polynomial in the input
+bit length. For real weights the same approximation ratio is attainable
+if we can compare $w(u)$ with rational multiples of $w(v)$.
+\end{theorem}
+
+\paragraph{Structural result.}
+We derive Theorem~\ref{thm:ptas} from a result that makes no
+reference to the terminals. Given $G$ and its weights, we construct
+a list of graphs of small treewidth, called \emph{hosts}. In each
+host we represent each vertex $v$ by a connected subgraph $H_v$. For
+every edge $uv$ of $G$, an edge of cost zero joins $H_u$ to $H_v$.
+We call such edges \emph{free}.
+
+In the star, the $d$ free edges may meet $H_v$ at $d$ different
+vertices. Since $H_v$ is connected, we can join all the leaves by
+paying for $H_v$ once. It is important that the subgraphs $H_v$ may
+intersect. If they were pairwise disjoint, contracting each of them
+would exhibit $G$ as a minor of the host, whose treewidth would then
+be at least that of $G$.
+
+Each vertex of a host $K$ is a copy of a vertex of $G$ and inherits
+its weight. The cost of a host edge is the minimum, over paths in
+$G$ joining the two originals, of the total weight of the internal
+vertices. This cost is zero if the originals coincide. Write $c(H)$
+for the sum of the vertex and edge costs of a subgraph $H$ of $K$.
+
+\begin{theorem}\label{thm:hosts}
+Let $G$ be a connected planar graph on $n\ge 2$ vertices with positive
+rational vertex weights $w$, and let $0<\eps\le 1$. Given only
+$G,w,\eps$, we can construct in deterministic polynomial time a
+list of $T=O(n\log n)$ polynomial-size hosts $K_1,\ldots,K_T$, each
+with a tree decomposition of width $O((\log n)/\eps)$.
+
+In $K_i$ each $v\in V$ has a distinguished copy $\widehat v_i$ and a
+connected subgraph $H_v^{(i)}$ containing $\widehat v_i$. For every
+$uv\in E$ an edge of cost zero joins $H_u^{(i)}$ to $H_v^{(i)}$.
+Given a connected subgraph $F$ of $K_i$, we can find in polynomial
+time a connected set in $G$ of weight at most $c(F)$ containing every
+$v$ for which $\widehat v_i\in V(F)$. We call this set a projection
+of $F$. Moreover,
+\begin{equation}\label{eq:mean}
+ \boxed{\displaystyle
+       \frac1T\sum_{i=1}^T c(H_v^{(i)})\le (1+\eps)w(v)
+                         \qquad\text{for every }v\in V.}
+\end{equation}
+\end{theorem}
+
+Thus a single list approximately preserves the Steiner optimum for
+\emph{all} terminal sets. Let $\widehat R_i=\{\widehat v_i:v\in R\}$
+and let $\ST_{K_i}(\widehat R_i)$ be the minimum cost of a connected
+subgraph containing $\widehat R_i$. Simultaneously for every nonempty
+$R\subseteq V$,
+\begin{equation}\label{eq:all}
+ \begin{aligned}
+ \ST_G(R)
+ &\le \min_{1\le i\le T}\ST_{K_i}(\widehat R_i)\\
+ &\le \frac1T\sum_{i=1}^T\ST_{K_i}(\widehat R_i)\\
+ &\le (1+\eps)\ST_G(R).
+ \end{aligned}
+\end{equation}
+Projection gives the first inequality. For the last, fix an optimum
+tree for $R$ in $G$. In each host take the union of the subgraphs
+representing its vertices and add a free edge for each tree edge.
+This gives a connected subgraph whose average cost over the list
+is at most $(1+\eps)\ST_G(R)$, by summing~\eqref{eq:mean} over the
+vertices of the tree. The best host may depend on $R$.
+
+Section~\ref{sec:hosts} gives the details and extends the result to
+zero weights. In Section~\ref{sec:more} we use the same list for
+problems in which the algorithm must also decide which vertices to
+span.
+
+\subsection{Previous work}
+
+Demaine, Hajiaghayi and Klein~\cite[Theorems~1 and~3]{DHK} gave a
+$6$-approximation for planar node-weighted Steiner tree and its
+generalization to Steiner forest. Moldenhauer~\cite{Mold11,Mold13}
+improved the guarantee to $3$ by a tighter analysis of the same
+primal-dual algorithm.
+
+For a different algorithm, Moldenhauer~\cite{Mold11} reported a ratio
+of $9/4$ in the conference version of the paper. Berman and
+Yaroslavtsev~\cite[Section~1 and Theorem~4.1]{BY} traced an error in
+the proof to an earlier argument of Goemans and Williamson~\cite{GW}
+for planar feedback problems. The corrected analysis gives $18/7$.
+By changing the rule for selecting violated constraints, Berman and
+Yaroslavtsev obtained $12/5$~\cite[Theorems~3.1 and~4.2]{BY}.
+
+Byrka, Lewandowski, Meesum, Spoerhase and Uniyal
+\cite[Definition~1 and Theorem~1]{Map} gave a PTAS for
+\emph{map-weighted} instances. The graph is planar and bipartite.
+Vertices in one part have weight one and those in the other have
+weight zero. All terminals have weight one. In extending the spanner
+construction of
+Borradaile, Klein and Mathieu~\cite{BKM}, they charge extra copies
+of branching vertices to the leaves when cutting open a tree
+\cite[Appendix~B, Lemma~4]{Map}. Each leaf of a minimal Steiner tree
+is a terminal and contributes one to the cost of the tree.
+
+Our star has the required bipartition, but its leaves contribute
+nothing to the cost. In their conclusion, Byrka et al.~\cite[Section~4]{Map}
+asked whether a PTAS exists for map-weighted graphs when vertices of
+weight zero may also be terminals. Theorem~\ref{thm:ptas} answers
+this question affirmatively.
+
+Filtser and Le~\cite[Definition~3.3 and Theorem~1.6]{FL} introduced
+\emph{clan embeddings}. Each point $v$ has a set of copies, its clan,
+and a distinguished copy, its chief. For an ordered pair $(u,v)$ the
+distortion guarantee uses the distance from the chief of $u$ to a
+nearest copy of $v$. Their result for minor-free graphs bounds the
+additive distortion and the expected number of copies.
+
+The distinction matters at a branching vertex $v$ of a Steiner tree.
+Paths from different neighbors can end at different copies of $v$.
+Even a bound of two on the number of copies would tell us nothing
+about the cost of joining them. In~\eqref{eq:mean} we pay for a
+connected subgraph containing all the points of attachment.
+
+Our starting point is Le's embedding theorem for planar graphs with
+edge lengths~\cite[Theorem~1]{Le}. Le constructs a distribution on
+graphs of treewidth $O((\log n)/\eps)$ on the same vertex set.
+Distances never decrease, and each pair has expected distance at most
+$1+\eps$ times its original distance. Thus we may replace the edges
+of any fixed tree by shortest paths in the host and sum their
+expected lengths. In Theorem~\ref{thm:hosts} the subgraph $H_v$
+plays the role of a replacement path and we sum over vertices.
+
+Even a simultaneous bound on all pairwise distances would not suffice
+for this argument with vertex weights. Return to the star and, for
+each leaf $u_i$, add a vertex $x_i$ of weight $\eps$ adjacent to
+both $v$ and $u_i$. Keep the original edges. Now delete just the
+edges $vu_i$. Measure the length of a path by the sum of its vertex
+weights, including both endpoints. A shortest path uses at most two
+deleted edges. If it uses one, it already pays for $v$, so replacing
+each deleted edge by $vx_iu_i$ increases its cost by a factor of at
+most $1+2\eps$. Yet the optimum for the leaves increases from one
+to $1+d\eps$, since every $x_i$ is now compulsory. The point
+of~\eqref{eq:mean} is to bound the total cost of joining all the
+attachments at $v$.
+
+We use Le's shortest-path forest and the dual separator
+from~\cite[Appendix~A]{Le}, together with the common scaling of ball
+radii used to bound weighted detours in~\cite[Section~4.1]{Le}.
+The objects to which we apply the averaging argument differ. Le
+constructs a distribution of balanced cuts within a recursive call
+\cite[Section~4.2]{Le}. We finish the recursion before updating any
+coefficient, so the update for $v$ accounts for the entire connected
+subgraph representing it.
+
+\subsection{An outline of the construction}
+
+Fix nonnegative coefficients $\alpha_v$. We first construct one host
+in which $\sum_v\alpha_v c(H_v)\le(1+\eps/4)\sum_v\alpha_v w(v)$.
+Initially the host is $G$ and $H_v=\{v\}$. We split the graph
+recursively, putting the vertices shared by the two sides of a
+split in a bag of the tree decomposition. We can afford $O(k)$ such
+vertices per split, where $k$ is of order $(\log n)/\eps$.
+
+Suppose $x$ has neighbors on both sides. We can put a copy of $x$
+on each side and join the copies through a common vertex, called a
+\emph{portal}. The coefficient of this additional cost is
+$\sum_{v:x\in V(H_v)}\alpha_v$. Each $H_v$ contributes once, even if
+it uses every edge incident to $x$. At subsequent splits we must also
+pay for replacing any positive-cost edges of the new connection.
+
+The essential point is to decide when to make a copy. Following
+Le~\cite[Section~4.1]{Le}, we grow balls about the vertices of $O(k)$
+shortest paths, varying all radii with a common parameter. Write
+$a(x)$ and $b(xy)$ for vertex and edge costs, respectively, and give
+$xy$ length $a(x)+b(xy)+a(y)$. For each ball subtract its radius
+from the distance of $x$ to its center, and let $f(x)$ be the least
+of these differences.
+
+Off the paths we use $x$ on both sides if $-a(x)\le f(x)<a(x)$.
+To see why we need both thresholds, consider an edge $xy$ going
+directly from the interior, where $f(x)<-a(x)$, to the exterior,
+where $f(y)\ge a(y)$. The triangle inequality gives
+\[
+             a(y)\le f(y)\le f(x)+a(x)+b(xy)+a(y).
+\]
+Subtracting the cost of $y$ leaves $-a(x)-b(xy)\le f(x)<-a(x)$.
+For a free edge this interval is empty. For any other edge its width
+is exactly $b(xy)$, however expensive the endpoints. We use this
+width to bound the expected cost of a detour through a portal.
+
+Two further difficulties arise. A neighbor of a ball may be far
+from its center and still need a copy. We include the neighbors in
+the mass of the ball, allowing a bounded number of exceptions that
+we can put in the bag. Also, a single outside copy of a path vertex
+could reconnect the two sides of the path. We separate its incident
+edges according to their cyclic order and use the incident faces to
+prove that the resulting pieces are small.
+
+The weighted sum increases by a factor of at most $1+O(1/k)$ per
+level, giving the desired bound over $O(\log n)$ levels. To pass
+from a bound on one weighted sum to a bound for every vertex, we
+use multiplicative weights. Filtser and Le~\cite[Lemma~4.4]{FL} used
+this method to control expected clan sizes, and Le~\cite[Section~4.2]{Le}
+used it to control the expected detour of each edge. After
+$O(n\log n)$ updates we have a list satisfying~\eqref{eq:mean}, and
+we can solve the Steiner problem in every host on the list.
+
+\paragraph{Organization.}
+Section~\ref{sec:hosts} deduces Theorem~\ref{thm:ptas} from
+Theorem~\ref{thm:hosts}, which we prove in Section~\ref{sec:rec}
+using the \ML. We prove the lemma by choosing the separator in
+Section~\ref{sec:sep}, splitting the graph in Section~\ref{sec:split}
+and bounding the cost in Section~\ref{sec:charge}. Section~\ref{sec:more}
+gives further applications. Appendices~\ref{app:dp} and~\ref{app:bits}
+give the dynamic program and implementation details.
+
+\paragraph{Conventions and notation.}
+Graphs are finite and undirected. We discard loops and redundant
+parallel edges of the input. A connected set is nonempty and a path
+may consist of one vertex. The closed neighborhood $N_L[A]$ consists
+of $A$ and its neighbors in $L$. We use $\ln$ and $\log$ for
+logarithms to bases $e$ and two. For a fixed accuracy we may use a
+rational in $[\eps/2,\eps]$, so we assume $0<\eps\le 1$ is rational.
+
+\section{Low-treewidth hosts and the PTAS}\label{sec:hosts}
+
+We use a host in two directions. Expanding its edges into paths
+gives a solution in $G$ from a solution in the host. To bound the
+cost of the latter, we lift an optimum tree in $G$ to the host by
+replacing its vertices by connected subgraphs. We first specify
+the costs that make these two operations possible.
+
+\begin{definition}\label{def:host}
+For $u,v\in V$ let $\delta_w(u,v)$ be the minimum total weight of
+the internal vertices of a $u$--$v$ path in $G$, with
+$\delta_w(v,v)=0$. A \emph{host} $K$ for $(G,w)$ is a graph with a
+label $\sigma(x)\in V$ at each vertex $x$ and costs
+\begin{equation}\label{eq:costs}
+       a(x)=w(\sigma(x)), \qquad
+       b(xy)=\delta_w(\sigma(x),\sigma(y)).
+\end{equation}
+The cost of a subgraph $H$ is $c(H)=\sum_{x\in V(H)}a(x)+
+\sum_{e\in E(H)}b(e)$. A \emph{representation} of $G$ in $K$ assigns
+to each $v\in V$ a distinguished vertex $\widehat v$ of label $v$ and
+a connected subgraph $H_v$ containing $\widehat v$. For each $uv\in E$
+there must be an edge of cost zero with one endpoint in $H_u$ and the
+other in $H_v$.
+\end{definition}
+
+A copy of $v$ is a vertex with label $v$. The distinguished copy
+$\widehat v$ belongs to $H_v$, but other vertices of $H_v$ may have
+other labels. Their weights count toward $c(H_v)$. In particular,
+if $H_v$ and $H_u$ share a vertex, its weight counts in each of
+their costs and only once in the cost of their union. We always
+compute $\delta_w$ in $G$, even for edges added late in the
+construction.
+
+\begin{lemma}\label{lem:project}
+Every connected subgraph $F$ of a host projects in polynomial time to
+a connected set in $G$ containing $\sigma(V(F))$ and of weight at most
+$c(F)$. Moreover, for any walk $x_0e_1x_1\cdots e_mx_m$ in the host
+with $m\ge 1$,
+\begin{equation}\label{eq:shortcut}
+ \delta_w(\sigma(x_0),\sigma(x_m))
+ \le \sum_{j=1}^{m} b(e_j)+\sum_{j=1}^{m-1} a(x_j).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+For each edge $xy$ of $F$ take a path in $G$ realizing
+$\delta_w(\sigma(x),\sigma(y))$, using the one-vertex path when the
+labels coincide. Let $\Pi(F)$ consist of $\sigma(V(F))$ and all
+internal vertices of these paths. A walk in $F$ gives a walk between
+the corresponding labels, so $\Pi(F)$ is connected. The first sum
+in the definition of $c(F)$ pays for the labels and the second for
+the internal vertices. Each vertex of $\Pi(F)$ is paid for at least
+once. Hence $w(\Pi(F))\le c(F)$.
+
+For~\eqref{eq:shortcut}, concatenate the paths for $e_1,\ldots,e_m$
+in order. The first sum on the right pays for the internal vertices
+of the paths. The second pays for their junctions, whose labels are
+$\sigma(x_1),\ldots,\sigma(x_{m-1})$. Together they cover every
+internal occurrence in the resulting walk. Erasing closed subwalks
+cannot increase its internal weight, since all weights are
+nonnegative.
+
+To compute all the distances in Definition~\ref{def:host}, replace
+each edge of $G$ by two opposite arcs, giving arc $uv$ length $w(v)$.
+For distinct $u,v$ subtract $w(v)$ from the shortest-path distance
+from $u$ to $v$.
+\end{proof}
+
+\paragraph{Lifting a connected set.}
+Let $S$ be connected in $G$, and fix a spanning tree $T_S$ of $G[S]$.
+For each $uv\in E(T_S)$ choose a free edge $e_{uv}$ between $H_u$
+and $H_v$. Define the \emph{lift} of $S$ by
+\[
+ L(S)=\bigcup_{v\in S}H_v\ \cup\!
+       \bigcup_{uv\in E(T_S)}\{e_{uv}\},
+ \qquad c(L(S))\le\sum_{v\in S}c(H_v).
+\]
+To follow a path of $T_S$ in the lift, traverse the corresponding
+free edges in order. At an intermediate vertex $v$, the edge by
+which we enter and the edge by which we leave may meet $H_v$ at
+different vertices. A path inside $H_v$ joins them. Thus $L(S)$
+is connected and contains $\widehat v$ for every $v\in S$. The
+cost bound follows because the connecting edges are free and both
+of their endpoints are already present. Each $H_v$ is counted once,
+regardless of the degree of $v$ in $T_S$.
+
+\begin{proof}[Proof of \eqref{eq:all} assuming Theorem~\ref{thm:hosts}]
+Fix the hosts and representations from Theorem~\ref{thm:hosts}.
+Now choose $R$ and let $S$ be an optimum set for $R$ in $G$.
+A connected subgraph spanning $\widehat R_i$ projects to a connected
+set containing $R$, so Lemma~\ref{lem:project} gives
+$\ST_G(R)\le\ST_{K_i}(\widehat R_i)$ for each $i$. Conversely, the
+lift of $S$ is feasible in every host. We can therefore sum over
+the \emph{same} set $S$ in all the hosts and apply~\eqref{eq:mean}
+to each vertex separately, obtaining
+\[
+ \frac1T\sum_{i=1}^T\ST_{K_i}(\widehat R_i)
+ \le \sum_{v\in S}\frac1T\sum_{i=1}^T c(H_v^{(i)})
+ \le (1+\eps)w(S).
+\]
+The minimum is at most the average, which proves~\eqref{eq:all}.
+We chose $R$ after fixing the list, so the inequality holds for all
+$R$ at once. Which host attains the minimum may depend
+on $R$.
+\end{proof}
+
+\paragraph{Vertices of weight zero.}
+For a vertex of weight zero,~\eqref{eq:mean} requires that its
+representation be free in \emph{every} host. We can enforce this
+by a small perturbation, provided we know in advance an upper bound
+on the number of hosts. We use $T\le T_0=4n\lceil\log(2n)\rceil$
+from Section~\ref{sec:average}.
+
+\begin{corollary}\label{cor:zero}
+Theorem~\ref{thm:hosts} and~\eqref{eq:all} hold for nonnegative
+rational vertex weights.
+\end{corollary}
+
+\begin{proof}
+Let $m$ be the least positive weight, or $1$ if all weights vanish.
+Replace every zero weight by $m/(4T_0)$ and apply
+Theorem~\ref{thm:hosts}. Keep the hosts and their representations,
+restore the original weights and recompute costs by~\eqref{eq:costs}.
+Costs can only decrease. In particular, free edges remain free and
+the bound~\eqref{eq:mean} continues to hold for vertices of positive
+weight.
+
+Consider a vertex $v$ whose original weight is zero. Even before
+restoration, the \emph{sum} of the costs of its representations is
+at most
+\[
+                   T(1+\eps)\frac{m}{4T_0}\le \frac m2 .
+\]
+With the original weights, a positive vertex cost is at least $m$.
+The same is true of a positive edge cost, since every path between
+the two labels must then have a positive-weight internal vertex.
+Even one such vertex or edge in one representation of $v$ would
+therefore make the sum at least $m$. It follows that
+$c(H_v^{(i)})=0$ for every $i$.
+Lemma~\ref{lem:project} applies with the restored costs. In particular,
+if a connected set consists entirely of zero-weight vertices, its lift
+is free in every host.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:ptas} assuming Theorem~\ref{thm:hosts}]
+If $R$ is empty or $n=1$, a cheapest singleton is optimal. Otherwise
+we construct the hosts of Corollary~\ref{cor:zero}. In each $K_i$
+we find a minimum-cost connected subgraph containing $\widehat R_i$.
+We project a cheapest one to $G$. By Lemma~\ref{lem:project}
+and~\eqref{eq:all} its projection costs at most $(1+\eps)\ST_G(R)$.
+
+For a host of width $t$ we use the rank-based dynamic program of
+Bodlaender, Cygan, Kratsch and Nederlof~\cite[Section~3.3]{Rank},
+charging for a vertex when we forget it. As detailed in
+Appendix~\ref{app:dp}, the running time is $2^{O(t)}$ times a
+polynomial in the host size and the encoding length. Substituting
+$t=O((\log n)/\eps)$ and summing over the polynomially many hosts
+gives the claimed bound. We treat real weights in
+Appendix~\ref{app:bits}.
+\end{proof}
+
+\section{From balanced splits to low-treewidth hosts}\label{sec:rec}
+
+We return to positive weights and start with $G$ itself as the
+host. Initially $H_v=\{v\}$ and all edges are free. We shall replace
+one piece of the host at a time. Only the pieces on which we recurse
+need to be planar.
+
+\subsection{The weighted balanced split}\label{sec:mainlemma}
+
+A \emph{piece} is a connected simple planar graph $L$ with the labels
+and costs of~\eqref{eq:costs} and a specified boundary $B\subseteq V(L)$.
+A vertex shared with another piece or already placed in a bag must
+belong to $B$. Each edge belongs to a unique piece or has already
+been assigned to a bag of the tree decomposition. Write $N=|V(L)|$.
+
+A split may make several copies of a vertex $x$. We keep $x$ itself
+as the \emph{main copy}. Once we have connected all the copies of $x$,
+we may choose independently for each incident edge which copy to
+use as its endpoint. We therefore charge separately for connecting
+the copies of a vertex and for replacing an edge by a path. In the
+second charge we omit the endpoints, which have already been paid
+for. For a path $P$ with distinct endpoints $x,y$ write
+$c^\circ(P)=c(P)-a(x)-a(y)$.
+
+Give each vertex $x$ a nonnegative rational \emph{demand} $\lambda_x$
+and each edge $e$ a nonnegative rational demand $\lambda_e$. These
+demands specify how much weight to give each cost in the sum
+\begin{equation}\label{eq:W}
+ W=\sum_{x\in V(L)}\lambda_x a(x)+\sum_{e\in E(L)}\lambda_e b(e).
+\end{equation}
+In the application, $\lambda_x$ for $x\notin B$ will be the sum of
+the coefficients of the representations containing $x$. These are
+demands on vertices of the current host. Two vertices $x$ and $y$
+with $\sigma(x)=\sigma(y)$ may occur in different representations
+and hence have different demands.
+
+An edge used solely to join two representations belongs to neither
+of them. Its demand will be zero, so even an expensive detour in
+place of this edge would contribute nothing to the weighted sum.
+We must therefore require separately that every free adjacency
+survive the split. The following lemma is the analogue of Le's
+weighted detour bound~\cite[Lemma~6]{Le} for vertex and edge costs.
+
+\begin{mainlemma}[Weighted balanced split]
+There is an absolute constant $C\ge 1$ with the following property.
+Let $L$ be a piece with demands as in~\eqref{eq:W}, and let $k\ge 2C$
+be an integer. If $N>Ck$ and $|B|\le k^2$, we can construct in
+deterministic polynomial time a replacement graph $L^*$ with costs
+given by~\eqref{eq:costs} and a local parent map
+$\pi_L:V(L^*)\to V(L)$. Each $x\in V(L)$ remains as its own main
+copy, with $\pi_L(x)=x$. A replacement vertex $u$ is a copy of
+$\pi_L(u)$ and has label $\sigma(\pi_L(u))$. Distinct vertices
+of $L$ have disjoint fibers even if their labels in $G$ coincide.
+The construction also gives the following data.
+\begin{itemize}
+\item For each vertex $x$, a connected subgraph $M_x$ containing
+the entire fiber $\pi_L^{-1}(x)$, with $c(M_x)\le a(x)+d_x$.
+If $x\in B$, then $x$ has only its main copy, $M_x=\{x\}$ and $d_x=0$.
+\item For each edge $e=xy$, a path $P_e$ between a copy of $x$ and a
+copy of $y$ with $c^\circ(P_e)\le b(e)+d_e$. If $b(e)=0$, then $P_e$
+consists of a single free edge and $d_e=0$.
+\item Nonnegative additional costs $d_x$ and $d_e$ satisfying
+\begin{equation}\label{eq:main}
+             \sum_x\lambda_xd_x+\sum_e\lambda_ed_e\le \frac Ck W.
+\end{equation}
+\item A bag $X\supseteq B$ with $|X\setminus B|\le Ck$ and a family
+of connected simple planar pieces, called the children of $L$.
+Each vertex outside $X$ belongs to exactly one child. Each
+edge belongs to exactly one child or is assigned to $X$ with both
+endpoints in $X$. The boundary of a child $L'$ is $B'=V(L')\cap X$,
+and
+\begin{equation}\label{eq:balance}
+ |V(L')|\le N/2,\qquad |B'|\le |B|/4+Ck,\qquad
+ \sum_{L'\text{ child of }L}|V(L')|=O(N).
+\end{equation}
+\end{itemize}
+\end{mainlemma}
+
+We defer the proof to Sections~\ref{sec:sep}--\ref{sec:charge}.
+We first explain why the guarantees of the \ML{} suffice to repeat
+the construction.
+
+\paragraph{Following a subgraph through a split.}
+Let $H$ be a connected subgraph of the current host. Keep all its
+vertices, using their main copies in $L$, and keep all its edges
+outside $L$. Write $V_H=V(H)\cap V(L)$ and $E_H=E(H)\cap E(L)$.
+For $x\in V_H$ add $M_x$, and for $e\in E_H$ add $P_e$. Call the
+union $H'$.
+
+Consider an old edge $e=xy$ in $E_H$. Write $x'$ and $y'$ for the
+endpoints of $P_e$, where $x'$ is a copy of $x$ and $y'$ a copy of
+$y$. Neither need be a main copy. To get from $x$ to $y$ in $H'$,
+go from $x$ to $x'$ in $M_x$, traverse $P_e$ and go from $y'$ to
+$y$ in $M_y$. Edges outside $L$ still meet their old endpoints,
+since vertices shared with the rest of the host belong to $B$.
+Thus every walk in $H$ gives a walk in $H'$ with the same endpoints.
+Every added vertex lies in a connected $M_x$ containing $x$ or on
+a path between two such subgraphs. It follows that $H'$ is connected.
+
+The graph retained at the outset costs $c(H)-\sum_{e\in E_H}b(e)$.
+Adding $M_x$ costs at most $c(M_x)-a(x)$ because $x$ is present.
+Once we have done this for all $x\in V_H$, both endpoints of every
+$P_e$ are present. Hence
+\[
+ c(H')\le c(H)-\sum_{e\in E_H} b(e)
+       +\sum_{x\in V_H}\bigl(c(M_x)-a(x)\bigr)
+       +\sum_{e\in E_H} c^\circ(P_e).
+\]
+If two of the added subgraphs use the same vertex or edge, the right
+side may pay for it twice. Substituting the bounds of the lemma gives
+\begin{equation}\label{eq:increase}
+ c(H')-c(H)
+ \le \sum_{x\in V(H)\cap V(L)} d_x
+          +\sum_{e\in E(H)\cap E(L)} d_e .
+\end{equation}
+In particular, the first sum has just one term for $x$ regardless of
+the number of edges of $H$ incident to $x$.
+
+\paragraph{Preserving the free edges.}
+Apply the preceding rule to each $H_v$. For every original edge
+$uv\in E$ keep track of a particular free edge joining $H_u$ to
+$H_v$. Suppose this edge is $xy$, with $x\in V(H_u)$ and
+$y\in V(H_v)$. The preceding connectivity argument alone says
+nothing about $xy$ if it belongs to neither subgraph. If $xy$ lies
+in $L$, the \ML{} gives a \emph{single} free edge $P_{xy}$ between
+a copy of $x$ and a copy of $y$. Its endpoints lie in
+$M_x\subseteq H'_u$ and $M_y\subseteq H'_v$, respectively. Keep
+this edge for $uv$. If $xy$ lies outside $L$, retain it.
+The distinguished vertices are still present as main copies. Thus
+after a split we again have a representation in the sense of
+Definition~\ref{def:host}.
+
+\subsection{A host for prescribed vertex coefficients}
+
+We first bound a weighted sum of representation costs for a single
+host. The coefficients in this sum are fixed throughout the recursion.
+The demands used at a split depend on which subgraphs currently use
+each vertex and edge of the piece.
+
+\begin{proposition}\label{prop:one}
+Given nonnegative rational coefficients $\alpha_v$, $v\in V$, and
+$0<\eta\le 1$, we can construct in deterministic polynomial time a
+host, a representation and a tree decomposition of width
+$O((\log n)/\eta)$ such that
+\begin{equation}\label{eq:one}
+           \sum_v\alpha_v c(H_v)\le (1+\eta)\sum_v\alpha_v w(v).
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Let $D_0=\lceil\log(2n)\rceil$ and $k=\lceil 2CD_0/\eta\rceil$.
+Start with the single piece $G$ and empty boundary. In each round
+split every current piece with more than $Ck$ vertices. For a
+piece with at most $Ck$ vertices, put all its vertices in a single
+bag and end the recursion there.
+
+\paragraph{The decomposition.}
+Every piece has boundary size at most $2Ck$. Indeed, if this holds for
+a piece,~\eqref{eq:balance} bounds the size of each child's boundary
+by $(2Ck)/4+Ck\le 2Ck$. Since $2Ck\le k^2$, the \ML{} applies at
+every split. The number of vertices falls by a factor of at least two
+at each split, so there are at most $D_0$ rounds.
+
+At a split we take $X$ as the root bag and attach to it the root of
+each child's decomposition. By construction the root bag of a piece
+contains its boundary. If a vertex of $X$ occurs in a child, it
+therefore occurs in the root bag of that child. A vertex outside $X$
+occurs in just one child, and any further copies made there are new
+vertices. Induction now shows that the bags containing a given vertex
+form a connected subtree. Each edge has its endpoints in some bag,
+and every bag has size at most $3Ck$.
+
+To bound the size of the construction we count a shared vertex once
+for every piece containing it. Let $c_0\ge 1$ be the absolute
+constant in the last bound of~\eqref{eq:balance}. There are at most
+$nc_0^j$ vertex occurrences at depth $j$. Since $j\le D_0=O(\log n)$,
+the total number of occurrences is polynomial in $n$. Each piece
+is simple and planar and thus has only linearly many edges. This
+bounds the size of the host and its decomposition even if we keep
+edges from different pieces distinct when they have the same
+endpoints.
+
+\paragraph{The cost.}
+At the start of a round let $\Phi=\sum_v\alpha_v c(H_v)$. We would
+like the demand on each vertex or edge to be its coefficient in this
+sum. A boundary vertex may occur in several pieces, but it incurs no
+additional cost in any of them. Thus in each piece $L$ to be split
+we take
+\begin{equation}\label{eq:demand}
+ \lambda_x^L=
+ \begin{cases}
+ \displaystyle\sum_{v:\,x\in V(H_v)}\alpha_v,&x\notin B,\\
+ 0,&x\in B,
+ \end{cases}
+ \qquad
+ \lambda_e^L=\sum_{v:\,e\in E(H_v)}\alpha_v.
+\end{equation}
+For example, suppose $x\notin B$ occurs in two representations
+$H_u,H_v$ and in no others. Its demand is $\alpha_u+\alpha_v$,
+even if $H_u$ uses one edge at $x$ and $H_v$ uses a hundred. An
+edge kept solely to witness an original adjacency has demand zero.
+It is preserved by the free-edge clause of the lemma.
+
+Write $B_L$ for the boundary of $L$. Substituting~\eqref{eq:demand}
+in~\eqref{eq:W} and grouping by original vertex gives
+\[
+ \sum_L W_L=\sum_v\alpha_v\sum_L
+ \left(\sum_{\substack{x\in V(H_v)\cap V(L)\\x\notin B_L}}a(x)
+                  +\sum_{e\in E(H_v)\cap E(L)} b(e)\right)
+ \le \sum_v\alpha_v c(H_v)=\Phi .
+\]
+For fixed $v$, each nonboundary vertex of $H_v$ occurs in at most
+one of the pieces being split, as does each edge. A boundary vertex
+has $d_x=0$, so omitting it loses no charge for making copies. If
+a new path $P_e$ uses a boundary vertex internally, its weight is
+included in $c^\circ(P_e)$.
+
+Replacements in the same round agree on every shared vertex. We
+can therefore perform them simultaneously. Write $\Phi'$ for the
+new value of the sum. Multiply~\eqref{eq:increase} for $H_v$ by
+$\alpha_v$ and sum over $v$. The coefficient of each additional
+cost is exactly its demand in~\eqref{eq:demand}, except at boundary
+vertices, where the additional cost vanishes. Hence~\eqref{eq:main}
+gives
+\[
+ \Phi'-\Phi
+ \le\sum_L\left(\sum_{x\in V(L)}\lambda_x^L d_x^L+
+                   \sum_{e\in E(L)}\lambda_e^L d_e^L\right)
+ \le \frac Ck\sum_L W_L
+ \le \frac Ck\Phi .
+\]
+Initially $\Phi=\sum_v\alpha_v w(v)$. Over all rounds the factor
+by which $\Phi$ increases is at most
+\[
+ (1+C/k)^{D_0}\le \exp(CD_0/k)\le \exp(\eta/2)\le 1+\eta,
+\]
+where we used $\ln(1+\eta)\ge\eta/2$ for $0\le\eta\le 1$. This
+proves~\eqref{eq:one}. Appendix~\ref{app:bits} explains how to choose
+the constant $C$ and carry out the arithmetic.
+\end{proof}
+
+\subsection{One list for all vertices}\label{sec:average}
+
+The host satisfying~\eqref{eq:one} in Proposition~\ref{prop:one}
+may depend on the coefficients. To obtain a single list satisfying~\eqref{eq:mean} for
+all vertices, we use the multiplicative weights argument of Filtser
+and Le~\cite[Lemma~4.4]{FL} and Le~\cite[Section~4.2]{Le}. After
+constructing a host we increase each vertex's score by a factor
+that depends on the excess cost of its representation relative to
+$w(v)$. A high score makes it more costly to incur a further excess
+at the same vertex. This is the step for which we need positive
+vertex weights.
+
+\begin{proof}[Proof of Theorem~\ref{thm:hosts} assuming the \ML]
+We construct one host in each of $T$ rounds, with
+\[
+        \eta=\eps/4,\qquad M=2n\eta,\qquad
+        T=4n\lceil\log(2n)\rceil.
+\]
+Give each vertex initial score $s_1(v)=1$. In round $i$ let
+\[
+ S_i=\sum_v s_i(v),\qquad p_i(v)=s_i(v)/S_i,\qquad
+ \alpha_v=\frac{p_i(v)+1/n}{w(v)} .
+\]
+Apply Proposition~\ref{prop:one} with these coefficients and accuracy
+$\eta$ to obtain $K_i$ and its representation. Define the relative
+excess $x_i(v)$ and update the scores by
+\[
+ x_i(v)=\frac{c(H_v^{(i)})-w(v)}{w(v)},\qquad
+ s_{i+1}(v)=s_i(v)\bigl(1+x_i(v)/M\bigr).
+\]
+The distinguished copy $\widehat v_i$ already costs $w(v)$, so
+$x_i(v)\ge 0$. Since $\sum_v p_i(v)=1$, the initial weighted sum
+$\sum_v\alpha_v w(v)$ in this round is $2$. For each $v$ the
+corresponding increase is
+\[
+ \alpha_v\bigl(c(H_v^{(i)})-w(v)\bigr)=(p_i(v)+1/n)x_i(v).
+\]
+Thus~\eqref{eq:one} gives
+\begin{equation}\label{eq:smooth}
+                \sum_v(p_i(v)+1/n)x_i(v)\le 2\eta .
+\end{equation}
+The two terms in~\eqref{eq:smooth} have different uses.
+The uniform term $1/n$ gives $x_i(v)\le 2n\eta=M$ for every $v$,
+however small its score. The terms $p_i(v)$ bound the growth of the
+sum of the scores, since
+\[
+ \frac{S_{i+1}}{S_i}=1+\frac{1}{M}\sum_v p_i(v)x_i(v)
+                       \le 1+2\eta/M .
+\]
+
+Multiplying over $i$, using $S_1=n$ and $1+y\le e^y$, gives
+$S_{T+1}\le n\exp(2\eta T/M)$. Now fix a vertex $v$. Its final
+score is the product of the $T$ factors $1+x_i(v)/M$. Since
+$x_i(v)/M\in[0,1]$, we may use the concavity bound
+$\ln(1+y)\ge y\ln 2$ on this interval. Comparing the logarithm of
+this one score with the logarithm of the sum gives
+\[
+ \frac{\ln 2}{M}\sum_{i=1}^T x_i(v)
+ \le \ln s_{T+1}(v)
+ \le \ln S_{T+1}
+ \le \ln n+\frac{2\eta T}{M}.
+\]
+It follows that
+\[
+ \frac1T\sum_{i=1}^T x_i(v)
+ \le \frac{2\eta+M(\ln n)/T}{\ln 2}
+ \le 4\eta=\eps .
+\]
+For the last inequality we used $M\ln n/T\le\eta(\ln 2)/2$ and
+$2/\ln 2+1/2<4$. Since $c(H_v^{(i)})=w(v)(1+x_i(v))$, this is
+\eqref{eq:mean}. We keep all $T$ hosts, counting repetitions. Neither
+the construction of a host nor the choice of the next coefficients
+uses the terminals.
+\end{proof}
+
+\section{Constructing a light separator}\label{sec:sep}
+
+Fix a piece $L$ with boundary $B$, demands and parameter $k$ as
+in the \ML. We use a separator consisting of paths in a shortest-path
+forest, following Le~\cite[Section~4.1]{Le}. The number of roots
+determines the number of paths we need. With $s$ roots, $O(\sqrt s)$
+paths to roots suffice. We shall choose $O(k^2)$ roots so that each
+of the resulting $O(k)$ paths accounts for at most $O(W/k^2)$ of
+the additional cost.
+
+Which vertices should we charge to a path? We shall associate an
+open ball with each path. In Section~\ref{sec:split} we show that
+every vertex that acquires a copy either lies in one of these balls
+or has a neighbor in one. We need to bound the cost in both cases.
+
+\subsection{The mass of a ball}
+
+To compute paths in $L$ we give each edge $xy$ length
+\begin{equation}\label{eq:length}
+                 \ell(xy)=a(x)+b(xy)+a(y).
+\end{equation}
+Write $d$ for the resulting distance. The length of a nontrivial
+path counts each internal vertex twice and each endpoint once, so
+it bounds the cost of the path. In particular, an edge of cost zero
+still has positive length. We use lengths to choose paths and costs
+to evaluate the subgraphs we construct.
+
+Suppose for a moment that we measure a ball $A$ by the mass of
+$N_L[A]$. In a star, the singleton balls at the leaves are disjoint,
+yet their closed neighborhoods all contain the center. A heavy
+center would make every ball heavy. We shall therefore allow a
+bounded number of exceptions in each closed neighborhood. We always
+count the mass of $A$ itself in full, since we need a bound on the
+entire interior of the split.
+
+\begin{definition}\label{def:mass}
+Give the vertices of $L$ the measure
+\begin{equation}\label{eq:mu}
+ \mu(x)=\frac1N+\frac{\ind_{\{x\in B\}}}{|B|}
+  +\frac{\lambda_xa(x)+\sum_{e\ni x}\lambda_e b(e)}{W},
+ \qquad \mu(A)=\sum_{x\in A}\mu(x).
+\end{equation}
+We omit a term if its denominator is zero. For $A\subseteq V(L)$
+define
+\begin{equation}\label{eq:mass}
+ F(A)=\mu(A)+
+       \min_{\substack{Y\subseteq N_L[A]\\ |Y|\le 256}}
+            \mu\bigl(N_L[A]\setminus Y\bigr).
+\end{equation}
+Write $\mathcal B(x,r)=\{y:d(x,y)\le r\}$ for the closed ball of
+radius $r$ about $x$. Let $\rho(x)$ be the least $r\ge 0$ such that
+$F(\mathcal B(x,r))\ge 1/k^2$.
+\end{definition}
+
+The three terms of~\eqref{eq:mu} allow us to control the order of
+a piece, the size of its boundary and the cost of a split with one
+measure. We count each edge at both endpoints so that we can charge
+it to either one. Summing the last term over $V(L)$ therefore counts
+each vertex cost once and each edge cost twice, with their respective
+demands, and divides by $W$ when $W>0$. Its sum is at most two.
+Thus $1\le\mu(V(L))\le 4$. In particular, if $\mu(A)\le\beta$, then
+\[
+ |A|\le\beta N,\qquad |A\cap B|\le\beta|B|,\qquad
+ \sum_{x\in A}\lambda_xa(x)+
+ \sum_{e:\,e\cap A\ne\varnothing}\lambda_e b(e)\le\beta W .
+\]
+For $W=0$ the last inequality holds since every summand vanishes.
+
+In the second term of~\eqref{eq:mass} it suffices to delete the
+$256$ vertices of largest $\mu$-mass in $N_L[A]$, or the whole
+neighborhood if it is smaller. A deleted vertex in $A$ still counts
+in the first term. Also, $F$ is monotone. If $A'\subseteq A$, the
+intersection of a minimizing deletion set for $A$ with $N_L[A']$
+is admissible for $A'$ and leaves at most the same mass.
+
+Since $L$ is connected, we can find $\rho(x)$ by scanning the
+distinct distances from $x$ in increasing order. Denoting the open
+ball by $\mathcal B^\circ(x,r)=\{y:d(x,y)<r\}$, we have
+\begin{equation}\label{eq:open}
+ F(\mathcal B^\circ(x,\rho(x)))<1/k^2
+                     \le F(\mathcal B(x,\rho(x))).
+\end{equation}
+Indeed, if $\rho(x)>0$ the open ball is the closed ball at the
+preceding distinct distance. If $\rho(x)=0$ it is empty. We shall
+hit the closed balls to find roots and use the open balls to bound
+the cost. The distinction matters if many vertices are at the same
+distance from $x$.
+
+\subsection{Packing and hitting the balls}
+
+A vertex may be adjacent to many disjoint balls. The point of the
+next lemma is that only a bounded number of such vertices per ball
+need to be set aside, on average.
+
+\begin{lemma}\label{lem:packing}
+Every pairwise disjoint subfamily of the balls
+$\mathcal B(x,\rho(x))$, $x\in V(L)$, has size at most $32k^2$.
+\end{lemma}
+
+\begin{proof}
+Let $A_1,\ldots,A_q$ be disjoint balls of the family. For a vertex
+$x$ let $m(x)$ be the number of indices $i$ for which $x\in N_L[A_i]$.
+Although $m(x)$ may be as large as $q$, we claim that
+\begin{equation}\label{eq:inc}
+                   \sum_{x:\,m(x)\ge 4}m(x)\le 128q .
+\end{equation}
+
+Contracting all the balls would lose incidences at vertices lying
+in one ball and adjacent to several others. Instead, select each
+ball independently with probability $1/2$ and contract just the
+selected balls. Each ball is connected, since it contains a shortest
+path from its center to each of its vertices. Hence the graph after
+contraction is planar.
+
+Form a simple bipartite graph. On one side take the contracted
+vertices. On the other take all vertices outside the selected balls
+that are adjacent to at least three contracted vertices. Keep one
+edge for each such adjacency. If the second side has $t$ vertices
+and the graph has $m'$ edges, then
+\[
+                       3t\le m'\le 2(q+t),\qquad m'\le 6q .
+\]
+Indeed, the first inequality is the degree bound on the second
+side, the second follows from planarity, and together they give
+$t\le 2q$.
+
+Now fix a vertex $x$ with $m(x)\ge 4$. At most one ball contains
+$x$, so at least $m(x)-1$ balls are adjacent to $x$ without
+containing it. Fix one of these balls and choose two others. The
+probability that all three are selected and the ball containing $x$,
+if any, is unselected is at least $2^{-4}$. In this event $x$ is
+on the second side of the bipartite graph and its incidence with
+the fixed ball gives an edge. Distinct incidences give distinct
+edges. Summing their probabilities gives
+\[
+ 6q\ge\EE m'\ge \frac1{16}\sum_{x:\,m(x)\ge4}(m(x)-1)
+                \ge\frac3{64}\sum_{x:\,m(x)\ge4}m(x),
+\]
+which proves~\eqref{eq:inc}.
+
+For each $i$ put $Y_i=\{x\in N_L[A_i]:m(x)\ge 4\}$. By
+\eqref{eq:inc}, $\sum_i|Y_i|\le 128q$. Thus for at least half
+the balls we may discard \emph{all} the vertices of multiplicity
+at least four from the neighborhood term of~\eqref{eq:mass}. This
+is the reason for allowing $256$ exceptions. Put
+$I=\{i:|Y_i|\le 256\}$. For $i\in I$, using $Y_i$ in place of a
+minimizing set gives an upper bound on $F(A_i)$. Combining it
+with the lower bound in~\eqref{eq:open} gives
+\[
+ \frac{q}{2k^2}\le \sum_{i\in I} F(A_i)
+ \le \sum_{i\in I}\mu(A_i)+
+     \sum_{i\in I}\mu\bigl(N_L[A_i]\setminus Y_i\bigr).
+\]
+The first sum on the right counts each vertex at most once by
+disjointness. A vertex counted in the second has $m(x)\le 3$, so
+it occurs at most three times. Consequently
+\[
+                  q/(2k^2)\le 4\mu(V(L))\le 16 .
+\]
+This proves $q\le 32k^2$. The random choice above was used only
+to count incidences.
+\end{proof}
+
+We next choose a set of vertices meeting every closed ball in the
+family. A packing and covering theorem gives the desired size bound
+after subdivision. With lengths given in binary, however, the
+subdivision may be exponentially large. We find the hitting set by
+local search in the original piece.
+
+\begin{lemma}\label{lem:sites}
+In deterministic polynomial time we can find a set $Z^+\supseteq B$
+of $O(k^2)$ vertices such that
+\begin{equation}\label{eq:roots}
+                    r(x):=d(x,Z^+)\le\rho(x)
+                       \qquad (x\in V(L)).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+We first show that a hitting set of size $O(k^2)$ exists.
+Bousquet et al.~\cite[Theorem~2]{Balls} proved that in an unweighted
+graph excluding a fixed complete minor, any finite family of balls
+has a vertex hitting set of size at most a constant times the maximum
+number of disjoint balls in the family. We apply their theorem with
+excluded minor $K_5$.
+
+Scale the rational edge lengths to integers. The radii $\rho(x)$,
+being distances, scale to integers as well. Imagine subdividing each
+edge into unit edges and taking the balls of the prescribed radii
+about the original centers. Restricting these balls to the old
+vertices gives the original family. In particular, a disjoint family
+in the subdivision restricts to a disjoint family in $L$. By
+Lemma~\ref{lem:packing} and the theorem just quoted, there is a
+hitting set of size $O(k^2)$ in the subdivision. Replace each point
+of this set internal to an old edge by both endpoints of that edge.
+A shortest path from an old center to the point passes through one
+of the endpoints, which therefore lies in the same ball. The new
+set hits every ball in $L$ and is at most twice as large.
+
+\emph{Local search.}
+Start with $A=V(L)$. Whenever possible, remove at most three vertices
+of $A$ and add fewer vertices, subject to the condition that $A$
+still meets every ball. There are polynomially many exchanges to
+test and at most $N$ improvements. Let $A$ denote the final set and
+let $A^*$ be a minimum hitting set. We use $A^*$ only in the analysis.
+
+For balls of a common radius, Filtser and Le use a nearest-site
+contraction in their local search analysis
+\cite[full version, Appendix~B.1, Theorem~17]{FL}.
+Browne and Chang~\cite[Section~3]{BC} give the corresponding support
+graph construction for balls of arbitrary radii. Here the radii
+$\rho(x)$ may all differ. We give the short connectivity argument
+and use a direct degree count, for which exchanges of size three
+suffice.
+
+Partition $L$ into cells by assigning each vertex to a nearest site
+of $A\cup A^*$, with ties resolved by a fixed ordering of the sites.
+A shortest path from a vertex to its site stays in its cell, since
+any improvement along the path, even in the tie-breaking order,
+would also be an improvement at the starting vertex. Contract the
+cells and discard loops and parallel edges.
+
+In the resulting planar graph the sites in any ball induce a
+connected subgraph. Indeed, take a shortest path from the center $u$
+to any site $z$ in the ball. For a vertex $y$ on this path assigned
+to $z'$ we have
+\[
+                 d(u,z')\le d(u,y)+d(y,z')\le d(u,z).
+\]
+Thus every cell traversed has its site in the ball. All the paths
+start in the cell of $u$, proving the assertion.
+
+\emph{Exchanges.}
+Let $J_0$ be the bipartite graph obtained by keeping only the edges
+between $A\setminus A^*$ and $A^*\setminus A$. For any
+$U\subseteq A\setminus A^*$, write $\Gamma(U)$ for its neighbors in
+$J_0$. We claim that
+\[
+                       (A\setminus U)\cup\Gamma(U)
+                       \quad\text{hits every ball.}
+\]
+Consider a ball missed by $A\setminus U$. It contains a site of $U$
+and a site of $A^*$, but none of $A\cap A^*$. In the graph of
+contracted cells, before discarding edges, these sites are joined
+by a path of sites in the ball. Follow the path from $U$ until it
+first enters $A^*$. The preceding site belongs to $U$, since
+every site of $A$ in the ball lies in $U$. This edge survives in
+$J_0$, so its endpoint in $A^*$ belongs to $\Gamma(U)$ and hits
+the ball.
+
+\emph{Counting the sites.}
+If $|U|\le 3$, local optimality now gives $|\Gamma(U)|\ge |U|$.
+Let $b=|A^*\setminus A|$. No vertex on the $A\setminus A^*$ side
+is isolated. Two vertices of degree one cannot have the same
+neighbor, and three vertices of degree two cannot have the same
+pair of neighbors. Hence there are at most $b$ vertices of degree
+one. For each pair occurring at a vertex of degree two, retain one
+two-edge path between the pair and suppress its middle vertex.
+The resulting graph is simple and planar on $b$ vertices. At most
+$3b$ pairs occur, giving at most $6b$ vertices of degree two.
+Finally, if $t$ vertices have degree at least three, the subgraph
+between them and the other side gives $3t\le 2(t+b)$, so $t\le 2b$.
+Including the common sites gives
+$|A|\le b+6b+2b+|A\cap A^*|\le 10|A^*|$. Hence $A$ has size
+$O(k^2)$. Since it meets $\mathcal B(x,\rho(x))$ for every $x$,
+$d(x,A)\le \rho(x)$. Adding $B$ only decreases these distances and
+adds at most $k^2$ sites. This proves~\eqref{eq:roots} for
+$Z^+=A\cup B$.
+\end{proof}
+
+\subsection{A separator in the dual}
+
+Let $\mathcal T$ be a shortest-path forest with root set $Z^+$.
+For each nonroot $x$ choose as its parent a neighbor $y$ satisfying
+$r(y)+\ell(xy)=r(x)$. Then $r$ decreases strictly along parent
+edges and the path from $x$ to its root has length $r(x)$.
+
+We follow the dual construction of Le~\cite[Appendix~A]{Le}.
+A bound on the size of each component left after deleting the
+separator would not by itself suffice here. We shall make copies
+of some separator vertices, and we must know which incident edges
+can be attached to the same copy without joining two large regions.
+
+Temporarily triangulate a plane embedding of $L$ by adding edges.
+We can do this on the same vertex set since $L$ is simple and
+$N\ge 3$. The new edges play no part in distances or in the child
+pieces. Let $\mathcal D$ be the dual of the triangulation with the
+edges dual to $\mathcal T$ deleted. Assign each vertex $x$ to an
+arbitrary incident face and give that face the contribution
+\[
+                \omega(x)=1/N+\ind_{\{x\in B\}}/|B|,
+\]
+with the convention of Definition~\ref{def:mass}. The mass of a face
+is the sum of its assigned contributions. The total mass is at most
+two.
+
+\begin{lemma}\label{lem:dual}
+In polynomial time we can find a set $\mathcal F$ of $O(k)$ faces
+such that each component of $\mathcal D-\mathcal F$ has mass at most
+$1/8$.
+\end{lemma}
+
+\begin{proof}
+Let $s=|Z^+|$. We first bound the treewidth of $\mathcal D$ in terms
+of $s$. Extend $\mathcal T$ to a spanning tree of the
+triangulation. The edges complementary to this tree give a spanning
+tree in the dual, so $\mathcal D$ is connected. If the triangulation
+has $m$ edges and $f$ faces, Euler's formula gives
+\[
+ |E(\mathcal D)|-|V(\mathcal D)|+1=m-(N-s)-f+1=s-1 .
+\]
+Thus $\mathcal D$ has just $s-1$ edges in excess of a tree. We use
+this fact to construct a tree decomposition of width $O(\sqrt{s})$.
+
+If the graph is a tree or a cycle, it has a decomposition with bags
+of size at most three. Otherwise remove leaves and suppress vertices
+of degree two until neither operation applies or we reach a tree
+or a cycle. Retain parallel edges and count loops twice in the
+degrees. Both operations preserve connectivity and the cycle rank.
+In the remaining case the multigraph has minimum degree at least
+three. If it has $p$ vertices, it has $p+s-2$ edges, so
+$3p/2\le p+s-2$ and $p\le 2s$.
+
+For the decomposition we may ignore loops and parallel edges.
+By the planar separator theorem of Lipton and Tarjan~\cite{LT} we
+can find in polynomial time a separator of size $O(\sqrt p)$ whose
+deletion leaves components of order at most $2p/3$. Recursively
+decompose the components, add the separator to all their bags and
+attach the decompositions to a bag consisting of the separator. The
+sum of the separator sizes on any branch is $O(\sqrt{s})$, by the
+geometric decrease in the component sizes. To restore a suppressed
+vertex $v$ with neighbors $u,w$, attach a bag $\{u,v,w\}$ to a bag
+containing $u$ and $w$. Such a bag exists since suppression added
+$uw$, or since $u=w$. A leaf needs only a bag containing it and its
+neighbor.
+
+\emph{Balancing the face masses.}
+Assign each dual vertex to a bag containing it and place its mass
+there. Choose a centroid of the weighted tree of bags, that is, a
+bag whose deletion leaves each branch with at most half the mass.
+Every dual vertex outside the centroid bag occurs in a single branch
+because its bags form a subtree. Adjacent vertices outside the bag
+occur in the same branch, since some bag contains them both. Thus
+deleting the vertices of the centroid bag from the dual leaves each
+component with at most half the total mass.
+
+Repeat on each component of mass greater than $1/8$, restricting the
+decomposition to the component. The initial mass is at most two, so
+four rounds suffice and at most sixteen components are treated in any
+round. The union $\mathcal F$ of the deleted bags has size
+$O(\sqrt{s})=O(k)$ by Lemma~\ref{lem:sites}.
+\end{proof}
+
+For each corner of each face in $\mathcal F$ take the path from the
+corner to its root in $\mathcal T$. Denote these paths by
+$P_1,\ldots,P_h$, their starting vertices by $t_1,\ldots,t_h$, and
+their union by $P$. We also use $P$ for its vertex set. Since the
+faces are triangles, $h\le 3|\mathcal F|$. The forest $P$ contains
+the path to the root from each of its vertices.
+
+Mark as \emph{portals} all roots in $P$, all $t_i$ and all vertices
+with at least two children in $P$. Let $Z$ be the set of portals.
+There are at most $h$ roots and at most $h$ leaves, since every leaf
+is a starting vertex. The number of branching vertices is at most
+the number of leaves, so $|Z|\le 3h$.
+
+Each $x\in P\setminus Z$ has one parent edge and one child edge in
+$P$. These divide the cyclic list of incident faces into two intervals,
+the \emph{sectors} of $x$. Every other edge at $x$ lies in one
+sector together with its two incident faces. We shall make at most
+one outside copy of $x$ per sector. The next lemma explains why we
+can keep all the edges of a sector together.
+
+\begin{lemma}\label{lem:sector}
+At a vertex outside $P$, all incident faces belong to one component
+of $\mathcal D-\mathcal F$. At a vertex of $P\setminus Z$ the same
+holds for the faces in each sector separately.
+\end{lemma}
+
+\begin{proof}
+Reading the faces about a vertex in cyclic order gives a walk in
+the full dual. In $\mathcal D$ a step of this walk is missing
+whenever it crosses an edge of $\mathcal T$. Consider a missing
+step across a parent--child edge $xy$ with child $y\notin P$. We
+show that we can go around the entire subtree at $y$ instead.
+
+The subtree rooted at $y$ is disjoint from $P$, since $P$ contains
+the path from each of its vertices to its root. No face incident
+with this subtree belongs to $\mathcal F$, for then one of its
+corners would be in the subtree and in $P$. Let $f_1,f_2$ be the
+faces on the two sides of $xy$. Read the cyclic list at $y$ from
+$f_1$ to $f_2$ in the direction that avoids crossing $xy$. At a
+leaf this is a walk in $\mathcal D-\mathcal F$. At an internal
+vertex the only missing steps are across edges to its children.
+By induction on the subtree size, replace each such step by the
+corresponding walk for that child. This joins $f_1$ to $f_2$ in
+$\mathcal D-\mathcal F$.
+
+At a vertex outside $P$, every child lies outside $P$ as well.
+If the vertex has a parent, start at one face of the parent edge
+and finish at the other, omitting the step across that edge. The
+replacements just described then join all the incident faces. At
+a root we can go all the way around.
+
+Now let $x\in P\setminus Z$. No incident face belongs to $\mathcal F$,
+since every corner of such a face is a portal. Within either sector
+we cross neither of the two path edges. Every missing step therefore
+crosses a child edge leading outside $P$, to which the same
+replacement applies.
+\end{proof}
+
+\subsection{The balls associated with the separator}
+
+We now associate one open ball with each path $P_i$. Its center is
+the starting vertex $t_i$ and its radius is the length of $P_i$.
+In particular, it contains all vertices of $P_i$ except the root.
+These balls will remain fixed as we vary the parameter of the split.
+
+Put $A_i=\mathcal B^\circ(t_i,r(t_i))$ and $A_0=\bigcup_{i=1}^h A_i$.
+For each $i$ choose a minimizing set $Y_i$ in~\eqref{eq:mass} for
+$A_i$, and let $Y=\bigcup_i Y_i$. By~\eqref{eq:roots} and
+\eqref{eq:open}, $F(A_i)<1/k^2$. Summing over the paths and writing
+$\gamma=h/k^2$, we obtain
+\begin{equation}\label{eq:light}
+ |Y|\le256h,\qquad
+ \mu(A_0)\le\gamma,\qquad
+ \mu(N_L[A_0]\setminus Y)\le\gamma .
+\end{equation}
+For the last inequality use
+\[
+ N_L[A_0]\setminus Y \ \subseteq\
+        \bigcup_{i=1}^h \bigl(N_L[A_i]\setminus Y_i\bigr).
+\]
+The balls may overlap. Each vertex on the left belongs to at least
+one of the neighborhoods on the right and was deleted in none of
+them. All three sets $A_0$, $Y$ and $N_L[A_0]\setminus Y$ are fixed
+before the choice of the threshold in the next section.
+
+\section{Splitting vertices while preserving planarity}\label{sec:split}
+
+The forest $P$ may contain too many vertices to put them all in a
+bag. We enlarge $P$ to an inside graph and construct an outside
+graph that shares only a small set of vertices with it. A vertex
+used on both sides may now have several copies. We join them
+through a portal common to the two graphs. We prove planarity and
+balance for every $\tau\in[1/8,1/4]$, leaving us free to choose
+$\tau$ in Section~\ref{sec:charge} on the basis of cost alone.
+
+\subsection{A neighborhood with two thresholds}
+
+Recall that $r(x)$ is the distance to the nearest root in $Z^+$.
+The balls $A_i$ of the preceding section remain fixed. We now grow
+a second family of balls, one about each $p\in P$, of radius
+$\tau r(p)$. To decide which copies of $x$ to make, we compare its
+distance to each center with the radius of the corresponding ball.
+
+\begin{definition}
+For each $x\in V(L)$ let
+\begin{equation}\label{eq:f}
+                   f_\tau(x)=\min_{p\in P}\{d(x,p)-\tau r(p)\}.
+\end{equation}
+Denote a minimizing vertex by $p_x$, resolving ties by a fixed order
+on $P$. For fixed $\tau$ write $f=f_\tau$ and put
+\begin{equation}\label{eq:sets}
+ \begin{aligned}
+ D&=\{x:f(x)<-a(x)\}, & U&=P\cup D,\\
+ Q&=\{x\notin U:f(x)<a(x)\}, & O&=V(L)\setminus(U\cup Q).
+ \end{aligned}
+\end{equation}
+\end{definition}
+
+For $x\notin P$, the two thresholds $-a(x)$ and $a(x)$ divide the
+possible values of $f(x)$ into three intervals. Below $-a(x)$ the
+vertex is in $D$ and belongs only to the inside. At or above $a(x)$
+it is in $O$ and belongs only to the outside. In the intervening
+interval $[-a(x),a(x))$ it is in $Q$ and we use it on both sides.
+Every vertex of $P$ belongs to the inside, including those outside
+$D$. This accounts for the definition $U=P\cup D$.
+
+Why leave an interval of width $2a(x)$ between the two thresholds?
+If we used a single threshold, say zero, even the ends of a free
+edge could fall on opposite sides. Indeed, $f$ can change by as
+much as $a(x)+a(y)$ across a free edge $xy$. Passing directly
+from $D$ to $O$ with the two thresholds would require a strictly
+larger change. To see this, observe that each function in the
+minimum in~\eqref{eq:f} is $1$-Lipschitz with respect to $d$, and
+so is $f$. For a free edge $xy$ with $x\in D$ we obtain
+\[
+                      f(y)\le f(x)+a(x)+a(y)<a(y).
+\]
+Thus $y$ cannot lie in $O$. For an edge of positive cost the only
+extra term on the right is $b(xy)$.
+
+For vertices with extra copies we need short routes to portals.
+We first construct the portions of these routes leading to $P$.
+The first edge of each route will also be useful in drawing the
+outside graph.
+
+\begin{lemma}\label{lem:routes}
+We have $D\subseteq A_0$ and $Q\subseteq N_L[A_0]$. From each
+$x\in(D\setminus P)\cup Q$ we can choose a shortest path to $p_x$
+all of whose vertices after $x$ lie in $D$. The paths can be chosen
+to form a forest rooted on $P$.
+\end{lemma}
+
+\begin{proof}
+Since $r$ is the distance to $Z^+$, it is $1$-Lipschitz. Thus for
+distinct $p,q\in P$,
+\[
+ d(p,q)-\tau r(q)\ge (1-\tau)d(p,q)-\tau r(p)>-\tau r(p).
+\]
+In particular $p$ is its own unique minimizer and $f(p)=-\tau r(p)$.
+
+Let $p=p_x$ and let $u$ lie on a shortest path from $x$ to $p$.
+For any $q\in P$,
+\[
+ \begin{aligned}
+ d(x,p)-\tau r(p)&=d(x,u)+d(u,p)-\tau r(p),\\
+ d(x,q)-\tau r(q)&\le d(x,u)+d(u,q)-\tau r(q).
+ \end{aligned}
+\]
+If $q$ gave a smaller value than $p$ at $u$, it would give a smaller
+value at $x$. If it tied at $u$ and preceded $p$ in the fixed order,
+it would either improve the value at $x$ or win the tie there. Both
+possibilities contradict the choice of $p_x$. Thus $p_u=p$.
+For each $x\notin P$ choose one next vertex $u$ on a shortest path to
+$p_x$. Along the chosen edges the center stays fixed and the
+distance to it strictly decreases. These edges therefore form a
+forest rooted on $P$.
+
+For $x\notin P$ with $f(x)<a(x)$, the first step gives
+\begin{equation}\label{eq:step}
+          f(u)=f(x)-\ell(xu)=f(x)-a(x)-b(xu)-a(u)<-a(u).
+\end{equation}
+In particular $u\in D$, and repeating the argument puts every
+subsequent vertex, including $p_x$, in $D$.
+
+To relate the two families of balls, take $x\in D$ and a path $P_i$
+containing $p=p_x$. We have $d(p,x)<\tau r(p)-a(x)$. The segment
+from $t_i$ to $p$ on $P_i$ has length $r(t_i)-r(p)$, since the
+remaining segment from $p$ to the root has length $r(p)$. Thus
+\[
+ d(t_i,x)\le r(t_i)-r(p)+d(p,x)
+              < r(t_i)-(1-\tau)r(p)-a(x)<r(t_i).
+\]
+This puts $x$ in $A_i$. Each $x\in Q$ has a neighbor in $D$
+by~\eqref{eq:step}, so $Q\subseteq N_L[A_0]$ as well.
+\end{proof}
+
+\paragraph{Routes to the portals.}
+We now join the paths just constructed to suitable segments of $P$.
+On $U$, direct each vertex of $D\setminus P$ to its chosen next
+vertex and each vertex of $P\setminus Z$ to its parent in
+$\mathcal T$. A portal has no outgoing edge. From a vertex off $P$
+we first reach $p_x$ by Lemma~\ref{lem:routes}. Once on $P$ we
+stay there and reach a portal, since every root of $P$ is a portal.
+The endpoints of each directed edge reach the same portal. Hence
+each component contains exactly one portal. It has one edge for
+each nonportal vertex and is therefore a tree. Denote this forest by
+$\mathcal K$.
+
+For $x\in U$ let $z(x)$ be its portal and $L_x$ the length of the
+route to $z(x)$ in $\mathcal K$. For a portal $x$ we have $z(x)=x$
+and $L_x=0$. For $x\in Q$ use the same notation for the route that
+starts with the chosen edge from $x$ into $D$ and then follows
+$\mathcal K$. The initial edge in this last case is kept separate
+from $\mathcal K$ because we shall contract $\mathcal K$ while
+retaining the outside occurrence of $x$.
+
+We record bounds on these lengths. For $p=p_x$ the part of the route
+from $p$ to $z(x)$ has length at most $r(p)$. If $x\in D$, the
+definition of $D$ and the Lipschitz property of $r$ give
+\begin{equation}\label{eq:near}
+ d(x,p)+a(x)<\tau r(p),\qquad
+ (1-\tau)r(p)\le r(x)\le (1+\tau)r(p).
+\end{equation}
+For $x\in Q$ we have $d(x,p)<a(x)+\tau r(p)$. Substituting this
+bound in $r(p)\le r(x)+d(x,p)$ gives $(1-\tau)r(p)\le r(x)+a(x)$.
+For $x\in D$ we have $d(x,p)+r(p)\le (1+\tau)r(x)/(1-\tau)$.
+For $x\in Q$ the analogous bound is
+$a(x)+(1+\tau)(r(x)+a(x))/(1-\tau)$. Since
+$(1+\tau)/(1-\tau)\le 5/3$, we obtain
+\begin{equation}\label{eq:route}
+ \begin{aligned}
+ L_x&\le r(x) &&(x\in P),\\
+ L_x&\le d(x,p)+r(p)\le 2r(x) &&(x\in D),\\
+ L_x&\le d(x,p)+r(p)\le 3(r(x)+a(x)) &&(x\in Q).
+ \end{aligned}
+\end{equation}
+
+\subsection{The inside and outside graphs}
+
+We can avoid copying a vertex of $Q$ by putting it in the common
+bag. We do this for the vertices of $Q$ that are exceptional or
+already on the boundary. Each remaining vertex of $Q$ gets one
+outside copy. At a vertex on $P$ we must also respect the cyclic
+order of its incident edges.
+
+\begin{construction}\label{con:split}
+For the chosen $\tau$ put
+\begin{equation}\label{eq:J}
+                J=Z\cup\bigl(Q\cap(Y\cup B)\bigr),\qquad X=B\cup J.
+\end{equation}
+We construct the inside graph $I$ and the outside graph $A$ so that
+their common vertices are exactly $J$. The replacement is $L^*=I\cup A$.
+The map $\pi_L$ sends the main copy and every outside copy made
+from $x$ to $x$. Each inherits the label of $x$, and all costs are
+given by~\eqref{eq:costs}. We use
+the triangulation to specify sectors. All old edges mentioned below
+are edges of $L$.
+
+\paragraph{Inside graph $I$.}
+Take the main copies of $U\cup Q$. Keep all edges with both endpoints
+in $U$ and all edges between $D$ and $Q$. In particular $I$ contains
+the routes to the portals described in~\eqref{eq:route}.
+
+\paragraph{Outside graph $A$.}
+Take the main copies of $O$, the shared vertices $J$ and one outside
+copy of each vertex of $Q\setminus J$. For each
+$x\in P\setminus(D\cup Z)$ make a separate outside copy for each
+sector that contains an edge from $x$ to $Q\cup O$. Thus $x$ has
+at most two outside copies. In the following rules an occurrence
+of a vertex of $Q$ means its outside copy, or the vertex itself if
+it belongs to $J$.
+
+\begin{enumerate}
+\item Keep all edges within $Q\cup O$ and all edges from $P\setminus D$
+to $Q\cup O$. At an endpoint $x\in P\setminus D$, use $x$ if $x\in Z$
+and otherwise use the copy for the sector containing the edge.
+\item Join each sector copy of $x$ to $z(x)$.
+\item Join the outside copy of each $x\in Q\setminus J$ to $z(x)$.
+\item For every edge $xy$ with $x\in D$ and $y\in O$ add the edge
+$z(x)y$.
+\end{enumerate}
+Merge parallel edges within each graph. They have the same cost by
+\eqref{eq:costs}.
+\end{construction}
+
+\paragraph{The paths and connected subgraphs of the split.}
+The four sets $D$, $P\setminus D$, $Q$ and $O$ partition $V(L)$.
+The table indicates where to place an old edge, according to the
+classes of its endpoints. An entry $I$ or $A$ means that we retain
+the edge at its old cost between the indicated copies in that graph.
+The star denotes rule~4. We give only the upper triangle since the
+edges are undirected.
+\[
+\begin{array}{c|cccc}
+             &D&P\setminus D&Q&O\\ \hline
+ D           & I&I&I&\ast\\
+ P\setminus D&  &I&A&A\\
+ Q           &  & &A&A\\
+ O           &  & & &A
+\end{array}
+\]
+For example, at a vertex $x\in Q$ an edge to $D$ stays at the main
+copy of $x$, while an edge to $O$ uses its outside occurrence. If
+$x\in J$, these two occurrences coincide.
+
+In every unstarred case let $P_e$ be the indicated single edge.
+In the starred case write $e=xy$ with $x\in D$ and $y\in O$. Take
+the route from $x$ to $z(x)$ in $I$ and append $z(x)y$ in $A$.
+This is a path since $y$ lies outside $I$. Only the starred case
+can require a detour. The two thresholds in~\eqref{eq:sets} exclude
+this case for every free edge.
+
+If $x$ has an extra copy, start $M_x$ with the route in $I$ from
+the main copy to $z(x)$. For each outside copy $x'$ of $x$, add
+$x'$ and the edge $x'z(x)$ from rule~2 or~3. The portal belongs
+to $J$, so these edges all meet the very same vertex at which the
+inside route ends. Thus $M_x$ is connected. If $x$ has no extra
+copy, take $M_x=\{x\}$, even if some $P_e$ uses its route.
+
+Figure~\ref{fig:sectors} illustrates the case of two sector copies.
+Here $M_x$ consists of $xz$, $zx^+$ and $zx^-$. If we used a single
+outside copy for all four sloping black edges, the two sides of the
+path would remain connected through that copy even after deletion
+of $z$.
+
+\begin{figure}[tbp]
+\centering
+\small
+\setlength{\unitlength}{1pt}
+\newcommand{\ptnode}[2]{\put(#1,#2){\circle*{4.4}}}
+\newcommand{\segm}[4]{\qbezier(#1,#2)(#1,#2)(#3,#4)}
+\begin{picture}(368,116)
+\linethickness{0.55pt}
+\segm{80}{59}{41}{101}\segm{80}{59}{118}{101}
+\segm{80}{59}{41}{17}\segm{80}{59}{118}{17}
+\segm{267}{81}{228}{101}\segm{267}{81}{305}{101}
+\segm{267}{37}{228}{17}\segm{267}{37}{305}{17}
+\linethickness{1.2pt}
+\put(13,59){\line(1,0){135}}\put(200,59){\line(1,0){135}}
+{\color{shortcut}\linethickness{1.4pt}
+\segm{267}{81}{335}{59}\segm{267}{37}{335}{59}}
+\ptnode{41}{101}\ptnode{118}{101}\ptnode{41}{17}\ptnode{118}{17}
+\ptnode{228}{101}\ptnode{305}{101}\ptnode{228}{17}\ptnode{305}{17}
+\ptnode{80}{59}\ptnode{148}{59}\ptnode{267}{59}\ptnode{335}{59}
+\ptnode{267}{81}\ptnode{267}{37}
+\put(77,45){$x$}\put(145,45){$z$}
+\put(262,45){$x$}\put(332,45){$z$}
+\put(261,87){$x^+$}\put(261,23){$x^-$}
+\put(80,2){\makebox(0,0){(a) Before the split}}
+\put(267,2){\makebox(0,0){(b) After the split}}
+\end{picture}
+\caption{Splitting a vertex on the horizontal path. The main copy of
+$x$ stays on the path. The edges $zx^+$ and $zx^-$ join the two
+sector copies to the portal $z=z(x)$. Removing $z$ separates the two
+groups of sloping edges in the drawing on the right.}\label{fig:sectors}
+\end{figure}
+
+Each boundary vertex has just its main copy. To see this, recall that
+$B\subseteq Z^+$, so $r=0$ on $B$ and~\eqref{eq:near} gives
+$B\cap D=\varnothing$. A boundary vertex on $P$ is a root and hence
+a portal. A boundary vertex in $Q$ belongs to $J$. In particular
+$B\cap V(I)\subseteq J$.
+
+\subsection{Planarity of the outside graph}
+
+The inside graph $I$ is a subgraph of $L$. To draw $A$ we would
+like to contract each tree of $\mathcal K$ to its portal. Doing
+this immediately would move all incidences at a vertex
+$x\in P\setminus(D\cup Z)$ to $z(x)$. We first detach those that
+are to stay at the sector copies.
+
+\begin{lemma}\label{lem:plane}
+The outside graph in Construction~\ref{con:split} is planar.
+\end{lemma}
+
+\begin{proof}
+Start with the drawing of $L$ that determined the sectors. Retain
+$\mathcal K$, the old edges used in rule~1, the chosen first edges
+from $Q\setminus J$ into $D$, and all edges from $D$ to $O$.
+Delete the other edges. For the moment each $x\in Q$ still occurs
+as a single point. It will represent the outside occurrence of $x$
+in this drawing.
+
+Consider $x\in P\setminus(D\cup Z)$. Every edge of $\mathcal K$
+entering $P$ from outside $P$ ends in $D$ by~\eqref{eq:step}.
+The same is true of every chosen first edge from $Q$. Since
+$x\notin D$, the only edges of $\mathcal K$ incident to $x$ are
+path edges. All other retained incidences at $x$ belong to rule~1.
+
+Take a disk about $x$ small enough to meet only edges incident
+to $x$. Use the original positions of both path edges to delimit
+the sectors, even if one path edge is absent from $\mathcal K$.
+In each sector containing a retained off-path edge, move the ends
+of all such edges to a new point and join this point to $x$.
+The ends in a given sector occur consecutively on the boundary of
+the disk, so this can be done without crossings.
+
+Choose the disks disjointly and contract each tree of $\mathcal K$
+to its unique portal. No two portals are identified. The new points
+in the disks and the vertices of $Q\cup O$ are outside $\mathcal K$,
+so none is contracted. In particular every edge of rule~1 now has
+the prescribed endpoints. An endpoint on $P$ is either a portal or
+one of the points detached before contraction.
+
+Each short edge in a disk becomes an edge from a sector copy to
+$z(x)$, as in rule~2. For $x\in Q\setminus J$ the chosen first
+edge goes to a vertex of the tree rooted at $z(x)$, so it becomes
+the edge of rule~3. Finally, an old edge $xy$ from $D$ to $O$ becomes
+$z(x)y$, as in rule~4. We have accounted for all retained edges.
+After merging parallel edges the drawing is a plane drawing of $A$.
+\end{proof}
+
+\subsection{The child pieces and their boundaries}
+
+Take $X=B\cup J$ as the bag at the split. Each component of $I$ is
+an inside child. For each component of $A-J$ form an outside child
+by adding all edges from the component to $J$ and their endpoints
+in $J$. Assign the edges of $A$ with both endpoints in $J$ to the
+bag $X$. In each child $L'$ set $B'=V(L')\cap X$. Distinct children
+meet only in $X$, and the children are connected, simple and planar
+by construction and Lemma~\ref{lem:plane}.
+
+It remains to bound the size of an outside child. We shall assign
+a component of $\mathcal D-\mathcal F$ to each vertex of $A-J$ and
+show that the assignment is constant along every edge. A single
+outside copy for both sectors of a path vertex could receive two
+different assignments. This is why we separated the sectors.
+
+\begin{lemma}\label{lem:component}
+Each component of $A-J$ contains at most $N/8$ vertices from $Q\cup O$
+and at most $|B|/8$ vertices of $B$.
+\end{lemma}
+
+\begin{proof}
+Associate with each remaining vertex from $Q\cup O$ the component
+of $\mathcal D-\mathcal F$ containing the faces incident to the
+original vertex. With a sector copy associate the component containing
+the faces of its sector. Lemma~\ref{lem:sector} makes both assignments
+well defined.
+
+Every edge introduced by rules~2--4 has a portal as an endpoint.
+Deleting $J$ removes all these edges. Each remaining edge therefore
+comes from an old edge of $L$ retained by rule~1. Choose either
+face incident to that old edge. At an endpoint off $P$, it is an
+incident face of the original vertex. At a sector copy, it belongs
+to the sector used by the edge. Thus the same face belongs to the
+dual components assigned at the two ends. These components coincide,
+and the assignment is constant on each component of $A-J$.
+
+Fix one component of $A-J$. Its vertices from $Q\cup O$ are copies
+of distinct vertices of $L$. All their contributions $\omega(x)$ were
+assigned to faces of the dual component just identified.
+By Lemma~\ref{lem:dual} these contributions sum to at most $1/8$.
+Counting just the $1/N$ terms gives the first bound. Each remaining
+boundary vertex is off $P$, so counting the $1/|B|$ terms gives the
+second when $B\ne\varnothing$.
+\end{proof}
+
+We finish by counting the vertices added to these components.
+There are at most $h$ roots in $P$, and every other vertex of $P$
+belongs to $A_0$. By Lemma~\ref{lem:routes}, $D\subseteq A_0$ and
+$Q\subseteq N_L[A_0]$. Applying~\eqref{eq:light} to the first two
+terms of~\eqref{eq:mu} gives
+\begin{equation}\label{eq:sizes}
+ \begin{aligned}
+ |P|\le |U|&\le h+\gamma N, & |Q|&\le 256h+\gamma N,\\
+ |(Q\cap B)\setminus Y|&\le\gamma |B|, & |J|&\le259h+\gamma |B|.
+ \end{aligned}
+\end{equation}
+For the last bound we used $|Z|\le 3h$ and $|Y|\le 256h$. Also,
+by~\eqref{eq:J}, $X\setminus B\subseteq Z\cup Y$, so
+$|X\setminus B|\le 259h$.
+
+An inside child has at most $|U|+|Q|\le 257h+2\gamma N$ vertices,
+and its boundary is contained in $J$ since $B\cap V(I)\subseteq J$.
+Consider an outside child $L'$. Lemma~\ref{lem:component} counts
+its vertices from $Q\cup O$ before vertices of $J$ are added back.
+There are at most two sector copies per vertex of $P$, and none is
+a boundary vertex. Restoring the neighbors in $J$ adds at most $|J|$
+vertices, all on the boundary. Thus
+\[
+ |V(L')|\le N/8+2|P|+|J|,\qquad |B'|\le |B|/8+|J|.
+\]
+Substituting~\eqref{eq:sizes} and using $|B|\le N$ gives bounds
+valid for both types of children,
+\begin{equation}\label{eq:child}
+ \begin{aligned}
+ |V(L')|&\le N/8+261h+3\gamma N,\\
+ |B'|&\le 259h+(1/8+\gamma)|B|.
+ \end{aligned}
+\end{equation}
+Finally, $I$ has at most $N$ vertices and $A$ at most $3N$. Only
+vertices in $J$ can occur in more than one outside child. Each such
+occurrence can be charged to a distinct edge of $A$ from $J$ to the
+corresponding component of $A-J$. Since $A$ is simple and planar,
+the sum of the orders of all children is $O(N)$.
+
+\section{Bounding the additional cost}\label{sec:charge}
+
+It remains to choose $\tau$ so that the split satisfies~\eqref{eq:main}.
+Connecting the copies of a vertex $x$ may cost much more than
+$a(x)$ if the portal is far away. We show that the longer the
+route, the shorter the interval of parameters for which a copy
+is needed. For a detour
+at an edge $xy$ we need a stronger fact. The interval must shrink
+with $b(xy)$ even when both $a(x)$ and $a(y)$ are large.
+
+\subsection{The cost of a connection}
+
+Fix $\tau$. Suppose $x$ acquires $j\ge 1$ extra copies and write
+$z=z(x)$. The inside route from $x$ to $z$ has length $L_x$.
+By~\eqref{eq:length} this length covers all its edges and vertices,
+including $z$. We use the route only once, however many outside
+copies there are. For each such copy $x'$, the equality
+$\sigma(x')=\sigma(x)$ and~\eqref{eq:shortcut} give
+\[
+ b(x'z)=\delta_w\bigl(\sigma(x),\sigma(z)\bigr)\le L_x.
+\]
+Adding $x'$ and the edge $x'z$ to the route costs at most
+$a(x)+L_x$, since $z$ is already present. Thus
+\[
+            c(M_x)-a(x)\le L_x+j\bigl(a(x)+L_x\bigr).
+\]
+We have $j\le 2$ for a path vertex and $j=1$ for a vertex of
+$Q\setminus J$. Taking the corresponding upper bounds gives
+$c(M_x)\le a(x)+d_x$ for
+\begin{equation}\label{eq:dx}
+ d_x=\begin{cases}
+  2a(x)+3L_x,& x\in P\setminus(D\cup Z),\\
+  a(x)+2L_x,& x\in Q\setminus J,\\
+  0,&\text{otherwise}.
+ \end{cases}
+\end{equation}
+In the first case $d_x$ allows for two sector copies. We use this
+upper bound even when just one sector requires a copy or when the
+actual increase is zero.
+
+For an edge $e=xy$ only rule~4 of Construction~\ref{con:split}
+requires a calculation. Let $x\in D$, $y\in O$ and $z=z(x)$.
+If $z=x$, the new edge is just $xy$ and $L_x=0$. Otherwise let
+$R_x$ denote the inside route from $x$ to $z$. We use it twice
+in the analysis, in opposite directions.
+
+In the old piece, follow $R_x$ backwards from $z$ to $x$ and then
+take $xy$. The endpoints of this walk are $z$ and $y$, so we must
+count $x$ among its internal vertices. Applying~\eqref{eq:shortcut}
+to this walk gives
+\[
+ b(zy)\le c(R_x)-a(z)+b(e)\le L_x+b(e).
+\]
+In the new graph, $P_e$ follows $R_x$ forwards from $x$ and then
+uses $zy$. Now $x$ is an endpoint and $z$ is internal. We must
+therefore subtract $a(x)$ from $c(R_x)$ when computing the cost
+of $P_e$ apart from its endpoints. Thus
+\[
+ c^\circ(P_e)=c(R_x)-a(x)+b(zy)
+               \le L_x+b(zy)\le b(e)+2L_x.
+\]
+For all other edges $P_e$ costs $b(e)$ apart from its endpoints.
+We may therefore take
+\begin{equation}\label{eq:de}
+ d_e=\begin{cases}
+       2L_x,& e=xy,\ x\in D,\ y\in O\text{ in either ordering},\\
+       0,&\text{otherwise}.
+      \end{cases}
+\end{equation}
+
+\subsection{The interval for a vertex}
+
+For the analysis choose $\tau$ uniformly in $[1/8,1/4]$. Consider
+first the vertices on the separator. If
+$x\in P\setminus(D\cup Z)$, then $f_\tau(x)=-\tau r(x)\ge-a(x)$.
+Since $\tau\ge 1/8$, we have $L_x\le r(x)\le 8a(x)$ and hence
+$d_x\le 2a(x)+3\cdot 8a(x)=26a(x)$. Every vertex to which this
+bound applies is in $A_0$, since it is a nonroot vertex of $P$.
+
+Now fix $x\notin P$. The only charge is for $x\in Q\setminus J$,
+when $d_x=a(x)+2L_x$. Substituting the bound on $L_x$
+from~\eqref{eq:route} in~\eqref{eq:dx} gives
+\begin{equation}\label{eq:qbound}
+                d_x\le 7(r(x)+a(x))\ind_{\{x\in Q\setminus J\}}.
+\end{equation}
+Whenever $x\in Q\setminus J$, Lemma~\ref{lem:routes} and the
+definition of $J$ put $x$ in the fixed set $N_L[A_0]\setminus Y$.
+If $r(x)\le 2a(x)$, the bound in~\eqref{eq:qbound} is at most
+$21a(x)$. Suppose then that $r(x)>2a(x)$. At any value of $\tau$
+for which $x\in Q$, the minimizing center $p=p_x$ satisfies
+\[
+ r(x)\le d(x,p)+r(p)<a(x)+(1+\tau)r(p),\qquad
+                        r(p)>2r(x)/5.
+\]
+The last inequality follows from
+$(1+\tau)r(p)>r(x)-a(x)>r(x)/2$ and $1+\tau\le 5/4$.
+
+The center realizing the minimum may change with $\tau$. To compare
+two values $\tau_1<\tau_2$, it suffices to follow the center $p$
+that minimizes at $\tau_1$. At $\tau_2$ its value in~\eqref{eq:f}
+has decreased by $(\tau_2-\tau_1)r(p)$. The new minimum is at most
+this value, so
+\begin{equation}\label{eq:width}
+ f_{\tau_2}(x)\le f_{\tau_1}(x)-(\tau_2-\tau_1)r(p).
+\end{equation}
+If $x\in Q$ at both parameter values, then $f_{\tau_1}(x)$ and
+$f_{\tau_2}(x)$ both lie in $[-a(x),a(x))$. In particular,
+\[
+ (\tau_2-\tau_1)\,\frac{2r(x)}5
+ \le(\tau_2-\tau_1)r(p)
+ \le f_{\tau_1}(x)-f_{\tau_2}(x)\le 2a(x).
+\]
+Thus any two parameters for which $x\in Q$ are at distance at most
+$5a(x)/r(x)$. All such parameters lie in an interval of this length.
+Dividing by the length $1/8$ of the sampling interval gives
+\[
+ \Prb[x\in Q]\le 40a(x)/r(x).
+\]
+The factor $r(x)$ in the bound on the cost of a copy now cancels
+with the denominator in the probability bound.
+Since $a(x)<r(x)/2$, we obtain
+\[
+ \EE d_x\le 7(r(x)+a(x))\Prb[x\in Q]
+    \le 7\cdot\frac{3r(x)}2\cdot\frac{40a(x)}{r(x)}
+    =420a(x).
+\]
+The bound $21a(x)$ for $r(x)\le 2a(x)$ is smaller. In either case
+an off-path vertex outside $N_L[A_0]\setminus Y$ incurs no charge.
+Combining the cases gives
+\begin{equation}\label{eq:avgx}
+ \EE d_x\le
+ 26a(x)\ind_{\{x\in A_0\}}+
+ 420a(x)\ind_{\{x\in N_L[A_0]\setminus Y\}} .
+\end{equation}
+
+\subsection{The interval for an edge}
+
+Fix an ordering $x,y$ of the endpoints of $e$. Suppose $x\in D$
+and $y\in O$. By~\eqref{eq:sets} and the Lipschitz property of
+$f_\tau$,
+\[
+ a(y)\le f_\tau(y)\le f_\tau(x)+a(x)+b(e)+a(y).
+\]
+Subtract $a(y)$ from both sides and use $x\in D$ to obtain
+\begin{equation}\label{eq:edgeinterval}
+                   -a(x)-b(e)\le f_\tau(x)<-a(x).
+\end{equation}
+The width of this interval is exactly $b(e)$, independently of the
+two endpoint costs. If $b(e)=0$, the interval is empty. The table
+in Section~\ref{sec:split} then shows that $P_e$ consists of a
+single free edge, as required in the \ML.
+
+Consider the event $x\in D$, $y\in O$ with this ordering of the
+endpoints. If it is possible, then $r(x)>0$ by~\eqref{eq:near}.
+Whenever it occurs, $r(p_x)\ge r(x)/(1+\tau)\ge 4r(x)/5$.
+As in the vertex calculation, take two parameter values
+$\tau_1<\tau_2$ for which the event occurs. Apply~\eqref{eq:width}
+with the minimizer at $\tau_1$ and use~\eqref{eq:edgeinterval} to get
+\[
+ (\tau_2-\tau_1)\,\frac{4r(x)}5
+ \le f_{\tau_1}(x)-f_{\tau_2}(x)\le b(e).
+\]
+Dividing the resulting bound on $\tau_2-\tau_1$ by $1/8$ gives
+\[
+                \Prb[x\in D,\ y\in O]\le 10b(e)/r(x)
+\]
+and on this event $d_e=2L_x\le 4r(x)$ by~\eqref{eq:route}.
+Multiplying gives an expected contribution of at most $40b(e)$.
+If the event is impossible its contribution is zero. Reversing the
+roles of $x$ and $y$ adds at most another $40b(e)$. In either
+ordering the endpoint in $D$ belongs to $A_0$, so
+\begin{equation}\label{eq:avge}
+                 \EE d_e\le80 b(e)\ind_{\{e\cap A_0\ne\varnothing\}} .
+\end{equation}
+
+\subsection{A deterministic choice of the parameter}
+
+Write $A_{\mathrm{out}}=N_L[A_0]\setminus Y$. The vertex classes
+$D$ and $Q$ vary with $\tau$, but the two sets $A_0$ and
+$A_{\mathrm{out}}$ in our expectation bounds were fixed when we
+chose the separator. We may therefore sum over these sets before
+choosing $\tau$.
+
+\begin{proof}[Completion of the proof of the \ML]
+For $W>0$, multiply~\eqref{eq:avgx} and~\eqref{eq:avge} by the
+corresponding demands and sum. The expected total charge is at most
+\[
+ 26\sum_{x\in A_0}\lambda_xa(x)
+ +80\sum_{e:\,e\cap A_0\ne\varnothing}\lambda_e b(e)
+ +420\sum_{x\in A_{\mathrm{out}}}\lambda_xa(x).
+\]
+Each edge in the middle sum has an endpoint in $A_0$. Its
+contribution $\lambda_e b(e)/W$ is therefore counted at least
+once in $\mu(A_0)$. By~\eqref{eq:mu}, the first two terms are at
+most $26W\mu(A_0)$ and $80W\mu(A_0)$, respectively. The third is
+at most $420W\mu(A_{\mathrm{out}})$. Using~\eqref{eq:light} gives
+\begin{align}
+ \EE\left[\sum_x\lambda_x d_x+\sum_e\lambda_e d_e\right]
+ &\le W\bigl(106\mu(A_0)+420\mu(N_L[A_0]\setminus Y)\bigr)
+       \notag\\
+ &\le 526\,\frac{h}{k^2}\,W .\label{eq:sum}
+\end{align}
+If $W=0$, every vertex demand vanishes and every edge of positive
+demand is free. By~\eqref{eq:edgeinterval} the left side
+of~\eqref{eq:sum} is then zero.
+
+\emph{Finding the parameter.}
+Let $g(\tau)$ denote the total weighted charge. For each $x$ consider
+the affine functions $d(x,p)-\tau r(p)$ for $p\in P$ and the two
+constant functions $\pm a(x)$. A change of minimizer requires an
+intersection of two of the first kind. A change of membership in
+$D$ or $Q$ requires contact with one of the two constant functions.
+Identical functions cause no difficulty since we use a fixed tie
+order and the inequalities in~\eqref{eq:sets} specify how to treat
+equality.
+
+For each $x$ list the isolated intersections of pairs of these
+lines in $[1/8,1/4]$. Combine the lists, add the two endpoints
+and sort the distinct values as $\tau_0<\cdots<\tau_m$. Throughout
+an open interval between consecutive values, each vertex keeps
+its minimizing center and its class. With ties between shortest
+paths resolved in a fixed order, the routes and hence the charges
+are constant there. Writing $u_j=(\tau_{j-1}+\tau_j)/2$, we obtain
+\[
+             \EE g(\tau)=8\sum_{j=1}^m
+                 (\tau_j-\tau_{j-1})g(u_j).
+\]
+The endpoints have probability zero, and the coefficients on the
+right sum to one. We evaluate $g$ at the $O(N|P|^2)$ midpoints and
+choose one of minimum value. Its charge is at most the bound
+in~\eqref{eq:sum}. Planarity and the size estimates hold for every
+parameter in the interval, so this choice preserves them.
+
+\emph{Choice of constants.}
+By Lemmas~\ref{lem:sites} and~\ref{lem:dual} there is an absolute
+integer $A_*\ge 1$ such that $h\le A_* k$. Take $C=2048A_*$.
+The charge in~\eqref{eq:sum} is at most $526 A_* W/k\le CW/k$,
+as required in~\eqref{eq:main}. Since $k\ge 2C$ and $N>Ck$, we
+have $\gamma=h/k^2\le 1/4096$ and $h<N/2048$. Hence~\eqref{eq:child}
+gives
+\[
+ \begin{aligned}
+ |V(L')|&\le (1/8+261/2048+3/4096)N<N/2,\\
+ |B'|&\le 259A_*k+(1/8+1/4096)|B|\le Ck+|B|/4.
+ \end{aligned}
+\]
+Also $|X\setminus B|\le259h\le Ck$. The bound on the sum of the
+child sizes in~\eqref{eq:balance} was proved in Section~\ref{sec:split}.
+Construction~\ref{con:split} and Lemma~\ref{lem:plane} give the
+required planar pieces. Finally,~\eqref{eq:dx} and~\eqref{eq:de}
+give the asserted costs of the subgraphs $M_x$ and paths $P_e$.
+\end{proof}
+
+\section{Further applications}\label{sec:more}
+
+The list in Theorem~\ref{thm:hosts} is independent of the terminal
+set. We can therefore use it in problems in which choosing the
+vertices to span is part of the optimization. In a subgraph $F$ of
+$K_i$ we count a vertex of $G$ as selected if its distinguished
+copy belongs to $F$. Write
+\[
+ D_i(F)=\{v\in V:\widehat v_i\in V(F)\}.
+\]
+Write $L_i(S)$ for a lift of $S$ to $K_i$ and $\Pi_i(F)$ for the
+projection of a connected $F$ back to $G$. Section~\ref{sec:hosts}
+gives
+\[
+            S\subseteq D_i(L_i(S)),\qquad
+            D_i(F)\subseteq\Pi_i(F).
+\]
+Both inclusions may be strict. A lift may use the distinguished
+copy of a vertex outside $S$, and a projection may use additional
+vertices to realize host edges.
+
+Suppose that the requirement on the selected vertices is preserved
+under taking supersets. We impose it on $D_i(F)$ in the host. The
+first inclusion shows that lifting preserves feasibility, and the
+second that projection does also. The same inclusions control any
+nonnegative penalty $g$ that is nonincreasing under inclusion. If
+we charge $g(D_i(F))$ in the host, then for any feasible connected
+set $S$ in $G$ we have
+\[
+ \frac1T\sum_{i=1}^T\bigl(c(L_i(S))+g(D_i(L_i(S)))\bigr)
+ \le (1+\eps)w(S)+g(S).
+\]
+Conversely, for every feasible connected $F$ in the host,
+\[
+ w(\Pi_i(F))+g(\Pi_i(F))\le c(F)+g(D_i(F)).
+\]
+Thus we may use the same hosts for all such requirements and
+penalties. It remains to solve the corresponding problem on a host.
+We give two examples.
+
+In both problems we seek a nonempty connected set $S$ containing a
+prescribed set $R$, possibly empty. Given penalties $\pi(v)\ge 0$,
+the prize-collecting problem asks us to minimize
+\[
+                         w(S)+\pi(V\setminus S).
+\]
+Given profits $p(v)\ge 0$ and a quota $q\ge 0$, the quota problem
+asks us to minimize $w(S)$ subject to $p(S)\ge q$. We sum penalties
+and profits over sets in the usual way. With unit profits, an
+integer quota $k\ge 1$ and at most one required vertex, this is
+node-weighted $k$-MST. If the solution has more than $k$ vertices,
+take a spanning tree and repeatedly remove a leaf other than the
+required vertex, if one was specified. A tree with at least two
+vertices has at least two leaves, so we can reach exactly $k$
+vertices without increasing the cost.
+
+On planar graphs Byrka, Lewandowski and Moldenhauer
+\cite[Section~3]{Prize} gave a $2.88$-approximation for rooted
+prize-collecting Steiner tree with vertex weights. Byrka, Lewandowski
+and Spoerhase~\cite[Section~1.2]{Quota} gave a $(4+\eps)$-approximation
+for node-weighted $k$-MST and its quota generalization. We apply
+Corollary~\ref{cor:zero} to both problems. For the quota problem
+we round only costs. This allows us to enforce the full quota even
+when the profits are given in binary.
+
+\begin{corollary}
+On connected planar graphs with nonnegative rational data, the
+prize-collecting and quota problems admit deterministic PTASes with
+running time $n^{O(1/\eps)}$ times a polynomial in the input bit
+length. For the quota problem the algorithm returns a set satisfying
+$p(S)\ge q$ or reports that no such set exists.
+\end{corollary}
+
+\begin{proof}
+The case $n=1$ is immediate. In the quota problem we reject the
+instance if $q>p(V)$. Construct the hosts of Corollary~\ref{cor:zero}
+with accuracy $\eta=\eps/3$. In $K_i$ require all vertices of
+$\widehat R_i$. Assign the penalty or profit of $v$ to
+$\widehat v_i$ alone. Assigning profit to every copy would allow a solution
+to collect the same profit several times.
+
+The dynamic program uses a required vertex as a root. If $R$ is
+nonempty, any vertex of $\widehat R_i$ will do. Otherwise try each
+distinguished copy in turn as a required root. For any feasible
+connected set $S$ and any $v\in S$, the lift of $S$ is feasible
+in the trial with root $\widehat v_i$.
+
+In fact, when $R=\varnothing$, trying these roots also preserves
+the exact optimum in each host. Let $F$ be a nonempty feasible
+subgraph containing no distinguished copy. Choose $x\in V(F)$ and
+put $v=\sigma(x)$. The singleton $\{\widehat v_i\}$ costs
+$w(v)=a(x)\le c(F)$. It pays no greater penalty, since $F$ pays
+every penalty. In the quota problem $F$ earns zero profit, so
+feasibility forces $q=0$ and the singleton is feasible as well.
+Thus some optimum contains a distinguished copy.
+
+\paragraph{Penalties.}
+Take $g(S)=\pi(V\setminus S)$. Adding a vertex to $S$ can only
+decrease this penalty. Applying the preceding bound to an optimum
+$S$ in $G$, and taking the best choice of root in each host, we find
+that the mean of the host optima is at most
+\[
+             (1+\eta)w(S)+\pi(V\setminus S)
+             \le (1+\eta)\bigl(w(S)+\pi(V\setminus S)\bigr).
+\]
+In the dynamic program of Appendix~\ref{app:dp} we charge the penalty
+of an unselected distinguished copy when we forget it. This gives
+an exact optimum in each host. Of these solutions we project one
+of minimum cost, including the penalty. Neither the cost of its
+vertices and edges nor its penalty can increase under projection.
+
+\paragraph{Profits.}
+The condition $p(S)\ge q$ is preserved by taking supersets.
+With $g=0$, the same argument gives a host and a choice of root for
+which the optimum is at most $1+\eta$ times the optimum in $G$.
+It remains to approximate each host optimum within $1+\eta$ while
+enforcing the full quota. Even for integer profits, a table indexed
+by total profit could have exponentially many entries in the input
+bit length. We index the table by rounded cost and store the maximum
+\emph{exact} profit attainable at each index.
+
+Fix a host $K$ and a root, and put $m_K=|V(K)|+|E(K)|$. First test
+whether the root lies in a component of the zero-cost vertices and
+edges that contains all required vertices and meets the quota. If so,
+return that component. Otherwise we guess the largest cost of any
+one vertex or edge of an optimum solution, trying each distinct
+positive cost $b_0$ in $K$.
+
+Delete all vertices and edges costing more than $b_0$, together
+with the edges incident to deleted vertices. Skip this trial if we
+lose a required vertex. Put $\Delta=\eta b_0/m_K$ and replace each
+remaining cost $b$ by $\lfloor b/\Delta\rfloor$. There are at most
+$m_K$ terms, each at most $b_0/\Delta=m_K/\eta$, so their sum is
+at most $m_K^2/\eta$. For each rounded cost we maximize the exact
+profit by the dynamic program of Appendix~\ref{app:dp}. Take a
+witness of least rounded cost meeting the quota, if one exists.
+
+To analyze the successful trial, let $F^*$ be an optimum of positive
+cost for this host and root. In the trial in which $b_0$ is its
+largest individual cost, $F^*$ survives the deletions and
+$b_0\le c(F^*)$. Let $\bar c$ denote rounded cost. At index
+$\bar c(F^*)$ the table contains a witness of profit at least that
+of $F^*$. The witness $F$ returned in this trial therefore satisfies
+$\bar c(F)\le\bar c(F^*)$. Restoring the original costs adds less
+than $\Delta$ per vertex or edge to the scaled rounded cost. Thus
+\[
+ c(F)\le\Delta\bar c(F)+m_K\Delta
+      \le\Delta\bar c(F^*)+\eta b_0
+      \le(1+\eta)c(F^*).
+\]
+Among all feasible witnesses over all trials, hosts and roots, take
+one of minimum original cost and project it. The approximation ratio
+is at most $(1+\eta)^2\le 1+\eps$. The numbers of trials and cost
+indices are polynomial in the host size and $1/\eta$.
+\end{proof}
+
+\appendix
+
+\section{Exact optimization on a host}\label{app:dp}
+
+For a bag of size $t+1$, enumerating connectivity partitions takes
+$2^{\Theta(t\log t)}$ time in the worst case. This would exceed our
+time bound even for $t$ of order $\log n$. We use the weighted
+partition reduction of Bodlaender et al.~\cite[Theorem~3.7,
+Section~3.3 and Lemmas~3.13--3.14]{Rank} to obtain a dependence of
+$2^{O(t)}$ on the width. We give the details for vertex costs,
+penalties and profits.
+
+Choose a required vertex $r_0$ and add it to every bag, increasing
+the width by at most one. Root the decomposition and arrange that
+the root and each leaf have bag $\{r_0\}$. Duplicate bags so that
+each branching node has two children with the same bag as their
+parent. Along a link between different bags, first remove the
+vertices absent from the second bag and then add those absent from
+the first, one at a time. For each edge insert a single node that
+introduces it at a bag containing both endpoints. All these changes
+take polynomial time.
+
+\subsection{Partial solutions}
+
+At a node with bag $X$, consider the graph on the vertices occurring
+in the subtree rooted at that node, with just the edges introduced
+in that subtree. A partial solution is a subgraph containing all
+required vertices of this graph. Write $S\subseteq X$ for the
+selected vertices in the bag. In particular $r_0\in S$. Two
+vertices of $S$ belong to the same block of the partition $p$ if
+they are connected in the partial solution.
+
+Every component of a partial solution must meet $S$. Indeed, a
+component disjoint from $X$ could never be joined to $r_0$, since
+all edges incident to forgotten vertices have already been introduced.
+For each $S$ we store partitions together with costs and witnesses.
+We charge a selected edge when it is introduced and a selected vertex
+when it is forgotten. This distinction matters at a join, where the
+two subgraphs share the bag vertices.
+
+At a leaf the only entry is the singleton partition of $\{r_0\}$
+with cost zero. An introduced vertex, if selected, forms a singleton
+block. An optional vertex may also be left unselected. When an edge
+is introduced we can omit it or, if both endpoints are selected,
+take it, add its cost and merge the blocks of its endpoints.
+
+When forgetting a selected vertex we discard the entry if the vertex
+is alone in its block, since its component would cease to meet the
+bag. Otherwise we remove it from the block and add its cost. When
+forgetting an unselected vertex we add its penalty, if any.
+
+At a join we combine entries with the same selected set $S$. We add
+the costs and take the partition $p\vee q$ whose equivalence relation
+is generated by those of the child partitions $p$ and $q$. No cost
+is counted twice. The two sets of introduced edges are disjoint,
+and vertices common to the two subtrees are still in the bag and
+have yet to be charged. At the root every component must contain
+$r_0$, so the solution is connected. We add the cost of $r_0$ and
+recover a cheapest solution by backtracking.
+
+\subsection{Reducing the number of partitions}
+
+Fix the selected set $S$ of a bag. A completion on the other side
+of the bag induces a partition $q$ of $S$, with isolated bag vertices
+as singletons. For the union to be connected, every component of
+the completion must meet $S$, since $r_0\in S$. Under this condition,
+the union is connected exactly when $|p\vee q|=1$, where the bars
+count blocks. We must preserve a cheapest compatible entry for every
+$q$ for which such an entry exists.
+
+The cut matrix of~\cite[Lemma~3.13]{Rank} has one row $C_p$ for
+each partition and one column for each cut of $S$ with $r_0$ on the
+first side. The second side may be empty. An entry is one if the cut
+splits no block of $p$, and zero otherwise. A cut counted by both
+$C_p$ and $C_q$ splits no block of $p\vee q$. Hence over $\mathbb F_2$,
+\[
+ C_pC_q^{\mathsf T}=2^{|p\vee q|-1}\bmod 2
+                       =\ind_{\{|p\vee q|=1\}},
+\]
+since we can put each block other than the one containing $r_0$
+on either side independently.
+
+Process entries in nondecreasing order of cost, keeping a row if it
+is independent of those already kept. Suppose we discard $C_p$ and
+that $p$ is compatible with a completion $q$. Express $C_p$ as a
+sum of earlier retained rows and take the scalar product with $C_q$.
+The result is one, so at least one summand has scalar product one
+with $C_q$. Its entry is compatible with the same completion and
+costs no more.
+
+The substitution keeps the selected set $S$ unchanged. At a join
+we may therefore make it first in one child, regarding the other
+child as part of the completion, and then in the other child with
+the replacement already in place. Thus we can reduce the table
+after every operation.
+
+For the quota problem of Section~\ref{sec:more} group entries by $S$
+and rounded cost. Add cost indices at joins, credit profit when a
+selected vertex is forgotten, and add the profit and rounded cost
+of $r_0$ at the end. Within each group process rows in
+\emph{nonincreasing} order of profit. The same argument preserves
+a compatible entry of at least as much profit at the same rounded
+cost. We compare profits exactly.
+
+There are $2^{|S|-1}$ columns, so at most that many rows survive
+per group. The number of sets $S$, the number of pairs of retained
+rows at a join and the time for binary elimination are all $2^{O(t)}$
+up to polynomial factors in the number of cost indices. No cost
+index is needed for Steiner tree or its penalty version. For the
+quota problem there are at most $1+\lfloor m_K^2/\eta\rfloor$ indices.
+
+\section{Implementation and precision}\label{app:bits}
+
+We explain how to implement the construction in the binary model,
+including how to choose $C$ without an explicit constant in the
+covering theorem.
+
+\paragraph{Constants and running time.}
+In Proposition~\ref{prop:one} try $A_*=1,2,4,\ldots$, taking
+$C=2048A_*$ and recomputing $k$ each time. If $h>A_*k$ at a split,
+restart from $G$ with the same $\alpha$ and double $A_*$. All
+completed splits satisfy the bounds of Section~\ref{sec:charge}, so
+even an abandoned trial has polynomial size. Lemmas~\ref{lem:sites}
+and~\ref{lem:dual} bound $h/k$ uniformly in $k$ and the demands.
+Thus a constant number of trials suffices.
+
+Although $k$ may be large, we split only pieces with $N>Ck$.
+On every such piece $k<N$, and elsewhere we need only compare
+$N$ with $Ck$. Planar embedding and
+triangulation take polynomial time. The input order and a fixed
+order on new copies settle all ties, including the choice of
+exchanges in Lemma~\ref{lem:sites}.
+
+\paragraph{Rational arithmetic.}
+Scale the vertex weights by the product of their denominators.
+The resulting integers have polynomial bit length. Throughout the
+recursion all vertex and edge costs come from the original weights
+and a single table of distances in $G$, by~\eqref{eq:costs}. Each
+representation cost is a sum of polynomially many of these numbers.
+Hence the bit length of each factor $1+x_i(v)/M$ in
+Section~\ref{sec:average} has a polynomial bound independent of the
+bit lengths of the earlier scores. A score is a product of
+$O(n\log n)$ such factors. Normalizing the scores and dividing by
+$w(v)$ gives coefficients of polynomial bit length.
+
+At every depth we recompute demands from these same coefficients
+by~\eqref{eq:demand}. Division by $W$ affects only the current split.
+Distances are sums of lengths from~\eqref{eq:length}, so the line
+intersections and midpoints used to choose $\tau$ have polynomial
+bit length. We never construct the subdivision of Lemma~\ref{lem:sites}.
+The perturbation in Corollary~\ref{cor:zero} and the rounding in
+Section~\ref{sec:more} also use only polynomially many bits.
+
+\paragraph{Real weights in the comparison model.}
+Suppose we can compare a weight with a rational multiple of another
+weight. We reduce Theorem~\ref{thm:ptas} for real weights to its
+integer case. For $R=\varnothing$ a cheapest singleton suffices.
+Otherwise let $m$ be the least threshold such that the vertices of
+weight at most $m$ induce a component containing $R$. Sorting the
+weights and testing connectivity gives $m$. If $m=0$, return that
+component. Otherwise every feasible set contains a vertex of weight
+at least $m$, and the component at threshold $m$ costs at most $nm$.
+Thus $m\le\ST_G(R)\le nm$. Retain the component containing $R$ at
+threshold $nm$. Every optimum lies in this component.
+
+Put $\eta=\eps/3$ and $\Delta=\eta m/n$. Give each retained vertex
+the integer weight $a_v=1+\lfloor w(v)/\Delta\rfloor$. These weights
+are at most $1+n^2/\eta$ and can be found by binary search using
+the stated comparisons. For every set $S$ of retained vertices,
+\[
+           w(S)\le\Delta\sum_{v\in S}a_v\le w(S)+n\Delta .
+\]
+Applying the integer case of Theorem~\ref{thm:ptas} with accuracy
+$\eta$ gives a set of original weight at most
+$(1+\eta)(\ST_G(R)+\eta m)\le(1+\eps)\ST_G(R)$. This preliminary
+reduction for real weights uses $R$. The construction of the host
+list for rational weights is independent of $R$.
+
+\section*{Declaration of generative AI use}
+
+ChatGPT (OpenAI) assisted to develop proofs of the following three
+arguments in the  \ML.
+\begin{enumerate}
+\item The random contraction argument in Lemma~\ref{lem:packing}
+bounds the number of incidences at vertices belonging to at least
+four closed neighborhoods. This bound justifies the allowance of
+$256$ exceptions in the definition of ball mass.
+\item The construction separates the two sectors of a path vertex
+before contracting the routes to the portals. The proofs of
+Lemmas~\ref{lem:sector}, \ref{lem:plane} and~\ref{lem:component}
+show why this preserves planarity and why each component of $A-J$
+corresponds to a single component of the dual after the separator
+faces are removed.
+\item The detour estimate in Section~\ref{sec:charge} uses the two
+vertex thresholds to confine $f_\tau(x)$ to an interval of width
+$b(xy)$ whenever $x\in D$ and $y\in O$. This yields the expected
+cost bound for an edge and rules out detours for free edges.
+\end{enumerate}
+The author also used ChatGPT to edit the exposition, proofread the
+manuscript, check calculations, test the construction on small
+examples and prepare Figure~\ref{fig:sectors}. The author verified
+the proofs and calculations, made the necessary revisions and takes
+full responsibility for the contents of the paper.
+
+\begin{thebibliography}{10}
+\small
+\setlength{\itemsep}{2pt}
+\setlength{\parsep}{0pt}
+\setlength{\parskip}{0pt}
+
+
+\bibitem{BY}
+P.~Berman and G.~Yaroslavtsev.
+\href{https://gyaroslavtsev.github.io/files/approx12.pdf}{Primal-dual
+approximation algorithms for node-weighted network design in planar
+graphs}.
+In \emph{APPROX/RANDOM}, LNCS 7408, pp.~50--60, 2012.
+
+\bibitem{Rank}
+H.~L. Bodlaender, M.~Cygan, S.~Kratsch and J.~Nederlof.
+\href{https://doi.org/10.1016/j.ic.2014.12.008}{Deterministic single
+exponential time algorithms for connectivity problems parameterized
+by treewidth}.
+\emph{Inform. Comput.} 243 (2015), 86--111.
+Numbering from \href{https://arxiv.org/abs/1211.1505}{arXiv:1211.1505}.
+
+\bibitem{BKM}
+G.~Borradaile, P.~N. Klein and C.~Mathieu.
+\href{https://doi.org/10.1145/1541885.1541892}{An $O(n\log n)$
+approximation scheme for Steiner tree in planar graphs}.
+\emph{ACM Trans. Algorithms} 5(3) (2009), Art.~31.
+
+\bibitem{Balls}
+N.~Bousquet, W.~Cames van Batenburg, L.~Esperet, G.~Joret,
+W.~Lochet, C.~Muller and F.~Pirot.
+\href{https://doi.org/10.1007/s00493-020-4423-3}{Packing and covering
+balls in graphs excluding a minor}.
+\emph{Combinatorica} 41 (2021), 299--318.
+\href{https://arxiv.org/abs/2001.04517}{arXiv:2001.04517}.
+
+\bibitem{BC}
+R.~Browne and H.-C. Chang.
+\href{https://doi.org/10.4230/LIPIcs.SoCG.2026.24}{Single-criteria
+metric $r$-dominating set problem via minor-preserving support}.
+In \emph{SoCG}, LIPIcs 367, pp.~24:1--24:17, 2026.
+
+\bibitem{Map}
+J.~Byrka, M.~Lewandowski, S.~M. Meesum, J.~Spoerhase and S.~Uniyal.
+\href{https://doi.org/10.1007/978-3-030-61792-9_1}{PTAS for Steiner
+tree on map graphs}.
+In \emph{LATIN}, LNCS 12118, pp.~3--14, 2020.
+Numbering from \href{https://arxiv.org/abs/1912.00717}{arXiv:1912.00717}.
+
+\bibitem{Prize}
+J.~Byrka, M.~Lewandowski and C.~Moldenhauer.
+\href{https://doi.org/10.4230/LIPIcs.SWAT.2016.2}{Approximation
+algorithms for node-weighted prize-collecting Steiner tree problems on
+planar graphs}.
+In \emph{SWAT}, LIPIcs 53, pp.~2:1--2:14, 2016.
+
+\bibitem{Quota}
+J.~Byrka, M.~Lewandowski and J.~Spoerhase.
+\href{https://doi.org/10.1007/s00224-020-09965-w}{Approximating
+node-weighted $k$-MST on planar graphs}.
+\emph{Theory of Computing Systems} 64 (2020), 626--644.
+
+\bibitem{DHK}
+E.~D. Demaine, M.~Hajiaghayi and P.~N. Klein.
+\href{https://erikdemaine.org/papers/NodeSteiner_ICALP2009/paper.pdf}{Node-weighted
+Steiner tree and group Steiner tree in planar graphs}.
+In \emph{ICALP}, LNCS 5555, pp.~328--340, 2009.
+
+\bibitem{FL}
+A.~Filtser and H.~Le.
+\href{https://doi.org/10.1145/3406325.3451043}{Clan embeddings into
+trees, and low treewidth graphs}.
+In \emph{STOC}, pp.~342--355, 2021.
+
+\href{https://arxiv.org/abs/2101.01146}{Full version, arXiv:2101.01146}.
+
+\bibitem{GW}
+M.~X. Goemans and D.~P. Williamson.
+\href{https://doi.org/10.1007/PL00009810}{Primal-dual approximation
+algorithms for feedback problems in planar graphs}.
+\emph{Combinatorica} 18 (1998), 37--59.
+
+\bibitem{Le}
+H.~Le.
+Planar graphs embed into graphs with treewidth $O(\log n/\varepsilon)$.
+\href{https://arxiv.org/abs/2611.31072}{arXiv:2611.31072}, 2026.
+
+\bibitem{LT}
+R.~J. Lipton and R.~E. Tarjan.
+\href{https://doi.org/10.1137/0136016}{A separator theorem for planar
+graphs}.
+\emph{SIAM Journal on Applied Mathematics} 36(2) (1979), 177--189.
+
+\bibitem{Mold11}
+C.~Moldenhauer.
+\href{https://doi.org/10.1007/978-3-642-22006-7_63}{Primal-dual
+approximation algorithms for node-weighted Steiner forest on planar
+graphs}.
+In \emph{ICALP}, LNCS 6755, pp.~748--759, 2011.
+
+\bibitem{Mold13}
+C.~Moldenhauer.
+\href{https://doi.org/10.1016/j.ic.2012.10.017}{Primal-dual
+approximation algorithms for node-weighted Steiner forest on planar
+graphs}.
+\emph{Inform. Comput.} 222 (2013), 293--306.
+
+\end{thebibliography}
+\end{document}
+

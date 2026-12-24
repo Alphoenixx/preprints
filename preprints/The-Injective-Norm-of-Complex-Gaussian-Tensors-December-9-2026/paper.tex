@@ -1,0 +1,1523 @@
+\documentclass[11pt]{amsart}
+
+\usepackage[margin=24mm]{geometry}
+\usepackage{amssymb,mathtools}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\definecolor{PaperBlue}{HTML}{194965}
+\definecolor{PaperTeal}{HTML}{19776F}
+\definecolor{PaperOchre}{HTML}{99510F}
+\usepackage[colorlinks=true,linkcolor=PaperBlue,citecolor=PaperBlue,urlcolor=PaperBlue]{hyperref}
+\hypersetup{pdftitle={The injective norm of complex Gaussian tensors},pdfauthor={},
+  pdfkeywords={Gaussian tensors, injective norm, spherical spin glasses, geometric entanglement}}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\renewcommand{\bibliofont}{\footnotesize\setlength{\baselineskip}{10.25pt}\raggedright}
+
+\newcommand{\C}{\mathbb C}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\trans}{\mathsf T}
+\newcommand{\inj}[1]{\|#1\|_{\mathrm{inj}}}
+\newcommand{\cone}{\mathcal S_\kappa^+}
+\newcommand{\Sphere}[2]{S_{#1}(#2)}
+\newcommand{\di}[1]{\mathbf 1_{\{#1\}}}
+\DeclareMathOperator{\Rea}{Re}
+\DeclareMathOperator{\Ima}{Im}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\Cov}{Cov}
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\Sym}{Sym}
+
+\title{The injective norm of complex Gaussian tensors}
+\author{(author: see paper.pdf)}
+\address{Department of Computer Science and Engineering, Government College of Engineering and Ceramic Technology, Kolkata, India}
+\keywords{Gaussian tensors, injective norm, spherical spin glasses, geometric entanglement}
+\subjclass[2020]{60B20, 82D30, 15A69, 81P45}
+
+\begin{document}
+\begin{abstract}
+For standard complex Gaussian tensors of fixed order $p\ge3$ and local dimension $d$, the injective norm divided by $\sqrt d$ converges to $\sqrt p\,E_0(p)$ in the full tensor space and to $E_0(p)$ in the symmetric subspace, where $E_0(p)$ is the real spherical $p$-spin ground-state constant. This resolves Fitter, Lancien, and Nechita's real--complex conjecture by comparing Gaussian fields on positive semidefinite matrix overlaps. The comparison also gives the exact fixed-order alternating and pure rectangular constants. For a Haar state and its conjugate with the corresponding parties paired, we determine the first correction to the leading product fidelity $d^{-p}$. A quantitative stability estimate forces every nearly optimal product to be close to the product of local Bell vectors up to phase. We also prove growing-order limits and a sharp lower bound for i.i.d.\ entries with matching second moments.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+How well can a typical multipartite quantum state be approximated by a product state? Wei and Goldbart (2003) quantified the approximation by the largest product overlap~\cite{WeiGold03}. With two factors this overlap is the largest singular value, as in the rank-one approximation of Eckart and Young (1936)~\cite{EY36}. We determine its limit for complex Gaussian tensors of fixed order as the local dimension grows.
+
+Let~$\Sphere{\mathbb K}{d}$ be the unit sphere in~$\mathbb K^d$ for~$\mathbb K=\R$ or~$\C$. For~$T\in(\mathbb K^d)^{\otimes p}$ and~$x=(x_1,\ldots,x_p)$, write
+\begin{equation}\label{eq:injective-intro}
+ L_T(x)=\sum_{i_1,\ldots,i_p=1}^d T_{i_1,\ldots,i_p}\prod_{j=1}^p x_{j,i_j},
+ \qquad
+ \inj{T}=\max_{x\in\Sphere{\mathbb K}{d}^{\,p}} |L_T(x)|\,.
+\end{equation}
+Here~$x_{j,i}$ is coordinate~$i$ of~$x_j$. The Frobenius norm~$\|T\|_{\mathrm F}$ is the Euclidean norm of the coefficients. We take the complex inner product linear in its first argument. Conjugating the test vectors identifies~$\inj{T}$ with the largest absolute inner product with a unit product vector.
+
+A standard complex Gaussian has independent~$N(0,1/2)$ real and imaginary parts. A standard Gaussian vector has independent standard coordinates in an orthonormal basis. Let~$E_0(p)$ be the ground-state energy of the real spherical~$p$-spin model, the limiting maximum per dimension of a centered Gaussian field with covariance~$n(\langle u,v\rangle/n)^p$ on the real sphere of radius~$\sqrt n$, as in Chen and Sen (2017)~\cite{ChenSen17}. Set~$c_p=\sqrt p\,E_0(p)$.
+
+\begin{theorem}\label{thm:fixed}
+Fix an integer~$p\ge 3$. As~$d\to\infty$, the following limits hold in probability, in mean, and almost surely for any coupling across~$d$.
+\begin{enumerate}
+\item For a tensor~$T$ with independent standard complex Gaussian entries, $\inj{T}/\sqrt d$ converges to~$c_p$.
+\item For a standard complex Gaussian vector~$S$ in the symmetric subspace~$\Sym^p(\C^d)$ with its induced Hilbert-space norm, $\inj{S}/\sqrt d$ converges to~$E_0(p)$.
+\item For the raw alternating array~$A$ whose entries with increasing indices are independent standard complex Gaussians, $\inj{A}/\sqrt d$ converges to~$c_p$. The ordinary product norm of the isometrically embedded standard exterior Gaussian, divided by~$\sqrt d$, converges to~$c_p/\sqrt{p!}$.
+\end{enumerate}
+\end{theorem}
+
+Parts~(1) and~(2) resolve Conjecture~1 of Fitter, Lancien, and Nechita (2025) for nonsymmetric and symmetrized Gaussian tensors at every fixed order~$p\ge3$. The real and complex ensembles in their work have entry variance~$2/d$ before symmetrization, with variance understood as the mean squared modulus. In that convention, the common real and complex limits are~$\sqrt2\,c_p$ for nonsymmetric tensors and~$\sqrt2\,E_0(p)$ for symmetrized tensors~\cite[Sections~4.1 and~5.1--5.2]{FLN}.
+
+\subsection{From matrix norms to the real--complex conjecture}
+
+Geometric entanglement measures the distance from a pure state to the set of product states. Shimony (1995) introduced a geometric measure for bipartite pure states~\cite{Shimony95}. Barnum and Linden (2001) treated multipartite states~\cite{BarnumLinden01}. Wei and Goldbart (2003) developed the maximal-overlap formulation and extended it to mixed states~\cite{WeiGold03}. For a normalized pure state~$\psi$, we use~$\inj{\psi}^2$ as its maximal product fidelity and~$-\log\inj{\psi}^2$ as its geometric entanglement. All logarithms are natural. For any tensor~$T$, projection onto the line spanned by a unit product~$u$ gives squared residual~$\|T\|_{\mathrm F}^2-|\langle T,u\rangle|^2$. Thus the largest overlap determines how much squared Frobenius norm the best rank-one approximation captures.
+
+The matrix case offers a benchmark. The sample covariance edge described by Haagerup and Thorbj{\o}rnsen (2003) gives a limit of~$2$ for the normalized largest singular value of a square standard complex Gaussian matrix~\cite[Theorem~7.1]{HT03}. Hillar and Lim (2013) showed that with three factors, computing the spectral norm of a real tensor and finding a best rank-one approximation are already NP-hard in the worst case~\cite[Theorems~1.10--1.13]{HillarLim13}. For independent random entries, Tomioka and Suzuki (2014) used sphere coverings to obtain an upper bound of order~$\sqrt d$ at fixed order and equal local dimensions~\cite[Theorem~1]{TomiokaSuzuki14}. Contracting a standard Gaussian tensor against fixed unit vectors in all but one factor leaves a standard Gaussian vector and gives the matching lower scale. The constant on that scale determines the leading captured energy and the additive constant in the geometric entanglement of a Haar state.
+
+For real symmetric Gaussian tensors an exact constant was available through spin glasses. Banach's theorem allows a symmetric tensor to be tested against powers of a single unit vector, as discussed by Friedland and Lim (2018)~\cite[Section~2]{FL}. H\"ubener et al.\ (2009) used this reduction for the closest product state of a symmetric quantum state~\cite{Hubener09}. In the real Gaussian model the resulting polynomial is the spherical~$p$-spin field after rescaling. Crisanti and Sommers (1992) derived its scalar variational description~\cite{CrisantiSommers92}. Talagrand (2006) proved the formula for even mixtures, and Wei-Kuo Chen (2013) extended it to mixtures with odd interactions~\cite{Talagrand06,Chen13}.
+
+Counting critical points at prescribed energies gave another route to the extreme value, through the complexity estimates of Auffinger, Ben Arous, and \v{C}ern\'y (2013) and the second-moment analysis of Subag (2017)~\cite{ABC13,Sub17}. The zero-temperature formula of Chen and Sen (2017) gives~$E_0(p)$ directly~\cite{ChenSen17}. For~$p\ge3$, the unique positive root~$z$ of
+\begin{equation*}
+ \frac{(1+z)\log(1+z)-z}{z^2}=\frac1p
+ \quad\text{gives}\quad E_0(p)=\frac{p+z}{\sqrt{p(1+z)}}\,.
+\end{equation*}
+Jagannath, Lopatto, and Miolane (2020) use the same expression~\cite[(1.6)--(1.7)]{JLM}. We use~$c_1=1$ and~$c_2=2$ for vectors and matrices.
+
+For a real nonsymmetric tensor each factor has its own sphere, so the covariance is a product of overlaps between corresponding factors. The resulting model has one species for each factor. Baik and Lee (2020) evaluated the bilinear model via random matrices~\cite{BaikLee20}. Already its covariance~$r_1r_2$ is concave along~$r_1+r_2=1$, outside the convex class in the multispecies formula of Bates and Sohn (2022)~\cite{BatesSohn22}. Kivimae (2023) found the ground state of pure bipartite models of sufficiently large degrees~\cite{Kivimae23}. Subag (2023) obtained formulas for general pure multispecies models assuming convergence of certain shifted pressures~\cite{SubTAP}. Chen and Mourrat (2026) later established that convergence~\cite[Theorem~1.1]{CM26}.
+
+Fitter, Lancien, and Nechita (2025) used numerical rank-one optimization in the real and complex ensembles. At order three their estimates suggested equality of the leading constants within each symmetry class, and they conjectured that equality persists at every order~\cite[Sections~3--5]{FLN}. Sasakura (2024) computed a signed critical-point density whose edge predicts~$c_3$ for a complex tensor of order three~\cite[Sections~7--8]{Sas24}. Delporte, La Scala, Sasakura, and Toriumi (2026) described the corresponding density at general order~\cite[Section~9.2]{DLST}.
+
+Dartois and McKenna used Kac--Rice to obtain the upper constant~$c_p$ for independent real and complex entries. They circulated the result in 2024, and the journal version appeared online in 2026 with a 2027 volume date~\cite[Theorem~1.1]{DM}. Bates and Sohn (2025) obtained the matching real limit by comparing balanced multispecies models with a single species~\cite[Corollary~2.11]{BS25}. Theorem~\ref{thm:fixed} gives the matching complex lower bound and the complex symmetric limit. Its alternating case matches the upper constant of Dartois and Radpay (2025) under the increasing-index normalization~\cite[Theorem~4.3]{DR}.
+
+\subsection{Consequences and extensions}
+
+Normalizing a standard complex Gaussian tensor by its Frobenius norm gives a Haar state. Corollary~\ref{cor:states} gives geometric entanglement~$(p-1)\log d-\log(c_p^2)+o_{\Prob}(1)$ in the full space. We use~$o_{\Prob}(1)$ and~$O_{\Prob}(1)$ for convergence to zero and boundedness in probability, with parameter subscripts on~$O$ for constant dependence. In the symmetric subspace the changed Gaussian dimension and injective norm lower the additive constant by~$\log((p-1)!)$. An alternating Haar state has the same leading fidelity against ordinary products as a full-space Haar state. Grouping parties can change the power of~$d$. If the largest block size is~$r$ and occurs~$k$ times, the leading fidelity is~$c_k^2d^{-(p-r)}$ by Corollary~\ref{cor:partitions}.
+
+Hayden, Leung, and Winter (2006) showed that random subspaces can have uniformly high bipartite entanglement~\cite{HLW06}. Walgate and Scott (2008) identified the generic dimension threshold for containing a product vector~\cite{WS08}. Aubrun, Szarek, and Werner (2010) used Dvoretzky's theorem to control entanglement in random subspaces~\cite{ASW10}. Corollary~\ref{cor:subspaces} measures the peak product fidelity in a Haar subspace of dimension~$m$. For~$m=o(d)$ the single-state limit holds uniformly in the subspace. At~$m=d$ the peak has constant~$c_{p+1}^2$ on the scale~$d^{1-p}$, and for~$m/d\to\infty$ it is asymptotic to~$m/d^p$. Section~\ref{sec:mixtures} gives the constant for any positive finite limit of~$m/d$.
+
+Pairing corresponding parties of two copies allows a product test whose local factors are entangled between copies. For~$\psi\otimes\overline\psi$, the local Bell vector~$\Phi_d=d^{-1/2}\sum_i e_i\otimes e_i$ in each party gives a deterministic overlap~$d^{-p/2}$. Zhu, Chen, and Hayashi (2010, with a 2011 corrigendum) used this bound to study additivity of geometric entanglement~\cite[Proposition~23]{ZCH10}~\cite{ZCH11}. Theorem~\ref{thm:copies} determines the optimum to the next order. Its ratio to~$d^{-p/2}$ is~$1+(p/2)d^{2-p}+o_{\Prob}(d^{2-p})$. For a deterministic threshold parameter~$\varepsilon_d\in[0,1]$, products with absolute overlap at least~$(1-\varepsilon_d)d^{-p/2}$ have distance~$O_{\Prob}(\sqrt{\varepsilon_d}+d^{1-p/2})$ from the Bell product up to phase, uniformly over these tests and with the same bound for each local factor. For~$\psi\otimes\psi$, the squared optimum has the smaller leading power~$d^{-2(p-1)}$ up to logarithmic factors.
+
+For random channels we trace out the environment of a Haar isometry from~$\C^d$ to~$\C^d\otimes\C^d$. Conjugating the isometry gives the conjugate channel. Hayden and Winter (2008) gave a Bell-input lower bound~\cite{HW08}. Collins and Nechita (2010) found the leading output eigenvalue there, and Montanaro (2013) bounded the optimum over inputs at the same scale~\cite{CN10,Montanaro13}. Corollary~\ref{cor:channels} gives the optimized largest eigenvalue~$c_3^2/d$ to leading order for one channel and~$d^{-1}+2d^{-2}+o_{\Prob}(d^{-2})$ for the conjugate pair. A Bell input attains the expansion, and near-maximizing pure inputs are quantitatively close to it. For two identical channels the scale is~$d^{-2}$ up to logarithmic factors. Collins, Fukuda, and Nechita (2012) and Fukuda and Nechita (2014) studied output entropy for Bell-type inputs~\cite{CFN12,FN14}.
+
+For a pure rectangular tensor with~$k_s$ symmetric slots in group~$s$ of dimension~$d_s$, put~$D=\sum_s d_s$ and assume~$d_s/D\to\lambda_s>0$. Proposition~\ref{prop:rectangular} evaluates the limit of the injective norm divided by~$\sqrt D$. Proposition~\ref{prop:rect-pressure} gives the limiting pressure and locates its transition from the annealed value~$\beta^2/2$. For~$\lambda_s=k_s/p$, this reduces to the scalar spherical pressure~$P_p(\beta)$, the limiting expected log partition function per dimension for the model defining~$E_0(p)$. The proofs use the scalar formulas of Wei-Kuo Chen (2013) and Chen and Sen (2017), and the Hamilton--Jacobi bound of Hong-Bin Chen and Xia (2025)~\cite{Chen13,ChenSen17,ChenXia25}.
+
+Proposition~\ref{prop:mixed-transfer} compares real and complex pressures for mixed interactions, and Proposition~\ref{prop:balanced-mixtures} evaluates balanced mixtures by the scalar formula. Richard and Montanari (2014) proposed a statistical model for tensor PCA, and Jagannath, Lopatto, and Miolane (2020) proved the transition for its real spherical maximum-likelihood estimator~\cite{RichardMontanari14,JLM}. A uniform comparison at prescribed alignments gives that transition for every balanced rectangular tensor. Below threshold the optimum stays at the noise value and all alignments vanish. Above threshold the species share a positive limiting squared alignment. The real pressure theorem of Chen and Mourrat (2026) supplies the limits for general nonconvex mixtures and unbalanced rank-one signals~\cite{CM26}.
+
+The geometry changes when the order grows. Gross, Flammia, and Eisert (2009) and Bremner, Mora, and Winter (2009) bounded product overlaps of random qubit states to study their use in measurement-based quantum computation~\cite{GFE09,BMW09}. Derksen and Makam (2022) sharpened the product-fidelity bound~\cite{DerksenMakam22}. For symmetric tensors at fixed~$d$, the exact scale follows from the result of Feng and Zelditch (2014) on random holomorphic sections of projective space~\cite{FZ14}. Friedland and Kemp (2018) studied the bosonic entanglement scale~\cite{FK18}.
+
+Theorem~\ref{thm:growing} gives matching squared norm scales~$p(d-1)\log p$ for products and~$(d-1)\log p$ for unit powers, for arbitrary~$d\ge2$ as~$p\to\infty$. For standard exterior Gaussian vectors tested against unit decomposable wedges it gives~$p(d-p)\log\min(p,d-p)$ when both~$p$ and~$d-p$ diverge. Dartois and McKenna (2026) obtained the corresponding upper bounds at fixed~$d$ for products and powers~\cite[Theorems~3.1 and~4.2]{DMM}. Dartois and Radpay (2025) gave the wedge upper bound at fixed filling fraction~\cite[Theorem~4.9]{DR}.
+
+Sawhney and Sellke (2024) proved universality in real spherical models under higher-moment or tail assumptions~\cite[Theorem~1.5, Proposition~1.6, and Theorem~7.1]{SawhneySellke24}. For centered i.i.d.\ complex entries with matching second moments, Theorem~\ref{thm:replacement} gives the asymptotic lower bound~$c_p$ in probability for the norm divided by~$\sqrt d$. Gaussian entries attain the bound. Since the norm dominates every entry, a finite limit requires~$t^{2p}\Prob(|X|>t)\to0$.
+
+\subsection{Proof overview}
+
+\paragraph{\bfseries Comparing the two Gaussian fields.}
+Set~$N=2d$ and identify~$\C^d$ with~$\R^N$. A phase in one factor turns the complex absolute maximum into a maximum of the real part. Thus~$\sqrt{2N}\,\Rea L_T$ and the real multilinear Gaussian field scaled by~$\sqrt N$ have maxima per~$N$ equal to the respective injective norms divided by~$\sqrt d$ and~$\sqrt N$. If~$z_j=\langle x_j,y_j\rangle$, their covariances divided by~$N$ are
+\begin{equation*}
+ \Rea\prod_{j=1}^p z_j
+ \qquad\text{and}\qquad
+ \prod_{j=1}^p\Rea z_j\,.
+\end{equation*}
+The difference can have either sign. For example, take~$z_1=\ii$, choose~$z_2=\ii$ or~$-\ii$, and set all other~$z_j=1$. The two expressions agree when the~$z_j$ are real.
+
+To see when the overlaps become real, write two local factors as~$a+\ii b$ and~$c+\ii e$. The imaginary part of their overlap is~$\langle b,c\rangle-\langle a,e\rangle$, which vanishes when the matrix of real cross inner products is symmetric. We assemble these inner products into a matrix overlap between the configurations. The self-overlap can depend on the configuration, so on finite sphere nets we add a correction in a private Euclidean space for each configuration. This fixes the self-overlap to the identity without changing any overlap between distinct configurations. A Gaussian perturbation of variance~$O(N^{3/4})$ changes the normalized expected log partition function by~$o(1)$ and gives the identities needed for the synchronization theorem of Panchenko (2018)~\cite[Theorem~4]{Pan18}. The limiting overlaps of two draws from the perturbed Gibbs measure are then positive semidefinite matrices. This extends the scalar overlap comparison of Bates and Sohn (2025)~\cite[Proposition~3.1]{BS25}.
+
+In the Gaussian interpolation let~$\Delta$ be the covariance difference divided by~$N$, viewed as a function of the matrix overlap. Write~$R_{12}$ for the overlap between two Gibbs draws and~$I$ for the fixed self-overlap. At inverse temperature~$\beta$, the pressure derivative is
+\begin{equation*}
+ \frac{\beta^2}{2}\bigl(\Delta(I)-\E\langle\Delta(R_{12})\rangle\bigr)\,.
+\end{equation*}
+Synchronization lets Proposition~\ref{prop:comparison} bound the second term using just the positive semidefinite cone. On that cone the complex matrix reconstructed from the real columns is Hermitian, so its diagonal entries~$z_j$ are real and the two covariances agree. Their self-covariances agree as well. To pass from pressure to maxima, we take the dimension limit on a fixed mesh and then send inverse temperature to infinity. Multilinearity bounds the expected loss in the unscaled maximum by~$C_p\varepsilon\sqrt d$, which permits the mesh~$\varepsilon$ to tend to zero by~\eqref{eq:net-mean-loss}.
+
+\paragraph{\bfseries Evaluating the maxima.}
+On the real product of spheres let~$r_s$ be the overlap in group~$s$. The pure covariance is proportional to~$\prod_s r_s^{k_s}$. For positive weights~$\theta_s$ summing to one, the weighted arithmetic--geometric mean bounds this product on the nonnegative overlap cube by~$\sum_s\theta_s r_s^{k_s/\theta_s}$. Interpolation between adjacent integer degrees bounds each fractional power by an admissible scalar Gaussian covariance with the same value and derivative at~$r_s=1$. The scalar zero-temperature formula of Chen and Sen (2017) then gives the lower bound~\cite{ChenSen17}. For the upper bound, the inequality~$1-\prod_s r_s^{k_s}\leq\sum_s k_s(1-r_s)$ holds on the whole real overlap cube. Adding a common scalar Gaussian makes the variances agree with those of a linear field. Slepian's inequality, as stated by Aza\"is and Wschebor (2009), reduces the upper estimate to exponential moments of independent Gaussian radii~\cite[Theorem~2.4]{AW}. The species weights in the lower bound and the parameters in the radius estimate give the same constant in Appendix~\ref{sec:rectangular-proof}.
+
+With~$p$ equal groups of degree one, the real maximum per total dimension~$pN$ tends to~$E_0(p)$. The corresponding field is~$\sqrt p$ times the one in the real--complex comparison, whose maximum is divided by~$N$. In the normalization~$\inj{T}/\sqrt d$ this gives~$\sqrt p\,E_0(p)$. In the symmetric case Banach's theorem, as stated by Friedland and Lim (2018), reduces the domain to a single sphere~\cite[Section~2]{FL}. The normalized covariance comparison is between~$\Rea(z^p)$ and~$(\Rea z)^p$, giving the scalar constant directly.
+
+For alternating tensors, Gram--Schmidt reduces the tests to orthonormal frames, and Cauchy--Binet gives a determinant covariance. A nearly maximizing tuple for the independent tensor can be made nearly orthogonal by independent Haar rotations of its factors and then orthonormalized at a cost of~$o(\sqrt d)$ in mean. Hadamard's inequality on positive semidefinite frame overlaps compares the alternating maximum from below with this independent-tensor maximum. For the upper bound, a positive semidefinite contraction~$W$ satisfies~$\det W+p-1\geq\tr W$. Auxiliary labels allow us to use this inequality with a linear field and subtract the maximum of independent scalar Gaussian shifts, in the spirit of Stojnic's comparison (2025)~\cite[Corollary~2]{Stojnic25}. A Gaussian radius estimate gives the matching upper constant. These comparisons give the mean limits in Section~\ref{sec:fixed}. The norms are Lipschitz in their Gaussian coefficients, so the concentration bounds of Boucheron, Lugosi, and Massart (2013) give summable deviations and the other modes of convergence~\cite{BLM}.
+
+\paragraph{\bfseries From maxima to the other results.}
+After contracting a Gaussian tensor against fixed vectors in the smaller blocks of a partition, the field on the largest blocks is again a standard Gaussian tensor. Its concentration has exponent of order~$d^r$, whereas the nets on the smaller blocks have logarithmic size~$o(d^r)$. The norm limit therefore holds uniformly over the smaller-block tests in Corollary~\ref{cor:partitions}. For a random subspace we use the range of a Gaussian matrix. Maximizing over its unit input gives a tensor with one additional factor, and the Gram matrix controls its normalization when the subspace dimension is~$O(d)$. For larger subspaces a direct net bound on the projection of a product vector gives the peak fidelity.
+
+The overlaps for two locally paired copies are Gaussian quadratic forms on products of matrix factors. We split each factor into singular-value blocks. When one rank dominates the product of the others, contraction reduces the estimate to the single-copy norm. For the other rank tuples the operator norm gives a net bound via the Hanson--Wright estimate as stated by Rudelson and Vershynin (2013)~\cite{RV13}. In the conjugate case, the trace term factors and peaks at the Bell product. The linear terms about that product are determined by~$\sqrt d\,(\rho_j-I_d/d)$ for the one-party reduced states~$\rho_j$. The Haar purity moments computed by Giraud (2007) give the asymptotic size of their squared norms~\cite{Giraud07}. Completing the square gives the improvement over the Bell test. For a channel isometry the input marginal is maximally mixed, so the output and environment give the two contributions to the correction.
+
+For the pure rectangular pressure we use the Hamilton--Jacobi bounds of Mourrat (2023) and Chen and Xia (2025) for the negative compensated pressure~\cite{Mourrat23,ChenXia25}. Propagating an affine lower bound from the initial data gives a pressure upper bound. The lower comparison uses scalar mixtures matched at a common mass parameter and the optimal species overlaps. The variance term accounts for the differing self-covariances. For balanced mixtures, using the same scalar quantile path in every species gives the upper bound, and the covariance comparison with independent scalar models gives the lower one.
+
+Fixing each squared spike alignment~$q_s$ replaces the overlap by~$q_s+(1-q_s)r_s$. Matching perpendicular dimensions gives the real--complex slice comparison before taking limits. In the balanced case, equalizing the alignments preserves the signal if their weighted geometric mean stays fixed. At that signal, the scalar noise bound is sharp at equal alignments and strict elsewhere. The limiting value follows from the scalar formula of Jagannath, Lopatto, and Miolane (2020)~\cite{JLM}.
+
+When the order grows, averaging the projectors onto tensor powers of a unit test gives the orthogonal projector onto their span divided by its dimension. For products and powers this recovers the deterministic moment bound of Dartois and McKenna (2026)~\cite[Theorem~2.1(b)--(c)]{DMM}. In Theorem~\ref{thm:growing}, the same identity bounds the measure of tests with a large overlap with a prescribed test and yields a large family of almost orthogonal tests. The Gaussian comparison presented by Aza\"is and Wschebor (2009) gives the matching lower bound~\cite[Theorem~2.4]{AW}.
+
+For non-Gaussian entries, Haar rotations and truncation approximate the Gaussian maximum as we relax a coordinate bound of order~$d^{-1/2}$ on the tests. On a net of those tests we replace entries one at a time in a smoothed maximum, as in the universality proof of Sawhney and Sellke (2024)~\cite{SawhneySellke24}. Matching means and covariances cancel the first two Taylor terms. The second moment controls the remaining error and gives the lower bound for the full norm.
+\section{Comparison through matrix overlaps}\label{sec:comparison}
+
+To track the imaginary part of a complex inner product, we keep the four real inner products between the real and imaginary parts of the two vectors. The resulting matrix is an overlap between two configurations. The original overlaps can be nonsymmetric. Panchenko's synchronization theorem makes the limiting overlaps symmetric and positive semidefinite under a suitable Gaussian perturbation. To prepare for this perturbation, we add separate coordinates to each configuration so that every self-overlap is the identity.
+
+\subsection{Fixing the self-overlap}
+
+Let~$\Lambda$ be a finite set. For each~$x\in\Lambda$, let~$V_x$ be a matrix with~$\kappa$ real columns in a common Euclidean space. Assume that $\|V_x\|_{\mathrm F}^2\le b$ for every~$x$, where~$b>0$. The raw overlap is~$A_{xy}=V_x^{\trans}V_y$. Define the completed overlap by
+\begin{equation}\label{eq:completed-gram}
+ R(x,y)=b^{-1}A_{xy}+\di{x=y}\bigl(I_\kappa-b^{-1}A_{xx}\bigr)\,.
+\end{equation}
+The matrix~$I_\kappa-b^{-1}A_{xx}$ is positive semidefinite because $A_{xx}$ is positive semidefinite with trace at most~$b$. The block kernel~$(R(x,y))_{x,y\in\Lambda}$ is positive semidefinite. Indeed, its first term in~\eqref{eq:completed-gram} is a Gram matrix and the correction is positive semidefinite on each diagonal block. Equivalently, one can append to~$b^{-1/2}V_x$ the square root of the correction in a copy of~$\R^\kappa$ reserved for~$x$, as in Figure~\ref{fig:gram}. Thus $R(x,x)=I_\kappa$ and $R(x,y)=b^{-1}A_{xy}$ for $x\ne y$. Every entry of~$R(x,y)$ lies in~$[-1,1]$ by the Cauchy--Schwarz inequality for the completed columns.
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[font=\small, every node/.style={inner sep=2pt}]
+    \node at (0,1) {Coordinate space};
+    \node[font=\small\bfseries] at (4.45,1) {Configuration \(x\)};
+    \node[font=\small\bfseries] at (7.8,1) {Configuration \(y\)};
+    \node[anchor=west] at (-1.05,0) {Common coordinates};
+    \node[anchor=west] at (-1.05,-0.84) {Coordinates for \(x\)};
+    \node[anchor=west] at (-1.05,-1.68) {Coordinates for \(y\)};
+    \draw[fill=PaperBlue!10,draw=PaperBlue] (2.95,-0.34) rectangle (5.95,0.34);
+    \draw[fill=PaperBlue!10,draw=PaperBlue] (6.3,-0.34) rectangle (9.3,0.34);
+    \node at (4.45,0) {\(b^{-1/2} V_x\)};
+    \node at (7.8,0) {\(b^{-1/2} V_y\)};
+    \draw[fill=PaperTeal!12,draw=PaperTeal] (2.95,-1.18) rectangle (5.95,-0.50);
+    \draw[fill=PaperTeal!12,draw=PaperTeal] (6.3,-2.02) rectangle (9.3,-1.34);
+    \draw[draw=black!35,dashed] (6.3,-1.18) rectangle (9.3,-0.50);
+    \draw[draw=black!35,dashed] (2.95,-2.02) rectangle (5.95,-1.34);
+    \node at (4.45,-0.84) {\((I_\kappa-b^{-1}A_{xx})^{1/2}\)};
+    \node at (7.8,-1.68) {\((I_\kappa-b^{-1}A_{yy})^{1/2}\)};
+    \node at (7.8,-0.84) {\(0\)};
+    \node at (4.45,-1.68) {\(0\)};
+  \end{tikzpicture}
+  \caption{Completion of the columns for two distinct configurations~$x$ and~$y$. The correction columns occupy orthogonal coordinate spaces. Their inner product across the two configurations is zero. The same construction uses one such space for each configuration in~$\Lambda$.}
+  \label{fig:gram}
+\end{figure}
+
+\subsection{Comparison of the expected pressures}
+
+For a real field~$H$ on a finite set~$\Lambda$ with a probability measure~$\nu$, its Gibbs measure at inverse temperature~$\beta>0$ assigns mass proportional to~$\nu(x)e^{\beta H(x)}$. We use the expected log partition function divided by the scaling parameter as the pressure.
+
+Bates and Sohn's asymptotic comparison for real scalar species overlaps restricts the covariance error to~$[0,1]^m$ \cite[Proposition~3.1]{BS25}. For their real Ising and spherical models with matching limiting species proportions, and with~$\beta$ absorbed into the limiting covariance functions~$\xi$ and~$\widetilde\xi$, it bounds the limit superior of~$P_{\widetilde\xi}-P_\xi$ by
+\begin{equation*}
+ \tfrac12\left(\widetilde\xi(\mathbf 1)-\xi(\mathbf 1)
+       +\sup_{r\in[0,1]^m}\bigl(\xi(r)-\widetilde\xi(r)\bigr)\right).
+\end{equation*}
+The proposition below works with arbitrary finite Gaussian fields and weighted reference measures. The positive semidefinite cone replaces the positive orthant. Diagonal matrix overlaps recover the scalar setting, while Gram completion allows us to keep off-diagonal real--imaginary overlaps in the complex setting.
+
+\begin{proposition}\label{prop:comparison}
+For each~$N$, let~$\Lambda_N$ be a nonempty finite set with probability measure~$\nu_N$. Let~$H_0$ and~$H_1$ be centered real Gaussian fields on~$\Lambda_N$ whose variances are bounded by~$C N$ for a fixed constant~$C$. Let~$R$ be a positive semidefinite block kernel on~$\Lambda_N$ with~$\kappa\times\kappa$ real blocks and $R(x,x)=I_\kappa$, where~$\kappa$ is fixed. Write~$\cone$ for the real symmetric positive semidefinite cone and~$\mathcal C_\kappa=\cone\cap[-1,1]^{\kappa\times\kappa}$ for its intersection with the overlap cube. Suppose that a fixed continuous function~$\Delta$ on the overlap cube satisfies
+\begin{equation}\label{eq:cov-difference}
+ \frac{1}{N}\bigl(\Cov(H_1(x),H_1(y))-\Cov(H_0(x),H_0(y))\bigr)
+ =\Delta(R(x,y))
+\end{equation}
+for all~$x,y\in\Lambda_N$. Set
+\begin{equation*}
+ P_{i,N}(\beta)=\frac1N\E\log\sum_{x\in\Lambda_N}\nu_N(x)e^{\beta H_i(x)}
+ \qquad (i=0,1)\,.
+\end{equation*}
+For each~$\beta>0$,
+\begin{equation}\label{eq:comparison-error}
+ \liminf_{N\to\infty}\bigl(P_{1,N}(\beta)-P_{0,N}(\beta)\bigr)
+ \ge \frac{\beta^2}{2}\left(\Delta(I_\kappa)-\sup_{Q\in\mathcal C_\kappa}\Delta(Q)\right).
+\end{equation}
+If~$\Delta(I_\kappa)=0$ and~$\Delta\le 0$ on~$\mathcal C_\kappa$, the limit inferior of the difference of the expected maxima divided by~$N$ is nonnegative whenever~$\log|\Lambda_N|=O(N)$. If~$\Delta=0$ on~$\mathcal C_\kappa$, both differences tend to zero, with the same cardinality condition for the maxima.
+\end{proposition}
+
+\begin{proof}
+Take independent copies of the two fields. For $0\le t\le 1$, add a Gaussian perturbation to~$\beta(\sqrt{1-t}H_0+\sqrt t\,H_1)$, using the construction in Appendix~\ref{sec:perturbation}. The perturbation is independent of~$H_0$ and~$H_1$. Its pointwise variance is~$O(N^{3/4})$ conditional on its auxiliary coefficients. Write~$\widetilde P(t)$ for the resulting pressure and~$\langle\cdot\rangle_t$ for Gibbs expectation over independent draws~$x^1,x^2,\ldots$ conditional on all the disorder. With~$b_\Delta=\sup_{Q\in\mathcal C_\kappa}\Delta(Q)$, Lemma~\ref{lem:perturbation} gives, for each fixed~$t$,
+\begin{equation}\label{eq:cone-test}
+ \E\langle (\Delta(R(x^1,x^2))-b_\Delta)_+\rangle_t\longrightarrow 0\,.
+\end{equation}
+The tested function is continuous, bounded, and zero on~$\mathcal C_\kappa$. For the real--complex equality, symmetry removes the imaginary overlap as in Figure~\ref{fig:matrix-overlap}.
+
+For $0<t<1$, Gaussian integration by parts gives
+\begin{equation}\label{eq:pressure-derivative}
+ \widetilde P'(t)
+ =\frac{\beta^2}{2}\bigl(\Delta(I_\kappa)-\E\langle\Delta(R(x^1,x^2))\rangle_t\bigr)\,.
+\end{equation}
+The derivative is bounded by~$\beta^2\|\Delta\|_\infty$, and the pressure is continuous at the endpoints. By~\eqref{eq:cone-test} and dominated convergence, integration bounds~$\widetilde P(1)-\widetilde P(0)$ below by~$\tfrac12\beta^2(\Delta(I_\kappa)-b_\Delta)-o(1)$.
+
+At a fixed endpoint, condition on the auxiliary coefficients and the original field. Jensen's inequality for the convex log partition function gives a nonnegative expected change when the centered perturbation is added. Jensen's inequality for the logarithm gives an upper bound by the largest pointwise perturbation variance divided by~$2N$. This bound is~$O(N^{-1/4})$.
+
+For the maxima, apply the pressure estimate with the uniform measure on~$\Lambda_N$. The difference between $\E\max H_i/N$ and~$P_{i,N}(\beta)/\beta$ lies between zero and~$\log|\Lambda_N|/(\beta N)$. Take the limit inferior in~$N$ and then let~$\beta$ tend to infinity. When~$\Delta$ vanishes on the cone, exchanging~$H_0$ and~$H_1$ gives the reverse inequality under the same hypotheses.
+\end{proof}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[font=\small,>=Latex]
+    \node[draw=black!35,rounded corners=3pt,inner sep=7pt] (block)
+      {\(\begin{pmatrix}
+         \langle a,c\rangle & {\color{PaperTeal}\langle a,e\rangle}\\[2pt]
+         {\color{PaperTeal}\langle b,c\rangle} & \langle b,e\rangle
+         \end{pmatrix}\)};
+    \node[right=25mm of block,inner sep=2pt] (imaginary)
+      {\(\Ima\langle x,y\rangle
+         ={\color{PaperTeal}\langle b,c\rangle}
+          -{\color{PaperTeal}\langle a,e\rangle}=0\)};
+    \draw[->,PaperBlue,line width=0.85pt,shorten <=3pt,shorten >=3pt]
+      (block.east) -- node[above=2pt,font=\footnotesize,text=black]
+      {\(\text{symmetry}\)} (imaginary.west);
+  \end{tikzpicture}
+  \caption{Cancellation of the imaginary overlap for one complex factor \(x=a+\ii b\), \(y=c+\ii e\). In a symmetric overlap matrix the two highlighted entries of the corresponding \(2\times2\) block coincide.}
+  \label{fig:matrix-overlap}
+\end{figure}
+
+\begin{lemma}\label{lem:labeled-comparison}
+Suppose~$H$ and~$F$ on~$\Lambda_N$ have covariances~$NK(R(x,y))$ and~$NA(R(x,y))$, with~$R$ as in Proposition~\ref{prop:comparison} and~$K,A$ continuous on the overlap cube. Suppose~$K(I_\kappa)=1$, $A(I_\kappa)=p$, and on~$\mathcal C_\kappa$,
+\begin{equation*}
+ K\ge0,\qquad K+p-1\ge A\,.
+\end{equation*}
+For~$p>1$, let~$F_\alpha$ be independent copies of~$F$ and let~$g_\alpha$ be independent standard real Gaussians, all independent of~$H$. If~$\log|\Lambda_N|+\log L_N=O(N)$, then
+\begin{equation}\label{eq:labeled-comparison}
+ \frac{\E\max_x H(x)}{N}
+ \le \frac{\E\max_{x,\alpha\le L_N}F_\alpha(x)}{N}
+       -\sqrt{p-1}\,\frac{\E\max_{\alpha\le L_N}g_\alpha}{\sqrt N}+o(1)\,.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Compare~$H(x)+\sqrt{(p-1)N}\,g_\alpha$ with~$F_\alpha(x)$ on pairs~$(x,\alpha)$. Append the label Gram kernel~$s=\di{\alpha=\gamma}$, realized by orthonormal coordinate vectors in a separate space, to form the block-diagonal overlap~$\operatorname{diag}(R,s)$. The normalized covariance difference of the shifted field minus the copied field is~$K(Q)+s(p-1-A(Q))$. On the augmented cone, $Q$ is positive semidefinite and~$s\in[0,1]$. The difference is nonnegative at both endpoints of this interval, and the variances agree. Proposition~\ref{prop:comparison} bounds the shifted maximum from above by the copied maximum up to~$o(N)$. The shifted maximum separates into the two maxima on the left of the comparison.
+\end{proof}
+
+\subsection{Approximating sphere maxima}
+
+We record the approximation used to apply Proposition~\ref{prop:comparison} on a continuous set. Let~$F$ be a real or complex multilinear form on~$m$ unit spheres, and let~$M$ be the maximum of~$|F|$ over their product. If~$x$ and~$y$ are tuples of unit vectors, replacing their factors one at a time gives
+\begin{equation}\label{eq:telescoping}
+ |F(x)-F(y)|\le M\sum_{j=1}^m\|x_j-y_j\|_2\,.
+\end{equation}
+This bound also holds for the difference of the real parts. On the full product of spheres, $\max\Rea F=M$ by a phase change or a sign change in one factor. A Euclidean~$\varepsilon$-net on a subset of a unit sphere in~$\R^n$ can be chosen with centers in the subset and size at most~$(1+2/\varepsilon)^n$. The same volume argument in the ambient product space gives a net of size at most~$e^{O_{m,\varepsilon}(n)}$ on a closed subset of~$m$ such spheres, with each factor approximated within~$\varepsilon$.
+
+Let~$F$ be a centered Gaussian $m$-linear form on spheres of real ambient dimension at most~$n$, with pointwise variance at most one. Write~$M_{\mathrm{net}}$ for the maximum of~$\Rea F$ on an~$\varepsilon$-net of the full product of spheres. By~\eqref{eq:telescoping}, $0\le M-M_{\mathrm{net}}\le m\varepsilon M$. At a fixed mesh with $m\varepsilon\le 1/2$, the Gaussian exponential moment bounds~$\E M_{\mathrm{net}}$ by a constant times the square root of the log-cardinality, so~$\E M=O_m(\sqrt n)$. Therefore for any mesh~$\varepsilon$,
+\begin{equation}\label{eq:net-mean-loss}
+ 0\le \E M-\E M_{\mathrm{net}}\le C_m\varepsilon\sqrt n\,.
+\end{equation}
+
+For a zero-temperature limit with a continuous reference measure, we also use the following ball bound. Let~$\mathcal V$ be a compact set of radius at most~$R$ in a real Euclidean space of dimension~$L$. Assume that the reference probability measure is invariant under a transitive group of isometries of~$\mathcal V$. An~$\varepsilon$-net of size at most~$(1+2R/\varepsilon)^L$ covers~$\mathcal V$. By invariance every ball centered on~$\mathcal V$ has the same probability, so its probability is at least the reciprocal of this size. If a real field~$H$ has expected Lipschitz constant at most~$C N$, restrict the partition integral to such a ball about a maximum. Its expected pressure divided by~$\beta$ differs from~$\E\max H/N$ by at most
+\begin{equation}\label{eq:pressure-ball}
+ C\varepsilon+\frac{L}{N\beta}\log(1+2R/\varepsilon)\,.
+\end{equation}
+This bound lets us take the limit in the dimension first and the zero-temperature limit afterward.
+\section{The fixed-order limits}\label{sec:fixed}
+
+We first explain how to read the complex inner products from the completed overlap. A configuration~$x$ consists of~$m$ unit vectors, with real and imaginary columns stored in the order~$(\Rea x_1,\Ima x_1,\ldots,\Rea x_m,\Ima x_m)$ in~$V_x$. If the local dimensions differ, place each pair of columns in a separate coordinate space in their common direct sum. The squared Frobenius norm of~$V_x$ is~$m$. In~\eqref{eq:completed-gram} we therefore use $b=m$ and $\kappa=2m$. Let~$B$ be the complex $m\times 2m$ matrix with entries~$B_{j,2j-1}=1$ and~$B_{j,2j}=\ii$, all other entries being zero. Define
+\begin{equation}\label{eq:Zmap}
+ \mathcal Z(Q)=m B Q B^*\,.
+\end{equation}
+For distinct~$x,y$, the entry~$\mathcal Z(R(x,y))_{jk}$ equals~$\langle x_j,y_k\rangle$, using the common coordinate space. If~$Q$ is real symmetric positive semidefinite, then~$\mathcal Z(Q)$ is Hermitian positive semidefinite. At the completed self-overlap, $\mathcal Z(I_{2m})=2m I_m$.
+
+\subsection{Independent and symmetric tensors}
+
+Let $N=2d$. Identify the complex unit sphere with the real unit sphere in~$\R^N$ by sending~$x_j$ to~$x_j^{\R}=(\Rea x_j,\Ima x_j)$. Let~$G$ be a standard real Gaussian tensor of order~$p$ and local dimension~$N$. On the common product of spheres consider the fields
+\begin{equation}\label{eq:rescaled-fields}
+ H_{\C}(x)=\sqrt{2N}\,\Rea L_T(x),
+ \qquad
+ H_{\R}(x)=\sqrt N\,L_G(x_1^\R,\ldots,x_p^\R)\,.
+\end{equation}
+The factor~$\sqrt 2$ compensates for the variance of the real part of a circular complex Gaussian. Indeed, with $z_j=\langle x_j,y_j\rangle$, independence gives the complex covariance $\E[L_T(x)\overline{L_T(y)}]=\prod_j z_j$ and $\E[L_T(x)L_T(y)]=0$. The two real covariances in~\eqref{eq:rescaled-fields}, divided by~$N$, are therefore
+\begin{equation*}
+ K_{\C}(x,y)=\Rea\prod_{j=1}^p z_j,
+ \qquad
+ K_{\R}(x,y)=\prod_{j=1}^p\Rea z_j\,.
+\end{equation*}
+Their diagonal values are one. For a real matrix~$Q$, take~$\Delta(Q)$ to be the difference of these two polynomials evaluated at~$z_j=\mathcal Z(Q)_{jj}$. Since the diagonal of~$\mathcal Z(Q)$ is real on the positive semidefinite cone, $\Delta$ vanishes there. For distinct configurations, \eqref{eq:Zmap} gives~\eqref{eq:cov-difference}. For equal configurations, both sides of~\eqref{eq:cov-difference} are zero.
+
+Apply Proposition~\ref{prop:comparison} on a product~$\varepsilon$-net and then let~$\varepsilon$ tend to zero, using~\eqref{eq:telescoping}. The expected maxima divided by~$N$ differ by~$o(1)$. By a phase or sign change in the first factor, those maxima divided by~$N$ are $\inj{T}/\sqrt d$ and $\inj{G}/\sqrt N$, respectively. The real model in Appendix~\ref{sec:rectangular-proof}, with~$k_s=1$ and~$\lambda_s=1/p$, is~$\sqrt p$ times~$H_{\R}$ and has total dimension~$pN$. Its mean maximum per dimension tends to~$E_0(p)$. Thus~$\E\inj{G}/\sqrt N\to\sqrt p\,E_0(p)$, recovering the real value of Bates and Sohn \cite[Corollary~2.11]{BS25}.
+
+For a symmetric tensor, Banach's theorem gives $\inj{S}=\max_{\|x\|_2=1}|L_S(x,\ldots,x)|$ \cite[Section~2]{FL}. For a standard Gaussian vector in the symmetric subspace, the complex diagonal covariance is $\langle x,y\rangle^p$ because the vector $x^{\otimes p}$ lies in that subspace. Use the one-vector version of~\eqref{eq:Zmap} and replace the two products in the comparison by~$\Rea(z^p)$ and~$(\Rea z)^p$. Again their difference vanishes on the cone. The full-sphere net estimate applies to the diagonal polynomial by~\eqref{eq:telescoping}, since a standard Gaussian vector in the symmetric subspace is the orthogonal projection of a standard Gaussian tensor and its diagonal evaluations agree with those before projection. On the real sphere the covariance of the scaled field is~$N\langle x,y\rangle^p$. Under the change of variables $x\mapsto\sqrt N x$, this is the covariance defining~$E_0(p)$. A common phase of~$x$ absorbs the phase of the complex homogeneous polynomial, so its maximum absolute value equals its maximum real part. These facts give the limit in part~(2) of Theorem~\ref{thm:fixed}.
+
+\subsection{Alternating tensors}
+
+Let~$\mathcal F_{p,d}$ be the set of orthonormal $p$-frames in~$\C^d$. Write~$e_i$ for the standard basis vectors and~$e_I=e_{i_1}\wedge\cdots\wedge e_{i_p}$ for~$I=\{i_1<\cdots<i_p\}$. The~$e_I$ form an orthonormal basis of the exterior power. Its isometric embedding~$\iota$ into the tensor power sends~$e_I$ to the alternating sum of the~$p!$ tensor basis vectors with these indices, divided by~$\sqrt{p!}$. For independent standard complex Gaussians~$g_I$, set
+\begin{equation}\label{eq:alternating-normalization}
+ G_\wedge=\sum_I g_I e_I,\qquad A=\sqrt{p!}\,\iota(G_\wedge),\qquad
+ \inj{\iota(G_\wedge)}=\frac{\inj{A}}{\sqrt{p!}}\,.
+\end{equation}
+The evaluation of the raw array~$A$ is
+\begin{equation}\label{eq:wedge-eval}
+ L_A(x)=\sum_I g_I\,\det[x_{j,i}]_{1\le j\le p,\,i\in I}\,.
+\end{equation}
+Its covariance against the conjugate of the evaluation at~$y$ is $\det[\langle x_j,y_k\rangle]_{j,k=1}^p$, by the Cauchy--Binet formula. The pseudocovariance, which is the expectation of the product without conjugation, is zero. By Gram--Schmidt, the wedge of any tuple of unit vectors is a scalar multiple of the wedge of an orthonormal frame, with scalar modulus at most one. A phase change of the first vector of the frame makes its evaluation real and nonnegative. Hence $\inj{A}=\max_{\mathcal F_{p,d}}\Rea L_A$, which is also the largest absolute overlap of~$G_\wedge$ with a unit decomposable wedge.
+
+Use the completed overlap of~\eqref{eq:completed-gram} on finite nets of~$\mathcal F_{p,d}$, with~$b=p$ as in~\eqref{eq:Zmap}. The true complex overlap of any two frames has operator norm at most one, since the two column matrices are isometries. Define
+\begin{equation*}
+ \mathcal W(Q)=\frac{\mathcal Z(Q)}{\max\{1,\|\mathcal Z(Q)\|_{\mathrm{op}}\}}\,.
+\end{equation*}
+Then~$\mathcal W(R(x,y))$ is the true complex overlap for every pair of frames. For distinct frames this follows from~\eqref{eq:Zmap} and the contraction bound. At a repeated frame, $\mathcal W(I_{2p})=I_p$. If~$Q$ is positive semidefinite, then~$\mathcal W(Q)$ is Hermitian with eigenvalues in~$[0,1]$.
+
+Put $N=2pd$ and set~$H_A=\sqrt{2N}\,\Rea L_A$. The normalized covariance of~$H_A$ is~$\Rea\det\mathcal W(R(x,y))$. For the lower bound, compare it with~$H_T=\sqrt{2N}\,\Rea L_T$ on the same frames, where~$T$ has independent standard complex Gaussian entries. Its normalized covariance is~$\Rea\prod_j \mathcal W(R(x,y))_{jj}$. On positive semidefinite overlaps, Hadamard's inequality gives~$\det\mathcal W\le\prod_j\mathcal W_{jj}$. The variances are equal, so Proposition~\ref{prop:comparison} bounds the expected maximum of~$H_A/N$ below by that of~$H_T/N$ up to~$o(1)$ on each fixed-mesh net. These nets have log-cardinality~$O_{p,\varepsilon}(d)$. Each Gaussian evaluation of~$L_A$ on unit vectors has variance at most one by the Gram determinant formula. Thus~\eqref{eq:telescoping} and the mean norm bound of Section~\ref{sec:comparison} give mean net errors~$O_p(\varepsilon)$ for both scaled maxima. Letting~$\varepsilon\downarrow0$ gives the comparison on all frames.
+
+The frame restriction costs~$o(1)$ in the expected maximum of~$H_T/N$. Choose the first tuple in a countable dense list whose value is within~$d^{-1}$ of the full maximum of~$\Rea L_T$. Rotate its factors by independent Haar unitaries and apply the inverse rotations to the arguments of~$L_T$. The field keeps its law and the value at the tuple is preserved. The resulting column matrix~$X$ has independent uniform unit columns. Their pairwise inner products have mean squared modulus~$1/d$, so~$X^*X\to I_p$ in probability. The frame~$X(X^*X)^{-1/2}$ differs from~$X$ by~$o_{\Prob}(1)$ in Frobenius norm, and the distance is bounded by~$2\sqrt p$. By~\eqref{eq:telescoping} and Cauchy--Schwarz, the mean loss divided by~$\sqrt d$ is~$o(1)$, since the squared normalized norm has bounded mean by Gaussian concentration and the fixed-net bound. Part~(1) therefore gives
+\begin{equation*}
+ \liminf_{d\to\infty}\frac{\E\max_{\mathcal F_{p,d}}H_A}{N}\ge E_0(p)\,.
+\end{equation*}
+
+The upper bound uses the scalar shift and linear field of Lemma~\ref{lem:labeled-comparison}, in the spirit of Stojnic's comparison for the real spherical model \cite[Corollary~2]{Stojnic25}. Let~$\widehat x$ be the realification of the frame divided by~$\sqrt p$, a unit vector in~$\R^N$. The linear field~$F(x)=\sqrt{pN}\,\langle Z,\widehat x\rangle$ has normalized covariance~$\Rea\tr\mathcal W(Q)$, since~$\langle\widehat x,\widehat y\rangle=p^{-1}\Rea\tr\mathcal W(Q)$. On the cone the determinant is nonnegative, and~$1-\prod_j\lambda_j\le\sum_j(1-\lambda_j)$ for the eigenvalues~$\lambda_j\in[0,1]$ of~$\mathcal W(Q)$. These are the two inequalities of the lemma. Apply it on a fixed frame net with~$\log L=O(N)$. Since~$F_\alpha(x)\le\sqrt{pN}\|Z_\alpha\|_2$ on every frame, letting the mesh tend to zero gives the upper bound
+\begin{equation*}
+ \frac{\E\max_{\mathcal F_{p,d}}H_A}{N}
+ \le \sqrt p\,\frac{\E\max_{\alpha\le L}\|Z_\alpha\|_2}{\sqrt N}
+       -\sqrt{p-1}\,\frac{\E\max_{\alpha\le L}g_\alpha}{\sqrt N}+o(1)\,.
+\end{equation*}
+
+For~$r>1$, put~$I(r)=(r^2-1-2\log r)/2$ and take~$L=\lceil e^{NI(r)}\rceil$. Standard Gaussian tail estimates and independence give~$\E\max_{\alpha\le L}g_\alpha/\sqrt N\to\sqrt{2I(r)}$. The exponential moment of~$\|Z_\alpha\|_2^2$ gives~$\Prob(\|Z_\alpha\|_2\ge t\sqrt N)\le e^{-NI(t)}$ for~$t>1$. Since~$I'(t)\ge I'(r)>0$ for~$t\ge r$, integrating the union bound from~$r$ to infinity gives~$\E\max_{\alpha\le L}\|Z_\alpha\|_2/\sqrt N\le r+O_r(N^{-1})$. Hence
+\begin{equation*}
+ \limsup_{d\to\infty}\frac{\E\max_{\mathcal F_{p,d}}H_A}{N}
+ \le \sqrt p\,r-\sqrt{2(p-1)I(r)}\,.
+\end{equation*}
+Take~$r=\sqrt{1+z}$, where~$z$ is the root defining~$E_0(p)$. Its defining equation gives~$2I(r)=(p-1)z^2/(p(1+z))$. The right-hand side is then~$(p+z)/\sqrt{p(1+z)}=E_0(p)$. This gives the upper constant obtained by Dartois and Radpay using Kac--Rice \cite[Theorem~4.3]{DR}. Since~$\max H_A/N=\inj{A}/\sqrt{pd}$, the two bounds give the mean limit in part~$(3)$.
+
+For each of the three fields, every test vector for the maximum has coefficient norm at most one in the underlying Gaussian space. This holds for unit product vectors, after orthogonal projection in the symmetric case, and by $\|x_1\wedge\cdots\wedge x_p\|_2\le 1$ in the alternating case. Each unscaled injective norm is therefore a Lipschitz function of its Gaussian coefficients with constant at most one. After division by~$\sqrt d$, Gaussian concentration gives tails bounded by~$2e^{-c\varepsilon^2d}$ at distance~$\varepsilon$ from the mean \cite[Theorem~5.6]{BLM}. Integrating the tails gives convergence to the mean in~$L^1$. Their summability gives almost sure convergence by Borel--Cantelli for any coupling across~$d$. This proves Theorem~\ref{thm:fixed}.
+\section{Product overlaps of random states}\label{sec:states}
+
+For a unit tensor~$\psi$, the maximum fidelity with a unit product vector is~$\inj{\psi}^2$. Its geometric entanglement is~$-\log\inj{\psi}^2$.
+
+\begin{corollary}\label{cor:states}
+Fix~$p\ge3$. Let~$\psi$ be uniform on the complex unit sphere of the full tensor space, its symmetric subspace, or its alternating subspace. In each case $d^{p-1}\inj{\psi}^2$ converges in probability to the following constant.
+\begin{center}
+\begin{tabular}{@{}lc@{}}
+\toprule
+Space & Limiting constant \\
+\midrule
+$(\C^d)^{\otimes p}$ & $p E_0(p)^2$ \\
+$\Sym^p(\C^d)$ & $p! E_0(p)^2$ \\
+$\bigwedge^p\C^d$ & $p E_0(p)^2$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+For the alternating subspace, the fidelity is with ordinary product vectors in the ambient tensor space.
+\end{corollary}
+
+\begin{proof}
+A standard Gaussian divided by its norm is uniform on the unit sphere. In the full and symmetric spaces, the squared Gaussian norm divided by the dimension tends to one by the law of large numbers. The dimensions are $d^p$ and $\binom{d+p-1}{p}\sim d^p/p!$, respectively. In the alternating space, use~$\psi=\iota(G_\wedge)/\|G_\wedge\|_2=A/\|A\|_{\mathrm F}$ from~\eqref{eq:alternating-normalization}. Here~$\|G_\wedge\|_2^2/\binom dp\to1$ and~$\|A\|_{\mathrm F}^2=p!\|G_\wedge\|_2^2$. Thus the raw Frobenius norm squared is asymptotic to~$d^p$. Divide the squared norm limits in Theorem~\ref{thm:fixed} by these three squared Frobenius norms.
+\end{proof}
+
+For example, the geometric entanglement of the full-space Haar state is $(p-1)\log d-\log(c_p^2)+o_{\Prob}(1)$. The symmetric state has an additive correction smaller by~$\log((p-1)!)$. The raw Gaussian optimum also gives the exact energy removed by the best rank-one approximation, since projecting onto a fixed unit product vector removes its squared overlap.
+
+\subsection{Grouping parties}
+
+Given a partition~$\mathcal P$ of the~$p$ tensor slots, a unit vector that factors across~$\mathcal P$ is a tensor product of unit vectors in the blocks. Within a block, its vector can be arbitrary. Let~$F_{\mathcal P}(\psi)$ be the largest squared overlap with a vector of this form.
+
+\begin{corollary}\label{cor:partitions}
+Let~$\psi$ be uniform on the unit sphere of~$(\C^d)^{\otimes p}$, with~$p$ fixed. If the largest block of~$\mathcal P$ has size~$r$ and exactly~$k$ blocks have size~$r$, then
+\begin{equation*}
+ d^{p-r}F_{\mathcal P}(\psi)\ \longrightarrow\ c_k^2
+ \qquad\text{in probability}\,.
+\end{equation*}
+For $1\le r\le p$, the largest such squared overlap among partitions with all block sizes at most~$r$ is asymptotic in probability to~$c_{\lfloor p/r\rfloor}^2d^{-(p-r)}$.
+\end{corollary}
+
+\begin{proof}
+Group the slots of a standard complex Gaussian tensor into the given blocks. Write~$D=d^r$. For fixed unit vectors in the smaller blocks, contraction produces a standard complex Gaussian tensor on the $k$ largest blocks. Each entry is a Gaussian linear combination of squared coefficient norm one, and the coefficient sets for different entries are disjoint. Its injective norm divided by~$\sqrt D$ converges to~$c_k$ by Theorem~\ref{thm:fixed} for $k\ge3$, the law of large numbers for $k=1$, and the complex Gaussian sample covariance edge for $k=2$ \cite[Theorem~7.1]{HT03}. By Gaussian concentration, for each fixed deviation the failure probability is at most~$2e^{-aD}$ for large~$D$, where~$a>0$ depends on the deviation.
+
+For a fixed mesh~$\varepsilon>0$, the product net of the smaller spheres has log-cardinality at most a constant times~$\sum_{B:\,|B|<r}d^{|B|}=o(D)$. The concentration estimate holds simultaneously at every point of this net with probability tending to one. Write~$M$ for the unscaled maximum over all blocks and~$M_{\mathrm{net}}$ for the maximum with the smaller blocks on the net. By~\eqref{eq:telescoping}, $M_{\mathrm{net}}\ge(1-p\varepsilon)M$, while~$M_{\mathrm{net}}\le M$. Let~$d$ tend to infinity at fixed mesh and then let~$\varepsilon$ tend to zero. The squared Frobenius norm is asymptotic to~$d^p$, which yields the stated fidelity.
+
+Only finitely many partitions occur at fixed~$p$. In the maximization with block sizes at most~$r$, the leading power comes from partitions with largest block size~$r$. The constants~$c_k$ are nondecreasing because fixing a single factor in a standard Gaussian tensor gives a standard Gaussian tensor of one lower order. The largest possible number of blocks of size~$r$ is~$\lfloor p/r\rfloor$, which yields the second claim.
+\end{proof}
+
+For $p\ge3$, the best overlap squared with a state that factors across some nontrivial bipartition is asymptotic to~$d^{-1}$. For a prescribed balanced bipartition with~$p$ even, the constant and power are~$4d^{-p/2}$.
+
+\subsection{Random subspaces}
+
+Hayden, Leung, and Winter proved uniform lower bounds on the entropy of entanglement in random bipartite subspaces \cite[Theorem~IV.1]{HLW06}. Aubrun, Szarek, and Werner used Dvoretzky's theorem to control Schatten norms uniformly on such subspaces \cite{ASW10}. For multipartite product tests, Walgate and Scott showed that a generic subspace of~$(\C^d)^{\otimes p}$ contains no product vector if its dimension is at most~$d^p-p(d-1)-1$ \cite[Corollary~3.5]{WS08}. The fidelity estimates below quantify how close the unit vectors in a random subspace can come to products.
+
+\begin{corollary}\label{cor:subspaces}
+Fix~$p\ge3$ and let~$W$ be a Haar-distributed complex subspace of~$(\C^d)^{\otimes p}$ of dimension~$m$. If~$m=o(d)$ and $m\ge1$, then
+\begin{equation*}
+ \sup_{\psi\in W,\,\|\psi\|_2=1}
+ \left|d^{p-1}\inj{\psi}^2-c_p^2\right|\longrightarrow 0
+ \qquad\text{in probability}\,.
+\end{equation*}
+If~$m=d$, then
+\begin{equation*}
+ d^{p-1}\sup_{\psi\in W,\,\|\psi\|_2=1}\inj{\psi}^2
+ \longrightarrow c_{p+1}^2
+ \qquad\text{in probability}\,.
+\end{equation*}
+If~$d=o(m)$ and~$m\le d^p$, then
+\begin{equation*}
+ \frac{d^p}{m}\sup_{\psi\in W,\,\|\psi\|_2=1}\inj{\psi}^2
+ \longrightarrow 1
+ \qquad\text{in probability}\,.
+\end{equation*}
+\end{corollary}
+
+\begin{proof}
+Take~$W$ to be the range of a standard Gaussian $d^p\times m$ matrix~$G$. This range is Haar by unitary invariance and the almost sure full rank of~$G$. For a fixed unit vector~$u\in\C^m$, the array~$Gu$ is a standard Gaussian tensor. Uniformly over unit vectors~$u$, $\|Gu\|_2/d^{p/2}\to 1$ in probability for $m=O(d)$. Indeed, at fixed~$u$ the squared norm is a sum of~$d^p$ independent mean-one exponentials. Its fixed relative deviations have probability bounded by~$2e^{-a d^p}$ by the exponential moment. Take a fixed-mesh Euclidean net of the unit sphere in~$\C^m$, whose log-cardinality is~$O_\varepsilon(m)$. For a Hermitian matrix~$H$, approximating a unit eigenvector of largest absolute eigenvalue on the net gives
+\begin{equation*}
+ (1-2\varepsilon)\|H\|_{\mathrm{op}}\le
+ \max_{u\text{ on the net}}|u^* H u|\,.
+\end{equation*}
+Apply this inequality to~$H=G^*G/d^p-I_m$.
+
+If~$m=o(d)$, use Gaussian concentration and a net again for~$\inj{Gu}/\sqrt d$. The deviations at fixed~$u$ have probability bounded by~$2e^{-a d}$. To pass from the net to the entire sphere, write~$D_G=\sup_{\|u\|_2=1}\inj{Gu}$. The change in~$\inj{Gu}$ over a distance~$\varepsilon$ is at most~$\varepsilon D_G$. First bound~$D_G$ by the maximum on the net divided by~$1-\varepsilon$. Then the same change bound gives the lower estimate at every point of the sphere. Letting~$\varepsilon$ tend to zero yields uniform convergence of~$\inj{Gu}/\sqrt d$ to~$c_p$. Dividing~$Gu$ by its norm proves the first claim.
+
+If~$m=d$, then~$D_G$ is the injective norm of an independent order-$(p+1)$ tensor with local dimensions~$d$. Its limit divided by~$\sqrt d$ is~$c_{p+1}$ by Theorem~\ref{thm:fixed}. The same uniform Euclidean normalization gives the second claim.
+
+For $d=o(m)$, maximize first over~$\psi\in W$ at fixed unit product vector~$u$. This gives~$\|P_Wu\|_2$, where~$P_W$ is orthogonal projection onto~$W$. For fixed~$u$ its square has the law of~$S_m/S_{d^p}$, where~$S_j$ is the sum of the first~$j$ independent mean-one exponentials. This follows by rotating~$u$ to a uniform unit vector and using its normalized Gaussian representation. The exponential moment bound for both sums gives relative deviations from~$m/d^p$ with probability at most~$4e^{-a m}$ for any fixed relative error. A fixed-mesh product net has log-cardinality~$O_{p,\varepsilon}(d)=o(m)$. The estimate thus holds on the net with probability tending to one. The telescoping bound~\eqref{eq:telescoping} holds for the vector-valued map that sends a product to its projection, with $M=\max_u\|P_Wu\|_2$. Thus its net maximum is between~$(1-p\varepsilon)M$ and~$M$. Taking~$\varepsilon\downarrow0$ proves the last limit.
+\end{proof}
+\section{Two copies with local pairing}\label{sec:copies}
+
+We regard two copies of~$(\C^d)^{\otimes p}$ as a space with~$p$ parties by putting together the two copies of each local factor. The product vectors in this space may be entangled across the two copies within a party. Let~$\Phi_d=d^{-1/2}\sum_{i=1}^d e_i\otimes e_i$ be the local Bell vector, where~$(e_i)$ is the standard basis. Figure~\ref{fig:pair} shows the Bell-vector test that gives the deterministic lower bound of Zhu, Chen, and Hayashi \cite[Proposition~23]{ZCH10}\cite{ZCH11}. We give a matching probabilistic upper bound and identify the local factors of near maximizers.
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[font=\small, every node/.style={inner sep=2pt}, line cap=round]
+    \draw[fill=PaperBlue!9,draw=PaperBlue,rounded corners=3pt] (0,1.15) rectangle (10.1,1.86);
+    \draw[fill=PaperBlue!9,draw=PaperBlue,rounded corners=3pt] (0,-1.86) rectangle (10.1,-1.15);
+    \node at (0.40,1.51) {\(\psi\)};
+    \node at (0.40,-1.51) {\(\overline\psi\)};
+    \foreach \x/\lab in {1.92/1,4.92/j,7.92/p} {
+       \draw[fill=PaperTeal!11,draw=PaperTeal!75,rounded corners=3pt] (\x-0.70,-0.93) rectangle (\x+1.18,0.93);
+       \draw[PaperBlue,thick] (\x+0.63,1.15) -- (\x+0.63,0.27);
+       \draw[PaperBlue,thick] (\x+0.63,-1.15) -- (\x+0.63,-0.27);
+       \draw[PaperOchre,very thick] (\x+0.63,0.27) -- (\x+0.63,-0.27);
+       \node[anchor=east,text=PaperOchre] at (\x+0.48,0) {\(\Phi_d\)};
+       \node[anchor=west] at (\x-0.60,-0.69) {Party \(\lab\)};
+    }
+    \node at (3.66,0) {\(\cdots\)};
+    \node at (6.66,0) {\(\cdots\)};
+  \end{tikzpicture}
+  \caption{The local factors in the product test for~$\psi\otimes\overline\psi$. Each vertical box groups the two systems in one party. The Bell factor identifies their indices and contributes~$d^{-1/2}$. The resulting contraction is~$d^{-p/2}\|\psi\|_2^2=d^{-p/2}$.}
+  \label{fig:pair}
+\end{figure}
+
+\begin{theorem}\label{thm:copies}
+Let~$\psi$ be uniform on the unit sphere of~$(\C^d)^{\otimes p}$, with~$p\ge3$ fixed. With the local pairing specified above,
+\begin{equation}\label{eq:copies}
+ \begin{aligned}
+  d^{p-2}\bigl(d^{p/2}\inj{\psi\otimes\overline\psi}-1\bigr)
+   &\longrightarrow p/2\quad\text{in probability},\\
+  -\log\inj{\psi\otimes\psi}^{\,2}
+   &=2(p-1)\log d+O_{\Prob}(\log\log d)\,.
+ \end{aligned}
+\end{equation}
+For any deterministic~$\varepsilon_d\in[0,1]$, all product tests with absolute overlap at least~$(1-\varepsilon_d)d^{-p/2}$ have distance~$O_{\Prob}(\sqrt{\varepsilon_d}+d^{1-p/2})$ from~$\Phi_d^{\otimes p}$ up to phase, uniformly over the tests. The same bound holds for each local factor's distance from~$\Phi_d$ up to phase.
+\end{theorem}
+
+\begin{proof}
+Identify a unit vector in~$\C^d\otimes\C^d$ with a $d\times d$ matrix of Frobenius norm one. Write~$\psi=g/\|g\|_2$, with~$g$ a standard complex Gaussian in dimension~$D=d^p$. Under the local matrix identification, the two injective norms are the suprema of~$|g^*Mg|/\|g\|_2^2$ and~$|g^{\trans}Mg|/\|g\|_2^2$, respectively, over matrices~$M=A_1\otimes\cdots\otimes A_p$ with~$\|A_j\|_{\mathrm F}=1$. Indeed, the local indices in one copy are row indices and those in the other copy are column indices. Conjugating or transposing the coefficients of the local test matrices changes neither the set over which we optimize nor the Bell factors. The expectations of~$g^*Mg$ and~$g^{\trans}Mg$ are~$\tr M$ and zero, respectively.
+
+We use a bound that also applies to independent centered complex Gaussian entries of variance~$\E|g_i|^2=1$ with arbitrary second moment~$\tau=\E g_i^2$. The circular case has~$\tau=0$. With probability tending to one, uniformly over the test matrices,
+\begin{equation}\label{eq:quadratic-uniform}
+ |g^*Mg-\tr M|+|g^{\trans}Mg-\tau\tr M|
+ \le C_p d(\log d)^{p+1}\,.
+\end{equation}
+Split the ordered singular values of each factor into the blocks with positions from~$r$ through~$2r-1$, for powers of two~$r$. Each block has rank at most~$r$, Frobenius norm at most one, and operator norm at most~$r^{-1/2}$ because the sum of squares of the first~$r$ singular values is at most one. There are~$O(\log d)$ blocks per factor. By multilinearity of both centered forms, it suffices to bound the forms for one product of blocks uniformly by~$C_p d\log d$.
+
+For such a product, let~$r_*$ be the largest rank bound and let~$P$ be the product of the other rank bounds. Suppose first that $P\le r_*$. Write~$M=Q_L M Q_R$, where~$Q_L$ and~$Q_R$ are the products of the projections onto the left and right singular spaces in the smaller factors and the identity in the chosen largest factor. Expanding in an orthonormal product basis of the smaller spaces gives at most~$P$ contracted vectors in the remaining factor, each of norm at most~$\inj{g}$ by maximizing over that factor. Thus $\|Q_Lg\|_2^2,\|Q_Rg\|_2^2\le P\inj{g}^2$. The same bounds hold for~$\overline g$. Since~$g^{\trans}Mg=(\overline g)^*Mg$, the operator norm bound for the product of blocks gives, for either form before centering,
+\begin{equation*}
+ (P r_*)^{-1/2}P\inj{g}^2\le\inj{g}^2\,.
+\end{equation*}
+The trace has modulus at most~$\sqrt{P r_*}\le d$, since $|\tr A_j|\le r_j\|A_j\|_{\mathrm{op}}$. Both centerings thus cost at most~$d$, using~$|\tau|\le1$. The expected norm is~$O_p(\sqrt d)$ by the fixed-mesh bound. Its Gaussian Lipschitz constant is bounded uniformly in~$\tau$ because each entry is a linear image of a standard real Gaussian pair by a map of operator norm at most one. Concentration gives a bound of~$O(d)$ with probability tending to one for the centered forms.
+
+Suppose next that $P\ge r_*$. A Frobenius net of mesh~$\eta=d^{-(p+2)}$ in the product of the block classes has log-cardinality~$O_p(dr_*\log d)$. To obtain this bound, parametrize a rank-at-most-$r$ matrix by two $d\times r$ orthonormal frames and a vector of $r$ singular values of Euclidean norm at most one, padding with zero singular values when needed. The frames lie in Euclidean balls of radius~$\sqrt r$. Taking nets of mesh proportional to~$\eta$ in the three factors gives a Frobenius net with log-cardinality~$O(dr\log(d/\eta))$. The centers for the matrix net may be chosen in the block class, by replacing each nonempty covering ball by a point of the class and doubling its radius.
+
+For a product of net matrices, one has $\|M\|_{\mathrm F}\le1$ and $\|M\|_{\mathrm{op}}\le (Pr_*)^{-1/2}$. The Hanson--Wright bound \cite[Theorem~1.1]{RV13}, applied to the real and imaginary parts of each form, gives a failure probability at level~$t$ of at most
+\begin{equation*}
+ C\exp\!\left(-c\min\{t^2,t\sqrt{P r_*}\}\right).
+\end{equation*}
+To use the real theorem, express the real and imaginary parts of~$g$ as a linear image of two independent standard real vectors. The real and imaginary parts of either form are real quadratic forms, with matrices built from the real and imaginary blocks of~$M$. Their Frobenius and operator norms are bounded by constant multiples of those of~$M$. Composing with the bounded map from standard real Gaussians and taking the symmetric part preserve these bounds. Since $\sqrt{P r_*}\ge r_*$, taking~$t=C_p d\log d$ beats the net count for all possible rank bounds. The number of rank tuples is~$O_p((\log d)^p)$. Also, changing the local factors by at most~$\eta$ changes~$M$ by at most~$p\eta$ in Frobenius norm. It changes the centered forms by at most~$2p\eta(\|g\|_2^2+\sqrt D)$, which is $o_{\Prob}(1)$ uniformly, since $\|g\|_2^2=O_{\Prob}(D)$. This proves the bound for one product of blocks in the second case. Summing over all products proves~\eqref{eq:quadratic-uniform}.
+
+For the conjugate pair, define the error on product tests~$u=(u_1,\ldots,u_p)$ by
+\begin{equation*}
+ E(u)=d^{p/2}\langle\psi\otimes\overline\psi,\otimes_j u_j\rangle
+        -\prod_j\langle\Phi_d,u_j\rangle\,.
+\end{equation*}
+The product term is the normalized trace in~\eqref{eq:quadratic-uniform}. That estimate and~$\|g\|_2^2/D=1+O_{\Prob}(D^{-1/2})$ give~$\eta_d:=\sup_u |E(u)|=O_{\Prob}(d^{1-p/2}(\log d)^{p+1})$, with the supremum over unit factors. The error vanishes at the exact Bell test~$(\Phi_d,\ldots,\Phi_d)$.
+
+The terms of~$E$ linear in deviations from the Bell factors are determined by the one-party reduced density matrices~$\rho_j$ of~$\psi$. Rotate each~$u_j$ to have nonnegative inner product with~$\Phi_d$, and write~$u_j=b_j\Phi_d+v_j$ with~$v_j\perp\Phi_d$ and~$b_j=\sqrt{1-\|v_j\|_2^2}$. Identify matrices with vectors by their two local indices and put~$W_j=\sqrt d\,(\rho_j-I_d/d)$ in this identification. Contracting against Bell factors in all other parties gives~$\langle W_j,v_j\rangle$. In the full multilinear expansion, every term with at least two deviations is bounded by~$\eta_d$ times the product of their norms. Writing~$s^2=\sum_j\|v_j\|_2^2$ and~$L_d^2=\sum_j\|W_j\|_2^2$, we obtain
+\begin{equation}\label{eq:bell-expansion}
+ d^{p/2}\langle\psi\otimes\overline\psi,\otimes_j u_j\rangle
+ =\prod_j b_j +\sum_j\left(\prod_{k\ne j} b_k\right)\langle W_j,v_j\rangle
+   +O_p(\eta_d s^2)\,.
+\end{equation}
+Here the constant in~$O_p$ depends only on~$p$. Because~$1-\prod_j b_j\ge s^2/(2p)$ and~$\eta_d=o_{\Prob}(1)$, an overlap at least~$(1-\varepsilon_d)d^{-p/2}$ implies~$s=O_{\Prob}(\sqrt{\varepsilon_d}+L_d)$ uniformly. Indeed, the linear term is bounded by~$L_ds$, and the quadratic remainder is absorbed by~$s^2/(2p)$ with probability tending to one. The squared distance of the product from~$\Phi_d^{\otimes p}$ up to phase is~$2(1-\prod_j b_j)\le 2s^2$. The bound also holds for each local squared distance~$2(1-b_j)$.
+
+For each~$j$, take~$m=d^{p-1}$. The mean and variance of~$\tr\rho_j^2$ for a Haar state on~$\C^d\otimes\C^m$ are~$(d+m)/(dm+1)$ and~$2(d^2-1)(m^2-1)/[(dm+1)^2(dm+2)(dm+3)]$ \cite[(14)]{Giraud07}. Thus~$m(\tr\rho_j^2-1/d)\to1$ in probability by Chebyshev's inequality. Since~$\|W_j\|_2^2=d(\tr\rho_j^2-1/d)$, this gives~$d^{p-2}L_d^2\to p$ and proves the rigidity estimate.
+
+At a maximizing product test we have~$s=O_{\Prob}(L_d)$, because the Bell test gives normalized amplitude one. In this range~\eqref{eq:bell-expansion} gives the normalized absolute amplitude as
+\begin{equation*}
+ 1-\tfrac12\sum_j\|v_j\|_2^2+\Rea\sum_j\langle W_j,v_j\rangle+o_{\Prob}(L_d^2)\,.
+\end{equation*}
+To see this, each coefficient in the linear term is~$1+O_p(s^2)$, the product of~$b_j$ is~$1-s^2/2+O_p(s^4)$, and~$|1+z|=1+\Rea z+O(|z|^2)$ for small~$z$. Completing the square gives an upper bound of~$1+L_d^2/2+o_{\Prob}(L_d^2)$. Taking~$v_j=W_j$ and~$b_j=\sqrt{1-\|W_j\|_2^2}$ attains this bound to the same order. This proves the first limit of~\eqref{eq:copies}.
+
+For two identical copies, the bound in~\eqref{eq:quadratic-uniform} divided by~$\|g\|_2^2$ is $O_{\Prob}(d^{1-p}(\log d)^{p+1})$. Taking twice the same single-copy optimizer gives the lower bound~$\inj{\psi}^2$, which is asymptotic in probability to~$c_p^2 d^{1-p}$ by Corollary~\ref{cor:states}. Squaring and taking negative logarithms gives the second assertion in~\eqref{eq:copies}.
+\end{proof}
+
+The defect of additivity for the conjugate pair is consequently
+\begin{equation*}
+ 2\bigl(-\log\inj{\psi}^2\bigr)-\bigl(-\log\inj{\psi\otimes\overline\psi}^{\,2}\bigr)
+ =(p-2)\log d-2\log(c_p^2)+o_{\Prob}(1)\,.
+\end{equation*}
+
+For the Gaussian ensemble used in~\eqref{eq:quadratic-uniform} with fixed~$\tau\ne0$, set~$\psi=g/\|g\|_2$. The same-copy contraction is uniformly within~$o_{\Prob}(d^{-p/2})$ of~$\tau\,\tr M/d^p$, since~$\|g\|_2^2/d^p\to1$. Thus~$d^p\inj{\psi\otimes\psi}^2\to|\tau|^2$ in probability. For~$\varepsilon_d\to0$, products with absolute overlap at least~$(1-\varepsilon_d)|\tau|d^{-p/2}$ have their local factors at distance~$o_{\Prob}(1)$ from Bell vectors up to phase, by the trace factorization in the proof.
+
+\subsection{Random quantum channels}
+
+Let~$V:\C^d\to\C^d\otimes\C^d$ be a Haar isometry and define~$\mathcal N(X)=\tr_2(VXV^*)$, where~$\tr_2$ is the partial trace over the second output factor. The conjugate channel~$\overline{\mathcal N}$ uses~$\overline V$. For a channel~$\mathcal M$, let~$\nu_\infty(\mathcal M)$ be its largest output eigenvalue maximized over density matrices, which are positive semidefinite matrices of trace one.
+
+Hayden and Winter's Bell-input estimate gives a lower bound of~$d^{-1}$ for the conjugate pair, and Montanaro's partial-transpose bound gives a uniform upper bound of the same order \cite[Lemma~III.3]{HW08}\cite[Proposition~4 and Theorem~8]{Montanaro13}. Collins and Nechita computed the leading constant for the largest eigenvalue at the prescribed Bell input in this dimension regime \cite[Theorem~3.4]{CN10}. In a regime with a fixed Stinespring factor dimension, Collins, Fukuda, and Nechita proved Bell-input optimality for the limiting von Neumann output entropy within a class of generalized Bell inputs. Fukuda and Nechita extended this to tensor powers of the conjugate pair and a class of input sequences with convergent overlap parameters \cite[Theorem~3.4 and Remark~3.5]{CFN12}\cite[Theorem~5.2]{FN14}.
+
+\begin{corollary}\label{cor:channels}
+As~$d\to\infty$, the quantity~$d\,\nu_\infty(\mathcal N)$ converges in probability to~$c_3^2$, and
+\begin{equation*}
+ \begin{aligned}
+  d\bigl(d\,\nu_\infty(\mathcal N\otimes\overline{\mathcal N})-1\bigr)
+   &\longrightarrow 2\quad\text{in probability},\\
+  -\log \nu_\infty(\mathcal N\otimes\mathcal N)
+   &=2\log d+O_{\Prob}(\log\log d)\,.
+ \end{aligned}
+\end{equation*}
+The Bell input~$\Phi_d$ achieves the same correction for the conjugate pair. For any deterministic~$\varepsilon_d\in[0,1]$, all pure inputs with largest output eigenvalue at least~$(1-\varepsilon_d)/d$ have distance~$O_{\Prob}(\sqrt{\varepsilon_d}+d^{-1/2})$ from~$\Phi_d$ up to phase, uniformly over the inputs.
+\end{corollary}
+
+\begin{proof}
+By convexity of the largest eigenvalue, pure inputs suffice. For a unit input~$u$, the largest eigenvalue of~$\tr_2((Vu)(Vu)^*)$ is the square of the largest product overlap of~$Vu$. Maximizing over~$u$ then gives~$\inj{V}^2$, with~$V$ viewed as an order-three tensor. For the pair of channels the same argument groups the respective two input factors, two output factors, and two traced factors.
+
+The Bell lower bound follows by testing all three paired factors. For any isometry~$V:\C^n\to\C^a\otimes\C^b$, with coefficients~$V_{jk,i}$, one has
+\begin{equation}\label{eq:three-bell}
+ \big\langle(V\otimes\overline V)\Phi_n,\Phi_a\otimes\Phi_b\big\rangle
+ =\frac{\sum_{i,j,k}|V_{jk,i}|^2}{\sqrt{nab}}=\sqrt{\frac{n}{ab}}\,.
+\end{equation}
+At input~$\Phi_n$, the expectation of the output projector onto~$\Phi_a$ after tracing the environment is at least the squared contraction with~$\Phi_b$ in that environment. The largest output eigenvalue is therefore at least~$n/(ab)$, giving~$1/d$ when~$n=a=b=d$.
+
+Write~$V=d^{-1}GB$ in law, where~$G$ is a standard complex Gaussian $d^2\times d$ matrix and~$B=(G^*G/d^2)^{-1/2}$. A fixed-mesh net and the exponential moment bound for~$G^*G$ in Corollary~\ref{cor:subspaces} give~$\|B-I_d\|_{\mathrm{op}}=O_{\Prob}(d^{-1/2})$. Indeed, at level~$C/\sqrt d$ the failure probability for each test direction is bounded by~$2e^{-c C^2d}$, and the net has size~$e^{O(d)}$. Multiplication by~$B$ changes the tensor norm by factors between~$\|B^{-1}\|_{\mathrm{op}}^{-1}$ and~$\|B\|_{\mathrm{op}}$, by bounding the multiplication by~$B$ and then by~$B^{-1}$. Use~$B\otimes B$ for the same-copy pair. The single-channel assertion follows from Theorem~\ref{thm:fixed}, and the same-copy assertion follows from Theorem~\ref{thm:copies} at~$p=3$ and~$\|G\|_{\mathrm F}^2/d^3\to1$.
+
+For the conjugate pair, compare the normalized tensors~$\chi=V/\sqrt d$ and~$\psi=G/\|G\|_{\mathrm F}$. Write~$F_\chi$ and~$F_\psi$ for their paired contractions scaled by~$d^{3/2}$. The change from~$F_\psi$ to~$F_\chi$ multiplies by~$a_d=\|G\|_{\mathrm F}^2/d^3=1+O_{\Prob}(d^{-3/2})$ and applies~$C=\overline B\otimes B$ to the input test factor. Since~$\|C-I_{d^2}\|_{\mathrm{op}}=O_{\Prob}(d^{-1/2})$, the uniform error of~$F_\chi$ from the product of Bell contractions is~$O_{\Prob}(d^{-1/2}(\log d)^4)$. Its input reduced state is~$I_d/d$ by the isometry property, so the input vector~$W_j$ in~\eqref{eq:bell-expansion} is zero.
+
+For either output or environment, take a unit test~$v\perp\Phi_d$ in that factor and Bell tests in the other factors. The product of Bell contractions vanishes on these tests even after replacing the input factor by~$C\Phi_d$. Thus the change from~$F_\psi$ to~$F_\chi$ in this linear term is bounded uniformly by
+\begin{equation*}
+ |a_d-1|\,\|W_j(\psi)\|_2+a_d\eta_d\|C-I_{d^2}\|_{\mathrm{op}}
+ =o_{\Prob}(d^{-1/2})\,,
+\end{equation*}
+where~$W_j(\psi)$ and~$\eta_d$ are for the Haar state~$\psi$. Since each such~$W_j(\psi)$ satisfies~$d\|W_j(\psi)\|_2^2\to1$, the sum of the three squared norms for~$\chi$, multiplied by~$d$, tends to two. Applying~\eqref{eq:bell-expansion} and completing the square gives a maximum normalized amplitude of~$1+1/d+o_{\Prob}(1/d)$. The test taking each deviation to be its corresponding~$W_j(\chi)$ already fixes the input to~$\Phi_d$. Squaring gives the correction for the channel eigenvalue with or without fixing that input. A pure input of scaled eigenvalue at least~$1-\varepsilon_d$ gives a product test of amplitude at least~$\sqrt{1-\varepsilon_d}$ by choosing the two other factors optimally. Its input factor is the conjugate of the physical input, and conjugation preserves phase distance to~$\Phi_d$. The uniform distance bound following~\eqref{eq:bell-expansion} applies.
+\end{proof}
+\section{Pressure, rectangular tensors, and spikes}\label{sec:mixtures}
+
+The comparison matches the complex and real pressures and maxima asymptotically. We evaluate the pure rectangular limits by two-sided comparisons and give a scalar reduction for balanced mixtures. For rank-one signals we compare the real and complex maxima uniformly over the prescribed alignments and the signal strength.
+
+\subsection{Rectangular tensors}
+
+Fix positive integers~$k_1,\ldots,k_m$, with sum~$p\ge3$. Let~$T$ be a standard complex Gaussian vector in $\bigotimes_{s=1}^m\Sym^{k_s}(\C^{d_s})$ with the induced tensor norm. In its product evaluation we may use a common vector~$x_s$ on all~$k_s$ slots of group~$s$. Indeed, Banach's theorem applied to one group at a time replaces those slots by a repeated unit vector without decreasing the maximum absolute value. Let~$Z_T(x)$ denote the evaluation on these repeated vectors. Put
+\begin{equation*}
+ D=\sum_s d_s,\qquad N=2D,\qquad \lambda_s=\lim_{D\to\infty}d_s/D\,,
+\end{equation*}
+and assume every~$\lambda_s$ is positive. Use the product of uniform sphere measures to define the expected log partition function of the field $\sqrt{2N}\,\Rea Z_T$ at inverse temperature~$\beta$. Write~$P_{\C,D}(\beta)$ for this quantity divided by~$N$.
+
+\begin{proposition}\label{prop:rectangular}
+For each~$\beta>0$, the pressure~$P_{\C,D}(\beta)$ differs by~$o(1)$ from the pressure of the real product-of-spheres model with species of sizes~$2d_s$ and covariance~$N\prod_s r_s^{k_s}$, where~$r_s$ is the real overlap normalized by the size of species~$s$.
+
+For~$q\in(0,1)^m$, define
+\begin{equation*}
+ V(q)=-\sum_s\lambda_s\log(1-q_s),
+ \qquad U(q)=1+\sum_s k_s\,\frac{1-q_s}{q_s}\,.
+\end{equation*}
+Let~$q_*$ be the unique solution in~$(0,1)^m$ of
+\begin{equation}\label{eq:rect-critical}
+ \frac{\lambda_s}{k_s}\frac{q_s^2}{1-q_s}=\frac{V(q)}{U(q)}
+ \qquad (1\le s\le m)\,.
+\end{equation}
+Then~$\inj{T}/\sqrt D$ converges in probability to~$\sqrt{V(q_*)U(q_*)}$. In the balanced case~$\lambda_s=k_s/p$, the limit is~$E_0(p)$.
+\end{proposition}
+
+\begin{proof}
+For unit vectors~$x_s,y_s$ let~$z_s=\langle x_s,y_s\rangle$. The complex covariance of~$Z_T$ is~$\prod_s z_s^{k_s}$. As in Section~\ref{sec:fixed}, the normalized real covariance of the scaled complex field is its real part. The corresponding real field has normalized covariance~$\prod_s(\Rea z_s)^{k_s}$. The difference vanishes whenever~$\mathcal Z(Q)$ is Hermitian, and the diagonal values agree. For the pressure comparison, use the weights of the nearest-net cells under the product sphere measure in Proposition~\ref{prop:comparison}. The interpolation is unchanged by these weights. By~\eqref{eq:telescoping}, the discretization error in either pressure has size at most~$C\beta\varepsilon$, with~$C$ depending only on the exponents. The required expected norm bound follows by viewing the evaluations as a restriction of a standard Gaussian multilinear form of order~$p$. Letting~$\varepsilon$ tend to zero proves the comparison.
+
+The maximum comparison follows by using the uniform measure on a finite net and applying~\eqref{eq:telescoping}. Appendix~\ref{sec:rectangular-proof} evaluates the real maximum by comparing with independent scalar mixtures from below and linear Gaussian fields from above. This gives an independent unconditional proof of Subag's ground-state formula~\cite[Theorem~1]{SubTAP}, whose shifted-pressure convergence assumption also follows from the general multispecies theorem of Chen and Mourrat~\cite[Theorem~1.1]{CM26}. On the complex side, $\sqrt{2N}/N=1/\sqrt D$. A phase in any group makes the largest real part equal to the largest absolute value, and Gaussian concentration gives convergence in probability.
+\end{proof}
+
+Proposition~\ref{prop:rectangular} extends the peak fidelity in Corollary~\ref{cor:subspaces} to subspace dimensions~$m_d$ with~$m_d/d\to a\in(0,\infty)$. Use the same Gaussian matrix~$G$ as in that proof. Its largest injective norm over unit inputs is the norm of a Gaussian tensor of dimensions~$d,\ldots,d,m_d$. The net argument for $G^*G/d^p$ still applies because~$m_d=O(d)$. Therefore
+\begin{equation*}
+ d^{p-1}\sup_{\psi\in W,\,\|\psi\|_2=1}\inj{\psi}^2
+ \longrightarrow (p+a)V(q_*)U(q_*)
+ \qquad\text{in probability},
+\end{equation*}
+with all exponents equal to one and proportions~$1/(p+a)$ for the first~$p$ groups and~$a/(p+a)$ for the last. The factor~$p+a$ comes from~$D/d\to p+a$.
+
+\subsection{The pure rectangular pressure}
+
+Define, for~$0<\mu<1$ and~$0\le r<1$,
+\begin{equation}\label{eq:rect-entropy}
+ C_\mu(r)=\frac{1}{2\mu}\log\left(\frac{1-(1-\mu)r}{1-r}\right)+\frac12\log(1-r)\,.
+\end{equation}
+
+\begin{proposition}\label{prop:rect-pressure}
+Under the hypotheses of Proposition~\ref{prop:rectangular}, the limit of~$P_{\C,D}(\beta)$ is
+\begin{equation}\label{eq:rect-pressure}
+ \inf_{\substack{0<\mu<1\\ 0\le r_s<1}}
+ \left\{\frac{\beta^2}{2}\left(1-(1-\mu)\prod_s r_s^{k_s}\right)
+       +\sum_s\lambda_s C_\mu(r_s)\right\}.
+\end{equation}
+Let~$q_*$ solve~\eqref{eq:rect-critical}, set~$z_s=q_{*,s}/(1-q_{*,s})$ and~$b=\sqrt{V(q_*)/U(q_*)}$. The pressure equals~$\beta^2/2$ for~$\beta\le\beta_c=b\prod_s(1+1/z_s)^{k_s/2}$. For~$\beta>\beta_c$, the infimum is attained at~$r_s=z_s/(z_s+\mu)$ and the unique~$\mu\in(0,1)$ satisfying
+\begin{equation}\label{eq:rect-pressure-mass}
+ \beta=\frac b\mu\prod_s\left(1+\frac\mu{z_s}\right)^{k_s/2}.
+\end{equation}
+\end{proposition}
+
+Appendix~\ref{sec:rectangular-pressure-proof} proves this one-step formula from a published Hamilton--Jacobi upper bound and the scalar Crisanti--Sommers formula. Subag previously evaluated the real pure pressure assuming convergence for the shifted mixtures~\cite[Theorems~1 and~2 and assumption~(1.6)]{SubTAP}. Chen and Mourrat's theorem supplies that convergence for all of the required shifted mixtures~\cite[Theorem~1.1]{CM26}. When~$\lambda_s=k_s/p$ for all~$s$, the~$z_s$ coincide and~\eqref{eq:rect-pressure} evaluated at its optimizer agrees with the one-species pressure~$P_p(\beta)$. For~$k_s=1$ and~$d_s=d$, this yields the limit~$pP_p(\beta/\sqrt p)$ for the expected log partition function of~$H_{\C}$ in~\eqref{eq:rescaled-fields} divided by~$2d$.
+
+\subsection{Mixed interactions}
+
+The comparison extends to a centered circular complex Gaussian polynomial~$Z$ on the product of spheres. For a real polynomial~$\xi$ with nonnegative coefficients we take
+\begin{equation*}
+ \E[Z(x)\overline{Z(y)}]=\xi(z_1,\ldots,z_m),\qquad \E[Z(x)Z(y)]=0,
+ \qquad z_s=\langle x_s,y_s\rangle\,.
+\end{equation*}
+Independent standard complex Gaussian tensors for the monomials, scaled by the square roots of their coefficients, give this covariance and zero pseudocovariance. The real covariances to compare are~$\Rea\xi(z)$ and~$\xi(\Rea z)$, which agree on the matrix overlap cone. The discretization errors are bounded by the sum of those for the finitely many monomials. A constant centered Gaussian term contributes zero to the expected maximum and the expected pressure, so we may delete the constant term of~$\xi$.
+
+\begin{proposition}\label{prop:mixed-transfer}
+Use~$N=2D$, and let~$H_{\R,D}$ be the real Gaussian field on unit spheres in~$\R^{2d_s}$ with covariance~$N\xi(r_1,\ldots,r_m)$. At each fixed~$\beta>0$, its expected pressure per~$N$ and that of~$\sqrt{2N}\,\Rea Z$ differ by~$o(1)$. Also,
+\begin{equation*}
+ \frac{\E\max_x\Rea Z(x)}{\sqrt D}
+   -\frac{\E\max H_{\R,D}}{N}\longrightarrow0\,.
+\end{equation*}
+\end{proposition}
+
+\begin{proof}
+The diagonal covariances agree, and the off-diagonal difference vanishes on the overlap cone by the preceding observation. Apply Proposition~\ref{prop:comparison} to sphere nets, with the cell weights for the pressures and the uniform measure for the maxima. Apply~\eqref{eq:telescoping} to the monomials separately to send the mesh size to zero as in Proposition~\ref{prop:rectangular}.
+\end{proof}
+
+When the real pressures converge, write~$P_{\lambda,\xi}(\beta)$ for their limit and~$\mathcal E_\lambda(\xi)=\lim_{\beta\to\infty}P_{\lambda,\xi}(\beta)/\beta$ for the ground-state constant. The ball bound~\eqref{eq:pressure-ball} gives this passage from pressures to maxima. Proposition~\ref{prop:mixed-transfer} and Gaussian concentration then give~$\mathcal E_\lambda(\xi)$ as the limit of the normalized complex maximum real part in mean and in probability. Bates and Sohn's formula gives the real pressure for~$\xi$ convex on~$[0,1]^m$~\cite[Theorem~1.3]{BatesSohn22}. In particular the one-species pressure is given by the scalar Crisanti--Sommers formula. The degree-one term in that formula contributes~$\xi'(0)$ to the squared external field parameter at zero temperature~\cite[Theorem~1.1]{Chen13}\cite[Remark~5.2]{JLM}.
+
+The pure product for~$m\ge2$ has Hessian~$kk^{\trans}-\operatorname{diag}(k)$ at~$\mathbf 1$. Its negative directions persist inside the cube, even for equal species dimensions. The following reduction also covers nonconvex mixtures. It gives a direct proof of Chen and Mourrat's balanced reduction using the scalar formula and the upper bound from Appendix~\ref{sec:rectangular-pressure-proof}~\cite[Corollary~7.3]{CM26}.
+
+\begin{proposition}\label{prop:balanced-mixtures}
+For every~$\xi$, the limit superior of the real and complex pressures is at most the scalar pressure for~$\xi_*(r)=\xi(r,\ldots,r)$. The same upper bound holds for the normalized expected maxima, with the scalar ground state on the right.
+
+If
+\begin{equation}\label{eq:balanced-mixtures}
+ \xi(r_1,\ldots,r_m)\le \sum_s\lambda_s\xi_*(r_s)
+ \qquad\bigl((r_s)_s\in[0,1]^m\bigr).
+\end{equation}
+then the real and complex pressures converge to the scalar pressure for~$\xi_*$. Their normalized ground states also converge to the scalar value. In particular, \eqref{eq:balanced-mixtures} holds if each homogeneous part~$\xi_j$ of degree~$j\ge1$ satisfies~$\partial_s\xi_j(\mathbf 1)=j\lambda_s\xi_j(\mathbf 1)$ for every~$s$.
+\end{proposition}
+
+\begin{proof}
+Discard the constant term. The coefficient criterion follows by applying weighted arithmetic--geometric mean to each degree-$j$ monomial, bounding~$\prod_s r_s^{a_s}$ by~$\sum_s(a_s/j)r_s^j$. For the lower bound, compare the real model with independent scalar models of covariance~$N\lambda_s\xi_*(r_s)$. Inequality~\eqref{eq:balanced-mixtures}, equality of the variances, and Proposition~\ref{prop:comparison} give the scalar pressure as a limit inferior. In each comparison field, replacing~$N\lambda_s$ by~$2d_s$ changes the pressure by~$o(1)$.
+
+For the upper bound, let~$\sigma$ be a finitely supported probability measure on~$[0,1)$, with quantile path~$a$, maximum support point~$a_*$, and integrated distribution function~$\delta(v)=\int_v^1\sigma([0,x])\,dx$. We use the following support of the scalar cascade initial value from~\eqref{eq:spherical-initial}:
+\begin{equation}\label{eq:general-spherical-tangent}
+ \liminf_n\psi_n(q)\ge\int_0^1 a(u)q(u)\,du-C(a),
+ \qquad C(a)=\frac12\left(\int_0^{a_*}\frac{dv}{\delta(v)}+\log(1-a_*)\right).
+\end{equation}
+To see this, set~$y(v)=\tfrac12\int_0^v\delta(x)^{-2}\,dx$, $\ell=1/\delta(0)$, and~$q^\circ=y\circ a$. At a jump~$u_i$ of~$a$, the function~$\delta$ has slope~$-u_i$ between~$a(u_i-)$ and~$a(u_i)$. Thus the coefficients~$c_i,c_{i+1}$ of~\eqref{eq:spherical-initial} at~$q^\circ$ are the reciprocals of~$\delta$ at these two endpoints, and~$B=1/(1-a_*)$. On any common refinement of the step paths, differentiating~$-J_\ell$ at~$q^\circ$ in the jump at~$u_i$ gives
+\begin{equation*}
+ 1-\delta(a(u_i-))-u_i a(u_i-)=\int_{u_i}^1 a(u)\,du\,.
+\end{equation*}
+The derivative in the base value is~$1-\delta(0)=\int_0^1a(u)\,du$. In~\eqref{eq:spherical-initial} the base term and the log ratios at~$q^\circ$ sum to~$\frac12\int_0^{a_*}\delta(v)^{-1}\,dv$. Also,
+\begin{equation*}
+ q^\circ(1)-\int_0^1a(u)q^\circ(u)\,du
+   =\frac12\int_0^{a_*}\frac{\delta(v)+v\sigma([0,v])}{\delta(v)^2}\,dv
+   =\frac{B-1}{2}\,,
+\end{equation*}
+where the last integrand is the derivative of~$v/\delta(v)$. Since~$-J_\ell$ is convex, this gives~\eqref{eq:general-spherical-tangent} on step paths and then on the cone by the Lipschitz estimate used in Appendix~\ref{sec:rectangular-pressure-proof}.
+
+Use the diagonal slope~$A(u)=\operatorname{diag}((\lambda_s a(u))_s)$ in the Hamilton--Jacobi upper bound of that appendix, with~$\Xi(A)=\xi((A_{ss}/\lambda_s)_s)$. The covariance is increasing under positive semidefinite increments, and~$A$ has pointwise Frobenius norm at most one. The initial intercept is~$-C(a)$ by~\eqref{eq:general-spherical-tangent}, and the time slope is~$\int_0^1\xi_*(a(u))\,du$. Consequently the limit superior of the ordinary pressure is bounded by
+\begin{equation*}
+ \frac{\beta^2}{2}\left(\xi_*(1)-\int_0^1\xi_*(a(u))\,du\right)+C(a)\,.
+\end{equation*}
+The infimum is the scalar Crisanti--Sommers pressure. Finite supports suffice by approximation on any fixed interval whose right endpoint is less than one~\cite[Theorem~1.1]{Chen13}\cite[(6)--(7)]{ChenSen17}. The lower bound, Proposition~\ref{prop:mixed-transfer}, and~\eqref{eq:pressure-ball} complete the proof.
+\end{proof}
+
+For example, in two equally sized species, the nonconvex mixture~$r_1r_2+c r_1^2r_2^2$ with~$c\ge0$ has the same limiting pressure as the scalar mixture~$r^2+c r^4$.
+
+\subsection{Rank-one perturbations}\label{subsec:spikes}
+
+Let~$v_s$ be deterministic unit vectors in the respective complex spaces. Add the polynomial
+\begin{equation*}
+ \rho\sqrt D\prod_{s=1}^m\langle x_s,v_s\rangle^{k_s}
+\end{equation*}
+to~$Z_T(x)$, where~$\rho\ge0$. This is the rank-one signal with repeated slots in each group. Define, for~$q\in[0,1]^m$, the polynomial
+\begin{equation}\label{eq:spiked-mixture}
+ \xi_q(r)=\prod_s(q_s+(1-q_s)r_s)^{k_s}-\prod_s q_s^{k_s}\,.
+\end{equation}
+This polynomial retains the linear terms of the expansion. For comparison, use real unit spheres in~$\R^{2d_s-1}$ with deterministic directions~$v_s^{\R}$ and real Gaussian noise~$Y$ of covariance~$\prod_s r_s^{k_s}$. The real objective is
+\begin{equation*}
+ \frac{Y(y)}{\sqrt{2D}}+\rho\prod_s\langle y_s,v_s^{\R}\rangle^{k_s}\,.
+\end{equation*}
+This choice of dimensions makes the real and complex perpendicular spheres have the same real dimension. Let~$e_D(q)$ be the expected maximum of~$Y/\sqrt{2D}$ with~$\langle y_s,v_s^\R\rangle=\sqrt{q_s}$ for every~$s$.
+
+\begin{proposition}\label{prop:spike-transfer}
+Let~$V_{\C,D}(q,\rho)$ be the normalized absolute maximum of the complex objective restricted to squared alignments~$q_s=|\langle x_s,v_s\rangle|^2$. Let~$V_{\R,D}(q,\rho)$ be the real maximum subject to the same squared alignments. For either~$\mathbb K=\R$ or~$\mathbb K=\C$,
+\begin{equation}\label{eq:spike-transfer}
+ \sup_{\substack{q\in[0,1]^m\\ \rho\ge0}}
+ \left|V_{\mathbb K,D}(q,\rho)-e_D(q)-\rho\prod_s q_s^{k_s/2}\right|
+ \ \xrightarrow{\Prob}\ 0\,.
+\end{equation}
+In particular, the two unrestricted optima differ by~$o_{\Prob}(1)$ uniformly in~$\rho\ge0$.
+\end{proposition}
+
+\begin{proof}
+Fix the complex coordinates~$\langle x_s,v_s\rangle=\sqrt{q_s}e^{\ii\theta_s}$. The variables in the slice have the form
+\begin{equation}\label{eq:slice}
+ x_s=\sqrt{q_s}e^{\ii\theta_s}v_s+\sqrt{1-q_s}\,w_s,
+ \qquad w_s\in v_s^\perp,\quad\|w_s\|_2=1\,.
+\end{equation}
+Figure~\ref{fig:slice} shows the two components of~$x_s$. For two points on the slice, the overlaps are~$q_s+(1-q_s)\langle w_s,w_s'\rangle$. The real latitudes with fixed signed alignments~$\pm\sqrt{q_s}$ have the same overlap formula on the real perpendicular spheres. In either case the constant of the expanded covariance comes from a common centered Gaussian and has zero effect on the expected maximum. The matched perpendicular spaces have total real ambient dimension~$2(D-m)$. Apply Proposition~\ref{prop:mixed-transfer} to the mixture~$\xi_q$ there, and convert its normalization from~$\sqrt{2(D-m)}$ to~$\sqrt{2D}$. At fixed~$q$ and~$\theta$ this shows that the expected maximum of~$\Rea Z_T/\sqrt D$ differs from~$e_D(q)$ by~$o(1)$.
+
+For the noise on a fixed slice, Gaussian concentration bounds the fluctuations of a normalized maximum on scale~$D^{-1/2}$. These comparisons hold uniformly. Indeed, use~$\sqrt{q_s}=\cos\alpha_s$ with~$\alpha_s\in[0,\pi/2]$. At fixed~$w_s$ the change in~\eqref{eq:slice} is at most~$|\alpha_s-\alpha_s'|+|\theta_s-\theta_s'|$, with arc distance for the angles. Inequality~\eqref{eq:telescoping} and the Gaussian norm bound give a Lipschitz constant for the normalized noise maxima bounded in probability and in mean. This also bounds the Lipschitz constant of~$e_D(q)$ in the~$\alpha_s$. Apply concentration and the expected comparison on a fixed finite mesh of parameters in both models, and then send the mesh to zero. The real case uses the same argument with a finite set of signs in place of the phases.
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[font=\small,>=Latex]
+    \def\sliceRadius{3.16}
+    \pgfmathsetmacro{\realpart}{\sliceRadius*cos(40)}
+    \pgfmathsetmacro{\perppart}{\sliceRadius*sin(40)}
+    \draw[->,black!65] (-0.28,0) -- (4.10,0) node[right,text=black] {\(e^{\ii\theta_s}v_s\)};
+    \draw[->,black!65] (0,-0.16) -- (0,3.50) node[above,text=black] {\(w_s\in v_s^\perp\)};
+    \draw[black!37] (\sliceRadius,0) arc[start angle=0,end angle=90,radius=\sliceRadius];
+    \draw[PaperTeal!85,line width=0.9pt,dashed] (\realpart,0) -- (\realpart,\perppart) -- (0,\perppart);
+    \draw[PaperBlue,line width=1.2pt,-{Latex[length=2.4mm]}] (0,0) -- (\realpart,\perppart);
+    \fill[PaperTeal] (\realpart,\perppart) circle (1.55pt);
+    \node[above right,text=PaperBlue] at (\realpart,\perppart) {\(x_s\)};
+    \node[below] at (\realpart,0) {\(\sqrt{q_s}\)};
+    \node[left] at (0,\perppart) {\(\sqrt{1-q_s}\)};
+  \end{tikzpicture}
+  \caption{A two-dimensional section of~\eqref{eq:slice}, at fixed phase~$\theta_s$ and fixed perpendicular direction~$w_s$. The lengths of the two components determine the covariance in~\eqref{eq:spiked-mixture}. Varying the perpendicular unit vector at these lengths gives the slice.}
+  \label{fig:slice}
+\end{figure}
+
+At fixed~$q$ the maximum absolute value is the largest real part, since a phase change in one group preserves the squared alignments. In the complex and real problems the largest signal at~$q$ is~$\rho\prod_s q_s^{k_s/2}$, attained by taking the alignments nonnegative. Maximizing over the phases or signs incurs at most the uniform error for the noise. That error is independent of~$\rho$, which proves~\eqref{eq:spike-transfer}.
+\end{proof}
+
+The scalar upper bound from Proposition~\ref{prop:balanced-mixtures} gives a shortcut for the spiked problem. When~$\lambda_s=k_s/p$, it is sharp at equal alignments, and the signal can be preserved while passing to such a slice.
+
+\begin{corollary}\label{cor:spike}
+Suppose~$\lambda_s=k_s/p$ for every~$s$, including the one-group case. Define
+\begin{equation*}
+ \rho_c^2=\inf_{0<q<1}\frac{-\log(1-q)-q}{q^p},
+ \qquad f_\rho(q)=\rho^2q^p+\log(1-q)+q\,.
+\end{equation*}
+For~$0\le\rho<\rho_c$, every squared alignment of a maximizing tuple tends to zero in probability. For~$\rho>\rho_c$, each tends to the unique positive maximizer~$q_\rho$ of~$f_\rho$ on~$[0,1)$. These limits are uniform over maximizing tuples in both the real and complex problems. The unrestricted normalized maximum in either model converges in probability to
+\begin{equation*}
+ V_*(\rho)=
+ \begin{cases}
+ E_0(p),& 0\le\rho\le\rho_c,\\[2pt]
+ \displaystyle\sqrt p\,\frac{1+\rho^2q_\rho^{p-1}}{\sqrt{1+p\rho^2q_\rho^{p-1}}},& \rho>\rho_c\,.
+ \end{cases}
+\end{equation*}
+\end{corollary}
+
+\begin{proof}
+For a slice~$q$, put~$q_{\mathrm g}=\prod_s q_s^{k_s/p}$. The diagonal mixture~$\zeta_q(r)=\xi_q(r,\ldots,r)$ satisfies
+\begin{equation*}
+ \zeta_q(r)\ge\zeta_{q_{\mathrm g}\mathbf1}(r)
+   =(q_{\mathrm g}+(1-q_{\mathrm g})r)^p-q_{\mathrm g}^p
+ \qquad(0\le r\le1).
+\end{equation*}
+Indeed, a weighted geometric mean of the sums~$r+(1-r)q_s$ is at least~$r+(1-r)q_{\mathrm g}$ by H\"older's inequality. Both mixtures have value~$1-q_{\mathrm g}^p$ at~$r=1$. Let~$\mathcal E_{\mathrm{sc}}$ denote the scalar ground-state functional. The scalar pressure formula at fixed variance, followed by the zero-temperature limit, gives
+\begin{equation}\label{eq:balanced-spike-bounds}
+ \limsup_{D\to\infty} e_D(q)
+ \le\mathcal E_{\mathrm{sc}}(\zeta_q)
+ \le\mathcal E_{\mathrm{sc}}(\zeta_{q_{\mathrm g}\mathbf1}),
+\end{equation}
+where the first inequality is the diagonal upper bound. At~$q=q_0\mathbf1$ every homogeneous part of~$\xi_q$ satisfies the coefficient criterion of Proposition~\ref{prop:balanced-mixtures}. In degree~$j$, an overlap is selected from~$j$ of the~$p$ slots, with~$jk_s/p$ selected in species~$s$ on average. Thus~$e_D(q_0\mathbf1)\to\mathcal E_{\mathrm{sc}}(\zeta_{q_0\mathbf1})$. Figure~\ref{fig:balanced-spike} shows why the two comparisons preserve the signal.
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[x=4.4cm,y=3.3cm,font=\small,>=Latex]
+    \draw[->,black!70] (0,0) -- (1.10,0) node[right,text=black] {\(q_1\)};
+    \draw[->,black!70] (0,0) -- (0,1.12) node[above,text=black] {\(q_2\)};
+    \draw[black!70] (1,-.017) -- (1,.017) node[below=2pt,text=black] {\(1\)};
+    \draw[black!70] (-.012,1) -- (.012,1) node[left=2pt,text=black] {\(1\)};
+    \draw[black!55,dashed] (0,0) -- (1,1);
+    \node[above right,text=black!84,inner sep=2pt] at (.79,.79) {\(q_1=q_2\)};
+    \draw[PaperBlue,line width=1pt,domain=.2025:1,samples=65]
+      plot (\x,{.2025/\x});
+    \node[right,text=PaperBlue,inner sep=3pt] at (.97,.21) {\(q_1q_2=q_{\mathrm g}^2\)};
+    \fill[PaperOchre] (.27,.75) circle (1.85pt);
+    \node[above right,text=PaperOchre,inner sep=2pt] at (.27,.75) {\(q\)};
+    \fill[PaperTeal] (.45,.45) circle (1.85pt);
+    \node[above right,text=PaperTeal,inner sep=2pt] at (.45,.45) {\(q_{\mathrm g}\mathbf1\)};
+  \end{tikzpicture}
+  \caption{Slices with the same signal for two equally weighted species, at an illustrative value of~$q_{\mathrm g}$. The two marked alignments lie on~$q_1q_2=q_{\mathrm g}^2$, so the signal is~$\rho q_{\mathrm g}^{p/2}$ at either point. The diagonal slice attains the scalar noise bound in~\eqref{eq:balanced-spike-bounds}.}
+  \label{fig:balanced-spike}
+\end{figure}
+
+The second inequality in~\eqref{eq:balanced-spike-bounds} is strict for unequal~$q_s$. To see this, put~$g=\zeta_q-\zeta_{q_{\mathrm g}\mathbf1}$. Then~$g\ge0$, $g(0)=g(1)=0$, and~$g'(1)=p q_{\mathrm g}-\sum_s k_s q_s<0$. Test the scalar zero-temperature functional for~$\zeta_q$ at the minimizing positive, nonincreasing concave function~$\phi$ for~$\zeta_{q_{\mathrm g}\mathbf1}$~\cite[(5.2) and Remark~5.2]{JLM}. The change in twice the functional is
+\begin{equation*}
+ g'(0)\phi(0)+\int_0^1 g''(r)\phi(r)\,dr
+   =g'(1)\phi(1)+\int_{(0,1)}g(r)\,d\phi'(r)<0\,.
+\end{equation*}
+Concavity gives~$d\phi'\le0$. The boundary term~$g(r)\phi'(r)$ tends to zero at the endpoints because~$\phi'$ is monotone and integrable there and~$g$ vanishes linearly or faster.
+
+The upper bound in~\eqref{eq:balanced-spike-bounds} by~$\mathcal E_{\mathrm{sc}}(\zeta_q)$ holds up to a uniform~$o(1)$ by compactness and the equicontinuity of~$e_D$ proved above. The scalar energies are continuous in~$q$ by coupling their finitely many monomials and using the norm bound. The convergence on equal slices is likewise uniform. Therefore Proposition~\ref{prop:spike-transfer} gives the limiting optimal value
+\begin{equation*}
+ \max_{0\le q_0\le1}
+ \left\{\mathcal E_{\mathrm{sc}}(\zeta_{q_0\mathbf1})+\rho q_0^{p/2}\right\}
+ =V_*(\rho)
+\end{equation*}
+by the scalar real spiked formula~\cite[(5.5)--(5.6) and Theorem~1.2]{JLM}. For each fixed distance from the diagonal~$\{q_0\mathbf1\}$, the strict bound and compactness give a positive gap in the noise bound at the same signal~$\rho q_{\mathrm g}^{p/2}$. Thus all optimizing alignments approach that diagonal in probability. At a maximizing alignment~$q$, the scalar objective at~$q_{\mathrm g}$ is at least~$V_*(\rho)-o_{\Prob}(1)$ uniformly. Evaluating the scalar variational formula at~$q_{\mathrm g}$ for~$\rho\pm h$ bounds~$q_{\mathrm g}^{p/2}$ between the corresponding difference quotients of~$V_*$ up to~$o_{\Prob}(1)/h$. Use the upper quotient alone at~$\rho=0$. The derivative of~$V_*$ is zero below~$\rho_c$ and equals~$q_\rho^{p/2}$ above~$\rho_c$~\cite[Section~5.5 and Lemma~A.6]{JLM}. Letting~$h\downarrow0$ gives the stated alignments.
+\end{proof}
+
+\subsubsection*{Application of the general real pressure formula}
+
+Chen and Mourrat's preprint identifies the limit of the real pressure for all mixed multispecies interactions~\cite[Theorem~1.1]{CM26}. In their coordinates~$u_s=(d_s/D)r_s$. Replacing the covariance~$\xi((u_s/(d_s/D))_s)$ by~$\widehat\xi(u)=\xi((u_s/\lambda_s)_s)$ changes the pressure by~$o(1)$ at fixed~$\beta$ by Gaussian interpolation. If~$f_{\widehat\xi}(t,0)$ is their limiting negative compensated pressure, Proposition~\ref{prop:mixed-transfer} gives the ordinary complex pressure
+\begin{equation}\label{eq:mixed-pressure}
+ P_{\lambda,\xi}(\beta)=t\xi(\mathbf1)-f_{\widehat\xi}(t,0),\qquad t=\beta^2/2\,.
+\end{equation}
+Chen, Issa, and Mourrat also give a Crisanti--Sommers representation of this real input~\cite[Theorem~2.3 and Remark~2.4]{CIM26}.
+
+The same input gives~$e_D(q)\to\mathcal E_\lambda(\xi_q)$ for every~$q$ by the ball bound and the negligible change of dimension on the perpendicular spheres. The uniform Lipschitz bound in the~$\alpha_s$ coordinates upgrades this to uniform convergence in~$q$. With Proposition~\ref{prop:spike-transfer}, this gives the general multispecies limit
+\begin{equation}\label{eq:spike-limit}
+ \max_{q\in[0,1]^m}
+ \left\{\mathcal E_\lambda(\xi_q)+\rho\prod_s q_s^{k_s/2}\right\}.
+\end{equation}
+The same limit holds in the real model. Both~\eqref{eq:mixed-pressure} and~\eqref{eq:spike-limit} use the cited real formula for existence and evaluation in the full nonconvex class.
+\section{Growing order}\label{sec:growing}
+
+The fixed-$d$ symmetric limit follows from the exact leading supremum~$\sqrt{(d-1)\log p}$ of Feng and Zelditch for random $L^2$-unit holomorphic sections of~$\mathcal O(p)$ on~$\mathbb{CP}^{d-1}$ \cite[Theorem~1 and Corollary~1]{FZ14}. With projective volume normalized to one, the section associated with a unit symmetric tensor has $L^2$ norm~$D_p^{-1/2}$, where~$D_p=\binom{d+p-1}{p}$. Indeed, the average of the projectors onto the unit powers is~$I_{D_p}/D_p$ by unitary invariance and irreducibility. A standard Gaussian in this space has norm asymptotic to~$\sqrt{D_p}$.
+
+Earlier upper bounds cover all three families. Friedland and Kemp obtained a lower bound of~$\log D_p-\log\log D_p-O_d(1)$ for the geometric entanglement of Haar bosonic states \cite[Theorem~1.2]{FK18}. Dartois and McKenna gave the fixed-$d$ upper scale for products and later obtained moment bounds for products and powers, with the leading upper constants at fixed~$d$ in variance~$1/d$ \cite[Theorem~1.1]{DM}\cite[Theorems~2.1(b)--(c), 3.1, and~4.2]{DMM}. The product fidelity bound of Derksen and Makam gives the leading upper bound uniformly in~$d\ge2$ by choosing their mesh parameter to be~$1/(p\log p)$ \cite[Proposition~3.1 and proof of Theorem~1.5]{DerksenMakam22}. For wedges, Dartois and Radpay obtained the leading upper scale for~$p=\lfloor\alpha d\rfloor$ at fixed~$0<\alpha<1$, using standard increasing-index coefficients \cite[Theorem~4.9]{DR}.
+
+Theorem~\ref{thm:growing} supplies the matching lower bound for products with arbitrary~$d\ge2$, extends the exact symmetric limit to simultaneous growth of~$p$ and~$d$, and gives the two-sided wedge limit whenever~$p$ and~$d-p$ both diverge. The wedge range includes~$p/d\to0$ and~$p/d\to1$. The same dimension count gives an upper bound by moments and a lower bound by packing in all three cases.
+
+\begin{theorem}\label{thm:growing}
+Let~$g$ be a standard complex Gaussian vector in the Hilbert space in the middle column. Let~$M$ be the maximum of~$|\langle g,u\rangle|$ over the test vectors in the left column. The ratio of~$M^2$ to the corresponding expression in the right column converges to one in probability in the stated regime.
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Test vectors & Hilbert space & Squared scale and regime\\
+\midrule
+Unit products & $(\C^d)^{\otimes p}$ &
+$p(d-1)\log p$, \quad $p\to\infty$\\
+Unit powers $x^{\otimes p}$ & $\Sym^p(\C^d)$ &
+$(d-1)\log p$, \quad $p\to\infty$\\
+Unit decomposable wedges & $\bigwedge^p\C^d$ &
+$p(d-p)\log b$, \quad $b=\min(p,d-p)\to\infty$\\
+\bottomrule
+\end{tabular}
+\end{center}
+In the first two cases~$d\ge2$ may vary arbitrarily with~$p$.
+\end{theorem}
+
+\begin{proof}
+Let~$\nu$ be the invariant probability measure on the orbit of test vectors and let~$D_j$ be the dimension of the span of their $j$-fold tensor powers. This span is irreducible in each case. For product tests it is $\bigotimes_{s=1}^p\Sym^j(\C^d)$ under the product of the unitary groups. For powers it is~$\Sym^{pj}(\C^d)$. For wedges, the $j$-fold power of $e_1\wedge\cdots\wedge e_p$ is a highest-weight vector of weight $(j,\ldots,j,0,\ldots,0)$ with $p$ positive entries. Its span under unitary rotations is the corresponding irreducible representation. The highest weight occurs with multiplicity one in this tensor power, since it is the sum of the highest weights of the factors. Thus the respective values of~$D_j$ are
+\begin{equation}\label{eq:orbit-dimensions}
+ \binom{d+j-1}{j}^{p},
+ \qquad \binom{d+pj-1}{pj},
+ \qquad
+ \prod_{a=1}^p\prod_{b'=p+1}^d\left(1+\frac{j}{b'-a}\right).
+\end{equation}
+The product in the third expression is Weyl's dimension formula for the stated weight \cite[Theorem~5.22.1]{Etingof}.
+
+By Schur's lemma, averaging the projectors onto the unit vectors~$u^{\otimes j}$ gives the projector onto their span divided by~$D_j$. The division follows by taking the trace. Testing this identity against~$g^{\otimes j}$ and using Cauchy--Schwarz for each vector~$u^{\otimes j}$ in the span yields
+\begin{equation}\label{eq:orbit-moment}
+ M^{2j}\le D_j\int|\langle g,u\rangle|^{2j}\,d\nu(u),
+ \qquad \E M^{2j}\le D_j\,j!\,.
+\end{equation}
+For product and power tests, the first inequality in~\eqref{eq:orbit-moment} is the deterministic moment bound of Dartois and McKenna~\cite[Theorem~2.1(b)--(c)]{DMM}.
+Each unit evaluation has a mean-one exponential squared modulus, giving the moment~$j!$.
+
+Testing the projector identity at a fixed test vector~$u^{\otimes j}$ gives
+\begin{equation}\label{eq:orbit-small-ball}
+ \int |\langle u,w\rangle|^{2j}\,d\nu(w)=D_j^{-1}\,.
+\end{equation}
+
+Write the squared scale in the table as~$h\log b$, using~$b=p$ in the first two cases. There are universal positive constants~$c,C$ with
+\begin{equation}\label{eq:dimension-bounds}
+ (1+cbj/h)^h\le D_j\le [C(1+bj/h)]^h\,.
+\end{equation}
+For the binomial coefficients in~\eqref{eq:orbit-dimensions}, use~$\binom{a+\ell}{a}=\prod_{i=1}^{a}(1+\ell/i)$ for the lower bound and~$\binom{a+\ell}{a}\le[e(1+\ell/a)]^a$ for the upper bound, with~$a=d-1$. For the wedge product, each denominator is at most~$d$, and $b/2\le h/d\le b$. For the upper bound, the product of the denominators is at least~$((d-p)!)^p$, by multiplying over~$b'$ at fixed~$a$. By reversing the roles of~$p$ and~$d-p$ it is also at least~$(p!)^{d-p}$. Hence its geometric mean is at least~$\max(p,d-p)/e$. The numerators are at most~$d+j$, giving the upper bound in~\eqref{eq:dimension-bounds}.
+
+Set $j=\lceil h\log b\rceil$. By~\eqref{eq:dimension-bounds}, $\log D_j/j\le1+o(1)$ uniformly over the indicated regimes. Stirling's formula gives~$(j!)^{1/j}=(j/e)(1+o(1))$. By~\eqref{eq:orbit-moment}, $\E M\le(1+o(1))\sqrt{h\log b}$.
+
+For the reverse bound, set $s=\lceil h/\log b\rceil$ and $\epsilon=1/\log b$. By~\eqref{eq:orbit-small-ball} and Markov's inequality, the set where~$|\langle u,w\rangle|>\epsilon$ has measure at most~$D_s^{-1}\epsilon^{-2s}$ for each~$u$. Greedily choose points outside the union of the previously excluded sets as in Figure~\ref{fig:orbit-packing}. This gives at least~$\lfloor D_s\epsilon^{2s}\rfloor$ points with pairwise absolute overlap at most~$\epsilon$. The lower bound in~\eqref{eq:dimension-bounds} gives~$\log D_s\ge h(\log b-\log\log b+O(1))$. The loss~$2s\log(1/\epsilon)$ is~$o(h\log b)$ since $s\le h/\log b+1$ and $h\ge1$. Write~$J$ for the size of the packing. Thus $\log J\ge(1-o(1))h\log b$.
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[font=\small]
+    \draw[black!48,line width=0.7pt] (3.30,1.18) ellipse [x radius=3.28,y radius=1.16];
+    \foreach \x/\y/\i in {1.35/1.10/1,2.75/1.48/2,3.94/.87/3}{
+      \fill[PaperTeal,fill opacity=0.13] (\x,\y) ellipse [x radius=.86,y radius=.52];
+      \draw[PaperTeal,line width=0.7pt] (\x,\y) ellipse [x radius=.86,y radius=.52];
+      \fill[PaperTeal] (\x,\y) circle (1.40pt);
+      \node[above=1pt,text=PaperTeal!80!black] at (\x,\y) {\(u_{\i}\)};
+    }
+    \fill[PaperOchre] (5.43,1.38) circle (1.60pt);
+    \node[above=1pt,text=PaperOchre] at (5.43,1.38) {\(u_4\)};
+  \end{tikzpicture}
+  \caption{Schematic of the greedy packing. The shaded cap around each chosen test~$u_i$ consists of tests with absolute overlap greater than~$\epsilon$. If the sum of the cap measures is below one, a new test~$u_4$ can be chosen outside their union.}
+  \label{fig:orbit-packing}
+\end{figure}
+
+The variables~$\sqrt2\,\Rea\langle g,u\rangle$ on these~$J$ points are standard real Gaussians with pairwise covariance at most~$\epsilon$. By the Gaussian comparison inequality, their expected maximum is at least that of $\sqrt{1-\epsilon}\,G_i+\sqrt\epsilon\,G_0$, where~$G_0,\ldots,G_J$ are independent standard real Gaussians \cite[Theorem~2.4]{AW}. The common term has mean zero and the expected maximum of the independent variables is asymptotic to~$\sqrt{2\log J}$. It follows that~$\E M\ge(1-o(1))\sqrt{h\log b}$. Finally, $M$ is Lipschitz with constant at most one in its Gaussian coefficients. Since $h\log b\to\infty$, Gaussian concentration gives the asserted ratios.
+\end{proof}
+
+For the wedge row, $M$ is the maximum against unit Slater determinants for the exterior Gaussian~$G_\wedge$ of~\eqref{eq:alternating-normalization}. It equals the ordinary injective norm of the raw array~$A$. For the isometrically embedded tensor~$\iota(G_\wedge)$, the largest absolute overlap with an ordinary product is~$M/\sqrt{p!}$. All three squared scales become Haar fidelity scales after division by the corresponding Hilbert-space dimension, since the squared Gaussian norm is a sum of independent mean-one exponentials. For example, the negative logarithm of the maximal fidelity with a Slater determinant is
+\begin{equation*}
+ \log\binom dp-\log\bigl(p(d-p)\bigr)-\log\log b+o_{\Prob}(1)\,.
+\end{equation*}
+Testing against ordinary products adds~$\log(p!)$. In the full space a Haar state of~$p$ qubits has geometric entanglement
+\begin{equation*}
+ p\log 2-\log p-\log\log p+o_{\Prob}(1)\,.
+\end{equation*}
+Gross, Flammia, and Eisert proved a high-probability lower bound of~$p\log 2-2\log p-O(1)$ in their study of measurement-based quantum computation. Bremner, Mora, and Winter independently studied the computational consequences of high entanglement \cite[Theorem~2]{GFE09}\cite{BMW09}. Derksen and Makam improved the lower bound to~$p\log 2-\log p-\log\log p-O(1)$ \cite[Corollary~1.7]{DerksenMakam22}.
+\section{A sharp lower bound under second moments}\label{sec:non-gaussian}
+
+The Gaussian constant is a lower bound for every centered entry law with the covariance of a standard complex Gaussian. The Gaussian law attains the bound by Theorem~\ref{thm:fixed}, so the constant is sharp under these moment assumptions. To compare the entry laws, we restrict the maximization to vectors with small coordinates and replace entries one at a time.
+
+Sawhney and Sellke proved full pressure and ground-state universality for real spherical mixtures. Their almost-sure theorem uses a finite~$2k$-th moment at interaction degree~$k$, and their in-probability version uses the corresponding weak tail condition~$t^{2k}\Prob(|X|>t)\to0$. They also give a quantitative result for real multispecies models under~$2k+\varepsilon$ moment bounds \cite[Theorems~1.5 and~7.1 and Proposition~1.6]{SawhneySellke24}. The theorem below gives a one-sided bound for complex product tensors with only matching second moments. Heavy tails can give exceedances above the Gaussian constant with probability bounded away from zero or make the normalized norm diverge.
+
+\begin{theorem}\label{thm:replacement}
+Fix~$p\ge3$. Let the entries of~$T$ be independent copies of a centered complex random variable~$X$ such that $\E|X|^2=1$ and $\E X^2=0$. For every~$\delta>0$,
+\begin{equation*}
+ \Prob\bigl(\inj{T}/\sqrt d\ge c_p-\delta\bigr)\longrightarrow1\,.
+\end{equation*}
+\end{theorem}
+
+\begin{proof}
+Fix a large~$L$ and let~$\Lambda_d$ be an~$\varepsilon$-net of tuples of unit vectors with~$|(x_j)_i|\le s_d=2L/\sqrt d$ in every coordinate. Take the net centers in this set. The product Euclidean covering bound gives $\log|\Lambda_d|=O_{p,\varepsilon}(d)$.
+
+In the Gaussian model, choose a tuple within~$d^{-1}$ of the largest real part from a countable dense set and rotate it by independent Haar unitaries in the factors. Applying the inverse rotations to the arguments of the field preserves its law and the value at the rotated tuple. Each rotated vector has the law of~$z/\|z\|_2$ with independent standard complex Gaussian coordinates~$z_i$. On the event~$\|z\|_2^2\ge d/2$, the squared mass of the coordinates of~$z/\|z\|_2$ larger than~$L/\sqrt d$ in modulus is at most
+\begin{equation*}
+ \frac{2}{d}\sum_{i=1}^d |z_i|^2\mathbf 1_{\{|z_i|^2>L^2/2\}}\,.
+\end{equation*}
+The law of large numbers bounds this mass, with probability tending to one, by~$\eta_L^2=3(1+L^2/2)e^{-L^2/2}$, using the mean-one exponential law of~$|z_i|^2$. For large~$L$, deleting these coordinates and renormalizing changes each local vector by at most~$2\eta_L$ and leaves every coordinate of modulus at most~$s_d$. By~\eqref{eq:telescoping}, deleting the coordinates and moving to the net costs at most~$p(2\eta_L+\varepsilon)$ times the full Gaussian norm. The latter, divided by~$\sqrt d$, has bounded second moment by the net estimate and Gaussian concentration. The contribution to the mean loss on the exceptional event is therefore~$o(1)$ by Cauchy--Schwarz. By Theorem~\ref{thm:fixed}, the Gaussian normalized net maximum has mean at least~$c_p-O_p(\eta_L+\varepsilon)-o(1)$.
+
+At fixed~$\beta>0$, replace the maximum of~$\Rea L_T(x)$ on~$\Lambda_d$, divided by~$\sqrt d$, by
+\begin{equation*}
+ \frac{1}{\beta d}\log\sum_{x\in\Lambda_d}
+ \exp\bigl(\beta\sqrt d\,\Rea L_T(x)\bigr).
+\end{equation*}
+The error is at most~$\log|\Lambda_d|/(\beta d)$. For a single entry, regarded as a vector of two real coordinates, the coefficient of any unit direction in the exponent has modulus at most~$a_d=\beta\sqrt d\,s_d^p$. The second and third directional derivatives of the log sum are the variance and the third centered moment of this coefficient under the Gibbs weights. After division by~$\beta d$, their absolute values are at most~$4a_d^2/(\beta d)$ and~$8a_d^3/(\beta d)$, uniformly in all entries.
+
+Replace entries one at a time by their Gaussian counterparts. Conditional on the other entries, a Taylor expansion at zero cancels the linear and quadratic terms in expectation because the means and covariance matrices agree. For an entry~$w$, the third derivative bounds the absolute remainder by~$O(a_d^3|w|^3/(\beta d))$. The second derivative bounds the same remainder by~$O(a_d^2|w|^2/(\beta d))$, by adding the absolute bounds for the first-order remainder and the quadratic term. Use the smaller of the two bounds. Summing over the entries gives a prefactor~$d^p a_d^2/(\beta d)=\beta(2L)^{2p}$ times a constant times
+\begin{equation*}
+ \E\bigl[|X|^2\min\{1,a_d|X|\}\bigr]
+ +\E\bigl[|Z|^2\min\{1,a_d|Z|\}\bigr],
+\end{equation*}
+where~$Z$ is a standard complex Gaussian. Since~$a_d\to0$ at fixed~$\beta,L$, dominated convergence gives a vanishing error. Resampling a single entry changes the normalized net maximum by at most~$d^{-1/2}s_d^p|X-X'|$, where~$X'$ is an independent copy. The Efron--Stein inequality bounds its variance by~$O_{p,L}(1/d)$ \cite[Theorem~3.1]{BLM}. Take~$d\to\infty$ at fixed~$L,\varepsilon,\beta$, then let~$\beta\to\infty$, $\varepsilon\downarrow0$, and~$L\to\infty$ in that order. This proves the lower bound for the normalized net maximum, and hence for the full injective norm.
+\end{proof}
+
+For convergence to a finite constant, a necessary tail condition is~$t^{2p}\Prob(|X|>t)\to0$. Indeed, the injective norm dominates the largest entry modulus. If the normalized norm has a finite limit, then for fixed~$K$ larger than that limit, independence gives~$d^p\Prob(|X|>K\sqrt d)\to0$. Taking~$d=\lfloor(t/K)^2\rfloor$ gives the condition by monotonicity. At the critical tail~$\Prob(|X|>t)\sim a t^{-2p}$ with~$a>0$, the same argument gives, for~$K>0$,
+\begin{equation*}
+ \liminf_{d\to\infty}\Prob\bigl(\inj{T}>K\sqrt d\bigr)
+ \ge 1-\exp(-a K^{-2p})\,.
+\end{equation*}
+For a tail proportional to~$t^{-\alpha}$ with~$2<\alpha<2p$, the normalized norm diverges in probability, since the probability that all entries are at most~$K\sqrt d$ tends to zero. Both types of tails can be realized with a uniform independent phase and a radius rescaled to second moment one.
+
+\appendix
+\raggedbottom
+\section{Perturbation and synchronization}\label{sec:perturbation}
+
+\begin{lemma}\label{lem:perturbation}
+Let~$\Lambda_N$, $\nu_N$, and~$R$ satisfy the hypotheses of Proposition~\ref{prop:comparison}. Let~$H$ be a centered real Gaussian field on~$\Lambda_N$ with variances at most~$C N$. There is a perturbation~$h$ that is Gaussian conditional on auxiliary coefficients, independent of~$H$, and has conditional variances~$O(N^{3/4})$, such that for each continuous function~$f$ on~$[-1,1]^{\kappa\times\kappa}$ vanishing on~$\cone$ in the cube,
+\begin{equation*}
+ \E\langle |f(R(x^1,x^2))|\rangle\longrightarrow 0\,.
+\end{equation*}
+Here the independent draws~$x^1,x^2$ have conditional Gibbs masses proportional to~$\nu_N(x)e^{H(x)+h(x)}$, and the expectation averages over both fields and the auxiliary coefficients.
+\end{lemma}
+
+\begin{proof}
+We use Panchenko's matrix perturbations \cite[Section~5]{Pan18}. For each positive integer~$q$, use quadratic forms of the entrywise power~$Q^{\circ q}$. Enumerate all monomials in finitely many such quadratic forms of the same power, with nonzero rational vectors~$\lambda_\ell$ in~$[-1,1]^\kappa$. The normalized kernels are
+\begin{equation}\label{eq:gg-kernels}
+ C_j(Q)=\prod_{\ell=1}^{m}
+ \left(\frac{\lambda_\ell^{\trans}Q^{\circ q}\lambda_\ell}{\|\lambda_\ell\|_2^2}\right)^{a_\ell},
+ \qquad a_\ell\in\{1,2,\ldots\}\,.
+\end{equation}
+For a given choice in~\eqref{eq:gg-kernels}, the Schur product theorem applied to the full block kernel gives positive semidefiniteness of the entrywise power. Compressing with~$\lambda_\ell$ in each block and taking scalar kernel products preserves positive semidefiniteness. Thus $C_j(R(x,y))$ is a covariance kernel. Its diagonal is one because $R(x,x)=I_\kappa$, so its absolute value is at most one everywhere.
+
+Let~$g_j$ be independent real Gaussian fields with these covariances, independent of~$H$. Let~$u_j$ be independent uniform random variables on~$[1,2]$, independent of all Gaussian fields. The added field is
+\begin{equation*}
+ N^{3/8}\sum_{j\ge1}2^{-j}u_j g_j(x)\,.
+\end{equation*}
+Conditional on the coefficients, the series converges in Gaussian mean square. Its variance is at most~$4N^{3/4}/3$. We verify the concentration estimate from the perturbation argument, since here the original Gaussian field and the measure on configurations are arbitrary.
+
+Fix~$j$ and all auxiliary coefficients other than~$v=u_j$. Let $a=2^{-j}N^{3/8}$, let $g=g_j$, and write~$\psi(v)$ for the log partition function and~$\bar\psi(v)=\E_g\psi(v)$ for its Gaussian expectation with the coefficients fixed. The notation~$\E_g$ averages over all Gaussian fields. Differentiation and integration by parts give
+\begin{align*}
+ \psi'(v)&=a\langle g(x^1)\rangle,
+ & \psi''(v)&=a^2\langle (g(x^1)-\langle g(x^1)\rangle)^2\rangle,\\
+ \bar\psi'(v)&=a^2 v\bigl(1-\E_g\langle C_j(R(x^1,x^2))\rangle\bigr)\,.
+\end{align*}
+The diagonal value~$1$ enters the last identity. In particular~$0\le\bar\psi'(v)\le 5a^2$ on~$[1/2,5/2]$. The Lipschitz constant of~$\psi(v)$ as a function of the underlying standard Gaussian vector is at most the largest pointwise standard deviation of the perturbed field. This follows because the gradient of the log partition function is a convex combination of the coefficient vectors of the field. Gaussian concentration therefore gives $\E_g|\psi(v)-\bar\psi(v)|=O(\sqrt N)$ on that interval, uniformly in all auxiliary coefficients.
+
+Integrating~$\psi''$ and using Cauchy--Schwarz bounds the thermal contribution $\int_1^2\E_g\langle |g(x^1)-\langle g(x^1)\rangle|\rangle\,dv$ by~$\bigl((\bar\psi'(2)-\bar\psi'(1))/a^2\bigr)^{1/2}=O(1)$. For the disorder contribution, convexity bounds~$\psi'(v)$ between the backward and forward difference quotients of width~$\eta$. On subtracting~$\bar\psi'(v)$, the deviations at~$v$ and~$v\pm\eta$ contribute~$O(\sqrt N/\eta)$ after taking expectations and integrating. The remaining difference is bounded by~$\bar\psi'(v+\eta)-\bar\psi'(v-\eta)$. Its integral over~$[1,2]$ is~$O(a^2\eta)$, by shifting the integrals and using the bound on~$\bar\psi'$. With $\eta=N^{-1/8}$ and fixed~$j$, these estimates give
+\begin{equation}\label{eq:perturbation-concentration}
+ \frac1a \E_u \E_g \langle |g(x^1)-\E_g\langle g(x^1)\rangle|\rangle=o(1)\,,
+\end{equation}
+where~$\E_u$ is expectation over all auxiliary coefficients.
+
+Write~$R_{\ell k}=R(x^\ell,x^k)$. Let~$n\ge2$ and let~$F$ be a bounded test of the overlaps among the first~$n$ draws. Gaussian integration by parts in~$g$ gives
+\begin{equation}\label{eq:gg-error}
+ \begin{aligned}
+ &\E_g\langle F C_j(R_{1,n+1})\rangle
+ -\frac1n\left(\E_g\langle F\rangle\E_g\langle C_j(R_{12})\rangle+
+             \sum_{\ell=2}^n\E_g\langle F C_j(R_{1\ell})\rangle\right)\\
+ &\qquad =-\frac{\E_g\langle F(g(x^1)-\E_g\langle g(x^1)\rangle)\rangle}{nav}\,.
+ \end{aligned}
+\end{equation}
+In fact, differentiating the $n$ numerator weights gives the sum of the overlaps with the first~$n$ draws, including a diagonal term. Differentiating the denominator gives $-n$ times the overlap with an additional draw. Subtracting $\E_g\langle F\rangle\E_g\langle g(x^1)\rangle$ cancels the diagonal term. The right-hand side of~\eqref{eq:gg-error} tends to zero in~$L^1(du)$ by~\eqref{eq:perturbation-concentration}.
+
+If the expectation in the lemma fails to tend to zero, then along a subsequence the conditional expectation~$\E_g\langle |f(R_{12})|\rangle$ exceeds some~$\delta>0$ on a set of coefficients of probability at least~$a_0>0$. Enumerate the identities for polynomials with rational coefficients in the first~$n$ overlaps and for all~$n$ and~$j$. For each~$m$, choose an index along the subsequence where the sum of the mean absolute errors of the first~$m$ identities is less than~$a_0/(2m)$. By Markov's inequality, the event that any listed error exceeds~$1/m$ has probability less than~$a_0/2$. Hence at that index we can choose deterministic coefficients for which all the listed errors are at most~$1/m$ and the conditional expectation is at least~$\delta$.
+
+Take a subsequential distributional limit of the arrays of overlaps, using compactness of the countable product of the entry cubes. Each matrix~$(R_{\ell k})_{\ell,k\le n}$, viewed as an~$n\kappa\times n\kappa$ real matrix, is symmetric positive semidefinite. The law is invariant under finite permutations of the draws, and the diagonal is~$I_\kappa$. These properties persist in the limit. The identities are linear in~$C_j$, so clear the denominators in~\eqref{eq:gg-kernels} before passing from rational to real~$\lambda_\ell$. Polynomial approximation then gives the matrix Ghirlanda--Guerra identities for continuous functions of a finite list of quadratic forms of a common power, as in \cite[Theorem~3]{Pan18}. The identities equate two probability measures on the joint space of the overlaps among the first~$n$ draws and the list of quadratic forms. Continuous product tests determine those measures, so the identities hold for bounded measurable tests too. Panchenko's synchronization theorem \cite[Theorem~4]{Pan18} makes~$R_{12}$ symmetric positive semidefinite almost surely. Continuity of~$|f|$ contradicts the lower bound on its expectation.
+\end{proof}
+\section{The pure rectangular ground state}\label{sec:rectangular-proof}
+
+Let~$H$ be the centered real Gaussian field on~$\prod_s\Sphere{\R}{n_s}$ of covariance~$N\prod_s r_s^{k_s}$, where~$r_s=\langle x_s,y_s\rangle$, $N=\sum_s n_s$ and~$n_s/N\to\lambda_s>0$. We prove that the expected maximum of~$H$ divided by~$N$ tends to~$\sqrt{V(q_*)U(q_*)}$ in Proposition~\ref{prop:rectangular}. The proof works also for one species and uses the published scalar Crisanti--Sommers formula.
+
+Put
+\begin{equation*}
+ h(z)=\frac{(1+z)\log(1+z)-z}{z^2}=\int_0^1\frac{1-u}{1+zu}\,du\qquad (z>0)\,.
+\end{equation*}
+For~$b>0$ define~$z_s>0$ by~$z_s^2/(1+z_s)=b^2 k_s/\lambda_s$. As~$b$ increases, each~$z_s$ increases and~$h(z_s)$ decreases from~$1/2$ to~$0$. Since~$p>2$, there is a unique~$b>0$ such that~$\sum_s k_s h(z_s)=1$. For this choice let
+\begin{equation*}
+ \theta_s=k_sh(z_s),\qquad R_s=\sqrt{1+z_s},\qquad q_s=1-R_s^{-2},
+ \qquad I(R)=\tfrac12(R^2-1-2\log R)\,.
+\end{equation*}
+The definitions give~$2\lambda_s I(R_s)=b^2(k_s-\theta_s)$, so~$2\sum_s\lambda_s I(R_s)=b^2(p-1)$. Also
+\begin{equation}\label{eq:rect-energy-identity}
+ V(q)=\sum_s\lambda_s\log(1+z_s)=b^2\left(1+\sum_s k_s/z_s\right)=b^2 U(q)\,.
+\end{equation}
+The middle equality follows by writing~$\lambda_s\log(1+z_s)=b^2(k_s/z_s+\theta_s)$. Thus~$q$ satisfies~\eqref{eq:rect-critical}. Conversely, that equation with~$b^2=V(q)/U(q)$ gives the same~$z_s=q_s/(1-q_s)$ and forces~$\sum_s k_sh(z_s)=1$, proving uniqueness.
+
+\subsection{Upper bound by a linear field}
+
+For~$r_s\in[-1,1]$, telescoping the product gives~$1-\prod_s r_s^{k_s}\le\sum_s k_s(1-r_s)$, since every preceding partial product is at most one. Thus~$H(x)+\sqrt{N(p-1)}g$, with~$g$ an independent standard Gaussian, has covariance at least that of~$F(x)=\sqrt N\sum_s\sqrt{k_s}\langle Z_s,x_s\rangle$, where~$Z_s$ are independent standard Gaussians in~$\R^{n_s}$. Both variances are~$pN$. Slepian's inequality, first on finite sets and then by continuity on the product of spheres, bounds the exponential moment of the shifted maximum by that of the linear maximum \cite[Section~2.1]{AW}. With~$Y=\sum_s\sqrt{k_s}\,\|Z_s\|_2/\sqrt N$, taking the exponential moment at~$b$ and applying Jensen's inequality gives
+\begin{equation}\label{eq:rect-linear-bound}
+ \frac{\E\max H}{N}\le \frac{1}{Nb}\log\E e^{NbY}-\tfrac12 b(p-1)\,.
+\end{equation}
+
+Write~$\lambda_{N,s}=n_s/N$ and let~$R_{N,s}>1$ solve~$R_{N,s}-R_{N,s}^{-1}=b\sqrt{k_s/\lambda_{N,s}}$. For~$r=\|Z_s\|_2/\sqrt{n_s}$, use~$r\le(r^2+R_{N,s}^2)/(2R_{N,s})$ in~$NbY$ and take the Gaussian squared-norm moment. The coefficient of~$\|Z_s\|_2^2$ in the resulting exponent is~$(1-R_{N,s}^{-2})/2$. Independence gives
+\begin{equation*}
+ \frac{1}{N}\log\E e^{NbY}
+ \le\sum_s \left(b\sqrt{k_s\lambda_{N,s}}\,R_{N,s}-\lambda_{N,s} I(R_{N,s})\right).
+\end{equation*}
+As~$R_{N,s}\to R_s$ and~$\sum_s\lambda_s I(R_s)=b^2(p-1)/2$, \eqref{eq:rect-linear-bound} yields the upper bound
+\begin{equation}\label{eq:rect-linear-value}
+ \sum_s\sqrt{k_s\lambda_s}R_s-b(p-1)=bU(q)\,.
+\end{equation}
+Here~$\sqrt{k_s\lambda_s}R_s=bk_s(1+1/z_s)$.
+
+\subsection{Lower bound by scalar mixtures}
+
+On~$[0,1]^m$, the weighted arithmetic--geometric mean inequality gives~$\prod_s r_s^{k_s}\le\sum_s\theta_s r_s^{k_s/\theta_s}$. For~$a_s=k_s/\theta_s=1/h(z_s)>2$, write~$a_s=\ell_s+\delta_s$ with~$\ell_s=\lfloor a_s\rfloor$ and~$0\le\delta_s<1$. Convexity of~$u\mapsto r^u$ gives
+\begin{equation*}
+ r^{a_s}\le f_s(r)=(1-\delta_s)r^{\ell_s}+\delta_s r^{\ell_s+1}\,,\qquad 0\le r\le1\,.
+\end{equation*}
+Sum independent scalar fields of covariances~$N\theta_s f_s(r_s)$. The overlap~$\operatorname{diag}(r_1,\ldots,r_m)$ is the Gram kernel formed by putting the species vectors in disjoint coordinate spaces. On fixed-mesh nets, Proposition~\ref{prop:comparison} bounds the expected maximum of~$H$ below by that of the sum up to~$o(N)$. Remove the nets using the fixed-order bound for each monomial. The maxima in the scalar fields separate. If~$e(f_s)$ denotes the scalar ground state for covariance~$n_s f_s(r_s)$, this gives the lower bound~$\sum_s\sqrt{\lambda_s\theta_s}\,e(f_s)$.
+
+For completeness, a normalized scalar mixture~$f(t)=(1-\delta)t^\ell+\delta t^{\ell+1}$ with~$a'=f'(1)>2$ has
+\begin{equation}\label{eq:rect-scalar-energy}
+ e(f)=\frac{a'+z}{\sqrt{a'(1+z)}}\,,\qquad h(z)=1/a'\,.
+\end{equation}
+To see this, use the zero-temperature Crisanti--Sommers functional~$\frac12\int_0^1(f''\zeta+\zeta^{-1})\,dt$, with~$\zeta(t)=\Delta+\int_t^1\alpha(s)\,ds$ for~$\Delta>0$ and nonnegative, nondecreasing~$\alpha$ \cite[Theorems~1 and~2]{ChenSen17}. Test~$\zeta(t)=(1+z(1-t))/\sqrt{a'(1+z)}$, for which~$\alpha$ is constant. For~$w=f''-\zeta^{-2}$ we have~$\int_0^1w(t)\,dt=0$ and~$\int_0^1(1-t)w(t)\,dt=0$, by~$f'(1)=a'$, $f(1)=1$, and~$h(z)=1/a'$. On~$(0,1)$, the function~$1/\sqrt{f''(t)}$ has the form~$t^{-(\ell-2)/2}(A+Bt)^{-1/2}$ for~$A>0$ and~$B\ge0$. It is strictly convex because its logarithm is strictly convex when~$a'>2$. Comparing it with the affine function~$\zeta$ shows that~$w$ can have only the sign pattern~$-,+,-$ with two changes. Both changes must occur by the two vanishing moments. Thus
+\begin{equation*}
+ G(u)=\int_u^1\int_0^s w(t)\,dt\,ds\ge0\,,\qquad G(0)=G(1)=0\,.
+\end{equation*}
+Indeed, $G'$ vanishes at both endpoints and~$G''=-w$ is nonnegative on the outer intervals and nonpositive between them. These are the minimizing conditions of \cite[Theorem~2]{ChenSen17}, since the measure induced by the constant~$\alpha$ is supported at~$0$. Evaluating the functional gives~\eqref{eq:rect-scalar-energy}.
+
+Using~$a_s=k_s/\theta_s$ in~\eqref{eq:rect-scalar-energy} gives~$\sqrt{\lambda_s\theta_s}\,e(f_s)=\sqrt{k_s\lambda_s}R_s-b(k_s-\theta_s)$. Summing proves the lower bound~\eqref{eq:rect-linear-value}. Equation~\eqref{eq:rect-energy-identity} identifies the common value as~$\sqrt{V(q)U(q)}$. If~$\lambda_s=k_s/p$ for all~$s$, all~$z_s$ equal the root of~$h(z)=1/p$. Then~$bU(q)=(p+z)/\sqrt{p(1+z)}=E_0(p)$.
+\section{The pure rectangular pressure}\label{sec:rectangular-pressure-proof}
+
+We prove Proposition~\ref{prop:rect-pressure} for the real field~$H$ of Appendix~\ref{sec:rectangular-proof}. Proposition~\ref{prop:rectangular} then gives the complex pressure. Write~$t=\beta^2/2$, $Q(r)=\prod_s r_s^{k_s}$, and~$P_N(\beta)$ for the real pressure.
+
+\subsection{A pressure upper bound}
+
+Embed the product of spheres of radii~$\sqrt{n_s}$ into vector spins by putting each species in its own spin coordinate, supported on a disjoint set of sites. The resulting measure is supported in the ball of radius~$\sqrt N$. Its matrix overlap has diagonal~$(n_s r_s/N)_s$ and zero off-diagonal entries. For the Hamilton--Jacobi bound of Chen and Xia \cite[Theorem~4.14]{ChenXia25}, take the matrix covariance function
+\begin{equation*}
+ \Xi(A)=\prod_s(A_{ss}/\lambda_s)^{k_s}\,.
+\end{equation*}
+The product of the scalar Gram kernels gives a Gaussian covariance on the ambient vector-spin space. On the positive semidefinite cone,~$\Xi$ and its increments in positive semidefinite directions are increasing. The Gaussian covariance with finite proportions~$n_s/N$ in place of~$\lambda_s$ differs uniformly by~$o(N)$ on the spin space, so the interpolation error in pressure is~$o(1)$.
+
+Their bound uses the initial pressure at~$t=0$ with an auxiliary Gaussian field indexed by a cascade. The initial value for a matrix path~$q$ is the sum of the scalar initial values~$\psi_{n_s}(q_{ss})$ weighted by~$n_s/N$. Indeed, the independent Gaussian fields at the disjoint sites use only the species diagonal, and the recursion of Ruelle probability cascades separates the expectation of the log partition function for the independent species \cite[Chapter~2]{Pan13}. We now bound the scalar initial value that enters this recursion.
+
+For a nondecreasing nonnegative step path~$q=q_0+\sum_{i=1}^{j}\Delta_i\mathbf 1_{[u_i,1)}$, with~$0<u_1<\cdots<u_j<1$, let~$z_\alpha$ be the Gaussian field on the cascade of weights~$v_\alpha$. The Gaussian vectors have coordinate variance increments~$q_0,\Delta_1,\ldots,\Delta_j$ at the root and successive levels. The sign convention for the scalar initial value is
+\begin{equation*}
+ \psi_n(q)=q(1)-\frac1n\E\log\sum_\alpha v_\alpha
+             \int e^{\sqrt2\langle z_\alpha,\sigma\rangle}\,d\nu_n(\sigma),
+\end{equation*}
+where~$q(1)$ is the terminal level and~$\nu_n$ is uniform on the sphere of radius~$\sqrt n$. For~$\ell>0$ set~$c_i=\ell+2\sum_{h<i}u_h\Delta_h$ and~$B=c_{j+1}$. Then
+\begin{equation}\label{eq:spherical-initial}
+ \liminf_{n\to\infty}\psi_n(q)\ge -J_\ell(q),\qquad
+ J_\ell(q)=\frac{q_0}{\ell}+\sum_{i=1}^{j}\frac{\log c_{i+1}-\log c_i}{2u_i}
+                +\frac{B-1-\log B}{2}-q(1)\,.
+\end{equation}
+To prove this, integrate the spherical integrand against~$e^{-B\|\sigma\|^2/2}d\sigma/(2\pi)^{n/2}$ on~$\R^n$. The spherical integral of~$e^{\sqrt2\langle z,\sigma\rangle}$ is increasing in the radius by reflection symmetry and monotonicity of~$\cosh$. Restriction to radii between~$\sqrt n$ and~$(1+\varepsilon)\sqrt n$ bounds the new integral below by the old integral times the radial mass of this annulus. The normalized logarithm of the mass tends to~$(1-B)/2$ as~$n\to\infty$ and then~$\varepsilon\downarrow0$, by the radial density and Stirling's formula. The unrestricted Gaussian integral is~$B^{-n/2}e^{\|z_\alpha\|^2/B}$. In the cascade recursion, integrating a Gaussian increment of coordinate variance~$\Delta_i$ at level~$u_i$ replaces~$c_{i+1}$ by~$c_i$ in the quadratic exponent, adding~$n\log(c_{i+1}/c_i)/(2u_i)$. The remaining common Gaussian vector contributes~$nq_0/\ell$ in expectation. Subtracting the annulus mass gives~\eqref{eq:spherical-initial}.
+
+Fix~$\mu\in(0,1)$ and~$r\in[0,1)$. Put~$D=1-r+\mu r$, $\ell=1/D$, $B_*=(1-r)^{-1}$ and~$q^\circ=(B_*-\ell)\mathbf 1_{[\mu,1)}/(2\mu)$. Refine the step partition to include~$\mu$. In~$J_\ell$ the coefficients of the nonconstant logarithms~$\log c_i$ are nonnegative after telescoping. Thus~$-J_\ell$ is convex in the increments and lies above its tangent at~$q^\circ$. Since~$\ell^{-1}=B_*^{-1}+\mu r$, the derivative in a jump at~$u$ equals~$r(1-\max(\mu,u))$, including the base value at~$u=0$. Evaluating the constant term of the tangent using~$D(B_*-\ell)/(2\mu)=(B_*-1)/2$ gives
+\begin{equation}\label{eq:spherical-tangent}
+ \liminf_n\psi_n(q)\ge r\int_\mu^1q(u)\,du-C_\mu(r)\,.
+\end{equation}
+The uniform~$L^1$ Lipschitz estimate of \cite[(4.9)]{ChenXia25} extends the bound from step paths to all paths in the matrix~$L^2$ cone.
+
+Along a subsequence attaining the limit superior of the pressure, extract a pointwise limit of the initial values using the uniform Lipschitz estimate and separability of the cone. The Hamilton--Jacobi supersolution bound applies to subsequential limits \cite[Proposition~5.1]{Mourrat23}. By~\eqref{eq:spherical-tangent} and factorization, the limiting initial value lies above the affine function with slope~$A=\operatorname{diag}((\lambda_s r_s)_s)\mathbf 1_{[\mu,1)}$ and intercept~$-\sum_s\lambda_s C_\mu(r_s)$. Adding the time slope~$\int_0^1\Xi(A(u))\,du=(1-\mu)Q(r)$ gives a subsolution, since~$A$ has pointwise Frobenius norm at most one and the regularized Hamiltonian therefore agrees with this time slope at~$A$. At a boundary contact a smooth upper test has spatial gradient above~$A$ in the dual-cone order, so monotonicity gives the same subsolution inequality \cite[Lemma~4.6 and Remark~4.8]{ChenXia25}. The comparison principle and the bound at~$q=0$ give
+\begin{equation*}
+ \liminf_N\bigl(t-P_N(\beta)\bigr)\ge t(1-\mu)Q(r)-\sum_s\lambda_s C_\mu(r_s)\,.
+\end{equation*}
+Here and in the application of the bound the limits are along the extracted subsequence. As it realizes the limit superior of~$P_N(\beta)$, the upper bound is~\eqref{eq:rect-pressure}.
+
+\subsection{A scalar lower comparison}
+
+Use~$b,z_s$ from Appendix~\ref{sec:rectangular-proof}. The right-hand side of~\eqref{eq:rect-pressure-mass} decreases strictly on~$(0,1]$ from infinity to~$\beta_c$. Indeed, its logarithmic derivative multiplied by~$2\mu$ is~$-2+\sum_s k_s\mu/(z_s+\mu)<0$, since~$h(z)>1/[2(1+z)]$ and~$\sum_s k_sh(z_s)=1$. For~$\beta>\beta_c$, take this~$\mu$ and set~$r_s=z_s/(z_s+\mu)$, $Q=Q(r)$, and~$\theta_s=k_s h(z_s)$. Then~$\mu\beta\sqrt Q=b$. For~$a_s=k_s/\theta_s=\ell_s+\delta_s$, let~$\ell_s=\lfloor a_s\rfloor\ge2$ and~$0\le\delta_s<1$. Weighted arithmetic--geometric mean and convexity in the exponent give, for~$x\in[0,1]^m$,
+\begin{equation}\label{eq:pressure-majorant}
+ \begin{aligned}
+ Q(x)&\le Q\sum_s \theta_s (x_s/r_s)^{a_s}\le \sum_s\lambda_s f_s(x_s),\\
+ f_s(y)&=\frac{Q\theta_s}{\lambda_s}
+       \left[(1-\delta_s)(y/r_s)^{\ell_s}+\delta_s(y/r_s)^{\ell_s+1}\right].
+ \end{aligned}
+\end{equation}
+Compare the real field with the sum of independent scalar fields of covariances~$N\lambda_s f_s(x_s)$. By Proposition~\ref{prop:comparison}, the limit inferior of~$P_N(\beta)$ is at least the sum of their limiting pressures per total dimension plus~$t(1-\sum_s\lambda_s f_s(1))$. Here the supremum in~\eqref{eq:comparison-error} is zero by~\eqref{eq:pressure-majorant} and equality at~$x=0$. Apply the comparison on weighted sphere nets and send the mesh to zero as in Proposition~\ref{prop:rectangular}. Since~$N\lambda_s/n_s\to1$, replacing~$N\lambda_s$ by~$n_s$ in each covariance changes its normalized pressure by~$o(1)$ by Gaussian interpolation. The scalar pressures per species dimension are the Crisanti--Sommers values for~$f_s$.
+
+We check the scalar minimizing distribution, suppressing the subscript~$s$. It is the probability measure with mass~$\mu$ at~$0$ and~$1-\mu$ at~$r$. The integral from~$v$ to~$1$ of its cumulative distribution function is~$\zeta(v)=1-r+\mu(r-v)$ for~$v\le r$ and~$1-v$ for~$v>r$. With~$D=1-r+\mu r$, the parameter identities give
+\begin{equation*}
+ \beta^2 f'(r)=\frac{r}{(1-r)D},\qquad
+ \beta^2 f(r)=\frac{\log(D/(1-r))+(1-r)/D-1}{\mu^2}\,.
+\end{equation*}
+For the first equality use~$\mu^2\beta^2 Q=b^2=\lambda_s z_s^2/(k_s(1+z_s))$ and~$a_s\theta_s=k_s$. For the second use~$\theta_s=k_sh(z_s)$ and~$D/(1-r)=1+z_s$. Thus~$w=\beta^2f''-\zeta^{-2}$ has zero integral and zero~$(r-v)$-weighted integral on~$[0,r]$. The function~$(\beta^2 f'')^{-1/2}$ is strictly convex as in Appendix~\ref{sec:rectangular-proof}. On~$(0,r)$ the two vanishing moments force the sign pattern~$-,+,-$ for~$w$. At~$r$ the strictly convex function has value above~$1-r$ and derivative above~$-\mu$. It therefore stays above~$1-v$ for~$v>r$, so~$w<0$ there.
+
+For the scalar Crisanti--Sommers functional \cite[Theorem~1.1]{Chen13}\cite[(6)--(7)]{ChenSen17}, define~$G(u)=-\int_0^u(u-v)w(v)\,dv$. The two moments give~$G(r)=G'(r)=0$. Also~$G(0)=G'(0)=0$. The sign pattern of~$G''=-w$ makes~$G$ nonnegative on the two outer intervals in~$[0,r]$ by convexity and on the middle interval by concavity. It is nonnegative on~$[r,1)$ by~$w<0$ there. Figure~\ref{fig:first-variation} shows these curvature intervals and the two contacts.
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[x=1.32cm,y=1.12cm,font=\small,>=Latex]
+    \pgfmathsetmacro{\uleft}{2-2/sqrt(3)}
+    \pgfmathsetmacro{\uright}{2+2/sqrt(3)}
+    \draw[->,black!70] (-.17,0) -- (5.25,0) node[right,text=black] {\(u\)};
+    \draw[->,black!70] (0,-.09) -- (0,1.67) node[above,text=black] {\(G(u)\)};
+    \foreach \x/\lab in {\uleft/{u_-},\uright/{u_+}}{
+      \draw[black!43,densely dotted] (\x,0) -- (\x,{.08*\x*\x*(4-\x)*(4-\x)});
+      \node[below=2pt] at (\x,0) {\(\lab\)};
+    }
+    \draw[PaperBlue,line width=1.05pt,domain=0:4.91,samples=95]
+      plot (\x,{.08*\x*\x*(4-\x)*(4-\x)});
+    \fill[PaperBlue] (0,0) circle (1.5pt);
+    \fill[PaperBlue] (4,0) circle (1.5pt);
+    \node[below=2pt] at (0,0) {\(0\)};
+    \node[below=2pt] at (4,0) {\(r\)};
+    \node[anchor=east,text=PaperTeal] at (-.10,-.54) {\(G''\)};
+    \foreach \x/\sgn in {.42/{+},2/{-},3.59/{+},4.55/{+}}{
+      \node[text=PaperTeal] at (\x,-.54) {\(\sgn\)};
+    }
+  \end{tikzpicture}
+  \caption{Schematic of the scalar first variation. Here \(u_-\) and \(u_+\) are the two sign changes of \(G''\) in \((0,r)\). The tangent lines at \(0\) and \(r\) are horizontal. Convexity gives nonnegativity next to the contacts, and concavity gives nonnegativity between the sign changes.}
+  \label{fig:first-variation}
+\end{figure}
+
+Let~$\sigma$ be the proposed measure and let~$\widetilde\sigma$ be any competing probability measure supported on~$[0,\tilde r]$ for some~$\tilde r<1$. Use the common cutoff~$\max(r,\tilde r)$ in the two functionals. The first variation is~$\frac12\int G(u)\,d(\widetilde\sigma-\sigma)(u)$, since the change of the integrated distribution function at~$v$ is~$-\int(u-v)_+\,d(\widetilde\sigma-\sigma)(u)$. The variation is nonnegative since~$\sigma$ is supported on~$\{G=0\}$. Convexity of the functional in the integrated distribution function proves optimality. Its value is~$t[f_s(1)-(1-\mu)f_s(r_s)]+C_\mu(r_s)$.
+
+Summing these scalar values with weights~$\lambda_s$ and adding the variance correction in the comparison gives~$t[1-(1-\mu)Q]+\sum_s\lambda_s C_\mu(r_s)$, the upper trial value at the same parameters. This proves the formula for~$\beta>\beta_c$ and identifies an optimizer. For~$\beta\le\beta_c$, use that~$t-P_N(\sqrt{2t})$ is nonnegative and nondecreasing in~$t$. This follows by adding independent Gaussian increments to the partition function with its variance compensation and applying conditional Jensen's inequality to the logarithm. At the limit from above~$\beta\downarrow\beta_c$, the trial value tends to~$\beta_c^2/2$ since~$\mu\to1$. Hence the finite-dimensional pressure converges to~$\beta^2/2$ at and below~$\beta_c$. Taking all~$r_s=0$ gives this trial value in~\eqref{eq:rect-pressure}, completing the proof.
+
+\section*{Declaration of generative AI use}
+The following proof steps were found in conversations with ChatGPT (OpenAI).
+\begin{enumerate}
+\item Adding disjoint correction coordinates to give every self-overlap the value~$I_\kappa$ while preserving the rescaled cross-overlaps in~\eqref{eq:completed-gram}.
+\item Choosing~$q^\circ=y\circ a$ with~$y(v)=\frac12\int_0^v\delta(t)^{-2}\,dt$ to construct the supporting affine bound for the spherical cascade initial value in~\eqref{eq:general-spherical-tangent}.
+\item Using the negative endpoint derivative~$g'(1)$ in the scalar ground-state functional to obtain a strict noise gap for unequal spike alignments at fixed weighted geometric mean in Corollary~\ref{cor:spike}.
+\end{enumerate}
+
+The author also used ChatGPT (OpenAI) to draft TikZ code for the diagrams and to edit the exposition. The author reviewed all the arguments, simplified proofs where possible, rewrote the arguments in the author's own words, and made the necessary edits. The author takes responsibility for the final manuscript.
+
+\newcommand{\etalchar}[1]{$^{#1}$}
+\begin{thebibliography}{HKW{\etalchar{+}}09}
+
+\bibitem[ABA{\v C}13]{ABC13}
+Antonio Auffinger, G{\'e}rard Ben~Arous, and Ji{\v r}{\'i} {\v C}ern{\'y}.
+\newblock Random matrices and complexity of spin glasses.
+\newblock {\em Comm. Pure Appl. Math.}, 66(2):165--201, 2013.
+
+\bibitem[ASW10]{ASW10}
+Guillaume Aubrun, Stanis{\l}aw Szarek, and Elisabeth Werner.
+\newblock Nonadditivity of {R\'enyi} entropy and {Dvoretzky's} theorem.
+\newblock {\em J. Math. Phys.}, 51(2):022102, 2010.
+
+\bibitem[AW09]{AW}
+Jean-Marc Aza{\"i}s and Mario Wschebor.
+\newblock {\em Level Sets and Extrema of Random Processes and Fields}.
+\newblock John Wiley \& Sons, Hoboken, NJ, 2009.
+
+\bibitem[BL01]{BarnumLinden01}
+Howard Barnum and Noah Linden.
+\newblock Monotones and invariants for multi-particle quantum states.
+\newblock {\em J. Phys. A}, 34(35):6787--6805, 2001.
+
+\bibitem[BL20]{BaikLee20}
+Jinho Baik and Ji~Oon Lee.
+\newblock Free energy of bipartite spherical {Sherrington--Kirkpatrick} model.
+\newblock {\em Ann. Inst. Henri Poincar\'e Probab. Stat.}, 56(4):2897--2934,
+  2020.
+
+\bibitem[BLM13]{BLM}
+St{\'e}phane Boucheron, G{\'a}bor Lugosi, and Pascal Massart.
+\newblock {\em Concentration Inequalities: A Nonasymptotic Theory of
+  Independence}.
+\newblock Oxford University Press, 2013.
+
+\bibitem[BMW09]{BMW09}
+Michael~J. Bremner, Caterina Mora, and Andreas Winter.
+\newblock Are random pure states useful for quantum computation?
+\newblock {\em Phys. Rev. Lett.}, 102(19):190502, 2009.
+
+\bibitem[BS22]{BatesSohn22}
+Erik Bates and Youngtak Sohn.
+\newblock Free energy in multi-species mixed {$p$}-spin spherical models.
+\newblock {\em Electron. J. Probab.}, 27:Article 52, 2022.
+
+\bibitem[BS25]{BS25}
+Erik Bates and Youngtak Sohn.
+\newblock Balanced multi-species spin glasses.
+\newblock \href{https://arxiv.org/abs/2507.06522v2}{arXiv:2507.06522v2}, 2025.
+
+\bibitem[CFN12]{CFN12}
+Beno{\^\i}t Collins, Motohisa Fukuda, and Ion Nechita.
+\newblock Towards a state minimizing the output entropy of a tensor product of
+  random quantum channels.
+\newblock {\em J. Math. Phys.}, 53(3):032203, 2012.
+
+\bibitem[Che13]{Chen13}
+Wei-Kuo Chen.
+\newblock The {Aizenman--Sims--Starr} scheme and {Parisi} formula for mixed
+  {$p$}-spin spherical models.
+\newblock {\em Electron. J. Probab.}, 18:Article 94, 2013.
+
+\bibitem[CIM26]{CIM26}
+Hong-Bin Chen, Victor Issa, and Jean-Christophe Mourrat.
+\newblock The convex structure of the {Crisanti--Sommers} formula for
+  multi-species spin glasses.
+\newblock \href{https://arxiv.org/abs/2612.07384v1}{arXiv:2612.07384v1}, 2026.
+
+\bibitem[CM26]{CM26}
+Hong-Bin Chen and Jean-Christophe Mourrat.
+\newblock Free energy of non-convex multi-species spherical spin glasses.
+\newblock \href{https://arxiv.org/abs/2609.32710v1}{arXiv:2609.32710v1}, 2026.
+
+\bibitem[CN10]{CN10}
+Beno{\^\i}t Collins and Ion Nechita.
+\newblock Eigenvalue and entropy statistics for products of conjugate random
+  quantum channels.
+\newblock {\em Entropy}, 12(6):1612--1631, 2010.
+
+\bibitem[CS92]{CrisantiSommers92}
+Andrea Crisanti and Hans-J{\"u}rgen Sommers.
+\newblock The spherical {$p$}-spin interaction spin glass model: the statics.
+\newblock {\em Z. Phys. B Condens. Matter}, 87(3):341--354, 1992.
+
+\bibitem[CS17]{ChenSen17}
+Wei-Kuo Chen and Arnab Sen.
+\newblock {Parisi} formula, disorder chaos and fluctuation for the ground state
+  energy in the spherical mixed {$p$}-spin models.
+\newblock {\em Comm. Math. Phys.}, 350(1):129--173, 2017.
+
+\bibitem[CX25]{ChenXia25}
+Hong-Bin Chen and Jiaming Xia.
+\newblock {Hamilton--Jacobi} equations from mean-field spin glasses.
+\newblock {\em Probab. Theory Related Fields}, 192:803--873, 2025.
+
+\bibitem[DLSST26]{DLST}
+Nicolas Delporte, Giacomo La~Scala, Naoki Sasakura, and Reiko Toriumi.
+\newblock Real eigenvalue/vector distributions of random real antisymmetric
+  tensors.
+\newblock {\em J. High Energy Phys.}, 2026(6):Article 119, 2026.
+
+\bibitem[DM22]{DerksenMakam22}
+Harm Derksen and Visu Makam.
+\newblock Highly entangled tensors.
+\newblock {\em Linear Multilinear Algebra}, 70(2):380--393, 2022.
+
+\bibitem[DM26]{DMM}
+Stephane Dartois and Benjamin McKenna.
+\newblock A moment-based approach to the injective norm of random tensors.
+\newblock \href{https://arxiv.org/abs/2603.01342}{arXiv:2603.01342}, 2026.
+
+\bibitem[DM27]{DM}
+Stephane Dartois and Benjamin McKenna.
+\newblock Injective norm of real and complex random tensors {I}: From spin
+  glasses to geometric entanglement.
+\newblock {\em Comm. Math. Phys.}, 408:Article 12, 2027.
+
+\bibitem[DR25]{DR}
+Stephane Dartois and Parham Radpay.
+\newblock On the injective norm of random fermionic states and skew-symmetric
+  tensors.
+\newblock \href{https://arxiv.org/abs/2510.25474v1}{arXiv:2510.25474v1}, 2025.
+
+\bibitem[EGH{\etalchar{+}}11]{Etingof}
+Pavel Etingof, Oleg Golberg, Sebastian Hensel, Tiankai Liu, Alex Schwendner,
+  Dmitry Vaintrob, and Elena Yudovina.
+\newblock {\em Introduction to Representation Theory}, volume~59 of {\em
+  Student Mathematical Library}.
+\newblock American Mathematical Society, Providence, RI, 2011.
+
+\bibitem[EY36]{EY36}
+Carl Eckart and Gale Young.
+\newblock The approximation of one matrix by another of lower rank.
+\newblock {\em Psychometrika}, 1(3):211--218, 1936.
+
+\bibitem[FK18]{FK18}
+Shmuel Friedland and Todd Kemp.
+\newblock Most boson quantum states are almost maximally entangled.
+\newblock {\em Proc. Amer. Math. Soc.}, 146(12):5035--5049, 2018.
+
+\bibitem[FL18]{FL}
+Shmuel Friedland and Lek-Heng Lim.
+\newblock Nuclear norm of higher-order tensors.
+\newblock {\em Math. Comp.}, 87(311):1255--1281, 2018.
+
+\bibitem[FLN25]{FLN}
+Khurshed~P. Fitter, C{\'e}cilia Lancien, and Ion Nechita.
+\newblock Estimating the entanglement of random multipartite quantum states.
+\newblock {\em Quantum}, 9:Article 1870, 2025.
+
+\bibitem[FN14]{FN14}
+Motohisa Fukuda and Ion Nechita.
+\newblock Asymptotically well-behaved input states do not violate additivity
+  for conjugate pairs of random quantum channels.
+\newblock {\em Comm. Math. Phys.}, 328(3):995--1021, 2014.
+
+\bibitem[FZ14]{FZ14}
+Renjie Feng and Steve Zelditch.
+\newblock Median and mean of the supremum of {$L^2$} normalized random
+  holomorphic fields.
+\newblock {\em J. Funct. Anal.}, 266(8):5085--5107, 2014.
+
+\bibitem[GFE09]{GFE09}
+David Gross, Steven~T. Flammia, and Jens Eisert.
+\newblock Most quantum states are too entangled to be useful as computational
+  resources.
+\newblock {\em Phys. Rev. Lett.}, 102(19):190501, 2009.
+
+\bibitem[Gir07]{Giraud07}
+Olivier Giraud.
+\newblock Distribution of bipartite entanglement for random pure states.
+\newblock {\em J. Phys. A}, 40(11):2793--2801, 2007.
+
+\bibitem[HKW{\etalchar{+}}09]{Hubener09}
+Robert H{\"u}bener, Matthias Kleinmann, Tzu-Chieh Wei, Carlos
+  Gonz{\'a}lez-Guill{\'e}n, and Otfried G{\"u}hne.
+\newblock Geometric measure of entanglement for symmetric states.
+\newblock {\em Phys. Rev. A}, 80:032324, 2009.
+
+\bibitem[HL13]{HillarLim13}
+Christopher~J. Hillar and Lek-Heng Lim.
+\newblock Most tensor problems are {NP}-hard.
+\newblock {\em J. ACM}, 60(6):Article 45, 2013.
+
+\bibitem[HLW06]{HLW06}
+Patrick Hayden, Debbie~W. Leung, and Andreas Winter.
+\newblock Aspects of generic entanglement.
+\newblock {\em Comm. Math. Phys.}, 265(1):95--117, 2006.
+
+\bibitem[HT03]{HT03}
+Uffe Haagerup and Steen Thorbj{\o}rnsen.
+\newblock Random matrices with complex {Gaussian} entries.
+\newblock {\em Expo. Math.}, 21(4):293--337, 2003.
+
+\bibitem[HW08]{HW08}
+Patrick Hayden and Andreas Winter.
+\newblock Counterexamples to the maximal {$p$}-norm multiplicativity conjecture
+  for all {$p>1$}.
+\newblock {\em Comm. Math. Phys.}, 284(1):263--280, 2008.
+
+\bibitem[JLM20]{JLM}
+Aukosh Jagannath, Patrick Lopatto, and L{\'e}o Miolane.
+\newblock Statistical thresholds for tensor {PCA}.
+\newblock {\em Ann. Appl. Probab.}, 30(4):1910--1933, 2020.
+
+\bibitem[Kiv23]{Kivimae23}
+Pax Kivimae.
+\newblock The ground state energy and concentration of complexity in spherical
+  bipartite models.
+\newblock {\em Comm. Math. Phys.}, 403(1):37--81, 2023.
+
+\bibitem[Mon13]{Montanaro13}
+Ashley Montanaro.
+\newblock Weak multiplicativity for random quantum channels.
+\newblock {\em Comm. Math. Phys.}, 319(2):535--555, 2013.
+
+\bibitem[Mou23]{Mourrat23}
+Jean-Christophe Mourrat.
+\newblock Free energy upper bound for mean-field vector spin glasses.
+\newblock {\em Ann. Inst. Henri Poincar\'e Probab. Stat.}, 59(3):1143--1182,
+  2023.
+
+\bibitem[Pan13]{Pan13}
+Dmitry Panchenko.
+\newblock {\em The {Sherrington--Kirkpatrick} Model}.
+\newblock Springer, New York, 2013.
+
+\bibitem[Pan18]{Pan18}
+Dmitry Panchenko.
+\newblock Free energy in the mixed {$p$}-spin models with vector spins.
+\newblock {\em Ann. Probab.}, 46(2):865--896, 2018.
+
+\bibitem[RM14]{RichardMontanari14}
+Emile Richard and Andrea Montanari.
+\newblock A statistical model for tensor {PCA}.
+\newblock In {\em Advances in Neural Information Processing Systems},
+  volume~27, 2014.
+\newblock
+  \href{https://proceedings.neurips.cc/paper_files/paper/2014/hash/cdb011b40de6e23c09618d0651fb6555-Abstract.html}{Proceedings}.
+
+\bibitem[RV13]{RV13}
+Mark Rudelson and Roman Vershynin.
+\newblock Hanson--{Wright} inequality and sub-{Gaussian} concentration.
+\newblock {\em Electron. Commun. Probab.}, 18(82):1--9, 2013.
+
+\bibitem[Sas24]{Sas24}
+Naoki Sasakura.
+\newblock Signed eigenvalue/vector distribution of complex order-three random
+  tensor.
+\newblock {\em Prog. Theor. Exp. Phys.}, 2024(5):Article 053A04, 2024.
+
+\bibitem[Shi95]{Shimony95}
+Abner Shimony.
+\newblock Degree of entanglement.
+\newblock {\em Ann. N. Y. Acad. Sci.}, 755:675--679, 1995.
+
+\bibitem[SS24]{SawhneySellke24}
+Mehtaab Sawhney and Mark Sellke.
+\newblock Free energy universality of spherical spin glasses.
+\newblock \href{https://arxiv.org/abs/2408.13701v1}{arXiv:2408.13701v1}, 2024.
+
+\bibitem[Sto25]{Stojnic25}
+Mihailo Stojnic.
+\newblock Ground state energies of multipartite {$p$}-spin models---partially
+  lifted {RDT} view.
+\newblock \href{https://arxiv.org/abs/2509.05916v1}{arXiv:2509.05916v1}, 2025.
+
+\bibitem[Sub17]{Sub17}
+Eliran Subag.
+\newblock The complexity of spherical {$p$}-spin models---a second moment
+  approach.
+\newblock {\em Ann. Probab.}, 45(5):3385--3450, 2017.
+
+\bibitem[Sub23]{SubTAP}
+Eliran Subag.
+\newblock {TAP} approach for multispecies spherical spin glasses {II}: The free
+  energy of the pure models.
+\newblock {\em Ann. Probab.}, 51(3):1004--1024, 2023.
+
+\bibitem[Tal06]{Talagrand06}
+Michel Talagrand.
+\newblock Free energy of the spherical mean field model.
+\newblock {\em Probab. Theory Related Fields}, 134:339--382, 2006.
+
+\bibitem[TS14]{TomiokaSuzuki14}
+Ryota Tomioka and Taiji Suzuki.
+\newblock Spectral norm of random tensors.
+\newblock \href{https://arxiv.org/abs/1407.1870v1}{arXiv:1407.1870v1}, 2014.
+
+\bibitem[WG03]{WeiGold03}
+Tzu-Chieh Wei and Paul~M. Goldbart.
+\newblock Geometric measure of entanglement and applications to bipartite and
+  multipartite quantum states.
+\newblock {\em Phys. Rev. A}, 68:042307, 2003.
+
+\bibitem[WS08]{WS08}
+Jonathan Walgate and A.~J. Scott.
+\newblock Generic local distinguishability and completely entangled subspaces.
+\newblock {\em J. Phys. A Math. Theor.}, 41(37):375305, 2008.
+
+\bibitem[ZCH10]{ZCH10}
+Huangjun Zhu, Lin Chen, and Masahito Hayashi.
+\newblock Additivity and non-additivity of multipartite entanglement measures.
+\newblock {\em New J. Phys.}, 12:083002, 2010.
+
+\bibitem[ZCH11]{ZCH11}
+Huangjun Zhu, Lin Chen, and Masahito Hayashi.
+\newblock Corrigendum: Additivity and non-additivity of multipartite
+  entanglement measures.
+\newblock {\em New J. Phys.}, 13:019501, 2011.
+
+\end{thebibliography}
+\end{document}

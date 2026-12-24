@@ -1,0 +1,2755 @@
+% Compile twice with pdfLaTeX. The seven TikZ drawings are included in this file.
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype,tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage[unicode,colorlinks=true]{hyperref}
+\definecolor{ink}{HTML}{142F50}
+\definecolor{bluefig}{HTML}{12649F}
+\definecolor{redfig}{HTML}{B54218}
+\definecolor{guide}{HTML}{637789}
+\hypersetup{linkcolor=ink,citecolor=ink,urlcolor=ink,
+ pdftitle={A Counterexample to the Periodic Packing Conjecture of Zassenhaus},
+ pdfauthor={},pdfsubject={Translative packing and the conjecture of Zassenhaus}}
+\setlength{\textwidth}{6.50in}
+\setlength{\textheight}{9.1in}
+\setlength{\oddsidemargin}{0in}
+\setlength{\evensidemargin}{0in}
+\setlength{\topmargin}{-0.36in}
+\setlength{\headheight}{12pt}
+\setlength{\headsep}{14pt}
+\setlength{\footskip}{26pt}
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\T}{\mathbb T}
+\newcommand{\vol}{\operatorname{vol}}
+\newcommand{\inter}{\operatorname{int}}
+\newcommand{\M}{\mathcal M}
+\newcommand{\B}{\mathcal B}
+\newcommand{\V}{\mathcal V}
+\newcommand{\dist}[1]{\lVert #1\rVert_*}
+\newcommand{\mx}[1]{\lVert #1\rVert_\infty}
+\newcommand{\card}[1]{\lvert #1\rvert}
+
+\newcommand{\step}[1]{\par\smallskip\noindent\textbf{#1.}\enspace}
+\tikzset{drawing/.style={font=\small,>=Stealth,line join=round,line cap=round},
+ strong/.style={draw=bluefig,line width=1.1pt},marking/.style={draw=redfig,line width=1.2pt},
+ helper/.style={draw=guide,densely dashed,thin}}
+\title{\vspace{-0.85em}\bfseries Counterexample to the Periodic Packing Conjecture \\of Zassenhaus}
+\author{(author: see paper.pdf)\\
+ \small Department of Computer Science and Engineering\\
+ \small Government College of Engineering and Ceramic Technology, Kolkata, India}
+\date{}
+\begin{document}
+\maketitle
+\vspace{-1.2em}
+
+\begin{abstract}
+We disprove the general form of the periodic packing conjecture
+that arose from a question of Zassenhaus in 1961. In every dimension
+\(d\ge13\) we construct a centrally symmetric rational polytope that
+admits a densest packing by translates, although every periodic
+packing by translates has smaller density. The optimal density is
+rational and can be made arbitrarily close to one from below.
+To bound the density, we replace each copy of the polytope by a
+prism at the same centre. Our main estimate bounds the total volume
+of the overlaps at any one prism by a small fraction of the volume
+left empty nearby. It follows that the prisms would tile space if a
+periodic packing attained the optimum. Their centres would form
+vertical columns with unit spacing. The relative heights of the
+columns would give a periodic array of positive integers in which
+the sum over a horizontal period doubles or is divided by three
+from one row to the next. No positive sum can return to its initial
+value under these operations.
+\end{abstract}
+
+\begingroup\small
+\noindent\textbf{2020 Mathematics Subject Classification:}
+Primary 52C17; Secondary 52C07, 52C22, 52C23.\par
+\noindent\textbf{Keywords:}
+translative packing, periodic packing conjecture, convex polytopes,
+Voronoi cells, aperiodicity.\par
+\endgroup
+
+\section{Introduction}\label{sec:intro}
+
+A periodic packing repeats the same finite arrangement in every
+cell of a lattice. If a densest packing has this form, finitely many
+vectors suffice to describe it throughout space.
+In 1961, in a discussion of packing in three dimensions, Zassenhaus
+asked whether one could expect optimal packings to have this form.
+He called a union of finitely many translates of a lattice a
+\emph{lattice with a base} \cite[p.~437]{Zassenhaus}.
+Gruber \cite[Conjecture~30.2]{Gruber} records the following general
+formulation for convex bodies in arbitrary dimension. See also
+Leterrier \cite[Remark~1.2.5]{Leterrier}.
+
+\medskip
+\noindent\textbf{Periodic packing conjecture (general formulation).}
+\emph{Every convex body in Euclidean space admits a periodic translative
+packing attaining its optimal translative packing density.}
+\medskip
+
+We give a counterexample in dimension \(13\).
+
+The difficulty is to attain the optimal density. By Rogers's periodic
+approximation theorem \cite[Theorem~1.7]{Rogers64}, periodic packings
+can come as close to it as we wish. The idea is to take the centres
+in a large, densely packed box and repeat them. Copies that protrude
+from opposite faces might then overlap. Leaving a strip between
+successive boxes prevents this. Its width depends only on the body,
+so the fraction of space lost tends to zero as the box grows.
+This procedure may require larger and larger period cells
+\cite[Proposition~1.2.4]{Leterrier}. The conjecture asks whether one
+finite cell suffices.
+
+\subsection{The result}
+A convex body \(K\) in \(\R^d\) is closed and bounded, has nonempty
+interior and contains the line segment between any two of its points.
+A translate \(K+x\) consists of the points \(y+x\) for \(y\in K\).
+In a translative packing we move copies of \(K\) without turning them.
+Two copies may touch, but their interiors must be disjoint.
+We write \(X\) for the set of translation vectors, call its members
+centres, and write \(K+X\) for the union of the copies.
+A centre need not belong to its copy if \(0\notin K\).
+
+Every bounded box contains only finitely many centres. Indeed, fix an
+open cube of positive side length inside \(K\). Its translates at
+centres in the box are disjoint and lie in a fixed larger box.
+Dividing the volume of the larger box by that of the small cube bounds
+the number of centres. The same argument applies to
+copies meeting any bounded region, since \(K\) is bounded.
+
+Write \(\vol_d\) for volume in \(\R^d\) and \(\card F\) for the number
+of points of a finite set \(F\). The upper centre density and optimal
+translative packing density are
+\[
+ \rho(X)=\limsup_{r\to\infty}
+     \frac{\card{X\cap[-r,r]^d}}{(2r)^d},
+ \qquad
+ \delta_T(K)=\vol_d(K)\sup_{X}\rho(X).
+\]
+In the first formula we count the centres in a box of side \(2r\)
+and divide by its volume. The ratio need not settle to a limit.
+Its upper limit is the smallest
+number \(a\) such that, for every \(\varepsilon>0\), the ratio stays
+below \(a+\varepsilon\) once \(r\) is large enough. The supremum is the
+least upper bound over all \(X\) for which \(K+X\) is a packing.
+
+One can also measure the occupied volume. To justify adding volumes
+even when copies touch, fix an interior point \(p\) of \(K\).
+For \(0<t<1\) the set \(p+t(K-p)\) lies in the interior of \(K\).
+Indeed, if \(x\in K\), we can move \(p\) anywhere in a small open cube
+about it and the point \((1-t)p+tx\) stays in \(K\) by convexity.
+The boundary of \(K\) therefore has volume at most
+\((1-t^d)\vol_d(K)\) for every \(t<1\) with \(t>0\), hence volume zero.
+
+Put \(C_r=[-r,r]^d\) and choose \(a>0\) with \(K\subseteq C_a\).
+In the count by centres we include the whole volume of \(K+x\) if
+\(x\in C_r\), and zero otherwise. In the count by occupied volume we
+include just the part inside \(C_r\). A discrepancy requires
+\(r-a\le\max_i|x_i|\le r+a\), since every point of the copy differs
+from \(x\) by at most \(a\) in each coordinate. The whole copy then
+lies between the boxes of radii \(r-2a\) and \(r+2a\), up to their
+boundaries. Disjointness of interiors gives, for \(r>2a\),
+\[
+ \frac{\left|\vol_d((K+X)\cap C_r)-\card{X\cap C_r}\vol_d(K)\right|}
+ {(2r)^d}
+ \le (1+2a/r)^d-(1-2a/r)^d.
+\]
+The right side tends to zero. Thus the two definitions give the same
+upper density, and the same ordinary density if either limit exists.
+
+Choose \(d\) independent vectors \(v_1,\ldots,v_d\) in \(\R^d\).
+This means that each point can be written in exactly one way as
+\(t_1v_1+\cdots+t_dv_d\) with real coefficients. The points with
+integer coefficients form a \emph{full-rank lattice} \(\Lambda\).
+Its period cell is
+\[
+ U=\{t_1v_1+\cdots+t_dv_d:0\le t_i<1\}.
+\]
+We write \(\det\Lambda\) for the volume of \(U\). Splitting each
+coefficient into its integer part and fractional part places every
+point of space in exactly one translate \(U+v\), \(v\in\Lambda\).
+
+A packing is periodic if \(X=F+\Lambda\), where \(F\) is a finite
+set of representatives, distinct modulo \(\Lambda\). Thus no two
+points of \(F\) differ by a lattice vector. We may take \(F\subset U\)
+by translating each representative by a suitable lattice vector.
+Each cell \(U+v\) contains \(\card F\) centres. To see what happens
+at the boundary of \(C_r\), choose \(a>0\) larger than the extent of
+\(U\) in each coordinate. Every cell meeting \(C_{r-a}\) is contained
+in \(C_r\), and every cell meeting \(C_r\) is contained in \(C_{r+a}\).
+Counting cells by volume gives
+\[
+ \frac{\card F}{\det\Lambda}(2r-2a)^d
+ \le \card{X\cap C_r}\le
+ \frac{\card F}{\det\Lambda}(2r+2a)^d \qquad (r>a).
+\]
+Dividing by \((2r)^d\) gives \(\rho(X)=\card F/\det\Lambda\).
+
+A linear inequality with at least one nonzero variable coefficient
+defines a closed half-space, for example \(x_1+x_2\le1\) in the plane. A convex polytope is a bounded
+intersection of finitely many such half-spaces. It is rational if
+the defining inequalities can be chosen with rational coefficients.
+The condition \(K=-K\) means that reflection in the origin preserves
+\(K\).
+
+\begin{theorem}\label{thm:main}
+For every integer \(d\ge13\) and every \(\varepsilon>0\) there is a
+rational convex polytope \(K=-K\subset\R^d\) with nonempty interior
+for which
+\[
+ 1-\varepsilon<\delta_T(K)=\vol_d(K)<1 .
+\]
+Some packing of \(K\) has centre density one. Every periodic packing
+\(K+F+\Lambda\) satisfies
+\[
+ \frac{\card F\,\vol_d(K)}{\det\Lambda}<\delta_T(K).
+\]
+\end{theorem}
+
+In particular the optimal packing density in these examples is rational.
+We give the volume argument at the end of the proof.
+At our scale, periodic approximation gives
+\[
+ \sup_{X\ \mathrm{periodic}}\rho(X)=\max_X\rho(X)=1,
+\]
+where both expressions range over packings of \(K\). The supremum on
+the left is never attained. Section~\ref{sec:finish} specifies all the
+parameters and inequalities for one example in dimension \(13\).
+
+\subsection{Packing, tiling and periodicity}
+Two classical results help explain why periodic attainment is plausible.
+In the plane a single centre per period cell suffices.
+L.~Fejes T\'oth in 1950 \cite[Theorem~1 and p.~66]{FT} and
+C.~A.~Rogers in 1951 \cite[Theorem~1]{Rogers51} showed that every
+convex disc has a lattice packing at least as dense as any packing
+by translates of the disc.
+
+A second positive result holds in every dimension. A packing that covers
+space is called a tiling. In 1954 Venkov \cite{Venkov} showed that if
+a convex body tiles by translations, it also tiles along a lattice.
+McMullen \cite{McMullen} later gave another proof. Without convexity the
+situation is different. Greenfeld and Tao \cite[Corollary~1.7]{GT}
+constructed a bounded measurable set in high dimension which tiles by
+translations but admits no periodic tiling.
+
+There is also an earlier example for packings with gaps. In 1991
+Schmitt \cite{Schmitt} constructed a star-shaped planar disc for which
+no periodic packing by congruent copies has maximal density. His disc
+is the union of two convex sets, but the disc itself is nonconvex.
+Here we require a single convex body and allow only translations.
+
+Another related problem asks how densely one can choose points while
+avoiding a prescribed list of differences. Candela, Chamizo and
+C\'ordoba \cite{CCC} used the discrete tiling result
+of Greenfeld and Tao to produce a finite set \(D\subset\Z^k\) for
+which no periodic set \(A\subseteq\Z^k\) satisfying
+\((A-A)\cap D=\varnothing\) attains the optimal density.
+Their choice is \(D=(F-F)\setminus\{0\}\), where \(F\) is a finite
+tile of \(\Z^k\). Avoiding these differences makes the translates
+\(F+a\), \(a\in A\), disjoint.
+
+For a centrally symmetric body \(K=-K\), the analogous forbidden
+region for differences of distinct centres is the interior of \(2K\).
+Indeed, if \(p\) lies in the interiors of \(K+x\) and \(K+y\),
+then \(p-x\) and \(y-p\) are interior to \(K\) by symmetry. Their
+midpoint \((y-x)/2\) is interior as well. Conversely, if
+\((y-x)/2\) is interior to \(K\), the point \((x+y)/2\) belongs to both
+interiors. Here the forbidden region must be convex and the centres
+can move anywhere in \(\R^d\). This freedom is the main difficulty
+in passing from an integer grid to a packing in space.
+
+By Venkov's theorem a convex tile cannot serve as a counterexample.
+We start with such a tile and change some of its facets. A small
+positive fraction of space then remains empty even at the optimum.
+The proof uses flat faces and leaves the corresponding question for
+Euclidean balls untouched.
+
+\subsection{Why the offsets matter}
+In the packing we construct, a vertical column of centres stands
+at each integer point \(z\) of a horizontal grid. Its heights are
+\[
+ \ldots,\ h(z)-1,\ h(z),\ h(z)+1,\ \ldots .
+\]
+We call the fractional part of \(h(z)\) the \emph{offset} of the
+column. Adding an integer to \(h(z)\) leaves the column unchanged.
+Changing the offset preserves its spacing but may cause an overlap
+with a neighbouring column.
+
+Even a sequence of offsets which never repeats can give a periodic
+set of centres. Put \(h(n)=n\alpha\) on a line of columns. The whole set
+has periods \((0,1)\) and \((1,\alpha)\) even if \(\alpha\) is irrational.
+Figure~\ref{fig:tilt} illustrates the second period for \(\alpha=1/4\).
+A tilted period adds the same height to every column. Subtracting
+the offsets of two columns cancels this common change. This is why
+we look for repetition in the differences between offsets.
+
+% Figure 1
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[drawing,x=1.15cm,y=1.03cm]
+ \foreach \n in {0,...,5}{
+   \draw[helper] (\n,-.45)--(\n,2.89);
+   \foreach \j in {-1,0,1,2}{
+     \pgfmathsetmacro{\lev}{\j+.25*\n}
+     \ifdim\lev pt<2.86pt \ifdim\lev pt>-.44pt
+       \fill[bluefig] (\n,\lev) circle (1.8pt);
+     \fi\fi}
+   \node[below] at (\n,-.48) {\(\n\)};
+ }
+ \draw[marking] (0,0)--(5,1.25);
+ \draw[marking,->] (1,.25)--(2,.5) node[midway,above,sloped,fill=white,inner sep=1pt] {\((1,\tfrac14)\)};
+ \draw[strong,->] (0,1)--(0,2) node[midway,left] {\((0,1)\)};
+ \draw[helper] (0,1)--(1,1.25)--(1,2.25)--(0,2);
+
+\end{tikzpicture}
+\caption{A tilted period for columns with offsets \(h(n)=n/4\).}
+\label{fig:tilt}
+\end{figure}
+
+Ruling out periodic arrangements of columns would settle only part
+of the problem. A different arrangement might still attain the same
+density. We first show that any periodic packing at the optimum
+would have to consist of columns.
+
+We start with a prism whose base tiles the horizontal space.
+We replace some of its side faces by pairs of slightly tilted faces.
+Even a small tilt can decide which neighbouring columns fit together.
+Given any packing of the resulting body, we put the original prisms
+back at the same centres. Some of these prisms may now overlap.
+
+The new geometric step is a local comparison between overlaps and gaps
+(Lemma~\ref{lem:local}). In a horizontal slice we fix one prism base
+and add the volumes of its overlaps with the other bases. We bound this
+sum by a small fraction of the uncovered volume in a box around the
+chosen centre. The box depends only on the construction. Since a gap
+may be counted from several centres, the fraction must be small enough
+to allow for this repetition.
+
+The estimate comes from two kinds of facets. At a narrow facet a small
+displacement saves very little volume. When very little space is empty,
+we prove that such an overlap forces an opening at a nearby broad
+facet. The ratio of the volume gained to the volume lost can be made
+arbitrarily small by narrowing the first kind of facet. When more
+space is empty, a direct bound on the overlap suffices. Summing the
+result over a period cell forces the prisms to tile at equality.
+
+We use the small changes of the faces to prescribe which differences
+between offsets are allowed. To see why a finite list of rules can
+prevent repetition, consider rows of positive integers. Suppose the
+sum over a horizontal period doubles or is divided by three on passing
+to the next row. After \(u\) doublings and \(v\) divisions, a return to the
+first row would require \(2^u=3^v\). The idea of using multipliers
+on successive rows comes from Kari \cite{Kari} and Culik \cite{Culik}.
+Here we impose a version of their rule by differences of column heights.
+
+\paragraph{Organization.}
+Section~\ref{sec:base} constructs the base of the prism and states
+the local volume estimate. Section~\ref{sec:diff} compares displacements
+at different facets. Section~\ref{sec:near} locates the nearby centres,
+and Section~\ref{sec:compare} combines the two arguments to prove
+the estimate. Section~\ref{sec:body} then bounds the density and derives
+the column structure in the case of periodic equality. Sections~\ref{sec:rows} and~\ref{sec:code} give the integer
+array and its description by offsets. In Section~\ref{sec:finish} we
+assign the rules to particular faces and complete the proof.
+
+\paragraph{Conventions and notation.}
+Write \(d=m+1\), where \(m\ge12\). A point of \(\R^{m+1}\) is written
+\((x,t)\), with \(x\in\R^m\) horizontal and \(t\) the height.
+We use \(A+B=\{a+b:a\in A,\ b\in B\}\), \(A+p=\{a+p:a\in A\}\)
+and \(tA=\{ta:a\in A\}\) for scalars \(t\). A period of a set \(X\)
+is a vector \(v\) with \(X+v=X\). A period of a function \(f\) satisfies
+\(f(x+v)=f(x)\) for every \(x\).
+
+A facet of a polytope is a face of dimension one less than that
+of the polytope. For instance, the facets of a polygon are its edges.
+We take volumes in the dimension under discussion. A piece of a
+plane of lower dimension has zero volume in the surrounding space,
+so such pieces do not affect volume counts.
+
+\section{A lattice tile with small facets}\label{sec:base}
+
+One can slide a whole row of squares in a square tiling without opening
+a gap. We need a base for the prism whose translates have no such freedom.
+At the same time, some facets must be small enough that little volume
+is gained by allowing an overlap there. Both properties will follow
+from a choice of weights on pairs of coordinates.
+
+\subsection{The coordinates and the tile}
+We distinguish one coordinate \(c\) and number the others
+\(1,\ldots,m-1\). Write \(I=\{c,1,\ldots,m-1\}\), and let \(e_i\) be the
+unit vector in direction \(i\). Choose any integer \(L\ge100m\) and put
+\[
+ \eta=L^{-30m},\qquad \tau=\eta^{10m}.
+\]
+The number \(\eta\) determines how much of a corner we cut off.
+The much smaller number \(\tau\) bounds how far a neighbouring tile
+may enter that corner, measured in the coordinates below. The large
+exponents let us use the following simple bounds throughout.
+\[
+  0<\tau\le\eta^6<\eta<1,\qquad
+  32L^4\eta=32L^{4-30m}<1,\qquad m\le L/100.
+\]
+They follow from \(m\ge12\) and \(L\ge100m\). In particular,
+\(1/\eta\) is an integer.
+
+Give each pair of distinct indices \(i,j\in I\) a weight \(w_{ij}=w_{ji}\).
+The weight is \(1\) if the pair contains \(c\) and \(\eta\) otherwise.
+The weights enter through the following change of coordinates.
+For \(x=(x_i)_{i\in I}\) and
+\(v=(v_i)_{i\in I}\), put
+\[
+ y_i(x)=x_i+\sum_{j\ne i}w_{ij}(x_i-x_j),
+ \qquad \ell_v(x)=\sum_{i\in I}v_i y_i(x).
+\]
+Each \(y_i\) is a linear function of the coordinates. In \(\ell_v(x)\)
+an unordered pair \(\{i,j\}\) contributes
+\(w_{ij}v_i(x_i-x_j)+w_{ij}v_j(x_j-x_i)\).
+Combining these two terms for each pair gives
+\[
+ \ell_v(x)=\sum_i v_ix_i+
+      \sum_{\{i,j\}\subset I}w_{ij}(v_i-v_j)(x_i-x_j)=\ell_x(v).
+\]
+Taking \(v=x\) gives the sum of squares
+\begin{equation}\label{eq:Q}
+ Q(x)=\ell_x(x)=\sum_i x_i^2+\sum_{i\ne c}(x_i-x_c)^2+
+                 \eta\sum_{1\le i<j\le m-1}(x_i-x_j)^2 .
+\end{equation}
+In particular, \(Q(x-v)=Q(x)-2\ell_v(x)+Q(v)\).
+
+This construction has a classical interpretation. The expression
+\(\ell_v(x)\) is linear in each variable, symmetric in the two
+variables, and positive when \(v=x\ne0\), by \eqref{eq:Q}. It is
+therefore an inner product. With this inner product \(\Z^m\) is a
+lattice of \emph{Voronoi's first kind} in the terminology of Conway
+and Sloane \cite[Theorem~3]{CS}. Indeed, adjoin the vector
+\(e_*=-\sum_{i\in I}e_i\) to the coordinate basis. The resulting
+vectors sum to zero, and their pairwise inner products are negative,
+since
+\[
+ \ell_{e_i}(e_j)=-w_{ij}\quad(i\ne j),\qquad
+ \ell_{e_i}(e_*)=-1 .
+\]
+For the second identity, all coordinates of \(e_*\) equal \(-1\).
+Such a list is called a \emph{strictly obtuse superbase}. A sum over a
+nonempty proper subset of this list is either a sum of coordinate
+vectors or, if it includes \(e_*\), the negative of the sum over the
+remaining indices. These are just the directions used below.
+We prove the cell description directly, including a quantitative
+estimate at the centre of each facet.
+
+We assign \(x\) to the integer points \(z\) that minimize \(Q(x-z)\),
+allowing ties on the boundary. For zero to do at least as well as
+\(v\), we need \(Q(x)\le Q(x-v)\), or equivalently
+\(2\ell_v(x)\le Q(v)\).
+We first compare zero with vectors whose entries are zero or one,
+and with their negatives.
+
+For \(A\subseteq I\) set \(v_A=\sum_{i\in A}e_i\) and
+\[
+ H_A=\frac{Q(v_A)}2
+     =\frac12\left(\card A+\sum_{i\in A,\ j\notin A}w_{ij}\right).
+\]
+Indeed, \((v_A)_i-(v_A)_j\) has square one exactly when one of the
+indices belongs to \(A\) and the other does not. We write
+\(H_i=H_{\{i\}}\) and note that \(H_\varnothing=0\). The horizontal
+tile is
+\[
+ T=\left\{x:\ \left|\sum_{i\in A}y_i(x)\right|\le H_A
+                       \text{ for every nonempty } A\subseteq I\right\}.
+\]
+It is convex, \(T=-T\), and zero satisfies every inequality strictly
+since \(H_A\ge\card A/2>0\) for \(A\ne\varnothing\). Its defining
+inequalities can be written as \(2\ell_v(x)\le Q(v)\)
+for \(v\) in the finite list
+\[
+ \V=\{\pm v_A:\varnothing\ne A\subseteq I\}.
+\]
+We call \(v=\pm v_A\) a \emph{main direction} if \(c\in A\) or
+\(\card A=1\). All other members of \(\V\) are \emph{small directions}.
+We write \(\M,\B\) for the two lists, respectively.
+
+The simplest small direction is \(e_i+e_j\) for \(i,j\ne c\) distinct.
+In \(H_i+H_j\) the pair \(i,j\) contributes twice its half-weight.
+It contributes nothing to \(H_{\{i,j\}}\), so
+\[
+  H_{\{i,j\}}=H_i+H_j-w_{ij}=H_i+H_j-\eta .
+\]
+In the \(y_i,y_j\) plane, the line \(y_i+y_j=H_{\{i,j\}}\) cuts off
+a corner of the rectangle \(|y_i|\le H_i,\ |y_j|\le H_j\). Its two
+intercepts on the edges are each \(\eta\) from the corner.
+Replacing \(j\) by \(c\) would give distance one. We shall use the
+thin corners for the rules on offsets.
+
+\subsection{Measuring boxes}
+It is convenient to measure distances by the largest change in a \(y\)
+coordinate. Write
+\[
+ \dist{x}=\max_i |y_i(x)|,\qquad
+ B_r=\{x:\dist{x}<r\},\qquad
+ \mx{x}=\max_i|x_i|.
+\]
+Thus \(B_r\) is an open box of side \(2r\) in the \(y\) coordinates.
+We call \(r\) its radius. At an index \(i\) where \(|x_i|=\mx{x}\),
+every nonzero \(x_i-x_j\) has the sign of \(x_i\). Hence
+\(|y_i(x)|\ge |x_i|\). On the other hand,
+\(|x_i-x_j|\le2\mx{x}\) for every pair. We will use
+\[
+ \mx{x}\le\dist{x}\le 2m\mx{x},\qquad
+ |\ell_v(x)|\le m\mx v\dist x.
+\]
+Indeed, each \(|y_i(x)|\) is at most
+\((1+2(m-1))\mx{x}\), and each of the \(m\) terms in
+\(\ell_v(x)\) has absolute value at most \(\mx v\dist x\).
+Linearity of the \(y_i\) gives the triangle inequality
+\(\dist{x+x'}\le\dist{x}+\dist{x'}\), and the first bound shows
+\(\dist{x}=0\) only at \(x=0\). In particular, for \(v\in\V\) we have
+\(\mx v=1\). For \(x\in T\) we have
+\(\mx x\le\dist{x}\le m/2\), since \(|y_i(x)|\le H_i\le m/2\).
+Thus \(T\) is bounded.
+
+We record how to convert a box volume in \(y\) to ordinary volume in \(x\).
+Put \(s=\sum_i x_i=\sum_i y_i\). The equality follows by cancelling the
+contributions from \(i,j\) in pairs. The definitions give
+\[
+  y_c=(m+1)x_c-s,\qquad
+  y_i=(2+(m-1)\eta)x_i-(1-\eta)x_c-\eta s\quad(i\ne c).
+\]
+Given the \(y_i\), we recover \(s\), then \(x_c\), then the other \(x_i\).
+For the volume calculation, first replace \(x_{m-1}\) by \(s\). Do the
+same on the \(y\) side. Both replacements preserve volume, since
+each shifts one coordinate by a sum of the others. With \(s\) fixed,
+changing \(x_c\) to \(y_c\) multiplies lengths along that coordinate
+by \(m+1\). With \(s\) and \(y_c\) fixed, each of the remaining
+\(m-2\) changes multiplies lengths by \(2+(m-1)\eta\).
+Thus the volume factor from \(x\) to \(y\) is
+\[
+ D=(m+1)(2+(m-1)\eta)^{m-2},\qquad 1\le D\le L^m .
+\]
+For the upper bound each factor is at most \(m+1\le L\).
+
+Thus a box of side lengths \(s_1,\ldots,s_m\) in the \(y\) coordinates
+has volume \(s_1\cdots s_m/D\) in the original coordinates. We will
+sometimes replace \(y_i\) by a sum \(t=\pm y_i+\sum_{j\ne i}a_jy_j\).
+Fix all the other coordinates. The sum over \(j\ne i\) is then a
+constant, so an interval of length \(s\) for \(t\) gives an interval
+of exactly the same length for \(y_i\). It may be shifted or reversed.
+The volume formula is therefore unchanged.
+
+\subsection{Tiling by integer translations}
+We first identify the cell containing a given point. This will also tell
+us which other integer translates can touch that cell.
+
+\begin{lemma}\label{lem:tile}
+A point \(x\) lies in \(T\) if and only if \(Q(x)\le Q(x-z)\) for
+every \(z\in\Z^m\). The translates \(T+z\), \(z\in\Z^m\), tile
+\(\R^m\), and \(\vol_m(T)=1\).
+Moreover, \(2T\cap\Z^m=\{0\}\cup\V\).
+\end{lemma}
+
+\begin{proof}
+We show that the comparisons with \(v\in\V\) suffice for all integer
+vectors.
+
+Write an integer vector \(z\) in layers. At level \(r=1,2,\ldots\)
+take a \(1\) in every coordinate with \(z_i\ge r\), and in a separate
+vector take a \(-1\) wherever \(z_i\le-r\). Omit any zero vectors.
+For example, in three coordinates,
+\[
+ (2,1,-2)=(1,1,0)+(1,0,0)+(0,0,-1)+(0,0,-1).
+\]
+Let \(v_1,\ldots,v_k\) be the resulting list for \(z\ne0\).
+In position \(i\) there are \(|z_i|\) nonzero entries, all having the
+sign of \(z_i\), so \(z=\sum_{a=1}^k v_a\). Each \(v_a\) belongs to \(\V\).
+For two layers of the same sign, every position in the higher layer
+also occurs in the lower layer. Thus in
+\(\ell_{v_i}(v_j)\) the coordinate products have positive sum. Across
+any pair of positions the two layers either change in the same direction
+or at least one stays constant, so the difference products are nonnegative.
+For layers of opposite signs the two sets of occupied positions are
+disjoint. Each pair with one position in each set contributes a positive
+weight and the other contributions vanish. Hence
+\[
+ Q(z)=\sum_{i=1}^k Q(v_i)+2\sum_{i<j}\ell_{v_i}(v_j)
+       \ \ge\ \sum_{i=1}^k Q(v_i)
+\]
+with strict inequality for \(k\ge2\). For \(x\in T\),
+\[
+ 2\ell_z(x)=\sum_i 2\ell_{v_i}(x)\le\sum_i Q(v_i)\le Q(z).
+\]
+This proves \(Q(x)\le Q(x-z)\). The converse follows by taking
+\(z\in\V\). At an interior point of \(T\) each layer inequality is
+strict, so the comparison is strict for every \(z\ne0\).
+If \(z\in2T\) and \(k\ge2\), applying the defining inequalities to \(z/2\)
+would give \(Q(z)=\sum_i\ell_{v_i}(z)\le\sum_iQ(v_i)\), a contradiction.
+
+Every \(x\) has an integer point \(z\) minimizing \(Q(x-z)\).
+Only finitely many candidates do as well as zero since
+\(Q(x-z)\ge\sum_i(x_i-z_i)^2\). For a minimizer \(z\),
+\(Q(x-z)\le Q(x-z-w)\) for every integer \(w\), so \(x-z\in T\).
+If \(x-z\) is an interior point then \(z\) is the unique minimizer.
+This proves coverage and disjointness of interiors. For the volume,
+cut \(T\) into pieces \(T\cap(z+[0,1)^m)\), of which only finitely
+many are nonempty. Translate each piece by \(-z\). A point \(x\)
+of the unit cube then occurs once for each translate \(T-z\)
+containing it. The translates tile, so the pieces cover the cube once
+except on their boundaries. Thus \(\vol_m(T)=1\).
+
+It remains to check that \(v/2\in T\) for \(v\in\V\). For \(w\in\Z^m\),
+\[
+ Q(w)-\ell_w(v)=
+ \sum_i w_i(w_i-v_i)
+ +\sum_{\{i,j\}\subset I} w_{ij}(w_i-w_j)
+                \big((w_i-w_j)-(v_i-v_j)\big).
+\]
+Each product is of the form \(n(n-a)\), where \(n\) is an integer
+and \(a=0,1\) or \(-1\). It is nonnegative. Thus \(v/2\) satisfies every
+comparison, as required.
+\end{proof}
+
+The last calculation also tells us how much room there is at the middle
+of each facet. For \(v\in\V\) and \(w\in\Z^m\setminus\{0,v\}\),
+\begin{equation*}\tag{A}\label{eq:margin}
+ Q(w)-\ell_w(v)\ \ge\
+ \begin{cases}1&v\in\M,\\ \eta&v\in\B.\end{cases}
+\end{equation*}
+Indeed, changing both signs if necessary, take \(v=v_A\).
+If the first sum is positive, it is an integer at least one. If it
+vanishes, each \(w_i\) equals \(0\) or \(v_i\), so \(w=v_B\) with
+\(\varnothing\ne B\subsetneq A\). For \(i\in B\) and
+\(j\in A\setminus B\), the second sum contains the term
+\(w_{ij}\cdot 1\cdot(1-0)=w_{ij}\ge\eta\). When \(c\in A\),
+choose the pair to include \(c\), giving weight one. When \(A\) is a
+singleton there is no such \(B\). This proves \eqref{eq:margin}.
+
+At \(v/2\) the inequality with normal \(\ell_v\) is an equality and
+all other defining inequalities are strict. Since the list is finite,
+a sufficiently small neighbourhood of \(v/2\) in the plane
+\(2\ell_v=Q(v)\) belongs to \(T\). The face in that plane is therefore
+a facet. In fact \(v/2\) is its centre of symmetry. On the face,
+\(Q(x)=Q(x-v)\), so both \(0\) and \(v\) minimize the comparison for
+\(x\). The substitution \(z\mapsto v-z\) shows that both also minimize
+it for \(v-x\), which therefore lies on the same face.
+
+\subsection{The comparison to be proved}
+Since \(T=-T\) is convex, \(T\) and \(T+p\) overlap in their interiors
+exactly when \(p/2\) is interior to \(T\). In one direction the midpoint
+itself belongs to both interiors. In the other, for a common interior
+point \(x\), the points \(x,p-x\) are interior to \(T\), hence so is
+their midpoint. Thus, to prevent an overlap, some \(v\in\V\) must satisfy
+\(\ell_v(p)\ge Q(v)\). We relax this test only at the small facets.
+
+\begin{definition}\label{def:sep}
+For \(0\le\sigma\le\tau\), a set \(Y\subset\R^m\) is
+\emph{separated with tolerance \(\sigma\)} if for every difference
+\(p=q'-q\) of distinct points of \(Y\) there is a \(v\in\V\) with
+\[
+ \ell_v(p)\ge Q(v)-\sigma_v,\qquad
+ \sigma_v=\begin{cases}0&v\in\M,\\ \sigma&v\in\B.\end{cases}
+\]
+When we say simply \emph{separated}, we take \(\sigma=\tau\).
+\end{definition}
+
+A smaller tolerance imposes a stronger condition. At tolerance zero
+the condition says exactly that \(T+Y\) is a packing. For any allowed
+tolerance, \(m\dist p\ge Q(v)-\tau\ge1/2\), since a nonzero integer
+vector has \(Q(v)\ge1\). Thus distinct points are at least \(1/(2m)\)
+apart in the distance \(\dist{\cdot}\).
+
+Put \(R=L^3\) and \(N=L^{4m}\). Each translate of \(B_R\) contains
+at most \(N\) points of \(Y\). Indeed, the open boxes of radius
+\(1/(4m)\) about any finite selection of these points are disjoint
+and fit in a box of radius \(R+1/(4m)\). The common conversion
+factor \(1/D\) cancels from the volume ratio, so the selection has
+size at most
+\[
+ (4mR+1)^m\le (L^4)^m=N ,
+\]
+where \(4m\le L/25\). This bound holds for every finite selection,
+so the whole set in the box has size at most \(N\). It also follows
+that only finitely many translates \(T+p\) can meet any bounded box.
+
+\begin{lemma}\label{lem:local}
+If \(Y\) is separated and \(0\in Y\), then
+\begin{equation}\label{eq:local}
+ \sum_{p\in Y\setminus\{0\}}\vol_m\bigl(T\cap(T+p)\bigr)
+ \ \le\ \frac{1}{2N}\,\vol_m\bigl(B_R\setminus(T+Y)\bigr).
+\end{equation}
+\end{lemma}
+
+Only \(p\in 2T\) can contribute on the left. Indeed, if
+\(x\in T\cap(T+p)\), then \(x\) and \(p-x\) both belong to \(T\)
+and their midpoint is \(p/2\). Since \(\dist p\le m\) on \(2T\),
+the sum has only finitely many nonzero terms.
+
+We shall apply the lemma at each centre in turn. The same uncovered
+point can occur on the right for at most \(N\) different centres,
+because all those centres lie in a translate of \(B_R\). This
+explains the factor \(1/(2N)\). The proof has two ingredients.
+When very little space is empty, the nearby centres must lie close
+to integer points. Once they do, a calculation with differences
+relates each overlap to a gap at a main facet. We give the calculation
+first.
+
+\section{How a change at one facet affects the others}\label{sec:diff}
+
+Suppose we move each integer point \(z\) to a point \(p_z=z+u(z)\).
+Here \(u(z)\) is a vector, and the moves need not follow any rule.
+For a direction \(v\in\Z^m\) put
+\[
+ U_v(z)=\ell_v(u(z)),\qquad
+ g_v(z)=\ell_v(p_{z+v}-p_z)-Q(v).
+\]
+The term \(\ell_v(v)=Q(v)\) cancels, leaving
+\(g_v(z)=U_v(z+v)-U_v(z)\).
+
+For \(v\in\V\) this difference has a geometric meaning. The two
+facing planes of \(T+p_z\) and \(T+p_{z+v}\) have equations
+\[
+ \ell_v(x)=\ell_v(p_z)+Q(v)/2,\qquad
+ \ell_v(x)=\ell_v(p_{z+v})-Q(v)/2.
+\]
+Subtracting the first right-hand side from the second gives \(g_v(z)\).
+A positive value measures the opening between these planes in the
+\(\ell_v\) coordinate. A negative value measures how far the planes
+have passed one another. Even then the tiles can miss
+one another if one is shifted far enough along the plane.
+
+The next lemma bounds all the changes at small facets of the tile at
+\(p_0\) by the largest change at a nearby main facet.
+
+\begin{lemma}\label{lem:diff}
+Let \(E\) consist of all pairs \((z,v)\) with \(z\in\Z^m\),
+\(\mx z\le1\) and \(v\in\M\). Then
+\begin{equation}\label{eq:diff}
+ \sum_{b\in\B}|g_b(0)|\le L^m M,
+ \qquad M=\max_{(z,v)\in E}|g_v(z)|.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+For a table of numbers \(f(z)\), write \(D_v f(z)=f(z+v)-f(z)\)
+for the change in one step. Thus \(g_v=D_vU_v\).
+In subscripts we write \(i\) for \(e_i\), \(c\) for \(e_c\), and
+\(c+i\) for \(e_c+e_i\), and similarly for other sums.
+Taking a difference of two differences gives
+\[
+ D_iD_j f(z)=f(z+e_i+e_j)-f(z+e_i)-f(z+e_j)+f(z).
+\]
+Interchanging \(i\) and \(j\) leaves the four terms unchanged.
+If all four entries have absolute value at most \(b\), the last
+display has absolute value at most \(4b\). A single difference
+has absolute value at most \(2b\) under the same bound on its two
+entries.
+
+\step{Two paths to the same point}
+Fix a set \(A\) of \(k\ge2\) indices other than \(c\), and let
+\(a=\sum_{i\in A}e_i\). The direction \(a\) is small, but \(e_c+a\)
+is main. We compare the two paths from \(z\) to \(z+e_c+a\) in
+Figure~\ref{fig:paths}.
+% Figure 2
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[drawing,x=1.15cm,y=.95cm]
+ \coordinate (O) at (0,0); \coordinate (A) at (3.6,0);
+ \coordinate (C) at (.85,1.9); \coordinate (P) at (4.45,1.9);
+ \draw[helper] (O)--(P);
+ \draw[strong,->] (O)--node[left]{\(e_c\)}(C);
+ \draw[strong,->] (C)--node[above]{\(a\)}(P);
+ \draw[marking,dashed,->] (O)--node[below]{\(a\)}(A);
+ \draw[marking,dashed,->] (A)--node[right]{\(e_c\)}(P);
+ \node[below left] at (O){\(z\)};
+ \node[above left] at (C){\(z+e_c\)};
+ \node[below right] at (A){\(z+a\)};
+ \node[above right] at (P){\(z+e_c+a\)};
+\end{tikzpicture}
+\caption{The step along \(a\) starts at \(z+e_c\) on the solid path and at \(z\) on the dashed path.}
+\label{fig:paths}
+\end{figure}
+
+Follow the solid path for \(U_a\) and the dashed path for \(U_c\).
+Their changes are
+\[
+ \begin{aligned}
+ U_a(z+e_c+a)-U_a(z)&=D_cU_a(z)+g_a(z+e_c),\\
+ U_c(z+e_c+a)-U_c(z)&=D_aU_c(z)+g_c(z+a).
+ \end{aligned}
+\]
+Since \(U_{c+a}=U_c+U_a\), adding gives
+\[
+ g_{c+a}(z)=g_a(z+e_c)+g_c(z+a)+D_cU_a(z)+D_aU_c(z).
+\]
+For a single step \(e_i\) in place of \(a\), the same calculation gives
+\[
+ \begin{aligned}
+ A_i(z)&=g_{c+i}(z)-g_i(z+e_c)-g_c(z+e_i)\\
+       &=D_cU_i(z)+D_iU_c(z).
+ \end{aligned}
+\]
+The first line uses only main directions. By linearity,
+\(U_a=\sum_{i\in A}U_i\). Adding the second lines for all \(i\in A\)
+therefore gives
+\[
+ \sum_{i\in A}A_i(z)=D_cU_a(z)+\sum_{i\in A}D_iU_c(z).
+\]
+We substitute for \(D_cU_a(z)\) in the formula for \(g_{c+a}(z)\)
+and solve for the change along \(a\). This gives
+\begin{equation*}\tag{B}\label{eq:Fa}
+ \begin{aligned}
+ g_a(z+e_c)
+ &=g_{c+a}(z)-g_c(z+a)-\sum_{i\in A}A_i(z)\\
+ &\quad-\left(D_aU_c(z)-\sum_{i\in A}D_iU_c(z)\right).
+ \end{aligned}
+\end{equation*}
+The last line compares a change along the diagonal with the sum of
+the changes along the coordinate edges \emph{all starting at \(z\)}.
+To follow a path instead, each edge must start where the previous
+one ends. We estimate the cost of moving these starting points.
+
+\step{Moving the start of an edge}
+Moving the start of an \(e_j\) edge by \(e_i\) changes its \(U_c\)
+difference by \(D_iD_jU_c\). For distinct \(i,j\in A\), we shall
+express this quantity using main directions alone.
+At an integer point \(w\), put
+\[
+ \begin{aligned}
+ P_{ij}(w)={}&g_{c+i+j}(w)-g_{c+i}(w+e_j)\\
+             &-g_{c+j}(w+e_i)+g_c(w+e_i+e_j).
+ \end{aligned}
+\]
+All four steps end at \(w+e_c+e_i+e_j\). The terms at this common
+endpoint cancel because
+\(U_{c+i+j}-U_{c+i}-U_{c+j}+U_c=0\).
+The terms at the four starting points give
+\[
+ \begin{aligned}
+ P_{ij}(w)
+ &=-U_{c+i+j}(w)+U_{c+i}(w+e_j)+U_{c+j}(w+e_i)
+                          -U_c(w+e_i+e_j)\\
+ &=D_jU_i(w)+D_iU_j(w)-D_iD_jU_c(w).
+ \end{aligned}
+\]
+Indeed the \(U_i\) terms give the change along \(e_j\), the \(U_j\)
+terms give the change along \(e_i\), and the four \(U_c\) terms have
+the signs opposite to those in the formula for \(D_iD_j\).
+
+For the next calculation all differences start at \(w\), so we
+suppress the argument. Take the indicated differences of \(A_i,A_j\)
+and \(P_{ij}\). Since the order of taking differences may be reversed,
+\[
+ \begin{aligned}
+ D_jA_i&=D_cD_jU_i+D_iD_jU_c,\\
+ D_iA_j&=D_cD_iU_j+D_iD_jU_c,\\
+ D_cP_{ij}&=D_cD_jU_i+D_cD_iU_j-D_iD_jg_c .
+ \end{aligned}
+\]
+Here \(D_cU_c=g_c\). Add the first two lines and subtract the third.
+The \(U_i\) and \(U_j\) terms cancel. Moving the remaining \(g_c\)
+term to the other side gives
+\[
+ 2D_iD_jU_c=D_jA_i+D_iA_j-D_cP_{ij}-D_iD_jg_c .
+\]
+
+We need \(g_a(0)\) and \(g_a(-a)\). Since \eqref{eq:Fa} gives
+\(g_a(z+e_c)\), we take \(z=-e_c\) and \(z=-e_c-a\), respectively.
+In both cases, adding any subset of the
+steps \(e_c\) and \(e_h\) for \(h\in A\), each at most once, leaves
+every coordinate in \(\{-1,0,1\}\). Take \(w\) to be \(z\) plus
+any subset of the steps \(e_h\) for \(h\in A\setminus\{i,j\}\).
+In the four terms on the right, the main differences start at \(w\)
+or at \(w\) plus a subset of \(e_c,e_i,e_j\). For instance,
+\(D_cP_{ij}\) uses the four starting points of \(P_{ij}(w)\) and
+the same four shifted by \(e_c\). All the main differences used
+are therefore bounded in absolute value by \(M\).
+
+Each \(A_i\) is a sum of three signed terms and \(P_{ij}\) has four.
+Consequently
+\[
+ \begin{aligned}
+  2|D_iD_jU_c(w)|&\le 2(3M)+2(3M)+2(4M)+4M=24M,\\
+  |D_iD_jU_c(w)|&\le12M.
+ \end{aligned}
+\]
+
+\step{Following the coordinate edges}
+List the indices in \(A\) as \(i_1,\ldots,i_k\), set \(b_0=0\), and
+put \(b_s=e_{i_1}+\cdots+e_{i_s}\). Along the path from \(z\)
+to \(z+a\) the intermediate values cancel in pairs, giving
+\[
+ D_aU_c(z)=\sum_{s=1}^k D_{i_s}U_c(z+b_{s-1}).
+\]
+For the \(s\)-th edge, move its starting point from \(z\) to
+\(z+b_{s-1}\) one step at a time. This gives
+\[
+ D_{i_s}U_c(z+b_{s-1})-D_{i_s}U_c(z)
+   =\sum_{r=1}^{s-1}D_{i_r}D_{i_s}U_c(z+b_{r-1}).
+\]
+The sum is zero for the first edge. For \(r<s\), the point
+\(z+b_{r-1}\) uses neither \(e_{i_r}\) nor \(e_{i_s}\) among the
+steps added to \(z\), so the bound \(12M\) applies to each term.
+There are \(0+1+\cdots+(k-1)=k(k-1)/2\) terms in all. Thus
+\[
+ \left|D_aU_c(z)-\sum_{i\in A}D_iU_c(z)\right|
+ \le 6k(k-1)M .
+\]
+The first line on the right of \eqref{eq:Fa} has absolute value at
+most \((2+3k)M\), since the same restriction on starting points
+holds there. Hence
+\[
+ |g_a(z+e_c)|\le \bigl(2+3k+6k(k-1)\bigr)M .
+\]
+At \(z=-e_c\) this bounds \(g_a(0)\). At \(z=-e_c-a\) it bounds
+\(g_a(-a)=U_a(0)-U_a(-a)=g_{-a}(0)\). We have covered both signs.
+
+There are fewer than \(2^{m+1}\) signed directions. Using \(k\le m\),
+\(m^2\le m^m\) and \(22\le50^m\), we get
+\[
+ 2^{m+1}(2+3m+6m^2)\le 2^{m+1}\,11m^2
+ \le (100m)^m\le L^m .
+\]
+Summing over the small directions proves \eqref{eq:diff}.
+\end{proof}
+
+\section{Locating the neighbours of a tile}\label{sec:near}
+
+We now justify the use of integer labels for centres. Only the facets
+corresponding to a single coordinate are needed. Write
+\[
+ F_i=\{x\in T:y_i(x)=H_i\}.
+\]
+If one neighbour lies across this whole facet, we can determine its
+position by checking the two extremes of each other coordinate.
+
+\subsection{The ends of a facet}
+For \(j\ne i\) the possible values of \(y_j\) on \(F_i\) have endpoints
+\begin{equation*}\tag{C}\label{eq:ends}
+ -H_j\qquad\text{and}\qquad H_j-w_{ij}.
+\end{equation*}
+Indeed, the singleton inequality at \(j\) gives the lower bound.
+The upper bound follows from
+\(y_i+y_j\le H_i+H_j-w_{ij}\).
+
+To see that the bounds can be attained, start each \(y_k\) at any
+number in \([-1/2,1/2]\). For each unordered pair \(k,l\), we may
+transfer an amount between zero and \(w_{kl}/2\) from one coordinate
+to the other. Because the change of coordinates is invertible, each
+resulting list gives a point \(x\). This point belongs to \(T\).
+Indeed, in a sum over \(A\) the internal transfers cancel. The original
+sum has absolute value at most \(\card A/2\), and the sum of the
+absolute values of all transfers across the boundary of \(A\) is at
+most \(H_A-\card A/2\).
+
+Let \(y_i\) start at \(1/2\) and receive the full amount from every
+other coordinate. Then \(y_i=H_i\). If \(y_j\) starts at \(-1/2\) and
+gives the full amount to every other coordinate, it ends at \(-H_j\).
+The transfer from \(j\) to \(i\) is counted once.
+For the other endpoint let \(y_j\) start at \(1/2\) and receive the
+full amount from every coordinate except \(i\). It still gives
+\(w_{ij}/2\) to \(i\) instead of receiving that amount, so it ends at
+\(H_j-w_{ij}\). In both constructions set all unspecified transfers
+to zero. The convexity of \(F_i\) gives every intermediate value.
+
+% Figure 3
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[drawing,x=1.38cm,y=1.24cm]
+ \fill[bluefig!9] (-1,0)--(-1,1)--(0,1)--(1,0)--(1,-1)--(0,-1)--cycle;
+ \fill[redfig!7] (1,-1)--(1,0)--(2,0)--(3,-1)--(3,-2)--(2,-2)--cycle;
+ \draw[strong] (-1,0)--(-1,1)--(0,1)--(1,0)--(1,-1)--(0,-1)--cycle;
+ \draw[marking] (1,-1)--(1,0)--(2,0)--(3,-1)--(3,-2)--(2,-2)--cycle;
+ \draw[helper] (0,0)--(2,-1);
+ \fill (0,0) circle (1.5pt) node[above left] {\(0\)};
+ \fill (2,-1) circle (1.5pt) node[below] {\((2,-1)\)};
+ \draw[ink,line width=3.2pt] (1,-.82)--(1,-.18);
+ \fill (1,0) circle (1.6pt) node[above right] {\((1,0)\)};
+ \fill (1,-1) circle (1.6pt) node[below left] {\((1,-1)\)};
+ \node[bluefig] at (-.58,.6) {\(T\)};
+ \node[redfig] at (2.41,-1.66) {\(T+e_i\)};
+ \draw[->] (-.9,-1.67)--(-.28,-1.67) node[right]{\(y_i\)};
+ \draw[->] (-.9,-1.67)--(-.9,-1.16) node[above]{\(y_j\)};
+\end{tikzpicture}
+\caption{The common side in the two-coordinate example with \(w_{ij}=1\).
+The dark segment illustrates the shortening used below.}
+\label{fig:facet}
+\end{figure}
+
+In Figure~\ref{fig:facet}, the two bounds in \eqref{eq:ends} are \(-1\)
+and \(0\). The neighbour has centre \(e_i\), whose \(y\) coordinates are
+\((2,-1)\). A sideways shift would leave a gap at one end of the common
+side. The next argument works even when we can inspect only the inner
+part of the facet.
+
+\subsection{Identifying the neighbour across a facet}
+For the local estimate we will take \(\gamma=\eta^3\) and
+\(\delta=\eta^5\). We first allow \(0<\delta\le\gamma<1\) so that
+the same result will also apply to exact tilings. Shorten each segment
+from \(e_i/2\) to a point of \(F_i\) by the fraction \(\gamma\), obtaining
+\[
+ F_i'=\{(1-\gamma)x+\gamma e_i/2:x\in F_i\}.
+\]
+Let \(b_i\) denote the vector whose \(y_i\) coordinate is \(1\) and whose
+other \(y\) coordinates are zero. Thus \(x+2\delta b_i\) lies just outside
+\(T\) for every \(x\in F_i'\).
+
+\begin{lemma}\label{lem:neighbor}
+Suppose \(0\in Y\), and \(Y\) is separated with tolerance \(\sigma\)
+such that
+\[
+ 4m\delta+\sigma<\gamma\eta/2,\qquad
+ 8m\delta+\sigma<\eta .
+\]
+If the box \(x+2\delta b_i+B_\delta\) meets \(T+Y\) for every
+\(x\in F_i'\), some \(q\in Y\setminus\{0\}\) satisfies
+\(\dist{q-e_i}\le L\gamma\).
+\end{lemma}
+
+\begin{proof}
+We first show that one and the same tile can be used at all the sample
+points. Then we locate its centre.
+
+\step{Uniqueness near one point}
+Fix \(x\in F_i'\). The sampling box misses \(T\) because
+\(y_i>H_i\) throughout it. If \(q+T\) with \(q\in Y\) meets the box,
+then \(q\ne0\). Writing a point of intersection as
+\(q+t_0=x+2\delta b_i+h\), where \(t_0\in T\) and \(h\in B_\delta\),
+gives
+\[
+ q-x=-t_0+2\delta b_i+h\in T+B_{3\delta}.
+\]
+Here we used \(-T=T\) and \(\dist{b_i}=1\). We need uniqueness
+with a little room to spare.
+
+Call \(q\) a candidate at \(x\) if \(q\in Y\setminus\{0\}\) and
+\(q-x\in T+B_{4\delta}\). Fix any such candidate.
+For \(v\in\V\) with \(v\ne e_i\), express \(x=(1-\gamma)x_0+\gamma e_i/2\)
+with \(x_0\in F_i\). Apply \eqref{eq:margin} to the midpoint
+\(e_i/2\) with competitor \(v\). The margin is at least one, so in
+particular it is at least \(\eta\). Thus
+\[
+ \ell_v(x)\le(1-\gamma)\frac{Q(v)}2+
+       \gamma\frac{Q(v)-\eta}2=\frac{Q(v)}2-\frac{\gamma\eta}2 .
+\]
+Adding the bound \(\ell_v(q-x)\le Q(v)/2+4m\delta\) gives
+\[
+ \ell_v(q)\le Q(v)-\gamma\eta/2+4m\delta<Q(v)-\sigma .
+\]
+Applying separation to \(q\) and \(0\) leaves only \(e_i\) as a
+possible direction. This direction is main, so \(y_i(q)\ge2H_i\).
+For \(t=q-x\) this gives \(y_i(t)\ge H_i\).
+
+For each nonempty \(A\), write \(y_A(t)=\sum_{j\in A}y_j(t)\).
+Initially we have
+\(-H_A-4m\delta\le y_A(t)\le H_A+4m\delta\).
+Depending on whether \(i\) belongs to \(A\), we can improve one of these bounds.
+\[
+ \begin{array}{ll}
+ i\in A,
+ &y_A(t)\ge H_i-H_{A\setminus\{i\}}-4m\delta
+            \ge -H_A+1-4m\delta,\\[2pt]
+ i\notin A,
+ &y_A(t)\le H_{A\cup\{i\}}-H_i+4m\delta
+            \le H_A-\eta+4m\delta .
+ \end{array}
+\]
+For the first line we used \(y_A=y_i+y_{A\setminus\{i\}}\) and
+for the second \(y_A=y_{A\cup\{i\}}-y_i\). To verify the constants,
+observe that for \(i\notin B\),
+\[
+ H_{B\cup\{i\}}=H_B+H_i-\sum_{j\in B}w_{ij}.
+\]
+The subtraction removes the two half-weights for each pair internal
+to the union. With \(B=A\setminus\{i\}\) in the first case this gives
+\[
+ H_i+H_A-H_{A\setminus\{i\}}
+ =2H_i-\sum_{j\in A\setminus\{i\}}w_{ij}
+ =1+\sum_{j\notin A}w_{ij}\ge1 .
+\]
+With \(B=A\) in the second case it gives
+\(H_i+H_A-H_{A\cup\{i\}}=\sum_{j\in A}w_{ij}\ge\eta\),
+since \(A\ne\varnothing\).
+
+For two candidates \(q,q'\), the values of \(y_A(q-x)\) and
+\(y_A(q'-x)\) lie in the same interval. In either case its length
+is at most \(2H_A-\eta+8m\delta\). Hence
+\[
+ \left|\ell_{v_A}(q-q')\right|\le 2H_A-\eta+8m\delta
+ < Q(v_A)-\sigma .
+\]
+The absolute value excludes both signs of every \(v_A\) as a
+separating direction. Thus \(q=q'\).
+
+\step{The same neighbour along the facet}
+Let \(q'\) be the centre found at \(x'\in F_i'\), with
+\(\dist{x-x'}<\delta\). Then
+\[
+ q'-x=(q'-x')+(x'-x)\in T+B_{3\delta}+B_\delta\subseteq T+B_{4\delta}.
+\]
+By uniqueness at \(x\), we have \(q'=q\).
+Any two points of \(F_i'\) can be joined by a segment in \(F_i'\).
+Dividing it into sufficiently many equal parts of length less than
+\(\delta\) proves that \(q\) is independent of \(x\).
+
+\step{The position of \(q\)}
+The translate \(q+T\) meets every sampling box. Thus \(q-x\in T+B_{3\delta}\) throughout \(F_i'\).
+We have \(2H_i\le y_i(q)\le2H_i+3\delta\).
+
+Fix \(j\ne i\). Choose \(x_-,x_+\in F_i\) attaining the lower and
+upper endpoints of \eqref{eq:ends}, respectively. Write
+\(x_\pm'=(1-\gamma)x_\pm+\gamma e_i/2\).
+All points of \(T\) satisfy \(|y_j|\le m/2\), so shortening changes
+each endpoint by at most \(m\gamma\).
+For \(t_-=q-x_-'\), the two-coordinate inequality and the bound on
+\(y_i(t_-)\) give
+\[
+ y_i(t_-)+y_j(t_-)\le H_{\{i,j\}}+6\delta,\qquad
+ y_i(t_-)\ge H_i.
+\]
+Adding \(y_j(x_-')\le-H_j+m\gamma\), we obtain
+\[
+ y_j(q)\le-H_j+m\gamma+H_{\{i,j\}}+6\delta-H_i
+          =-w_{ij}+m\gamma+6\delta .
+\]
+At the other end, \(y_j(q-x_+')\ge-H_j-3\delta\). Adding
+\(y_j(x_+')\ge H_j-w_{ij}-m\gamma\) gives
+\(y_j(q)\ge-w_{ij}-m\gamma-3\delta\).
+Since \(y_i(e_i)=2H_i\) and \(y_j(e_i)=-w_{ij}\) for \(j\ne i\),
+\[
+ \dist{q-e_i}\le m\gamma+6\delta\le(m+6)\gamma\le L\gamma .
+\]
+\end{proof}
+
+\subsection{From a single neighbour to a whole box}
+By translating the picture we can apply Lemma~\ref{lem:neighbor} at any
+centre. Reflecting it gives the same estimate in direction \(-e_i\).
+We first consider a tiling, for which the sampling boxes can be arbitrarily
+small.
+
+\begin{lemma}\label{lem:rigid}
+In every tiling by translates of \(T\), the set of centres is a translate
+of \(\Z^m\).
+\end{lemma}
+\begin{proof}
+Translate one centre to zero. The centres are separated with
+tolerance zero, and every sampling box meets the tiling.
+For each integer \(n\ge1\) use
+\(\gamma_n=\eta^{3n}\), \(\delta_n=\eta^{5n}\).
+The hypotheses of Lemma~\ref{lem:neighbor} hold, since
+\[
+ \frac{8m\delta_n}{\gamma_n\eta}=8m\eta^{2n-1}\le8m\eta<1,\qquad
+ 8m\delta_n<\eta .
+\]
+We obtain \(q_n\) with \(\dist{q_n-e_i}\le L\eta^{3n}\).
+Any two of these centres are at most \(2L\eta^3<1/(2m)\) apart,
+so they coincide by separation. Their common distance to \(e_i\)
+is bounded by \(L\eta^{3n}\) for every \(n\), hence is zero.
+Translating and reflecting the argument shows that for each centre
+\(p\), all \(p\pm e_i\) are centres. Starting at zero gives every
+integer point. By Lemma~\ref{lem:tile}, these translates already tile.
+An additional tile would have an open interior meeting only finitely
+many of the integer translates. Their boundaries have zero volume,
+so this interior would meet one of their interiors, a contradiction.
+\end{proof}
+
+For the rest of the local estimate, \(Y\) is any separated set containing
+zero. We denote the uncovered volume near zero by
+\[
+ H=\vol_m\bigl(B_R\setminus(T+Y)\bigr).
+\]
+From now on fix \(\gamma=\eta^3\), \(\delta=\eta^5\) and
+\(\sigma=\tau\). These choices satisfy Lemma~\ref{lem:neighbor}, since
+\[
+ 4m\delta+\tau\le(4m+1)\eta^5<\eta^4/2=\gamma\eta/2,\qquad
+ 8m\delta+\tau\le(8m+1)\eta^5<\eta.
+\]
+When \(H\) is smaller than the volume of a sampling box, we can follow
+integer paths well inside \(B_R\) by taking steps between actual
+centres. We next bound the total error.
+
+\begin{lemma}\label{lem:box}
+Let \(Y\) be separated with \(0\in Y\) and \(H<\tau\). For every \(z\in\Z^m\) with \(\mx z\le L^2\)
+there is a unique \(p_z\in Y\) with \(\dist{p_z-z}\le\eta^2\).
+Distinct labels give distinct centres. These centres include all
+of \(Y\cap B_{L^2/2}\), and \(p_0=0\).
+\end{lemma}
+\begin{proof}
+Each box of radius \(\delta\) contained in \(B_R\) meets \(T+Y\).
+Otherwise its entire volume would contribute to \(H\), whereas
+\[
+ (2\delta)^m/D\ge\eta^{5m}/L^m>\eta^{10m}=\tau .
+\]
+The strict inequality follows from \(L\eta^5<1\).
+For \(p\in Y\cap B_{R/2}\), every sampling box at \(p\) lies in \(B_R\).
+Indeed, each of its points has distance from zero at most
+\(R/2+m/2+3\delta<R\). Apply Lemma~\ref{lem:neighbor} to \(Y-p\)
+for a positive step and to \(p-Y\) for a negative step. For either
+choice of sign we obtain \(p'\in Y\) with
+\(\dist{p'-(p\pm e_i)}\le L\gamma\).
+
+To reach \(z\), change one coordinate at a time from zero to its final
+value. The path has at most \(mL^2<L^3\) steps, so the total error is
+at most
+\[
+ L^4\gamma=L^4\eta^3<\eta^2 .
+\]
+Every intermediate integer point \(z'\) satisfies
+\(\dist{z'}\le2mL^2\). If the steps up to \(z'\) have been taken, the
+corresponding centre has distance at most
+\(2mL^2+\eta^2<R/2\) from zero, since \(2m\le L/50\). Thus the next
+step is available. Induction starting at zero proves existence.
+
+Two centres within \(\eta^2\) of the same label are at most
+\(2\eta^2<1/(2m)\) apart, so they coincide. In particular \(p_0=0\).
+Conversely, distinct integer labels satisfy
+\(\dist{z-z'}\ge\mx{z-z'}\ge1>2\eta^2\), so they cannot give the
+same centre. This also shows that the choice of path does not matter.
+
+Finally take \(p\in Y\cap B_{L^2/2}\). By Lemma~\ref{lem:tile}, \(p-z\in T\)
+for some integer point \(z\). Then
+\(\mx z\le\dist z<L^2/2+m/2<L^2\).
+For every \(v\in\V\) we have
+\[
+ \ell_v(p-p_z)=\ell_v(p-z)+\ell_v(z-p_z)
+ \le Q(v)/2+m\eta^2<Q(v)-\tau .
+\]
+The last step uses \(m\eta^2+\tau<1/2\le Q(v)/2\).
+If \(p\ne p_z\), no direction can separate these centres, contrary
+to Definition~\ref{def:sep}. This rules out any extra centre in
+\(B_{L^2/2}\).
+\end{proof}
+
+\section{The volume saved and the volume lost}\label{sec:compare}
+
+At a small facet the depth of an overlap is only one of the lengths
+that restrict its volume. A second length is bounded by \(m^2\eta\),
+even when the overlap is very shallow. At a main facet we can exhibit
+a region of uncovered space whose volume is bounded below in terms
+of the opening between the planes. We keep the two estimates explicit
+so that their dependence on \(L\) can be compared.
+
+\subsection{A bound at a small facet}
+Let \(b\in\B\) and \(0\le s\le\eta\). We claim that
+\begin{equation}\label{eq:cap}
+ \vol_m\{x\in T:\ell_b(x)\ge Q(b)/2-s\}
+       \le L^m\eta s .
+\end{equation}
+We can take \(b=v_A\) by symmetry. Here \(c\notin A\) and \(k=\card A\ge2\).
+Every pair in \(A\) has weight \(\eta\). In \(\sum_{i\in A} H_i\) an
+internal pair contributes twice its half-weight, whereas in \(H_A\)
+it contributes nothing. Thus
+\[
+ \sum_{i\in A}H_i-H_A=\frac{k(k-1)}2\eta.
+\]
+On \(T\) put \(d_i=H_i-y_i(x)\) for \(i\in A\). Each \(d_i\ge0\).
+In the region of \eqref{eq:cap},
+\(H_A-s\le\sum_{i\in A}y_i(x)\le H_A\). Subtraction from
+\(\sum_{i\in A}H_i\) gives
+\[
+ \frac{k(k-1)}{2}\eta\le\sum_{i\in A}d_i
+       \le\frac{k(k-1)}{2}\eta+s\le m^2\eta .
+\]
+In particular \(0\le d_i\le m^2\eta\) for each \(i\in A\).
+Figure~\ref{fig:cap} shows the two relevant widths for \(k=2\).
+
+% Figure 4
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[drawing,x=2.2cm,y=1.65cm]
+ \fill[bluefig!17] (0,1)--(1,0)--(1.5,0)--(0,1.5)--cycle;
+ \draw[->] (-.05,0)--(2.6,0) node[right]{\(d_i\)};
+ \draw[->] (0,-.05)--(0,1.98) node[above]{\(d_j\)};
+ \draw[strong] (0,1)--(1,0);
+ \draw[marking] (0,1.5)--(1.5,0);
+ \draw[helper] (1,0)--(1,-.43) (1.5,0)--(1.5,-.43);
+ \draw[<->] (1,-.34)--(1.5,-.34) node[midway,below] {\(s\)};
+ \node[below left] at (0,0) {\(0\)};
+ \node[below left] at (1,0) {\(\eta\)};
+ \node[left] at (0,1) {\(\eta\)};
+ \node[left] at (0,1.5) {\(\eta+s\)};
+ \draw[guide,->] (1.48,1.38) node[right,ink] {\(d_i+d_j=\eta+s\)} --(.56,.94);
+ \draw[guide,->] (1.78,.73) node[right,ink] {\(d_i+d_j=\eta\)} --(.60,.4);
+\end{tikzpicture}
+\caption{The two bounds on the sum of the deficits, drawn for \(s=\eta/2\).}
+\label{fig:cap}
+\end{figure}
+
+Since \(k\ge2\), choose distinct \(i,j\in A\). Keep \(y_i\) and
+replace \(y_j\) by \(\sum_{a\in A}y_a\). This preserves volume in
+the \(y\) coordinates because the coefficient of \(y_j\) is one.
+The first coordinate lies in \([H_i-m^2\eta,H_i]\), the second in
+\([H_A-s,H_A]\). Each remaining coordinate \(y_l\) lies in
+\([-H_l,H_l]\), of length at most \(m\). The resulting box has ordinary
+volume at most
+\[
+ \frac{(m^2\eta)s\,m^{m-2}}{D}\le m^m\eta s\le L^m\eta s .
+\]
+This proves \eqref{eq:cap}, including the case \(s=0\), where the
+region lies in a plane.
+
+\subsection{A gap at a main facet}
+Suppose \(H<\tau\). For \((z,v)\in E\) from Lemma~\ref{lem:diff},
+\(\mx z\le1\), \(v\in\M\) and \(\mx{z+v}\le2<L^2\).
+Lemma~\ref{lem:box} supplies distinct centres \(p_z,p_{z+v}\).
+Put \(u(z)=p_z-z\) for every available label.
+We shall exhibit a region of volume \(G_{z,v}\) in
+\(B_R\setminus(T+Y)\) such that
+\begin{equation*}\tag{D}\label{eq:gap}
+ 0\le g_v(z)\le L^{4m}G_{z,v}\le L^{4m}H .
+\end{equation*}
+
+\step{The sign of the displacement}
+The difference \(p_{z+v}-p_z\) is within \(2\eta^2\) of \(v\)
+in the distance \(\dist{\cdot}\). For every \(w\in\V\setminus\{v\}\),
+the main-direction bound in \eqref{eq:margin} gives
+\[
+ \ell_w(p_{z+v}-p_z)
+ \le\ell_w(v)+2m\eta^2\le Q(w)-1+2m\eta^2<Q(w)-\tau .
+\]
+Here \(2m\eta^2+\tau<1\). Separation must therefore hold in direction
+\(v\). The allowed tolerance in that direction is zero. This proves
+\(\ell_v(p_{z+v}-p_z)\ge Q(v)\), or \(g_v(z)\ge0\).
+
+\step{Excluding a third tile}
+Write \(\zeta=z+v/2\) and \(r=L^{-2}\). The box \(\zeta+B_r\)
+is inside \(B_R\), since
+\(\dist z\le2m\), \(\dist{v/2}\le m\) and \(3m+r<R\).
+We show that only \(T+p_z\) and \(T+p_{z+v}\) can meet this box.
+
+Suppose that \(x\in\zeta+B_r\) also belongs to \(T+p\) for some
+\(p\in Y\) distinct from \(p_z\) and \(p_{z+v}\). We compare \(p\)
+first with \(p_z\) and then with \(p_{z+v}\). The first comparison gives a lower bound for \(\ell_v(p)\).
+The second gives an incompatible upper bound.
+
+Since \(x-p\in T\) and \(T=-T\), we have \(p-x\in T\). Also
+\[
+ p-p_z=\frac v2+(p-x)+(x-\zeta)-u(z).
+\]
+The error satisfies
+\(\dist{(x-\zeta)-u(z)}\le\dist{x-\zeta}+\dist{u(z)}<r+\eta^2\).
+For \(w\in\V\setminus\{v\}\), the margin at \(v\) in
+\eqref{eq:margin} gives \(\ell_w(v)\le Q(w)-1\).
+Using \(\ell_w(p-x)\le Q(w)/2\), we obtain
+\[
+ \begin{aligned}
+ \ell_w(p-p_z)
+ &\le \frac{Q(w)-1}{2}+\frac{Q(w)}2+m(r+\eta^2)\\
+ &=Q(w)-\frac12+m(r+\eta^2)<Q(w)-\tau .
+ \end{aligned}
+\]
+Indeed \(\eta^2<r\), \(\tau<r\) and
+\(m(r+\eta^2)+\tau<(2m+1)/L^2<1/2\).
+Thus only \(v\) can separate \(p\) from \(p_z\), and
+\(\ell_v(p-p_z)\ge Q(v)\).
+
+For the other centre we have
+\[
+ p-p_{z+v}=-\frac v2+(p-x)+(x-\zeta)-u(z+v).
+\]
+Now \(-v\) is a main direction. For every \(w\ne -v\) in \(\V\),
+\(\ell_w(-v)\le Q(w)-1\), and the last two terms have the same
+error bound. Hence \(\ell_w(p-p_{z+v})<Q(w)-\tau\) for all such
+\(w\). Separation forces \(\ell_{-v}(p-p_{z+v})\ge Q(v)\).
+
+Adding the two required inequalities eliminates \(p\). We get
+\[
+ \begin{aligned}
+ 2Q(v)&\le\ell_v(p-p_z)+\ell_{-v}(p-p_{z+v})\\
+      &=\ell_v(p_{z+v}-p_z)\\
+      &=Q(v)+\ell_v\bigl(u(z+v)-u(z)\bigr)\\
+      &\le Q(v)+2m\eta^2<2Q(v),
+ \end{aligned}
+\]
+since \(2m\eta^2<1\le Q(v)\). This contradiction excludes the third tile.
+
+\step{Measuring the gap}
+Put \(a=\ell_v(u(z))\) and \(b=\ell_v(u(z+v))\).
+Then \(b-a=g_v(z)\ge0\). For \(x\in\zeta+B_r\), write
+\(t=\ell_v(x-\zeta)\). If \(a<t<b\), then
+\[
+ \begin{aligned}
+ \ell_v(x-p_z)&=Q(v)/2+t-a>Q(v)/2,\\
+ \ell_{-v}(x-p_{z+v})&=Q(v)/2+b-t>Q(v)/2 .
+ \end{aligned}
+\]
+Both possible tiles miss \(x\).
+
+To measure a part of this gap, take \(i\) with \(v_i=\pm1\) and
+write \(Y_j=y_j(x-\zeta)\). Replace \(Y_i\) by \(t=\sum_jv_jY_j\).
+Consider the box in these new coordinates given by
+\[
+     a<t<b,\qquad |Y_j|<r/(4m)\quad (j\ne i).
+\]
+The whole box lies in \(\zeta+B_r\). Indeed,
+\(|a|,|b|\le m\eta^2<r/4\), and
+\[
+ |Y_i|=\left|t-\sum_{j\ne i}v_jY_j\right|
+       <r/4+(m-1)r/(4m)<r/2.
+\]
+For each choice of the other coordinates, varying \(t\) from \(a\)
+to \(b\) gives an interval of length \(b-a=g_v(z)\) for \(Y_i\),
+even when \(v_i=-1\). Each of the other \(m-1\) intervals has length
+\(r/(2m)\). Dividing their product with \(g_v(z)\) by \(D\) gives
+the ordinary volume of this uncovered box,
+\[
+ G_{z,v}=\frac{g_v(z)}{D}\left(\frac{r}{2m}\right)^{m-1}.
+\]
+When \(a=b\) the box is empty and the same formula gives zero.
+Since \(D\le L^m\) and \(r/(2m)\ge L^{-3}\),
+\[
+ H\ge G_{z,v}\ge L^{-m-3(m-1)}g_v(z)\ge L^{-4m}g_v(z).
+\]
+This proves \eqref{eq:gap}.
+
+\subsection{Summing the overlaps}
+We have estimated the cost of a displacement when \(H<\tau\).
+If the uncovered volume is larger, the permitted overlap depth
+\(\tau\) alone suffices.
+
+\begin{proof}[Proof of Lemma~\ref{lem:local}]
+Fix \(p\in Y\setminus\{0\}\). For \(x\in T\cap(T+p)\) we have
+\(x,p-x\in T\), so for each \(v\in\V\),
+\[
+ \ell_v(p)-Q(v)/2\le\ell_v(x)\le Q(v)/2 .
+\]
+Equality between the outer bounds would confine the intersection to
+one plane. An overlap of positive volume therefore requires
+\(\ell_v(p)<Q(v)\) in every direction. Since \(0,p\in Y\) are distinct,
+the separation test must succeed in some small direction \(b\).
+Then \(Q(b)-\tau\le\ell_b(p)<Q(b)\). The left inequality for
+\(\ell_b(x)\) puts the overlap in the region of \eqref{eq:cap} with
+\(s=Q(b)-\ell_b(p)\le\tau<\eta\).
+
+\step{Case \(H\ge\tau\)}
+Every centre contributing a positive overlap belongs to \(2T\subseteq
+B_R\). There are at most \(N\) of them. By \eqref{eq:cap}, the sum
+of overlaps is at most
+\[
+ NL^m\eta\tau\le NL^m\eta H=L^{-25m}H\le H/(2N).
+\]
+Here \(2N L^{-25m}=2L^{-21m}<1\).
+
+\step{Case \(H<\tau\)}
+Every contributing centre \(p\) lies in \(2T\), so
+\(\dist{p}\le m<L^2/2\). Hence \(p=p_z\) by Lemma~\ref{lem:box}.
+We show that \(z\) must be a small direction.
+If \(z\notin 2T\), some \(\ell_v(z)>Q(v)\).
+Both numbers are integer multiples of \(\eta\), since \(1/\eta\) is an integer.
+The excess is at least \(\eta\), greater than the possible error
+\(m\eta^2\) at \(p_z\). This would give
+\(\ell_v(p_z)\ge Q(v)+\eta-m\eta^2>Q(v)\), a contradiction.
+Thus \(z\in 2T\cap\Z^m\). Since \(p_0=0\) is excluded,
+Lemma~\ref{lem:tile} gives \(z\in\V\). If \(z\in\M\), then
+\(\ell_z(p_z)=Q(z)+g_z(0)\ge Q(z)\) by \eqref{eq:gap}, again
+contradicting positive volume.
+
+For a contributing centre \(p_b\), \(b\in\B\), use the cap at \(b\)
+itself. Since \(p_0=0\), its depth satisfies
+\[
+ 0<Q(b)-\ell_b(p_b)=-g_b(0)\le m\eta^2<\eta .
+\]
+There is at most one centre for each label. Including every \(b\in\B\)
+on the right of the next bound only adds nonnegative terms.
+We may extend \(u\) arbitrarily outside \(\mx z\le L^2\).
+Every main difference in Lemma~\ref{lem:diff} starts at a label
+with \(\mx z\le1\) and ends at one with \(\mx{z+v}\le2\).
+
+Put \(G=\max_{(z,v)\in E}G_{z,v}\). Every main difference on \(E\)
+is nonnegative by \eqref{eq:gap}, so \(M\le L^{4m}G\).
+Combining \eqref{eq:cap}, \eqref{eq:diff} and \eqref{eq:gap} gives
+\[
+ \begin{aligned}
+ \sum_{p\in Y\setminus\{0\}}\vol_m\bigl(T\cap(T+p)\bigr)
+ &\le L^m\eta\sum_{b\in\B}|g_b(0)|\\
+ &\le L^{2m}\eta M\le L^{6m}\eta G\\
+ &=L^{-24m}G\le L^{-24m}H\le H/(2N).
+ \end{aligned}
+\]
+The last inequality follows from \(2N L^{-24m}=2L^{-20m}<1\).
+Only the largest of the uncovered boxes was used. We need no
+disjointness among these boxes, and the argument also covers \(H=0\).
+\end{proof}
+
+The proof gives a little more when \(H<\tau\). All the overlaps at
+zero together have volume at most \(L^{-24m}G\), where \(G\) measures
+a single gap at a main facet. For fixed \(m\) we can make the factor as
+small as desired by increasing \(L\) in the construction. This also
+changes \(T,\tau\) and the size of the box in which \(H\) is measured.
+
+\section{Turning a rule on offsets into a convex polytope}\label{sec:body}
+
+The local estimate leaves room to change a small facet. The last
+coordinate will determine how far we move it. Two linear inequalities
+at one facet of the forbidden region will exclude a chosen open arc
+of differences between column heights.
+
+\subsection{Offsets and open arcs}
+We identify two real numbers if their difference is an integer.
+The resulting circle \(\T=\R/\Z\) can be pictured as the interval
+\([0,1]\) with the endpoints joined. Addition and subtraction on the
+circle mean addition and subtraction modulo one. For example, offsets
+of \(3/4\) and \(-1/4\) give the same column. For \(h:\Z^m\to\T\)
+and \(b\in\Z^m\), put
+\[
+ X_h=\{(z,t):z\in\Z^m,\ t\bmod 1=h(z)\},\qquad
+ \Delta_b h(z)=h(z+b)-h(z).
+\]
+A column has heights \(s+n\) for a representative \(s\) of \(h(z)\)
+and \(n\in\Z\). Write \(\lfloor r\rfloor\) for the greatest integer
+at most \(r\). The integers \(n\) for which \(-r\le s+n\le r\)
+run from \(-\lfloor r+s\rfloor\) to \(\lfloor r-s\rfloor\).
+Their number is
+\(\lfloor r+s\rfloor+\lfloor r-s\rfloor+1\), which lies between
+\(2r-1\) and \(2r+1\) since \(x-1<\lfloor x\rfloor\le x\).
+There are \((2\lfloor r\rfloor+1)^m\) integer points in
+\([-r,r]^m\), one for each column over this box.
+Thus the centre count in \(C_r\), divided by \((2r)^{m+1}\), lies
+between
+\[
+ \left(\frac{2\lfloor r\rfloor+1}{2r}\right)^m
+ \left(1-\frac1{2r}\right)
+ \quad\text{and}\quad
+ \left(\frac{2\lfloor r\rfloor+1}{2r}\right)^m
+ \left(1+\frac1{2r}\right).
+\]
+Both tend to one, so \(X_h\) has ordinary centre density one.
+
+For each positive small direction \(b=v_A\in\B\), we may specify one
+open arc \(I_b\) of forbidden differences, or leave the direction
+unrestricted. An arc may be the whole circle except for one point.
+We call \(h\) admissible if
+\[
+ \Delta_b h(z)\notin I_b
+ \qquad\text{for every assigned }b\text{ and every }z\in\Z^m.
+\]
+Represent \(I_b\) by a real interval \((l_b,r_b)\). If its starting
+point, in the direction of increasing values, has representative
+\(s\in[0,1)\), put \(l_b=s-1\) and add the arc length to get \(r_b\).
+Then \(-1\le l_b<r_b\le1\), and a number belongs to the arc modulo
+one precisely when one of its integer translates is in \((l_b,r_b)\).
+For example, \((-1,0)\) excludes every difference except zero.
+
+For an assigned \(b\) define
+\[
+ f_b(t)=\min(t-l_b,r_b-t),\qquad f_{-b}(t)=f_b(-t).
+\]
+The first function is positive precisely on \((l_b,r_b)\).
+Put \(f_v=0\) for every direction outside the assigned pairs \(b,-b\).
+Fix a rational number \(0<\lambda\le\tau/4\).
+The centre differences that we must avoid will be the interior points
+of \(W\), where \(W\) and the body \(K\) are given by
+\begin{equation}\label{eq:body}
+ W=\{(x,t):|t|\le1,\ \ell_v(x)\le Q(v)+\lambda f_v(t)
+                         \text{ for all }v\in\V\},
+ \qquad K=\tfrac12 W .
+\end{equation}
+The choice \(\lambda=\tau/4\) will give one specific example.
+
+% Figure 5
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[drawing]
+ \begin{scope}[x=2.35cm,y=2cm]
+  \fill[redfig!14] (-.25,0)--(0,.25)--(.25,0)--cycle;
+  \draw[->] (-1.12,0)--(1.17,0) node[right]{\(t\)};
+  \draw[->] (0,-.86)--(0,.53) node[above]{\(f_b(t)\)};
+  \draw[strong] (-1,-.75)--(-.25,0) (.25,0)--(1,-.75);
+  \draw[marking] (-.25,0)--(0,.25)--(.25,0);
+  \draw[helper] (-1,0)--(-1,-.75) (1,0)--(1,-.75);
+  \node[above] at (-1,0) {\(-1\)};
+  \node[above] at (1,0) {\(1\)};
+  \node[above left] at (-.25,0) {\(-\tfrac14\)};
+  \node[above right] at (.25,0) {\(\tfrac14\)};
+  \foreach \a in {-.25,.25} \draw[redfig,fill=white] (\a,0) circle (1.65pt);
+ \end{scope}
+ \begin{scope}[shift={(5.3,-.25)}]
+  \draw[strong] (90:1.04) arc (90:270:1.04);
+  \draw[marking,line width=2.2pt] (-90:1.04) arc (-90:90:1.04);
+  \foreach \a in {90,270} \draw[redfig,fill=white] (\a:1.04) circle (2pt);
+  \node[above] at (90:1.04) {\(\tfrac14\)};
+  \node[below] at (270:1.04) {\(\tfrac34\)};
+  \node[left] at (180:1.04) {\(\tfrac12\)};
+  \node[right] at (0:1.04) {\(0\)};
+  \node[redfig] at (.45,.05) {\(I_b\)};
+ \end{scope}
+\end{tikzpicture}
+\caption{The interval where \(f_b>0\) and its image on the circle.
+Both endpoints are allowed.}
+\label{fig:arc}
+\end{figure}
+
+The inequality involving the minimum is equivalent to the pair
+\[
+ \ell_b(x)\le Q(b)+\lambda(t-l_b),\qquad
+ \ell_b(x)\le Q(b)+\lambda(r_b-t).
+\]
+These are linear inequalities, as are the two at \(-b\) obtained
+by replacing \((x,t)\) by \((-x,-t)\). Thus \(W\) is convex and
+\(W=-W\). The unchanged inequalities at \(\pm e_i\) bound
+\(|y_i(x)|\) by \(Q(e_i)\), so these and the height bounds keep \(W\)
+bounded. For \(|t|\le1\) both arguments of the minimum lie in
+\([-2,2]\), hence \(|f_v(t)|\le2\) for every \(v\). In particular
+\(Q(v)+\lambda f_v(0)\ge1-2\lambda>0\), so the origin is interior.
+With rational endpoints, \(K\) is a rational convex polytope.
+
+A point of \(W\) is interior exactly when every defining inequality
+is strict. Strict inequalities persist in a small neighbourhood
+because the list is finite. Conversely, equality in any of the
+nonconstant linear inequalities places the point on a plane with
+points outside the corresponding half-space arbitrarily close by.
+
+\subsection{Which columns can occur}
+The midpoint argument preceding Definition~\ref{def:sep} applies to
+\(K=-K\) as well. Two translates have an interior overlap precisely
+when their centre difference belongs to \(\inter W\), the interior of
+\(W=2K\).
+
+A height difference with \(|t|\ge1\) cannot give an interior
+overlap, including when the two horizontal positions coincide.
+Assume \(|t|<1\) and first take a horizontal difference \(b\in\V\).
+For \(v\ne b\), inequality~\eqref{eq:margin} gives
+\(\ell_v(b)\le Q(v)-\eta<Q(v)+\lambda f_v(t)\), since
+\(2\lambda\le\tau/2<\eta\). Thus for an assigned positive \(b\), the only
+horizontal test left at \(x=b\) is
+\[
+ \ell_b(b)<Q(b)+\lambda f_b(t)
+ \quad\Longleftrightarrow\quad f_b(t)>0 .
+\]
+Since \((l_b,r_b)\subseteq(-1,1)\), it follows that
+\((b,t)\in\inter W\) exactly when \(l_b<t<r_b\), as in
+Figure~\ref{fig:arc}. The case \(-b\) follows by reversing the two
+centres. At an unrestricted direction the unchanged inequality at \(b\)
+prevents interior overlap. A nonzero integer vector outside \(\V\)
+violates an inequality of \(2T\) by at least \(\eta\), by
+Lemma~\ref{lem:tile} and the integer-multiple argument in the proof of
+Lemma~\ref{lem:local}. An increase of at most \(2\lambda\) cannot
+remove this violation.
+
+In \(X_h\), distinct centres within one column differ in height by
+a nonzero integer. Between the columns at \(z\) and \(z+b\), every
+real number congruent to \(\Delta_b h(z)\) modulo one occurs as a
+height difference, since both columns extend indefinitely in both
+directions. Thus a forbidden difference occurs precisely when some
+actual pair of centres has difference in \(\inter W\). We obtain
+\begin{equation}\label{eq:columns}
+ K+X_h\text{ is a packing}\quad\Longleftrightarrow\quad
+ h\text{ is admissible}.
+\end{equation}
+The strict inequality in the overlap test is important. We will leave
+only a finite list of allowed differences by removing the open arcs
+between them.
+
+\subsection{Counting volume in a period cell}
+We must still bound the density when the centres have no prescribed
+arrangement. At each centre of a packing of \(K\), place a copy of the
+comparison prism
+\[
+ V=T\times[-1/2,1/2],\qquad \vol_{m+1}(V)=1 .
+\]
+The prisms can overlap even though
+the copies of \(K\) form a packing.
+
+\begin{proposition}\label{prop:density}
+For every packing of \(K\), the upper centre density is at most one.
+If a periodic packing has centre density one, its comparison prisms tile
+space.
+\end{proposition}
+
+\begin{proof}
+Suppose first that \(X=F+\Lambda\) is periodic. Take the cell \(U\)
+with \(F\subset U\) as in Section~\ref{sec:intro}.
+At height \(t\) consider the active centres and their projections
+\[
+ X_t=\{(p,s)\in X:|t-s|<1/2\},\qquad
+ Y_t=\{p:(p,s)\in X_t\text{ for some }s\}.
+\]
+We claim that distinct active centres project to distinct points,
+and \(Y_t\) is separated. Let \((x,u)\) be the difference of two
+distinct active centres. Then \(|u|<1\). If \(x=0\), every horizontal
+inequality for \(W\) is strict, since
+\(Q(v)+\lambda f_v(u)\ge1-2\lambda>0\).
+If \(x\ne0\) and no direction separates it, then
+\[
+ \begin{aligned}
+ \ell_v(x)&<Q(v)=Q(v)+\lambda f_v(u) &&(v\in\M),\\
+ \ell_v(x)&<Q(v)-\tau<Q(v)-2\lambda
+             \le Q(v)+\lambda f_v(u) &&(v\in\B).
+ \end{aligned}
+\]
+In either case \((x,u)\in\inter W\), contrary to packing. This proves
+the claim.
+
+\step{Counting at a single prism}
+Fix \(a=(p_a,s_a)\in F\) and put
+\(A=B_R\times(-1/2,1/2)\).
+At every height \(t\) strictly between \(s_a-1/2\) and \(s_a+1/2\),
+apply \eqref{eq:local} of Lemma~\ref{lem:local} to \(Y_t-p_a\),
+which contains zero.
+Since \(T\subseteq B_R\), both the overlaps and the uncovered part
+in this estimate depend only on prisms meeting the closure of \(A+a\).
+There are finitely many such prisms by boundedness and local finiteness
+of the centres.
+
+Cut the open height interval at the tops and bottoms of these finitely
+many prisms. On each remaining interval the active bases in the box
+are fixed, so each volume equals its horizontal volume times the
+interval length. The omitted horizontal planes have zero volume.
+Adding the inequalities for these pieces gives
+\[
+ \sum_{b\in X\setminus\{a\}}\vol_{m+1}\bigl((V+a)\cap(V+b)\bigr)
+ \le\frac{1}{2N}\vol_{m+1}\bigl((A+a)\setminus(V+X)\bigr).
+\]
+
+\step{Counting at all prisms}
+Sum over \(a\in F\). Cut the regions at the boundaries of the cells
+\(U+\lambda'\), \(\lambda'\in\Lambda\), and translate the pieces
+back to \(U\). Only finitely many cells meet these bounded regions.
+We describe the multiplicities at a point \(x\in U\). The boundaries
+can be ignored in the volume count.
+
+Suppose \(x\) belongs to \(V+c\) and \(V+d'\) for distinct centres
+\(c,d'\in X\). There is a unique \(\lambda'\in\Lambda\) such that
+\(c+\lambda'\in F\). Then the ordered pair
+\((c+\lambda',d'+\lambda')\) counts \(x+\lambda'\) on the left.
+Conversely, any contribution at \(x+\lambda'\) gives such an ordered
+pair at \(x\) by subtracting \(\lambda'\) from both centres.
+This includes pairs with \(d'-c\in\Lambda\setminus\{0\}\).
+Thus a point covered by \(j\) prisms contributes \(j(j-1)\) times.
+
+On the right an uncovered point \(x\) is counted once for each
+\(c\in X\) with \(x\in A+c\). In fact, if \(x+\lambda'\in A+a\)
+for \(a\in F\), then \(c=a-\lambda'\) is such a centre, and the
+representation of \(c\) is unique. The union \(V+X\) is invariant
+under \(\lambda'\), so being uncovered is unchanged by this move.
+Writing \(x=(p,t)\), these centres are active at \(t\) and their
+horizontal projections lie in \(p+B_R\). They are distinct and
+separated, so there are at most \(N\). A covered point contributes
+nothing on this side.
+
+Let \(V_j\) be the volume in \(U\) covered by exactly \(j\) prisms.
+Only finitely many prisms meet the closure of \(U\). Thus there are
+only finitely many possible \(j\), and the two counts give
+\[
+ \sum_{j\ge2}j(j-1)V_j\le \tfrac12 V_0 .
+\]
+Counting a single covering prism in place of an ordered pair gives
+\(\sum_{j\ge1} jV_j=\card F\,\vol_{m+1}(V)=\card F\).
+Also \(\sum_{j\ge0}V_j=\vol_{m+1}(U)\).
+Using \(j-1\le j(j-1)\) for \(j\ge2\), we obtain
+\begin{equation}\label{eq:count}
+ \card F=\sum_{j\ge1} jV_j
+   =\vol_{m+1}(U)-V_0+\sum_{j\ge2}(j-1)V_j
+   \le\vol_{m+1}(U)-\tfrac12 V_0 .
+\end{equation}
+Since \(\vol_{m+1}(U)=\det\Lambda\), we have \(\rho(X)\le1\).
+Equality forces \(V_0=0\), and then the ordered-pair bound gives
+\(V_j=0\) for \(j\ge2\). An interior overlap would contain an open
+box. A missed point would also give a missed open box, since only
+finitely many closed prisms meet a bounded neighbourhood of the point.
+In either case a positive-volume piece of the box in some period cell
+would translate into \(U\) with its coverage unchanged. This contradicts
+the vanishing volumes. Thus the prisms tile.
+
+\step{Removing the assumption of periodicity}
+Choose \(C>0\) larger than the absolute value of any coordinate of any
+point of \(W\). Take the finitely many centres of any packing in
+\(C_r=[-r,r]^d\) and repeat them with coordinate periods \(2r+C\).
+Within each repetition the packing condition holds. Points in different
+repetitions differ in some coordinate by at least \((2r+C)-2r=C\),
+so their difference is outside \(W\). The original centres are distinct
+modulo the new periods, since their coordinate differences are at most
+\(2r\) in absolute value. The new periodic packing thus has exactly
+\(\card{X\cap C_r}\) representatives. By \eqref{eq:count},
+\[
+ \frac{\card{X\cap[-r,r]^d}}{(2r)^d}
+ \le\frac{(2r+C)^d}{(2r)^d}
+ =\left(1+\frac{C}{2r}\right)^d
+ \longrightarrow 1\quad\text{as }r\to\infty .\qedhere
+\]
+\end{proof}
+
+\subsection{Equality and tilted periods}
+A tiling by prisms can have a common horizontal boundary between two
+layers. One can then shift the upper layer sideways. To rule out this
+possibility it suffices to forbid zero as a height difference in one
+direction.
+
+\begin{proposition}\label{prop:equal}
+Suppose \(0\in I_b\) for at least one assigned direction \(b\).
+If a periodic packing of \(K\) has centre density one, its centres, after a
+translation, are \(X_h\) for an admissible \(h\).
+For every horizontal coordinate direction \(e_i\) there is a positive
+integer \(n_i\) such that \(n_i e_i\) is a period of every difference
+\(\Delta_v h\), \(v\in\Z^m\).
+\end{proposition}
+
+\begin{proof}
+By Proposition~\ref{prop:density} the prisms tile.
+At each height \(t\), include a prism with centre height \(s\) if
+\[
+ s-1/2\le t<s+1/2 .
+\]
+Write \(G_t\) for the set of horizontal centres of the included
+prisms. We first prove that their bases tile the entire horizontal
+space for \emph{every} \(t\), including boundary heights.
+Fix a horizontal point \(p\). The prisms covering \((p,t+1/n)\)
+for \(n=1,2,\ldots\) belong to a finite list, since they meet the
+bounded segment from \((p,t)\) to \((p,t+1)\). One of these prisms
+covers infinitely many of the points. Its base contains \(p\), its
+bottom is at or below \(t\), and its top is strictly above \(t\).
+Thus it is included at \(t\). Two included prisms with overlapping
+base interiors would overlap in their interiors at a height just
+above \(t\), which is impossible. This also excludes duplicate
+horizontal centres. Lemma~\ref{lem:rigid} now says that \(G_t\) is
+a translate of \(\Z^m\).
+
+Two translates of \(\Z^m\) with a common point \(p\) are both
+\(p+\Z^m\). Thus the grid is constant on every height interval on
+which a single prism remains included.
+To compare any two heights, take a bounded half-open interval
+containing both and look at its vertical segment over the horizontal
+origin. The tops and bottoms of the finitely many prisms meeting the
+closed segment cut the interval into finitely many half-open pieces.
+Each piece includes its lower endpoint. A prism covering the origin
+under our convention there stays included throughout the piece, since
+its top cannot be inside that piece. The grid is therefore constant
+on each piece.
+
+Suppose consecutive pieces have different grids and let \(t\) be
+their common dividing height. Every prism included at \(t\) must
+begin there. A prism that began earlier would give a common horizontal
+centre at \(t\) and just below \(t\), forcing the two grids to coincide.
+Hence an entire translate of \(\Z^m\) occurs at the same centre height
+\(t+1/2\). For the assigned \(b\) with \(0\in I_b\), we have
+\(l_b<0<r_b\) since zero is the only integer in \((-1,1)\).
+Two of these centres differ by \((b,0)\in\inter W\), contrary to
+packing. Thus the grid is the same at all heights.
+
+Translate the grid to \(\Z^m\). For each \(z\in\Z^m\) exactly one
+prism with horizontal centre \(z\) is included at each height.
+The associated half-open unit intervals partition the line.
+If \([t,t+1)\) is one of them, the interval containing \(t+1\)
+must start at \(t+1\) to avoid an overlap. The interval immediately
+below \(t\) must end at \(t\), since there are finitely many intervals
+meeting \([t-1,t]\) and no gap. Repetition in both directions gives
+heights \(\Z+h(z)\) for some \(h(z)\in\T\).
+By \eqref{eq:columns}, \(h\) is admissible.
+
+Finally a period \((a,s)\in\Lambda\) must send the column at zero to
+a column at \(a\), so \(a\in\Z^m\). It sends the heights at \(z\)
+to the heights at \(z+a\), whence
+\[
+ h(z+a)=h(z)+s\pmod1,\qquad
+ \Delta_v h(z+a)=\Delta_v h(z).
+\]
+Let \(U\) be a bounded cell for \(\Lambda\). For each integer \(n\ge0\)
+choose \((a_n,s_n)\in\Lambda\) with
+\((ne_i-a_n,-s_n)\in U\). The horizontal vectors \(ne_i-a_n\) are
+integers in a bounded box, so two of them agree, say for \(n>n'\).
+Then \(a_n-a_{n'}=(n-n')e_i\). The difference of the corresponding
+lattice vectors is a period of the packing. Its height component
+cancels in the displayed formula for every \(v\), so \(n_i=n-n'\)
+works simultaneously for all \(\Delta_v h\).
+\end{proof}
+
+We have reduced the problem to a list of open arcs. We need a list that
+admits at least one assignment of heights and for which some difference
+cannot repeat along two specified axes. We construct that list next.
+
+\section{Rows that double or divide by three}\label{sec:rows}
+
+We begin with a square array extending in both directions. Each square
+has a bottom digit \(a\) and a top digit \(b\) in \(\{1,2,3,4,5,6\}\).
+When two squares share a horizontal edge, the top digit of the
+lower square must equal the bottom digit of the upper square.
+In a periodic array we want the sum of the bottom digits over one
+horizontal period to double or be divided by three from row to row. A single digit cannot always
+follow this rule. Starting at one, the only possible steps would
+be to two and then to four. From four, neither eight nor \(4/3\)
+is allowed. We therefore let a small integer, called a carry, pass
+between neighbouring squares in a row.
+
+\begin{definition}\label{def:symbol}
+A symbol is a list of six integers \(i=(p,q,a,b,l,r)\) satisfying
+\[
+ (p,q)\in\{(2,1),(1,3)\},\qquad 1\le a,b\le6,\qquad
+ 1-q\le l,r\le p-1,\qquad qb-pa=r-l .
+\]
+The integers \(l,r\) are the carries on the left and right edges.
+For a symbol \(i\), write \(p_i,q_i,\ldots\) for its entries.
+The allowed ordered pairs \(i\to_e j\) are given by
+\[
+ \begin{array}{ll}
+ e=(1,0)\quad\text{(east)}&
+   (p_i,q_i)=(p_j,q_j),\quad r_i=l_j,\\
+ e=(0,1)\quad\text{(north)}& b_i=a_j .
+ \end{array}
+\]
+An array is valid if every pair of neighbours in these directions is
+allowed.
+\end{definition}
+
+We use the method of row multipliers and carries from
+Kari \cite[Sections~2--3]{Kari} and Culik \cite{Culik}.
+The particular digits and carries here are given in
+Definition~\ref{def:symbol}. The positive bottom digits ensure
+that a row sum over any period is nonzero.
+In Figure~\ref{fig:carry}, the second square satisfies
+\(3-2\cdot1=1-0\). The carry of one on its right occurs with
+the opposite sign in the third square, where \(2-2\cdot1=1-1\).
+
+% Figure 6
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[drawing,x=1.55cm,y=1.15cm]
+ \draw[strong] (0,0) rectangle (4,1);
+ \foreach \i in {1,2,3} \draw[strong] (\i,0)--(\i,1);
+ \foreach \i/\a/\b in {0/1/2,1/1/3,2/1/2,3/2/3}{
+    \node[below] at (\i+.5,0) {\(\a\)};
+    \node[above] at (\i+.5,1) {\(\b\)};
+ }
+ \foreach \i/\l in {0/0,1/0,2/1,3/1,4/0}
+    \node[redfig,fill=white,inner sep=1.5pt] at (\i,.5) {\(\l\)};
+ \node[left] at (-.18,.5) {carry};
+ \node[left] at (-.18,1.21) {top};
+ \node[left] at (-.18,-.21) {bottom};
+ \node[right] at (4.25,1.21) {sum \(10\)};
+ \node[right] at (4.25,-.21) {sum \(5\)};
+\end{tikzpicture}
+\caption{Four squares of a doubling row. Each internal carry is shared.}
+\label{fig:carry}
+\end{figure}
+
+The local equation admits an infinite array, yet no rectangular block
+can repeat in both directions to produce one.
+
+\begin{lemma}\label{lem:array}
+A valid array on \(\Z^2\) exists. No valid array has both a positive
+horizontal period and a positive vertical period.
+\end{lemma}
+\begin{proof}
+We construct the array one row at a time. For each row \(y\) we choose
+a number \(\alpha_y\). Start with
+\(\alpha_0=5/4\) and put
+\[
+ \alpha_{y+1}=
+ \begin{cases}
+ 2\alpha_y & 1\le\alpha_y<3,\\
+ \alpha_y/3 & 3\le\alpha_y<6 .
+ \end{cases}
+\]
+The two branches have images \([2,6)\) and \([1,2)\). To go back one
+row, we halve a value in the first interval and triple a value in the
+second. This defines all negative rows as well.
+In row \(y\) choose \((p,q)=(2,1)\) on the first branch and
+\((p,q)=(1,3)\) on the second. Thus \(q\alpha_{y+1}=p\alpha_y\).
+
+For column \(x\in\Z\) of row \(y\), let
+\[
+ A_x=\lfloor x\alpha_y\rfloor,\quad
+ B_x=\lfloor x\alpha_{y+1}\rfloor,\quad c_x=qB_x-pA_x ,
+\]
+and give the square the entries \(a=A_{x+1}-A_x\),
+\(b=B_{x+1}-B_x\), \(l=c_x\), \(r=c_{x+1}\).
+For example, at \(y=0\), the values of \(A_x\) for \(x=0,\ldots,4\)
+are \(0,1,2,3,5\). Those of \(B_x\) are \(0,2,5,7,10\).
+Their successive differences are the digits in Figure~\ref{fig:carry}.
+
+For any real \(t\) write \(\{t\}=t-\lfloor t\rfloor\in[0,1)\).
+If \(1\le\alpha<6\), then
+\(\lfloor t+\alpha\rfloor-\lfloor t\rfloor
+=\lfloor\{t\}+\alpha\rfloor\) belongs to \(\{1,\ldots,6\}\).
+Applying this to the two rows proves the digit bounds, also for
+negative \(x\). The terms linear in \(x\) cancel in \(qB_x-pA_x\),
+giving
+\[
+ c_x=p\{x\alpha_y\}-q\{x\alpha_{y+1}\},
+ \qquad -q<c_x<p .
+\]
+Since \(c_x\) is an integer, \(1-q\le c_x\le p-1\).
+Subtracting the formulas for \(c_{x+1}\) and \(c_x\) gives
+\(r-l=qb-pa\). Consecutive squares share the same carry, and the top
+digits in row \(y\) are the bottom digits in row \(y+1\).
+
+\step{Impossibility of two periods}
+Suppose there are positive integers \(P,Q_0\) such that
+\((P,0)\) and \((0,Q_0)\) are periods. Let \(S_y\) be the sum of the
+bottom digits in columns \(0,\ldots,P-1\) of row \(y\).
+The east rule makes \((p,q)\) constant in that row and the north
+rule makes the sum of the top digits equal to \(S_{y+1}\).
+Write \(l_x,r_x\) for the carries in column \(x\) of the row.
+Since \(r_x=l_{x+1}\), adding the equations gives
+\[
+ qS_{y+1}-pS_y=\sum_{x=0}^{P-1}(l_{x+1}-l_x)=l_P-l_0=0 .
+\]
+The last equality uses the horizontal period.
+If there are \(u\) doubling rows and \(v\) dividing rows in a vertical
+period, then
+\[
+ S_y=S_{y+Q_0}=\frac{2^u}{3^v}S_y,\qquad u+v=Q_0>0 .
+\]
+Since \(S_y>0\), this would give \(2^u=3^v\). If \(u\ge1\), the
+left side is even and the right side is odd. If \(u=0\), then
+\(3^v=1\) forces \(v=0\), contradicting \(u+v=Q_0>0\).
+\end{proof}
+
+\subsection{Counting the symbols and pairs}
+The number of allowed pairs determines how many small directions
+we need for each axis. For fixed \(p,q\)
+and carries \(l,r\), let \(h=r-l\). The digit equation is
+\(qb=pa+h\).
+
+For \((p,q)=(2,1)\), the carries are \(0,1\).
+When \(h=-1,0,1\), respectively, the possible lists of \(b=2a+h\),
+as \(a\) increases from one, are
+\[
+ (1,3,5),\qquad (2,4,6),\qquad (3,5).
+\]
+For \((p,q)=(1,3)\) the carries are \(-2,-1,0\).
+Here \(a=3b-h\) with \(-2\le h\le2\). Thus \(b=1\) is always
+possible, \(b=2\) is possible exactly for \(h\ge0\), and \(b\ge3\)
+would give \(a\ge7\). The numbers of symbols for each pair of
+carries are therefore as follows, with rows indexed by \(l\)
+and columns by \(r\) in increasing order.
+\[
+ \begin{pmatrix}3&2\\3&3\end{pmatrix}
+ \qquad\text{and}\qquad
+ \begin{pmatrix}2&2&2\\1&2&2\\1&1&2\end{pmatrix}.
+\]
+There are \(11+15=26\) symbols. For a fixed common carry the
+column total counts choices of the western symbol and the matching
+row total counts choices of the eastern one. The row totals are
+\((5,6)\) and \((6,5,4)\), the column totals \((6,5)\) and
+\((4,5,6)\). Hence there are
+\[
+ (6\cdot5+5\cdot6)+(4\cdot6+5\cdot5+6\cdot4)=133
+\]
+east pairs. For the north pairs we need the digit counts. In the
+first type the three lists above occur with multiplicities \(1,2,1\),
+the counts of carry pairs giving \(h=-1,0,1\). In the second type
+the five differences \(-2,-1,0,1,2\) have multiplicities \(1,2,3,2,1\).
+These come from counting the pairs \(l,r\) on each diagonal of the
+carry table. For \(b=1\) they give \(a=5,4,3,2,1\) in that order,
+and for \(b=2\) only the last three differences contribute, with
+\(a=6,5,4\). Thus the counts in digit order \(1,\ldots,6\) are
+\[
+\begin{array}{c@{\quad}cc}
+ \toprule
+ (p,q)&\text{bottom digits }a&\text{top digits }b\\
+ \midrule
+ (2,1)&(4,4,3,0,0,0)&(1,2,2,2,2,2)\\
+ (1,3)&(1,2,3,3,3,3)&(9,6,0,0,0,0)\\
+ \midrule
+ \text{total}&(5,6,6,3,3,3)&(10,8,2,2,2,2)\\
+ \bottomrule
+\end{array}
+\]
+For each digit multiply its top count in the lower square by its
+bottom count in the upper square. We obtain
+\(10\cdot5+8\cdot6+2\cdot6+3(2\cdot3)=128\) north pairs.
+
+\section{Reading a symbol from three heights}\label{sec:code}
+
+At each site the array has \(26\) possible symbols. Each assigned
+facet can test only the difference between two offsets. We encode a symbol by the
+successive differences of three circle values. These values belong
+to three levels at the same site.
+The step \(k\) takes level \(0\) to \(1\), \(1\) to \(2\), and \(2\) back
+to \(0\). These levels are indices for the columns. The height of a centre
+will still be the last coordinate of the packing.
+
+\subsection{The three rules}
+Number the symbols from \(1\) to \(26\), in lexicographic order of their
+six entries, comparing the first entries that differ. Assign to symbol
+\(i\) the two numbers
+\[
+ R_i=\frac1{10}+1000^{-i},\qquad S_i=\frac4{10}+1000^{-26-i}.
+\]
+In decimal notation the extra digit in \(R_i\) is a one in position
+\(3i\) after the decimal point. In \(S_i\) it is a one in position
+\(78+3i\). The two lists use disjoint positions. This lets us read
+both \(i\) and \(j\) from \(S_j-R_i\), by the following divisibility
+observation.
+\begin{equation*}\tag{E}\label{eq:digits}
+ \sum_{h=1}^{52} n_h1000^{-h}\in\Z,\quad
+ n_h\in\Z,\quad |n_h|<1000
+ \quad\Longrightarrow\quad n_1=\cdots=n_{52}=0 .
+\end{equation*}
+Multiply by \(1000^{52}\). All terms except \(n_{52}\) are divisible
+by \(1000\), as is the integer on the right after multiplication.
+Thus \(n_{52}\) is divisible by \(1000\). Its size gives \(n_{52}=0\).
+Divide by \(1000\) and repeat to prove \eqref{eq:digits}.
+
+For example, if \(S_j-R_i=S_{j'}-R_{i'}\) modulo one, the constant
+terms cancel. The first \(26\) coefficients in \eqref{eq:digits}
+force \(i=i'\) and the last \(26\) force \(j=j'\).
+All coefficients in this use of \eqref{eq:digits} have absolute
+value at most one.
+
+Let \(f(x,l)\in\T\) be the value at \(x\in\Z^2\) on level
+\(l\in\{0,1,2\}\). We add level indices modulo three. For each of
+\(e=(1,0),(0,1)\) write
+\[
+ \begin{aligned}
+ \Delta_k f(x,l)&=f(x,l+1)-f(x,l),\\
+ \Delta_e f(x,l)&=f(x+e,l)-f(x,l),\\
+ \Delta_{e+k} f(x,l)&=f(x+e,l+1)-f(x,l).
+ \end{aligned}
+\]
+All three differences are taken modulo one. Require at every site
+and level, for both choices of \(e\),
+\begin{equation*}\tag{F}\label{eq:rules}
+ \begin{aligned}
+ \Delta_k f &\in E_0=\{R_i,\ S_i-R_i,\ -S_i:1\le i\le26\},\\
+ \Delta_e f &\in [-1/100,1/100]\pmod1,\\
+ \Delta_{e+k} f &\in J_e=\{R_i,-S_i:1\le i\le26\}
+                 \cup\{S_j-R_i:i\to_e j\}.
+ \end{aligned}
+\end{equation*}
+
+If a site carries symbol \(i\), give it the three values \(0,R_i,S_i\),
+in that order. The successive changes are \(R_i,S_i-R_i,-S_i\).
+Since \(0<1000^{-i}\le0.001\) and \(0<1000^{-26-i}<0.001\),
+values on the same level differ by at most \(0.001\).
+For neighbours with symbols \(i,j\), the three diagonal differences
+are \(R_j,S_j-R_i,-S_i\), as shown in Figure~\ref{fig:diag}.
+For an allowed pair \(i\to_e j\), all three are in \(J_e\).
+Thus every valid array gives a solution of \eqref{eq:rules}.
+
+% Figure 7
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[drawing,x=1cm,y=.97cm]
+ \node[above] at (0,3.38) {site \(x\)};
+ \node[above] at (5.1,3.38) {site \(x+e\)};
+ \foreach \y/\l/\a/\b in {0/0/0/0,1/1/R_i/R_j,2/2/S_i/S_j,3/0/0/0}{
+   \node[anchor=east,guide] at (-.68,\y) {level \(\l\)};
+   \node (a\y) at (0,\y) {\(\a\)};
+   \node (b\y) at (5.1,\y) {\(\b\)};
+ }
+ \foreach \i/\j in {0/1,1/2,2/3}{
+   \draw[helper,->] (a\i)--(a\j);
+   \draw[helper,->] (b\i)--(b\j);
+ }
+ \draw[strong,->] (a0)--node[midway,fill=white] {\(R_j\)} (b1);
+ \draw[marking,->] (a1)--node[midway,fill=white,text=redfig] {\(S_j-R_i\)} (b2);
+ \draw[strong,->] (a2)--node[midway,fill=white] {\(-S_i\)} (b3);
+\end{tikzpicture}
+\caption{Three diagonal steps. The middle one records the ordered pair.
+The top line repeats level zero.}
+\label{fig:diag}
+\end{figure}
+
+\subsection{Recovering the array}
+The converse needs care. We must allow an arbitrary starting value at
+each site and every possible order of the three differences.
+
+\begin{lemma}\label{lem:decode}
+For any solution of \eqref{eq:rules}, the table \(\Delta_k f\) cannot have
+both a positive east period and a positive north period.
+\end{lemma}
+\begin{proof}
+At a fixed site the three \(k\)-differences add to zero modulo one
+because the third step returns to the starting level. Use representatives
+in \([0,1)\). The two small powers in \(R_i,S_i\) show that each
+member of \(E_0\) is within \(0.002\) of its entry in the last row
+of the following table.
+\[
+ \begin{array}{c@{\quad}ccc}
+ \text{type}&A&B&C\\
+ \text{value}&R_i&S_i-R_i&1-S_i\\
+ \text{near}&0.1&0.3&0.6
+ \end{array}
+\]
+Replace each of the three differences by its reference value. The
+resulting sum is a multiple of \(0.1\) and lies within \(0.006\) of the
+original integer sum. Since distinct multiples of \(0.1\) are
+at least \(0.1\) apart, the sums coincide. With no \(0.6\) the sum
+lies in \([0.3,0.9]\), and with at least two it lies in \([1.3,1.8]\).
+Neither interval contains an integer. With one \(0.6\) the possibilities
+are \(0.8,1,1.2\), of which only \(0.6+0.1+0.3=1\) works.
+Hence the three actual values consist of one of each type. Writing
+them as \(R_i,S_j-R_j,1-S_l\) gives
+\[
+  1000^{-i}-1000^{-j}+1000^{-26-j}-1000^{-26-l}=0 .
+\]
+By \eqref{eq:digits} the first two powers cancel, giving \(i=j\),
+and the last two cancel, giving \(j=l\). Thus the three cyclic
+differences at a site identify a unique symbol.
+
+\step{The order at neighbouring sites}
+By the middle rule of \eqref{eq:rules}, corresponding \(k\)-differences
+at adjacent sites differ by at most \(0.02\) on the circle. Indeed,
+\[
+ \Delta_k f(x+e,l)-\Delta_k f(x,l)
+   =\Delta_e f(x,l+1)-\Delta_e f(x,l),
+\]
+and each term on the right has a representative in \([-0.01,0.01]\).
+The shortest distance between different reference values on the
+circle is \(0.2\). Thus different types are at least
+\(0.2-2(0.002)=0.196\) apart. Adjacent sites must have the same type
+at each level. Any two sites can be joined by coordinate steps,
+so the order of types is common to all sites. Renumber the three
+levels cyclically everywhere so the first difference has type \(A\).
+This preserves all three rules, leaving only \(ABC\) and \(ACB\).
+
+\step{The starting values}
+At a site \(x\) with symbol \(i\), take \(c_x=f(x,0)\) in order
+\(ABC\) and \(c_x=f(x,1)\) in order \(ACB\). Adding the specified
+differences recovers the three values as follows.
+\[
+\begin{array}{c@{\qquad}ccc}
+ &0&1&2\\ \hline
+ ABC & c_x & c_x+R_i & c_x+S_i\\
+ ACB & c_x-R_i & c_x & c_x-S_i
+\end{array}
+\]
+For a neighbour \(x+e\) with symbol \(j\), put \(a=c_{x+e}-c_x\).
+In either order \(c_x\) is the entry on a fixed level. Thus
+\(-0.01\le a\le0.01\) for a suitable representative. Subtracting
+along the three diagonals gives
+\[
+\begin{array}{c@{\quad}ccc}
+ &0\to1&1\to2&2\to0\\ \hline
+ ABC &a+R_j & a+S_j-R_i & a-S_i\\
+ ACB &a+R_i & a-S_j & a+S_i-R_j .
+\end{array}
+\]
+All three entries of the applicable row must belong to \(J_e\).
+The three families \(R_u,S_v-R_u,-S_v\) in this set are within
+\(0.002\) of \(0.1,0.3,0.6\), respectively, on the circle.
+Adding \(a\) changes a value by at most \(0.01\). Thus the entry
+within \(0.012\) of \(0.1\) can only be an \(R_u\). The entry within
+\(0.012\) of \(0.6\) can only be a \(-S_v\).
+In order \(ABC\), the equations \(a+R_j=R_u\) and \(a-S_i=-S_v\)
+give
+\[
+ a=R_u-R_j=S_i-S_v\pmod1 .
+\]
+The first difference uses only the first 26 powers in \eqref{eq:digits}
+and the second uses only the last 26. Moving the second difference
+to the left gives an integer, so all coefficients vanish.
+Thus \(u=j\) and \(v=i\), and the chosen representative of \(a\) is
+zero. In order \(ACB\), the equations are \(a+R_i=R_u\) and
+\(a-S_j=-S_v\). They give \(a=R_u-R_i=S_j-S_v\) modulo one.
+Now \(u=i\) and \(v=j\), again giving \(a=0\).
+
+\step{The ordered pair}
+The entry near \(0.3\) is now \(S_j-R_i\) in the first row and \(S_i-R_j\)
+in the second. Equality of two expressions \(S_j-R_i\) modulo one
+implies equality of their two indices by \eqref{eq:digits}. Thus the
+last rule of \eqref{eq:rules} requires \(i\to_e j\) in order \(ABC\)
+and \(j\to_e i\) in order \(ACB\). To check the reversal in the
+second case, let \(s(x)\) be the symbol read at \(x\).
+Then \(s(y+e)\to_e s(y)\) for all \(y\). Set \(y=-x-e\). This gives
+\(s(-x)\to_e s(-x-e)\). Thus \(x\mapsto s(-x)\) is a valid array
+for both choices of \(e\).
+
+Each symbol was read from \(\Delta_k f\) alone. Any coordinate
+period of this table gives the same period of \(s\). It also gives
+a period of \(x\mapsto s(-x)\), because the negative of a period
+is a period. Two such periods would contradict Lemma~\ref{lem:array}.
+\end{proof}
+
+\section{The choice of facets in dimension thirteen}\label{sec:finish}
+
+To leave only the values \(0,1/3,2/3\) on a circle, for example, we
+would remove the three open arcs between consecutive values. Each
+positive direction in our construction removes at most one arc.
+We therefore arrange for several different directions to have exactly
+the same effect on the offsets. Each can then exclude a different arc
+for the same step.
+
+\subsection{Directions that give the same step}
+Take \(m=12\). Besides \(e_c\), name the eleven unit vectors in order
+\[
+ a_1,\ a_2,\ u_1,\ u_2,\ u_3,\ w,\ d_1,\ d_2,\ d_3,\ d_4,\ d_5 .
+\]
+Every sum of two or more \emph{distinct} vectors from this list belongs
+to \(\B\). We forbid the arc \(\T\setminus\{0\}\) at the following fifteen sums.
+\[
+ \begin{gathered}
+ u_1+w,\ u_2+w,\ u_3+w,\ u_1+u_2+u_3,\\
+ d_i+d_j\quad(1\le i<j\le5),\qquad d_1+d_2+d_3 .
+ \end{gathered}
+\]
+For any admissible \(h\), the only allowed difference in these
+directions is zero. Thus each of the fifteen sums is a period of \(h\).
+If \(v,v'\) are periods, the identities \(h(z+v)=h(z)\) and
+\(h(z-v')=h(z)\) show that their sum and difference are periods as well.
+In particular,
+\[
+ (d_1+d_2+d_3)-(d_2+d_3)=d_1,\qquad
+ (d_1+d_j)-d_1=d_j\quad (j>1)
+\]
+are periods. Also \(u_i-u_j=(u_i+w)-(u_j+w)\) is a period, so the
+three steps \(u_i\) have the same effect on \(h\). The step \(w\)
+undoes this effect, since \(w+u_1\) is a period. Finally
+\[
+ 3u_1=(u_1+u_2+u_3)+(u_1-u_2)+(u_1-u_3)
+\]
+is a period.
+
+Fix the coordinate in direction \(e_c\) at an integer \(q\).
+Write \(x=(x_1,x_2)\) for the coordinates along \(a_1,a_2\),
+and \(s_1,s_2,s_3,s_4\) for those along \(u_1,u_2,u_3,w\).
+Put \(l=s_1+s_2+s_3-s_4\) modulo three. On this slice define
+\[
+ f(x,l)=h(qe_c+x_1a_1+x_2a_2+lu_1),\qquad l=0,1,2 .
+\]
+For any point \(z\) of the slice with the specified coordinates,
+\(h(z)=f(x,l)\). Indeed we can discard the \(d_i\) coordinates,
+replace the steps \(u_i,w\) by \(u_1,-u_1\), respectively, and
+reduce the resulting coefficient of \(u_1\) modulo three.
+Conversely, each of the fifteen sums leaves \(x\) and \(l\) unchanged,
+so any choice of \(f\) on each slice respects these periods. Adding
+\(a_1\) moves east, adding \(a_2\) moves north and adding \(u_1\)
+takes the step \(k\).
+
+\subsection{The list of forbidden arcs}
+Suppose \(n\) distinct values on the circle are allowed for a step.
+Take their representatives \(0\le t_1<\cdots<t_n<1\) and set
+\(t_{n+1}=t_1+1\). For \(i=1,\ldots,n\) forbid the arc represented by
+\[
+ (t_i-1,t_{i+1}-1).
+\]
+The last arc joins \(t_n\) to \(t_1\) across the end of the unit interval.
+These arcs remove every other value and keep all the endpoints.
+For each step, order its available directions by their lists of eleven
+zeros and ones in the coordinate order above, comparing the first
+place where they differ, with zero before one. Assign the \(n\) arcs
+in the order displayed to the first \(n\) directions. All directions
+left over are unrestricted.
+
+\step{East and north}
+At each of \(a_1+d_1,a_2+d_1\) forbid the complement of
+\([-1/100,1/100]\) on the circle, using the interval
+\((-99/100,-1/100)\). Since \(d_1\) is a period, this imposes
+the middle rule of \eqref{eq:rules}.
+
+\step{One step around the three levels}
+The six sums
+\[
+ u_1,\quad u_2,\quad u_3,\quad u_1+u_2+w,\quad
+ u_1+u_3+w,\quad u_2+u_3+w
+\]
+all give the step \(k\). To each we can add any subset of the \(d_i\)'s.
+There are \(2^5=32\) choices, including the empty subset.
+The six initial sums are different on the \(u_i,w\) coordinates,
+so all \(6\cdot32\) sums are distinct. Discarding the three singletons
+leaves \(189\) small directions. The three disjoint types in \(E_0\)
+each have \(26\) entries, distinct by \eqref{eq:digits}.
+Thus \(78\) of these directions suffice for the first rule.
+
+\step{A diagonal step}
+For each planar unit \(a_i\), add \(a_i\) to all \(6\cdot32=192\) sums
+before discarding any singletons. The results all give \(e+k\) for
+the corresponding \(e\). The counts in Section~\ref{sec:rows} and
+the uniqueness in \eqref{eq:digits} give
+\[
+ \card{J_{(1,0)}}=52+133=185,\qquad
+ \card{J_{(0,1)}}=52+128=180 .
+\]
+Thus both lists fit. The east and north lists are disjoint since
+they use different \(a_i\). The diagonal directions contain both
+an \(a_i\) and a \(u_j\), whereas the two planar directions contain
+no \(u_j\), and the cyclic directions contain no \(a_i\).
+None of the fifteen period directions contains an \(a_i\). The cyclic
+directions contain either one \(u_i\) without \(w\), or two with \(w\),
+so they too avoid all fifteen.
+
+Altogether we have assigned \(15+2+78+185+180=460\) arcs with rational
+endpoints. Since \(0\notin E_0\), the cyclic arc joining the last
+allowed value to the first contains zero. This gives the hypothesis
+of Proposition~\ref{prop:equal}.
+
+For clarity, these assignments give an equivalence. If \(h\) is
+admissible, its fifteen periods first give \(f\) on each slice.
+All directions assigned to a given step have the same difference
+there. Avoiding all their arcs forces that difference into the
+prescribed set in \eqref{eq:rules}. Conversely, if each slice has a
+function \(f\) obeying \eqref{eq:rules}, the prescription \(h(z)=f(x,l)\)
+on that slice obeys the fifteen periods and every further arc
+condition. No direction with an assigned arc changes the slice.
+
+For a single example, take
+\[
+ m=12,\qquad L=1200,\qquad
+ \eta=1200^{-360},\qquad \tau=1200^{-43200},\qquad
+ \lambda=\tau/4.
+\]
+Together with the arc list, these parameters determine all the
+inequalities in \eqref{eq:body}.
+
+\subsection{Completion of the proof}
+We can now use both directions of the construction. The explicit array
+provides the packing. The recovery of an array from \emph{any} admissible
+assignment of heights rules out periodic attainment.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+For \(m=12\) take the assigned arcs just described, with any integer
+\(L\ge100m\) and any rational \(0<\lambda\le\tau/4\).
+Use the array from Lemma~\ref{lem:array}. At a site with symbol \(i\)
+give the three levels the values \(0,R_i,S_i\), in this order, on
+every slice. These values satisfy \eqref{eq:rules}, so the preceding
+equivalence gives an admissible \(h\). By \eqref{eq:columns}, \(K+X_h\)
+is a packing. Its centre density is one, and by
+Proposition~\ref{prop:density} no packing has larger upper centre
+density. Therefore \(\delta_T(K)=\vol_d(K)\).
+
+If a periodic packing attained this value, its centre density would
+equal one since \(\vol_d(K)>0\). Proposition~\ref{prop:equal}
+would give an admissible offset function, possibly different from
+the one just constructed. Its difference \(\Delta_{u_1}h\) would have
+periods \(n_1a_1,n_2a_2\) for positive integers \(n_1,n_2\).
+In a fixed slice,
+\[
+ \Delta_{u_1}h(qe_c+x_1a_1+x_2a_2+lu_1)=\Delta_k f(x,l).
+\]
+Both periods preserve \(q\) and \(l\). They therefore give an east
+period and a north period of \(\Delta_k f\) at all levels, contrary
+to Lemma~\ref{lem:decode}.
+
+For \(m>12\), choose an integer \(L\ge100m\) and set
+\(\eta=L^{-30m}\) and \(\tau=\eta^{10m}\) for this value of \(m\).
+Choose a rational \(0<\lambda\le\tau/4\) with this new bound.
+The tile \(T\) and Lemma~\ref{lem:local} use all \(m\) coordinates.
+Use the same list of arcs on the first eleven coordinates other
+than \(c\), with no arcs involving the remaining coordinates.
+For existence, use the same values \(0,R_i,S_i\) independently of
+the extra coordinates. They satisfy all the assigned rules, so the
+packing again has centre density one. Proposition~\ref{prop:density}
+gives the upper bound in this dimension as well. For a periodic
+packing attaining the bound, fix the extra coordinates and the
+coordinate along \(e_c\). Both \(n_1a_1\) and \(n_2a_2\) preserve
+this slice. They would again give the two periods ruled out by
+Lemma~\ref{lem:decode}.
+
+\step{The density is strictly below one}
+We exhibit an uncovered point at the same displacement from every
+centre of our packing. Put \(b=a_1+d_1\) and translate any chosen
+centre to the origin. We claim that \(P=(b/2,0)\) lies in no copy
+of \(K\).
+
+The height bound for \(K\) is \(1/2\) on either side of a centre.
+In the column at zero only the centre at height zero can reach
+\(P\). The step \(b\) moves east on the same level. In the chosen
+packing the values on that level differ by at most \(0.001\), so
+the column at \(b\) has a centre \((b,s)\) with \(|s|\le0.001\).
+All other heights in this column have absolute value at least \(0.999\).
+
+At \(b\) the forbidden interval is \((-0.99,-0.01)\), so
+\(f_b(t)\le-0.01-t<0\) whenever \(|t|\le0.002\). Membership of
+\(P\) in the copy at zero requires \(2P=(b,0)\in W\). Membership
+in the copy at \((b,s)\) requires
+\(2(P-(b,s))=(-b,-2s)\in W\). The respective necessary inequalities are
+\[
+ \ell_b(b)\le Q(b)+\lambda f_b(0),\qquad
+ \ell_{-b}(-b)\le Q(b)+\lambda f_b(2s),
+\]
+where \(f_{-b}(-2s)=f_b(2s)\). Both fail because their left sides
+equal \(Q(b)\) and \(\lambda>0\).
+
+It remains to exclude the columns \(z\notin\{0,b\}\).
+For \((x,t)\in K\) and \(v\in\V\),
+\[
+  2\ell_v(x)\le Q(v)+\lambda f_v(2t)\le Q(v)+2\lambda
+      \le(1+2\lambda)Q(v).
+\]
+Thus \(x\in(1+2\lambda)T\). If a centre in the column at \(z\)
+covered \(P\), we would have \(b/2-z\in(1+2\lambda)T\). It follows
+that \(\mx z\le1/2+(1+2\lambda)m/2<2m\).
+Apply \(2\ell_{-z}(x)\le Q(-z)\) from Lemma~\ref{lem:tile}
+to \(x=(b/2-z)/(1+2\lambda)\). Multiplying by \(1+2\lambda\)
+and rearranging gives
+\[
+ 2Q(z)-\ell_z(b)\le(1+2\lambda)Q(z),\qquad
+ Q(z)-\ell_z(b)\le2\lambda Q(z).
+\]
+By \eqref{eq:margin} the left side of the second inequality is at
+least \(\eta\). On the right,
+\(Q(z)\le m\mx z\dist z\le2m^2\mx z^2\le8m^4\), so
+\(2\lambda Q(z)\le4m^4\tau<\eta\), since \(\tau\le\eta^6\) and
+\(32L^4\eta<1\). This proves the claim.
+
+A single missed point would not give a strict density bound. We
+now find an open cube of fixed positive volume, missed at the same
+displacement from every centre. Consider all choices of the centre
+that we put at zero. The copies meeting the closed unit cube about
+\(P\) have relative centres in a single bounded region, since \(K\)
+is bounded. Their horizontal coordinates are integers, and their
+heights are integers plus differences of two members of the finite list
+\(\{0\}\cup\{R_i,S_i:1\le i\le26\}\). Only finitely many relative
+centres can therefore occur, even as we vary the chosen origin.
+Each of the corresponding closed copies misses \(P\) by the argument
+above. Their finite union is closed, so a small open cube about \(P\)
+inside the unit cube misses them all.
+
+Choose this cube with sides parallel to the axes and side length less
+than one. Its translates by distinct centres are disjoint, since
+different columns differ by at least one in a horizontal coordinate
+and heights in one column differ by integers. If the cube has
+volume \(v>0\), then for some fixed \(C\) and all \(r>0\),
+\[
+ \card{X_h\cap C_r}\bigl(\vol_d(K)+v\bigr)\le (2r+2C)^d .
+\]
+Indeed all copies and all empty cubes attached to these centres fit
+in \(C_{r+C}\), with disjoint interiors. Divide by \((2r)^d\)
+and let \(r\) tend to infinity. The centre density is one, hence
+\(\vol_d(K)\le1-v<1\).
+
+\step{Densities near one}
+For \(x\in(1-2\lambda)T\) and \(|t|\le1/2\),
+\[
+ 2\ell_v(x)\le (1-2\lambda)Q(v)\le Q(v)-2\lambda
+            \le Q(v)+\lambda f_v(2t)\qquad(v\in\V).
+\]
+Here \(Q(v)\ge1\) and \(f_v(2t)\ge-2\). Hence \((2x,2t)\in W\).
+Using \(\vol_m(T)=1\), we obtain
+\[
+ (1-2\lambda)T\times[-1/2,1/2]\subseteq K,
+ \qquad \vol_d(K)\ge (1-2\lambda)^m\ge1-2m\lambda .
+\]
+The final bound is an equality for \(m=1\). For the induction step,
+multiplying \(1-2k\lambda\) by the positive number \(1-2\lambda\)
+gives \(1-2(k+1)\lambda+4k\lambda^2\ge1-2(k+1)\lambda\).
+Choose an integer \(n\) larger than both \(4/\tau\) and
+\(2m/\varepsilon\), and put \(\lambda=1/n\). Then
+\(0<\lambda\le\tau/4\) and \(\vol_d(K)>1-\varepsilon\).
+All coefficients defining \(K\) are rational by the choices of
+\(L,\lambda\) and the arc endpoints. This completes the proof.
+\end{proof}
+
+\subsection{Why the optimal density is rational}
+By Theorem~\ref{thm:main} the optimal density equals the volume of
+our rational polytope. We prove that this volume is rational by
+cutting the polytope into pieces whose volumes we can compute.
+
+\step{The vertices}
+A point of a polytope is a vertex if it does not lie strictly between
+two other points of the polytope. Fix a vertex of a rational polytope
+in \(\R^d\) and consider the defining inequalities that hold with
+equality there. If their equations did not include \(d\)
+independent ones, elimination would leave a free variable. Changing
+this variable a little in either direction and adjusting the dependent
+variables would preserve all the equalities.
+The remaining inequalities are strict, and there are only finitely
+many of them, so both moves could be made inside the polytope.
+The vertex would then lie between two distinct points of the polytope,
+which is impossible. Solving the \(d\) independent equations by
+elimination gives rational coordinates.
+
+\step{Dividing the polytope}
+We next divide a rational polytope into simplices with rational
+vertices and disjoint interiors. A \(k\)-dimensional simplex is the
+smallest convex set containing \(k+1\) points that do not all lie
+in a space of smaller dimension. For \(k=1,2,3\) we obtain a segment,
+a triangle and a tetrahedron. To divide a convex polygon into
+triangles, choose one vertex and join it to every edge that does
+not contain it. The same procedure works in higher dimensions.
+
+Call the whole polytope the first face to be divided. At each stage
+work in the smallest affine space containing the current face, just
+as we work in the plane of a polygon in three dimensions. An affine
+space is a translate of a linear subspace.
+Inside it, discard redundant inequalities one at a time until removing
+any further inequality would enlarge the face. Each remaining
+inequality is strict at some point of the face. Otherwise its equality
+plane would contain the whole affine space, making the inequality
+redundant. Choose such a point for each inequality. Their average
+satisfies every inequality strictly.
+
+Each remaining inequality defines a facet. Indeed, removing it admits
+a point that violates it and satisfies all the others. Join that point
+to the average just constructed. Where the segment crosses the equality
+plane, all other inequalities are still strict. A small neighbourhood
+in that plane thus belongs to the face. The part on the plane has
+dimension one less than the face, as required.
+
+Passing to a facet repeatedly reduces the dimension until we reach a
+point. This gives a vertex of the original polytope. To see why, suppose
+a point of a facet lies strictly between two points of the larger face.
+Both endpoints must also satisfy the facet equality, since neither
+can violate the inequality. Thus a vertex of a facet is a vertex of
+the larger face as well.
+
+Choose a vertex \(p\) of the face being divided. A ray from \(p\)
+through any other point of the face reaches a last point \(q\) in
+it, by closedness and boundedness. Some inequality that is strict at
+\(p\) must become an equality at \(q\). Otherwise all equalities at
+\(q\) would hold along the whole line through \(p,q\), and the
+remaining strict inequalities would allow the ray to continue a
+little farther. Thus \(q\) lies on a facet that does not contain
+\(p\). Conversely, when the ray reaches any such facet, it cannot
+continue within the face, since it would violate that facet inequality.
+
+Divide the facets that do not contain \(p\) by the same procedure,
+stopping at segments. Join \(p\) to every point of each resulting
+simplex. Each piece is a simplex of the next dimension, since \(p\)
+is outside the plane of its base. The ray argument gives coverage.
+The interiors are disjoint because the last point of a ray is unique
+and the pieces on the boundary meet only along their boundaries.
+All vertices used in the division are vertices of the original
+polytope, so they have rational coordinates.
+
+\step{The volume of a simplex}
+Here let \(e_1,\ldots,e_d\) be the coordinate unit vectors in
+\(\R^d\). The simplex with vertices \(0,e_1,\ldots,e_d\) consists
+of the points with \(t_i\ge0\) and \(\sum_i t_i\le1\).
+Indeed, \(t_1,\ldots,t_d\) are the weights at the unit vectors in
+a weighted average of the vertices, with the remaining weight
+\(1-\sum_i t_i\) at zero. Its volume is \(1/d!\), where
+\(d!=1\cdot2\cdots d\). Divide the unit cube according to the order
+of its coordinates. Permuting coordinates gives \(d!\) pieces of equal
+volume, with ties confined to boundary planes. In the piece
+\(0\le s_1\le\cdots\le s_d\le1\), put
+\[
+ t_1=s_1,\qquad t_i=s_i-s_{i-1}\quad(2\le i\le d).
+\]
+The inverse formula is \(s_i=t_1+\cdots+t_i\), so this piece becomes
+exactly the simplex above. Performing the subtractions from \(i=d\)
+down to \(2\) preserves volume by the interval argument in
+Section~\ref{sec:base}.
+
+Now translate one vertex of any rational \(d\)-dimensional simplex
+to zero. Write the other \(d\) vertices as the columns of a square
+array. They are independent because the simplex has dimension \(d\).
+We reduce the columns in turn to \(e_1,\ldots,e_d\). If the first
+\(j-1\) columns already have this form, column \(j\) has a nonzero
+entry in row \(j\) or below. Otherwise it would be a sum of multiples
+of the earlier columns. Exchange rows to put this entry in row \(j\)
+and divide the row by the entry. Subtract multiples of that row from
+the others to clear the rest of column \(j\). These operations leave
+the earlier columns unchanged.
+
+Each row operation acts on the whole simplex. Interchanging
+coordinates or adding a multiple of one coordinate to another
+preserves volume. Multiplying one coordinate by a nonzero rational number multiplies volume by its
+absolute value. All the numbers used in elimination are rational.
+Reversing the operations therefore multiplies \(1/d!\) by rational
+factors only. Adding the volumes of the simplices proves
+\(\delta_T(K)=\vol_d(K)\in\mathbb Q\).
+
+\section*{The least possible dimension}
+
+Let \(d_0\) be the smallest dimension in which some convex body has
+no periodic translative packing of optimal density. Intervals tile
+the line periodically, and the planar theorem of Fejes T\'oth and
+Rogers gives a lattice optimum in dimension two. Together with
+Theorem~\ref{thm:main} this gives
+\[
+ 3\le d_0\le 13 .
+\]
+Determining \(d_0\) remains open. In particular, the construction
+leaves open the three-dimensional case that motivated the question.
+
+\clearpage
+\section*{Use of generative AI}
+
+ChatGPT (OpenAI) found the construction and the initial proof of the
+counterexample. That proof used compactness to study configurations
+with very little uncovered space. It passed to a convergent subsequence
+of configurations and analysed the resulting tiling. It also used
+integration over horizontal slices to obtain the density bound.
+
+The author reviewed the initial proof and chose to replace the limiting
+arguments with direct estimates. The revised proof locates
+neighbouring centres by inspecting small boxes along a facet. It uses
+finite differences to relate displacements at different facets and
+compares the volumes of overlaps and gaps by bounding their widths.
+For the density bound, the proof cuts a height interval at the tops
+and bottoms of the finitely many prisms that meet the region being
+counted. On each piece the cross-section is fixed. Its volume
+multiplied by the length of the piece gives that piece's contribution.
+
+ChatGPT (OpenAI) also helped simplify
+the finite-difference argument and the exclusion of a third tile.
+It assisted with expository editing, figure preparation, proofreading
+and checks of the arguments and finite calculations. The author has
+reviewed and verified the entire manuscript and takes full
+responsibility for its contents.
+
+\begingroup
+\small
+\begin{thebibliography}{99}
+\setlength{\itemsep}{3pt plus 1pt minus 1pt}
+
+\bibitem{CCC}
+P.~Candela, F.~Chamizo and A.~C\'ordoba,
+\href{https://doi.org/10.1007/s10474-025-01574-8}
+{On sets with missing differences in compact abelian groups},
+\emph{Acta Math. Hungar.} \textbf{177} (2025), 297--325.
+
+\bibitem{CS}
+J.~H.~Conway and N.~J.~A.~Sloane,
+\href{https://doi.org/10.1098/rspa.1992.0004}{Low-dimensional lattices. VI. Voronoi reduction of three-dimensional lattices},
+\emph{Proc. Roy. Soc. London Ser. A} \textbf{436} (1992), 55--68.
+
+\bibitem{Culik}
+K.~Culik II,
+\href{https://doi.org/10.1016/S0012-365X(96)00118-5}{An aperiodic set of 13 Wang tiles},
+\emph{Discrete Math.} \textbf{160} (1996), 245--251.
+
+\bibitem{FT}
+L.~Fejes T\'oth,
+\href{https://acta.bibl.u-szeged.hu/13588/}{Some packing and covering theorems},
+\emph{Acta Sci. Math. (Szeged)} \textbf{12/A} (1950), 62--67.
+
+\bibitem{GT}
+R.~Greenfeld and T.~Tao,
+\href{https://annals.math.princeton.edu/2024/200-1/p05}{A counterexample to the periodic tiling conjecture},
+\emph{Ann. of Math.} (2) \textbf{200} (2024), 301--363.
+
+\bibitem{Gruber}
+P.~M.~Gruber,
+\href{https://doi.org/10.1007/978-3-540-71133-9}{\emph{Convex and Discrete Geometry}},
+Springer, Berlin, 2007.
+
+\bibitem{Kari}
+J.~Kari,
+\href{https://doi.org/10.1016/0012-365X(95)00120-L}{A small aperiodic set of Wang tiles},
+\emph{Discrete Math.} \textbf{160} (1996), 259--264.
+
+\bibitem{Leterrier}
+G.~Leterrier,
+\href{https://infoscience.epfl.ch/record/307330/files/EPFL_TH10417.pdf}{\emph{Some Mordell--Weil lattices and applications to sphere packings}},
+Ph.D. thesis no.~10417, EPFL, Lausanne, 2024.
+
+\bibitem{McMullen}
+P.~McMullen,
+\href{https://doi.org/10.1112/S0025579300010007}{Convex bodies which tile space by translation},
+\emph{Mathematika} \textbf{27} (1980), 113--121.
+
+\bibitem{Rogers51}
+C.~A.~Rogers,
+\href{https://doi.org/10.1007/BF02392671}{The closest packing of convex two-dimensional domains},
+\emph{Acta Math.} \textbf{86} (1951), 309--321.
+
+\bibitem{Rogers64}
+C.~A.~Rogers,
+\emph{Packing and Covering}, Cambridge Tracts in Mathematics and Mathematical
+Physics, no.~54, Cambridge University Press, Cambridge, 1964.
+
+\bibitem{Schmitt}
+P.~Schmitt,
+\href{https://doi.org/10.1007/BF02574684}{Disks with special properties of densest packings},
+\emph{Discrete Comput. Geom.} \textbf{6} (1991), 181--190.
+
+\bibitem{Venkov}
+B.~A.~Venkov, On a class of Euclidean polytopes,
+\emph{Vestnik Leningrad. Univ.} \textbf{9} (1954), 11--31 (Russian).
+
+\bibitem{Zassenhaus}
+H.~Zassenhaus,
+\href{https://doi.org/10.1090/S0002-9904-1961-10614-9}{Modern developments in the geometry of numbers},
+\emph{Bull. Amer. Math. Soc.} \textbf{67} (1961), 427--439.
+
+\end{thebibliography}
+\endgroup
+\end{document}

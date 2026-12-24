@@ -1,0 +1,1031 @@
+\documentclass[11pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=25mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{patterns,decorations.pathreplacing}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!35!black,urlcolor=blue!50!black]{hyperref}
+
+\hypersetup{pdftitle={The Lov\'asz--Kneser theorem fails for quantum colorings},pdfauthor={}}
+
+\numberwithin{equation}{section}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{problem}[theorem]{Problem}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\KG}{\mathrm{KG}}
+\newcommand{\Hs}{\mathcal{H}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\DeclareMathOperator{\tr}{tr}
+
+\title{The Lov\'asz--Kneser theorem fails\\ for quantum colorings}
+\author{(author: see paper.pdf)\\[3pt]
+{\small Department of Computer Science and Engineering}\\
+{\small Government College of Engineering and Ceramic Technology, Kolkata, India}}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+The vertices of the Kneser graph $\KG(n,k)$ are the $k$-element subsets of an $n$-element set, and two of them are adjacent if they are disjoint. Kneser conjectured in 1955, and Lov\'asz proved in 1978, that its chromatic number is $n-2k+2$. Wocjan, Elphick and Darbari showed in 2020 that the quantum chromatic number $\chi_q$ has the same value for $k=2$, and asked whether this is true for all Kneser graphs. We prove that it is not: $\chi_q(\KG(n,k))\le n-2k+1$ whenever $k\ge14$ and $n\ge2k+26$. In particular, $\KG(54,14)$ has chromatic number $28$, but it has a quantum coloring with $27$ colors in dimension $32$, which corresponds to five maximally entangled pairs of qubits. If $0<\alpha<\frac12$ is fixed and $k=\lfloor\alpha n\rfloor$, we even have $\chi_q(\KG(n,k))=O(n^{0.936})$, whereas the chromatic number grows linearly in $n$. No color can be saved by projections of rank one. On the other hand, we show that $\chi_q(\KG(2k+2,k))=4$ for all $k$, which settles the smallest open value of $n-2k$. We deduce that the classical Borsuk--Ulam lower bound for the chromatic number of Borsuk graphs does not extend to quantum colorings. In our colorings every $k$-set selects one of its elements by a measurement that is built from tensor products of anticommuting matrices.
+
+\medskip\noindent
+\textbf{2020 Mathematics Subject Classification.} 05C15, 05D05, 81P40.
+
+\noindent
+\textbf{Keywords.} Kneser graph, quantum chromatic number, quantum coloring, nonlocal game, Borsuk graph, orthogonal representation.
+\end{abstract}
+
+\section{Introduction}
+
+In 1955 Martin Kneser \cite{Kneser} posed a problem in the \emph{Jahresbericht der Deutschen Mathematiker-Vereinigung}. Suppose that we want to color the $k$-element subsets of an $n$-element set in such a way that disjoint sets receive different colors. How many colors do we need? Kneser knew that $n-2k+2$ colors are enough if $n\ge2k$, and he conjectured that there is no coloring with fewer. Today the problem is stated in terms of graphs. The \emph{Kneser graph} $\KG(n,k)$ has the $k$-subsets of $[n]=\{1,\dots,n\}$ as its vertices, two of them being adjacent if they are disjoint, and Kneser asked for its chromatic number. A coloring with $n-2k+2$ colors is easy to describe. A set whose smallest element $i$ is at most $n-2k+1$ gets the color $i$. The remaining sets are contained in $\{n-2k+2,\dots,n\}$, which has only $2k-1$ elements. Any two of them intersect, so one more color is enough for all of them.
+
+The conjecture was open for $23$ years. In 1978 Lov\'asz \cite{Lovasz} proved that indeed
+\begin{equation}\label{eq:LK}
+  \chi(\KG(n,k))=n-2k+2\qquad(n\ge2k\ge2).
+\end{equation}
+His proof uses the Borsuk--Ulam theorem, and it is usually regarded as the beginning of topological combinatorics. B\'ar\'any \cite{Barany} found a much shorter proof, also based on the Borsuk--Ulam theorem, which was printed directly after Lov\'asz's paper. In the same year Schrijver \cite{Schrijver} showed that the chromatic number does not change if one keeps only those sets that contain no two cyclically consecutive elements of $[n]$, and that the graph obtained in this way is vertex-critical. Greene \cite{Greene} simplified B\'ar\'any's proof in 2002, and in 2004 Matou\v{s}ek \cite{MatousekComb} gave a combinatorial proof. The subject is treated in Matou\v{s}ek's book \cite{MatousekBook}. Other lower bounds for the chromatic number are of little use for Kneser graphs. The fractional chromatic number of $\KG(n,k)$ is $n/k$ by the theorem of Erd\H{o}s, Ko and Rado \cite{EKR}, and the Lov\'asz theta number of the complement has the same value \cite{LovaszTheta}. For $n=3k$, say, both are equal to $3$, but the chromatic number is $k+2$.
+
+\paragraph{The quantum chromatic number.} Quantum colorings come from a different subject. In 1998 Buhrman, Cleve and Wigderson \cite{BCW} compared how much classical and how much quantum communication two players need in order to solve a given task. One of their examples was used by Brassard, Cleve and Tapp \cite{BCT} in 1999 to show that two players who share an entangled quantum state can sometimes do without any communication, where classical players need a large amount of it. In 2002 Galliard and Wolf \cite{GW} described this phenomenon as a game about graph colorings. A referee sends each of two players a vertex of a graph $G$, and each of them answers with one of $c$ colors. The players win if they give the same color to equal vertices and different colors to adjacent vertices. They may agree on a strategy beforehand, but they cannot communicate during the game. (Games of this kind are called nonlocal games; a general theory was developed by Cleve, H{\o}yer, Toner and Watrous \cite{CHTW} in 2004.) Without entanglement they can win with certainty only if $c\ge\chi(G)$. The least $c$ for which they can do so with an entangled state of finite dimension is called the \emph{quantum chromatic number} $\chi_q(G)$. This definition appeared in 2006 in a paper of Avis, Hasegawa, Kikuchi and Sasaki \cite{AHKS}, who attribute it to Patrick Hayden. Independently it was suggested by one of the authors of \cite{CMNSW}, where Cameron, Montanaro, Newman, Severini and Winter began the systematic study of $\chi_q$ in 2007. They showed in particular that the game can be eliminated from the definition. A \emph{quantum $c$-coloring} of $G$ on $\C^d$ consists of projections $P_{v,i}$ on $\C^d$, one for each vertex $v$ and each color $i\in[c]$, such that
+\begin{equation}\label{eq:qcol}
+  \sum_{i=1}^cP_{v,i}=I\ \text{ for every vertex }v,\qquad
+  P_{v,i}P_{w,i}=0\ \text{ for every edge $vw$ and every color }i ,
+\end{equation}
+and $\chi_q(G)$ is the least $c$ for which $G$ has a quantum $c$-coloring on $\C^d$ for some $d\ge1$. For $d=1$ these are the usual colorings, and therefore $\chi_q(G)\le\chi(G)$.
+
+It was known from the beginning that the inequality can be strict. The \emph{Hadamard graph} $\Omega_n$ has the vectors in $\{1,-1\}^n$ as its vertices, and two of them are adjacent if they are orthogonal. If $n$ is divisible by $4$, then $\chi_q(\Omega_n)\le n$ \cite{AHKS}, whereas $\chi(\Omega_n)$ grows exponentially with $n$ by a theorem of Frankl and R\"odl \cite{FR} from 1987. In 2016 Man\v{c}inska and Roberson \cite{MRodd} found a graph on $14$ vertices with $\chi_q<\chi$, and Lalonde \cite{Lalonde} proved in 2025 that there is none on fewer vertices. Harris \cite{Harris} showed in 2024 that it is undecidable whether $\chi_q(G)\le3$. Whether $\chi$ is bounded by a function of $\chi_q$ was asked in \cite{CMNSW}. Ciardo \cite{Ciardo} reduced this question to a conjecture on nonlocal games, and in 2026 he and Mottet \cite{CM} proved enough of the conjecture to obtain graphs with $\chi_q=3$ and arbitrarily large chromatic number. Explicit graphs of this kind were given in December 2026 by Zeiss \cite{Zeiss}, who bounds their chromatic numbers from below by topological methods.
+
+\paragraph{Kneser graphs.} For a given graph it is usually hard to decide whether $\chi_q$ and $\chi$ are equal, because few lower bounds for $\chi_q$ are known. Man\v{c}inska and Roberson \cite{MR} proved in 2016 that $\chi_q$ is at least the theta number of the complement. In 2019 Elphick and Wocjan \cite{EW} showed that many of the lower bounds for $\chi$ in terms of eigenvalues hold for $\chi_q$ as well. Together with Darbari \cite{WED} they proved two further bounds of this kind in 2020, and obtained from one of them that $\chi_q(\KG(n,2))=\chi(\KG(n,2))=n-2$ for $n\ge4$. They asked whether $\chi_q(\KG(n,k))=\chi(\KG(n,k))$ for all Kneser graphs \cite[Section~4]{WED}. The equality also holds for $k=1$, when the graph is complete, and for $n\le2k+1$, because graphs with $\chi_q\le2$ are bipartite \cite[Proposition~3]{CMNSW}. We are not aware of any other cases in which the answer was known; compare \cite[Section~5]{Chelstowski}.
+
+The question is not settled by the recent work mentioned above. The graphs in \cite{CM} and \cite{Zeiss} are constructed for the purpose. The construction of Ciardo and Mottet passes through certain multilayered Kneser hypergraphs, but these are $3$-uniform hypergraphs whose vertices are sets of labels of a nonlocal game, and their quantum $2$-colorings come from a perfect strategy for that game. This gives no information about the graphs $\KG(n,k)$. Luo, Cao, Li and Li \cite{LCLL} studied generalized Johnson graphs, in which two $k$-sets are adjacent if they have exactly $t$ common elements. The graphs for which they determine $\chi_q$ all have $t\ge1$, apart from complete graphs. For $t=0$ and $2k\le n\le4k$ their general upper bound is $\chi_q(\KG(n,k))\le n$, which is weaker than \eqref{eq:LK}. So one should distinguish three questions. That $\chi$ and $\chi_q$ can be arbitrarily far apart is known by \cite{CM}, and that topological lower bounds for $\chi$ can fail for $\chi_q$ on specially constructed graphs is known by \cite{Zeiss}. The question here concerns the Kneser graphs themselves. They are the family for which the topological bounds were invented and on which they are sharp, and we ask whether \eqref{eq:LK} remains true on this family for quantum colorings.
+
+\paragraph{Colorings of rank one.} There is some evidence for a positive answer. Many of the known graphs with $\chi_q<\chi$, among them the Hadamard graphs and the graph on $14$ vertices, were found by means of orthogonal representations \cite[Section~3]{MRodd}. An \emph{orthogonal representation} of a graph in $\C^t$ assigns to every vertex a nonzero vector in $\C^t$ such that adjacent vertices receive orthogonal vectors. The least $t$ for which there is one is denoted by $\xi(G)$. Haviv \cite{Haviv} proved in 2019 that Lov\'asz's lower bound also applies to real orthogonal representations, and that half of it applies to complex ones. Alishahi and Meunier \cite{AM} removed the factor of two in 2021. Their theorem holds for all fields and all known topological lower bounds, and for Kneser graphs it says that
+\begin{equation}\label{eq:AM}
+  \xi(\KG(n,k))=n-2k+2\qquad(n\ge2k\ge2).
+\end{equation}
+Let $\chi_q^{(1)}(G)$ be the least $c$ for which $G$ has a quantum $c$-coloring in which all projections have rank one. By \cite[Proposition~7]{CMNSW} we have $\xi(G)\le\chi_q^{(1)}(G)\le\chi(G)$. The first inequality is easy to see: in such a coloring the space is $\C^c$, and nonzero vectors in the ranges of the projections $P_{v,1}$ form an orthogonal representation. Together with \eqref{eq:LK} and \eqref{eq:AM} we get
+\begin{equation}\label{eq:rankone}
+  \chi_q^{(1)}(\KG(n,k))=\chi(\KG(n,k))=n-2k+2 .
+\end{equation}
+So quantum colorings of rank one do not save a single color on any Kneser graph.
+
+\paragraph{Results.} With projections of higher rank the situation is different.
+
+\begin{theorem}\label{thm:main}
+Let $k\ge14$ and $n\ge2k+26$. Then
+\[
+  \chi_q(\KG(n,k))\le n-2k+1<\chi(\KG(n,k)) .
+\]
+In particular, $\KG(54,14)$ has a quantum $27$-coloring on $\C^{32}$, whereas its chromatic number is $28$.
+\end{theorem}
+
+So two players who share five pairs of maximally entangled qubits can convince a referee that $\KG(54,14)$ is $27$-colorable. We do not know whether $\chi_q(\KG(54,14))$ is equal to $27$, and there may be smaller Kneser graphs with $\chi_q<\chi$. For $k\ge20$ and $n\ge2k+38$ there is a simpler proof, which starts from a quantum $39$-coloring of $\KG(78,20)$. We present it first, in Section~\ref{sec:array}.
+
+For large $n$ one can save much more than one color.
+
+\begin{theorem}\label{thm:poly}
+For all positive integers $n$ and $k$ with $1296\,n^{0.9986}\le k\le n/2$ we have
+\[
+  \chi_q(\KG(n,k))\le1296\,n^{0.983} .
+\]
+\end{theorem}
+
+If $k$ is proportional to $n$, the exponent can be improved.
+
+\begin{theorem}\label{thm:density}
+For every $\alpha\in(0,\frac12)$ there is a constant $C_\alpha$ such that
+\[
+  \chi_q(\KG(n,k))\le C_\alpha\,n^{0.936}
+\]
+for all positive integers $n$ and $k$ with $\alpha n\le k\le n/2$. In particular, $\chi_q(\KG(n,\lfloor\alpha n\rfloor))=O_\alpha(n^{0.936})$.
+\end{theorem}
+
+For $k=\lfloor\alpha n\rfloor$ we have $\chi(\KG(n,k))\ge(1-2\alpha)n$ by \eqref{eq:LK}. Hence
+\begin{equation}\label{eq:ratio}
+  \frac{\chi(\KG(n,k))}{\chi_q(\KG(n,k))}=\frac{\chi_q^{(1)}(\KG(n,k))}{\chi_q(\KG(n,k))}=\Omega_\alpha(n^{0.064}) ,
+\end{equation}
+where the first equation is \eqref{eq:rankone}. Note that these bounds are polynomial in the size $n$ of the ground set, and not in the number of vertices. The graph $G=\KG(n,k)$ has $\binom nk=2^{\Theta_\alpha(n)}$ vertices, so in terms of $|V(G)|$ we have $\chi_q(G)=O_\alpha((\log|V(G)|)^{0.936})$ and $\chi(G)/\chi_q(G)=\Omega_\alpha((\log|V(G)|)^{0.064})$.
+
+The three theorems remain true for the subgraphs of $\KG(n,k)$ found by Schrijver, since they have the same chromatic number, and $\chi_q$ does not increase when we pass to a subgraph. In particular, the quotient of $\chi$ and $\chi_q$ is $\Omega_\alpha(n^{0.064})$ for them, too.
+
+The first case that was open is $n=2k+2$, where the chromatic number is $4$. Here nothing can be saved.
+
+\begin{theorem}\label{thm:four}
+For every $k\ge1$ we have $\chi_q(\KG(2k+2,k))=4$.
+\end{theorem}
+
+Table~\ref{tab:results} summarizes the results, and Figure~\ref{fig:region} shows for which Kneser graphs the question of Wocjan, Elphick and Darbari is now settled.
+
+\begin{table}[ht]
+\centering\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}l@{\quad}l@{\quad}l@{\quad}l@{}}
+\hline
+Parameters & $\chi(\KG(n,k))$ & Bound for $\chi_q(\KG(n,k))$ & Reference\\
+\hline
+$n=78$, $k=20$ & $40$ & $\le39$ & Theorem~\ref{thm:elementary}\\
+$n=54$, $k=14$ & $28$ & $\le27$ & Theorem~\ref{thm:main}\\
+$k\ge14$, $n\ge2k+26$ & $n-2k+2$ & $\le n-2k+1$ & Theorem~\ref{thm:main}\\
+$1296\,n^{0.9986}\le k\le n/2$ & $n-2k+2$ & $\le1296\,n^{0.983}$ & Theorem~\ref{thm:poly}\\
+$k=\lfloor\alpha n\rfloor$, $0<\alpha<\frac12$ & $\Theta_\alpha(n)$ & $O_\alpha(n^{0.936})$ & Theorem~\ref{thm:density}\\
+$n=2k+2$ & $4$ & $=4$ & Theorem~\ref{thm:four}\\
+\hline
+\end{tabular}
+\caption{The main results.}
+\label{tab:results}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=.155cm,y=.088cm]
+  \fill[gray!34] (13.5,25.5) rectangle (50,62);
+  \fill[pattern=north east lines,pattern color=gray!90] (.5,-.5) rectangle (2.5,62);
+  \fill[pattern=north east lines,pattern color=gray!90] (2.5,-.5) rectangle (50,1.5);
+  \fill[black!75] (2.5,1.5) rectangle (50,2.5);
+  \draw (2.5,62)--(2.5,2.5)--(50,2.5);
+  \draw (13.5,62)--(13.5,25.5)--(50,25.5);
+  \draw[dashed] (19.5,62)--(19.5,37.5)--(50,37.5);
+  \draw[->] (.5,-.5)--(53,-.5) node[right]{$k$};
+  \draw[->] (.5,-.5)--(.5,66) node[above]{$n-2k$};
+  \foreach \x in {2,14,20} \draw (\x,-.5)--(\x,-2) node[below]{\small$\x$};
+  \foreach \y in {2,26,38} \draw (.5,\y)--(-.3,\y) node[left]{\small$\y$};
+  \fill (20,38) circle[radius=1.5pt] (14,26) circle[radius=1.5pt];
+  \node[below right] at (20,37.7) {\small$\KG(78,20)$};
+  \node[below right] at (14,25.7) {\small$\KG(54,14)$};
+  \node at (36,51) {$\chi_q<\chi$};
+  \node (eq) at (9.1,53) {\small$\chi_q=\chi$}; \draw[->] (eq.west)--(1.5,53);
+  \node at (8,14) {open};
+  \draw[->] (36,10)--(36,3.4); \node[above] at (36,9.6) {\small$\chi_q=\chi=4$};
+\end{tikzpicture}
+\caption{Kneser graphs $\KG(n,k)$ for which it is known whether $\chi_q$ and $\chi$ are equal. In the gray region we have $\chi_q<\chi$ by Theorem~\ref{thm:main}; the part above the dashed line is covered by the elementary Theorem~\ref{thm:elementary}. In the hatched region, where $k\le2$ or $n\le2k+1$, equality was known before. The dark strip is the case $n=2k+2$ of Theorem~\ref{thm:four}.}
+\label{fig:region}
+\end{figure}
+
+The lower bound in \eqref{eq:LK} is of a topological nature, so one may ask what our results mean for the topological theorem behind it. For $m\ge1$ and $0<\varepsilon<2$ the \emph{Borsuk graph} $B(m,\varepsilon)$ has the points of the unit sphere $S^m\subset\R^{m+1}$ as its vertices, and two points are adjacent if their distance is at least $2-\varepsilon$. As Lov\'asz \cite{LovaszSelf} remarked, the Borsuk--Ulam theorem is equivalent to the statement that $\chi(B(m,\varepsilon))\ge m+2$ for all $m$ and $\varepsilon$. If $\varepsilon$ is sufficiently small in terms of $m$, there is equality. For an infinite graph, a quantum coloring is also defined by \eqref{eq:qcol}, with the same $d$ for all vertices. The next result says that the lower bound $m+2$ is not true for $\chi_q$ in general, although it is true for $m=2$.
+
+\begin{corollary}\label{cor:borsuk}
+\begin{enumerate}[label=\textup{(\alph*)},nosep]
+\item If $m\ge26$, then $\chi_q(B(m,\varepsilon))\le m+1$ for all sufficiently small $\varepsilon>0$.
+\item There is a constant $C'$ such that for every $m\ge1$ we have $\chi_q(B(m,\varepsilon))\le C'm^{0.936}$ for all sufficiently small $\varepsilon>0$.
+\item We have $\chi_q(B(2,\varepsilon))=4$ for all sufficiently small $\varepsilon>0$.
+\end{enumerate}
+\end{corollary}
+
+\paragraph{The idea of the proofs.} Suppose that in a coloring of $\KG(n,k)$ every set $S$ selects one of its elements, and that its color depends only on the selected element. In Kneser's coloring $S$ selects its smallest element. Now let the ground set be divided into pairs $\{x,-x\}$, and let the color of $S$ be the pair that contains the selected element. This takes only $n/2$ colors, but there is a problem if $S$ selects $x$ and a disjoint set $T$ selects $-x$, because then two adjacent vertices have the same color. In a quantum coloring we can avoid this as follows. We attach complementary projections $E_x$ and $E_{-x}=I-E_x$ to $x$ and $-x$, and we let $S$ select its element by a measurement in which the projection for the outcome $x$ has its range inside the range of $E_x$. Then the projections for the outcomes $x$ and $-x$ are orthogonal, as required in \eqref{eq:qcol}. What we have to show is that every $k$-set $S$ is able to select in this way. In other words, the whole space has to be an orthogonal sum of subspaces, one for each $x\in S$ and contained in the range of $E_x$.
+
+To this end we arrange the pairs $\{x,-x\}$ in an array with $r$ rows and $s$ columns. For the pair in row $i$ and column $j$ we use the two spectral projections of $A_i\otimes B_j$, where $A_1,\dots,A_r$ are pairwise anticommuting matrices, and so are $B_1,\dots,B_s$. It turns out that $S$ can select an element whenever it contains four elements in the corners of a rectangle whose signs have a positive product. This rests on a relation between four matrices that is also behind the magic square of Mermin \cite{Mermin} and Peres \cite{Peres}. By double counting, every set with more than $s+r(r-1)$ elements contains such a rectangle, unless it contains a pair $\{x,-x\}$, in which case it can select one of these two. For $r=3$ and $s=13$ we have $n=78$ and $s+r(r-1)=19$. This gives the coloring of $\KG(78,20)$. For $\KG(54,14)$ we take $s=9$ and use longer cycles in the array as well as rectangles, which reduces the number $s+r(r-1)$ to $s+2(r-1)$. All other graphs in Theorem~\ref{thm:main} are reduced to this one by means of a homomorphism between Kneser graphs due to Stahl \cite{Stahl}.
+
+A coloring with $n/2$ colors is never better than \eqref{eq:LK} by more than a factor of two. For Theorems~\ref{thm:poly} and~\ref{thm:density} we take the words of length $h$ over the signed array as our ground set, and select a word letter by letter. In this way a factor of two is gained at every position of the word at which there are enough letters to choose from, and a second counting argument shows that this is the case for most positions.
+
+The proof of Theorem~\ref{thm:four} is different. From a quantum $3$-coloring we construct a unitary matrix for every walk in the graph, which plays the role of a winding number. If the graph contains a closed walk of odd length that can be contracted after it has been doubled, we get a contradiction. In the Borsuk graph $B(2,\varepsilon)$ the equator of the sphere provides such a walk, and for small $\varepsilon$ there is a homomorphism from $B(2,\varepsilon)$ to $\KG(2k+2,k)$.
+
+\paragraph{Organization.} Section~\ref{sec:prelim} contains the definitions and two simple tools. In Section~\ref{sec:array} we study the signed array and prove the elementary version of Theorem~\ref{thm:main}, and in Section~\ref{sec:cycles} we prove the theorem itself. Section~\ref{sec:words} contains the proofs of Theorems~\ref{thm:poly} and~\ref{thm:density}, and Section~\ref{sec:three} that of Theorem~\ref{thm:four}. In Section~\ref{sec:further} we prove Corollary~\ref{cor:borsuk} and an inequality between the number of colors and the dimension of a quantum coloring of a Kneser graph. Section~\ref{sec:open} contains some open problems.
+
+\section{Preliminaries}\label{sec:prelim}
+
+\subsection{Projections and quantum colorings}
+
+A \emph{projection} on $\C^d$ is a $d\times d$ matrix $P$ with $P=P^*=P^2$. For projections $P$ and $Q$ we write $P\le Q$ if the range of $P$ is contained in the range of $Q$, which is the same as $PQ=QP=P$. The following fact will be used throughout. If $P_1,\dots,P_m$ are projections with $P_1+\dots+P_m=I$, then $P_iP_j=0$ for $i\ne j$. To see this, multiply the equation by $P_i$ from both sides. We get $\sum_{j\ne i}P_iP_jP_i=0$, and since every summand $P_iP_jP_i=(P_jP_i)^*(P_jP_i)$ is positive semidefinite, all of them vanish. Conversely, a sum of pairwise orthogonal projections is a projection.
+
+The projections $P_{v,1},\dots,P_{v,c}$ that a quantum coloring \eqref{eq:qcol} assigns to a vertex $v$ thus form a projective measurement with outcomes $1,\dots,c$. Some of them may be zero. In the coloring game the two players share a maximally entangled state on $\C^d\otimes\C^d$. If they receive $v$ and $w$, the first player measures with the projections $P_{v,i}$ and the second with their transposes $P_{w,j}^{\mathsf T}$, and they answer with the outcomes. The answers are $i$ and $j$ with probability $\frac1d\tr(P_{v,i}P_{w,j})$, so by \eqref{eq:qcol} the players win with certainty. By \cite[Proposition~1]{CMNSW} there is a strategy of this form whenever there is a perfect strategy at all. There are also versions of $\chi_q$ for limits of finite-dimensional strategies and for commuting measurements on infinite-dimensional spaces. They are not larger than $\chi_q$ \cite{PSSTW}, and our upper bounds hold for them as well.
+
+A \emph{homomorphism} from a graph $G$ to a graph $H$ is a map $\varphi\colon V(G)\to V(H)$ such that $\varphi(v)$ and $\varphi(w)$ are adjacent whenever $v$ and $w$ are. If $(P_{u,i})$ is a quantum $c$-coloring of $H$, then $(P_{\varphi(v),i})$ is a quantum $c$-coloring of $G$ on the same space. Hence
+\begin{equation}\label{eq:hom}
+  \chi_q(G)\le\chi_q(H)\quad\text{if there is a homomorphism from $G$ to $H$}
+\end{equation}
+\cite[Proposition~2]{CMNSW}, and in particular if $G$ is a subgraph of $H$.
+
+For a finite set $M$ we denote by $\KG(M,k)$ the graph whose vertices are the $k$-subsets of $M$, two of them being adjacent if they are disjoint. It is isomorphic to $\KG(|M|,k)$.
+
+\subsection{Selecting an element}
+
+All our colorings are obtained from the following lemma. It involves a finite set $\Lambda$ of labels. Every label $\lambda$ determines an element $\pi(\lambda)$ of the ground set and a color $\kappa(\lambda)$. Each vertex $S$ performs a measurement whose outcomes are the labels $\lambda$ with $\pi(\lambda)\in S$, and reports only the color.
+
+\begin{lemma}\label{lem:select}
+Let $M$ and $\Lambda$ be finite sets, let $\pi\colon\Lambda\to M$ and $\kappa\colon\Lambda\to[c]$ be maps, and let $D_\lambda$, $\lambda\in\Lambda$, be projections on $\C^d$ such that
+\begin{equation}\label{eq:sep}
+  D_\lambda D_\mu=0\quad\text{whenever}\quad\kappa(\lambda)=\kappa(\mu)\ \text{ and }\ \pi(\lambda)\ne\pi(\mu).
+\end{equation}
+Suppose that for every $k$-subset $S$ of $M$ there are projections $F_{S,\lambda}$, one for each label $\lambda$ with $\pi(\lambda)\in S$, such that
+\begin{equation}\label{eq:FS}
+  \sum_{\lambda\colon\pi(\lambda)\in S}F_{S,\lambda}=I\qquad\text{and}\qquad F_{S,\lambda}\le D_\lambda .
+\end{equation}
+Then $\KG(M,k)$ has a quantum $c$-coloring on $\C^d$.
+\end{lemma}
+
+\begin{proof}
+For a $k$-subset $S$ of $M$ and a color $i$ let $P_{S,i}$ be the sum of the projections $F_{S,\lambda}$ over all $\lambda$ with $\pi(\lambda)\in S$ and $\kappa(\lambda)=i$. By \eqref{eq:FS} the projections $F_{S,\lambda}$ with a fixed $S$ are pairwise orthogonal. So $P_{S,i}$ is a projection, and $\sum_iP_{S,i}=I$.
+
+Now let $S$ and $T$ be disjoint. The product $P_{S,i}P_{T,i}$ is a sum of terms $F_{S,\lambda}F_{T,\mu}$ with $\pi(\lambda)\in S$, $\pi(\mu)\in T$ and $\kappa(\lambda)=\kappa(\mu)=i$. Since $S\cap T=\emptyset$ we have $\pi(\lambda)\ne\pi(\mu)$, and \eqref{eq:sep} gives
+\[
+  F_{S,\lambda}F_{T,\mu}=F_{S,\lambda}D_\lambda D_\mu F_{T,\mu}=0 .
+\]
+Hence $P_{S,i}P_{T,i}=0$.
+\end{proof}
+
+There is no condition that relates the measurements of different vertices. Once the projections $D_\lambda$ are fixed, we can look at one set $S$ at a time.
+
+\subsection{Anticommuting involutions}
+
+By an \emph{involution} we mean a matrix $U$ with $U=U^*$ and $U^2=I$. Its only eigenvalues are $1$ and $-1$, and $\frac12(I+U)$ is the projection onto the eigenspace for the eigenvalue $1$. We need sets of pairwise anticommuting involutions. They can be constructed from the Pauli matrices
+\[
+  X=\begin{pmatrix}0&1\\1&0\end{pmatrix},\qquad
+  Y=\begin{pmatrix}0&-\mathrm i\\ \mathrm i&0\end{pmatrix},\qquad
+  Z=\begin{pmatrix}1&0\\0&-1\end{pmatrix}
+\]
+in a well-known way. For $\ell\ge0$ consider the $2\ell+1$ matrices
+\[
+  Z^{\otimes(t-1)}\otimes W\otimes I^{\otimes(\ell-t)}\quad(1\le t\le\ell,\ W\in\{X,Y\})\qquad\text{and}\qquad Z^{\otimes\ell}
+\]
+on $(\C^2)^{\otimes\ell}=\C^{2^\ell}$. They are involutions. For any two of them there is exactly one tensor position in which the factors anticommute, and in all other positions the factors commute, so the two matrices anticommute. In particular there are $r$ pairwise anticommuting involutions on $\C^{2^{\lfloor r/2\rfloor}}$ for every $r\ge1$.
+
+\section{Signed arrays and an elementary separation}\label{sec:array}
+
+\subsection{Resolvable sets}
+
+Let $r,s\ge2$ be integers, and let $\Omega=[r]\times[s]\times\{1,-1\}$. We think of an array with $r$ rows and $s$ columns, and of an element $x=(i,j,\sigma)$ of $\Omega$ as the sign $\sigma$ written into the cell $(i,j)$. The element $(i,j,-\sigma)$ is denoted by $-x$. A subset of $\Omega$ can contain both signs of a cell, one of them or none.
+
+We choose pairwise anticommuting involutions $A_1,\dots,A_r$ on $\C^{2^{\lfloor r/2\rfloor}}$ and $B_1,\dots,B_s$ on $\C^{2^{\lfloor s/2\rfloor}}$, and define
+\[
+  U_x=\sigma\,A_i\otimes B_j,\qquad E_x=\tfrac12(I+U_x)\qquad\text{for }x=(i,j,\sigma)\in\Omega .
+\]
+These matrices act on $\C^d$ with $d=2^{\lfloor r/2\rfloor+\lfloor s/2\rfloor}$. Every $U_x$ is an involution, and $E_x$ is the projection onto its eigenspace for the eigenvalue $1$. Since $U_{-x}=-U_x$, we have $E_x+E_{-x}=I$ and $E_xE_{-x}=0$.
+
+We say that a set $S\subseteq\Omega$ is \emph{resolvable} if there are projections $F_x$, one for each $x\in S$, such that
+\begin{equation}\label{eq:resolvable}
+  \sum_{x\in S}F_x=I\qquad\text{and}\qquad F_x\le E_x\ \text{ for all }x\in S .
+\end{equation}
+If all $k$-subsets of $\Omega$ are resolvable, we can apply Lemma~\ref{lem:select} with $M=\Lambda=\Omega$ and $D_x=E_x$. The selected element of a label $x$ is $x$ itself, and its color is the cell of $x$. Condition \eqref{eq:sep} holds, because two different elements with the same cell are of the form $x$ and $-x$. We obtain a quantum coloring of $\KG(\Omega,k)$, that is, of $\KG(2rs,k)$, on $\C^d$ with only $rs$ colors.
+
+It remains to find out which sets are resolvable. If $S$ contains a resolvable set, then $S$ is resolvable, because we can put $F_x=0$ for the additional elements. The simplest resolvable sets are the pairs $\{x,-x\}$, with $F_x=E_x$ and $F_{-x}=E_{-x}$. The next lemma provides less obvious ones. We say that four elements of $\Omega$ form a \emph{rectangle} if they lie in the cells $(i,j)$, $(i',j')$, $(i,j')$ and $(i',j)$ for some $i\ne i'$ and $j\ne j'$. A rectangle is \emph{positive} if the product of its four signs is $1$.
+
+\begin{lemma}\label{lem:rectangle}
+Every positive rectangle is resolvable.
+\end{lemma}
+
+\begin{proof}
+Let $a$ and $b$ be the elements in the opposite corners $(i,j)$ and $(i',j')$, and let $a'$ and $b'$ be the elements in the other two corners $(i,j')$ and $(i',j)$. We denote their signs by $\sigma_a,\sigma_b,\sigma_{a'},\sigma_{b'}$. Then
+\[
+  U_aU_b=\sigma_a\sigma_b\,A_iA_{i'}\otimes B_jB_{j'}\qquad\text{and}\qquad
+  U_{a'}U_{b'}=\sigma_{a'}\sigma_{b'}\,A_iA_{i'}\otimes B_{j'}B_j .
+\]
+Here $\sigma_a\sigma_b=\sigma_{a'}\sigma_{b'}$ because the rectangle is positive, and $B_{j'}B_j=-B_jB_{j'}$. Therefore
+\begin{equation}\label{eq:key}
+  U_aU_b=-U_{a'}U_{b'} .
+\end{equation}
+Moreover, $U_a$ and $U_b$ commute. Indeed, if we interchange them, both tensor factors of their product change sign, and the product remains the same. In the same way $U_{a'}$ and $U_{b'}$ commute.
+
+Let $R=U_aU_b$. Since $R$ is a product of two commuting involutions, it is an involution, and $\C^d$ is the orthogonal sum of its eigenspaces $V_-$ and $V_+$ for the eigenvalues $-1$ and $1$. On $V_-$ the product of $U_a$ and $U_b$ is $-1$. As these two matrices commute, $V_-$ is the orthogonal sum of the two subspaces
+\[
+  \{v\in\C^d: U_av=v,\ U_bv=-v\}\qquad\text{and}\qquad\{v\in\C^d: U_av=-v,\ U_bv=v\} .
+\]
+The first is contained in the range of $E_a$, and the second in the range of $E_b$. On $V_+$ the product of $U_{a'}$ and $U_{b'}$ is $-1$ by \eqref{eq:key}. So $V_+$ is the orthogonal sum of the subspaces
+\[
+  \{v\in\C^d: U_{a'}v=v,\ U_{b'}v=-v\}\qquad\text{and}\qquad\{v\in\C^d: U_{a'}v=-v,\ U_{b'}v=v\} ,
+\]
+which are contained in the ranges of $E_{a'}$ and $E_{b'}$. The projections $F_a,F_b,F_{a'},F_{b'}$ onto the four subspaces satisfy \eqref{eq:resolvable}.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[box/.style={draw,rounded corners=2pt,inner sep=4pt},lab/.style={font=\small,fill=white,inner sep=1.5pt}]
+  \node[box] (R) at (0,0) {measure $R=U_aU_b=-U_{a'}U_{b'}$};
+  \node[box] (L) at (-4.1,-1.5) {measure $U_a$};
+  \node[box] (Q) at (4.1,-1.5) {measure $U_{a'}$};
+  \draw (R)--(L) node[lab,midway]{$-1$};
+  \draw (R)--(Q) node[lab,midway]{$1$};
+  \foreach \x/\n/\p/\l/\f in {-6.08/L/a/1/{\frac14(I+U_a)(I-U_b)},-2.05/L/b/-1/{\frac14(I-U_a)(I+U_b)},2.05/Q/{a'}/1/{\frac14(I+U_{a'})(I-U_{b'})},6.08/Q/{b'}/-1/{\frac14(I-U_{a'})(I+U_{b'})}}
+  { \draw (\n)--(\x,-2.85) node[lab,midway]{$\l$};
+    \node at (\x,-3.1) {select $\p$};
+    \node at (\x,-3.7) {\footnotesize$F_{\p}=\f$}; }
+\end{tikzpicture}
+\caption{The measurement in Lemma~\ref{lem:rectangle}, carried out in two steps. If $R=-1$, then exactly one of $U_a$ and $U_b$ is $1$. If $R=1$, then exactly one of $U_{a'}$ and $U_{b'}$ is $1$.}
+\label{fig:tree}
+\end{figure}
+
+The four projections can also be written down explicitly; see Figure~\ref{fig:tree}. Each of them is a product of two commuting projections, for instance $F_a=\frac12(I+U_a)\cdot\frac12(I-U_b)$, and one can check directly that their sum is $I$, since
+\[
+  F_a+F_b=\tfrac12(I-U_aU_b)\qquad\text{and}\qquad F_{a'}+F_{b'}=\tfrac12(I-U_{a'}U_{b'})=\tfrac12(I+U_aU_b) .
+\]
+
+Equation \eqref{eq:key} is the point at which the argument uses noncommuting matrices. If the matrices $A_i$ and $B_j$ were replaced by numbers $\pm1$, then for a positive rectangle the products $U_aU_b$ and $U_{a'}U_{b'}$ would be equal, and it could happen that all four numbers $U_a,U_b,U_{a'},U_{b'}$ are $-1$. Then none of the four elements could be selected. The minus sign in \eqref{eq:key} makes this impossible. The same relation appears in the magic square of Mermin \cite{Mermin} and Peres \cite{Peres}, where one has $(X\otimes X)(Z\otimes Z)=-Y\otimes Y$ and $(X\otimes Z)(Z\otimes X)=Y\otimes Y$.
+
+\begin{lemma}\label{lem:count}
+Every subset of $\Omega$ with more than $s+r(r-1)$ elements is resolvable.
+\end{lemma}
+
+\begin{proof}
+Let $S\subseteq\Omega$ and $|S|>s+r(r-1)$. If $S$ contains a pair $\{x,-x\}$, we are done. So assume that $S$ contains at most one sign from each cell. We show that $S$ contains a positive rectangle. For every column $j$ and any two elements $(i,j,\sigma)$ and $(i',j,\sigma')$ of $S$ in this column with $i<i'$, we write down the triple $(i,i',\sigma\sigma')$. If $S$ has $n_j$ elements in column $j$, then we write down
+\[
+  \binom{n_j}2\ge n_j-1
+\]
+triples for this column, and altogether at least $\sum_j(n_j-1)=|S|-s>r(r-1)$ triples. But there are only $2\binom r2=r(r-1)$ different triples. Hence some triple $(i,i',\tau)$ is written down twice. A column contributes each triple at most once, so there are two different columns $j$ and $j'$ in which $S$ has elements in rows $i$ and $i'$, and in both columns the product of the two signs is $\tau$. These four elements form a rectangle, and the product of their signs is $\tau^2=1$.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=.86cm,y=.78cm]
+  \foreach \c/\r in {4/1,4/3,11/1,11/3} \fill[gray!35] (\c-1,1-\r) rectangle (\c,-\r);
+  \draw[gray,step=1] (0,-3) grid (13,0);
+  \foreach \c in {1,...,13} \node at (\c-.5,.38) {\small$B_{\c}$};
+  \foreach \r in {1,2,3} \node at (-.45,.5-\r) {\small$A_{\r}$};
+  \foreach \c/\r in {1/1,2/3,4/1,8/2,10/1,10/3,11/3,12/1,13/2} \node at (\c-.5,.5-\r) {$+$};
+  \foreach \c/\r in {1/2,3/2,3/3,4/3,5/2,6/1,6/2,7/1,8/3,9/3,11/1} \node at (\c-.5,.5-\r) {$-$};
+  \node at (3.83,-.79) {\scriptsize$a$};
+  \node at (3.8,-2.77) {\scriptsize$b'$};
+  \node at (10.8,-.77) {\scriptsize$a'$};
+  \node at (10.83,-2.77) {\scriptsize$b$};
+\end{tikzpicture}
+\caption{A vertex $S$ of $\KG(78,20)$, drawn as a set of $20$ signs in the $3\times13$ array. The shaded cells contain the only positive rectangle in $S$.}
+\label{fig:array}
+\end{figure}
+
+The two lemmas prove the following result.
+
+\begin{proposition}\label{prop:array}
+Let $r,s\ge2$ and $k>s+r(r-1)$. Then $\KG(2rs,k)$ has a quantum coloring with $rs$ colors on $\C^d$, where $d=2^{\lfloor r/2\rfloor+\lfloor s/2\rfloor}$.
+\end{proposition}
+
+\begin{example}\label{ex:S}
+Figure~\ref{fig:array} shows a set $S$ of $20$ elements for $r=3$ and $s=13$. The columns $4$ and $11$ both give the triple $(1,3,-1)$, and we obtain the positive rectangle with corners
+\[
+  a=(1,4,1),\quad b=(3,11,1),\quad a'=(1,11,-1),\quad b'=(3,4,-1).
+\]
+The measurement for the vertex $S$ is as follows. We first measure $R=A_1A_3\otimes B_4B_{11}$. If the result is $-1$, we measure $A_1\otimes B_4$, and $S$ gets the color $(1,4)$ or $(3,11)$ according to whether the result is $1$ or $-1$. If $R=1$, we measure $-A_1\otimes B_{11}$, and the color is $(1,11)$ or $(3,4)$. The other $16$ elements of $S$ play no role. If $T$ is disjoint from $S$, it may contain the element $-a=(1,4,-1)$, and it may then receive the color $(1,4)$ as well. But $S$ gets this color only on the eigenspace of $A_1\otimes B_4$ for the eigenvalue $1$, and $T$ only on the one for $-1$.
+\end{example}
+
+\begin{remark}\label{rem:sharp}
+If $s\ge r(r-1)$, the bound in Lemma~\ref{lem:count} is the best that can be obtained from pairs $\{x,-x\}$ and positive rectangles. To see this, choose $r(r-1)$ columns, one for each triple $(i,i',\tau)$, write two signs with product $\tau$ into the rows $i$ and $i'$ of the corresponding column, and write one sign into each of the other columns. This set of $s+r(r-1)$ elements contains neither a pair $\{x,-x\}$ nor a positive rectangle. If we remove any one of the four elements $a,b,a',b'$ from the set in Figure~\ref{fig:array}, we get such a set. In Section~\ref{sec:cycles} we use longer cycles to obtain a better bound.
+\end{remark}
+
+\subsection{The elementary separation}
+
+Proposition~\ref{prop:array} improves on \eqref{eq:LK} if $rs<2rs-2k+2$, that is, if $2k\le rs+1$. For $r=3$ and $s=13$ we have $2rs=78$ and $s+r(r-1)=19$, and we may take $k=20$. Since $\lfloor\frac32\rfloor+\lfloor\frac{13}2\rfloor=7$, this gives a first example.
+
+\begin{theorem}\label{thm:elementary}
+The graph $\KG(78,20)$ has a quantum $39$-coloring on $\C^{128}$, whereas its chromatic number is $40$. More generally, $\chi_q(\KG(n,k))\le n-2k+1$ for all $k\ge20$ and $n\ge2k+38$.
+\end{theorem}
+
+For the second statement we have to compare $\chi_q(\KG(n,k))$ for different values of $n$ and $k$. The homomorphism in part (b) of the following lemma goes back to Stahl \cite{Stahl}, but we include the short proof.
+
+\begin{lemma}\label{lem:extend}
+Let $n\ge2k\ge2$.
+\begin{enumerate}[label=\textup{(\alph*)},nosep]
+\item $\chi_q(\KG(n+1,k))\le\chi_q(\KG(n,k))+1$.
+\item $\chi_q(\KG(n+2,k+1))\le\chi_q(\KG(n,k))$, since there is a homomorphism from $\KG(n+2,k+1)$ to $\KG(n,k)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) We take a quantum coloring of $\KG(n,k)$ and give a new color to all sets that contain the element $n+1$. This means that we put $P_{S,i}=I$ if $n+1\in S$ and $i$ is the new color, and $P_{S,i}=0$ if exactly one of these conditions holds. Any two sets that contain $n+1$ intersect, so \eqref{eq:qcol} is satisfied.
+
+(b) Let $S$ be a $(k+1)$-subset of $[n+2]$. We define $\varphi(S)$ as follows.
+\begin{itemize}[nosep]
+\item If $S\subseteq[n]$, then $\varphi(S)$ is obtained from $S$ by deleting its smallest element.
+\item If $S$ contains exactly one of the elements $n+1$ and $n+2$, then $\varphi(S)=S\cap[n]$.
+\item If $S$ contains both $n+1$ and $n+2$, then $\varphi(S)=(S\cap[n])\cup\{m\}$, where $m$ is the smallest element of $[n]$ that is not in $S$.
+\end{itemize}
+In each case $\varphi(S)$ is a $k$-subset of $[n]$. Let $S$ and $T$ be disjoint. In the first two cases we have $\varphi(S)\subseteq S$, so there is nothing to prove unless one of the two sets, say $S$, contains both $n+1$ and $n+2$. Then $T$ is a subset of $[n]\setminus S$, whose smallest element is $m$. If $m\in T$, then $m$ is the smallest element of $T$ and is deleted. Hence $m\notin\varphi(T)$, and $\varphi(S)$ and $\varphi(T)$ are disjoint.
+\end{proof}
+
+\begin{lemma}\label{lem:spread}
+Suppose that $\chi_q(\KG(n_0,k_0))\le n_0-2k_0+1$, where $n_0\ge2k_0\ge2$. Then $\chi_q(\KG(n,k))\le n-2k+1$ for all $k\ge k_0$ and $n\ge2k+(n_0-2k_0)$.
+\end{lemma}
+
+\begin{proof}
+Put $n'=n-2(k-k_0)$. Then $n'\ge n_0$. If we apply Lemma~\ref{lem:extend}(a) $n'-n_0$ times, starting from $\KG(n_0,k_0)$, we get
+\[
+  \chi_q(\KG(n',k_0))\le n_0-2k_0+1+(n'-n_0)=n-2k+1 .
+\]
+By $k-k_0$ applications of Lemma~\ref{lem:extend}(b) we have $\chi_q(\KG(n,k))\le\chi_q(\KG(n',k_0))$.
+\end{proof}
+
+The second statement of Theorem~\ref{thm:elementary} is the case $n_0=78$ and $k_0=20$ of this lemma. Larger arrays save more than one color. For example, Proposition~\ref{prop:array} with $r=3$ gives $\chi_q(\KG(6s,s+7))\le3s$ for all $s\ge2$, and the chromatic number is $4s-12$ if $s\ge4$.
+
+\section{Longer cycles and the proof of Theorem \ref{thm:main}}\label{sec:cycles}
+
+Rectangles are not the only sets that we can use. In this section we also admit longer cycles in the array. Let $\Omega$ be the signed array with $r$ rows and $s$ columns, and let $S$ be a subset of $\Omega$ that contains no pair $\{x,-x\}$. We regard $S$ as a bipartite graph $G_S$. Its vertices are the rows and the columns of the array, and every element $(i,j,\sigma)$ of $S$ is an edge that joins row $i$ to column $j$ and carries the sign $\sigma$. The rectangles in $S$ are the cycles of length four in $G_S$.
+
+\begin{lemma}\label{lem:cycle}
+If $G_S$ contains a cycle of length $2\ell$ such that the product of the signs of its edges is $(-1)^\ell$, then $S$ is resolvable.
+\end{lemma}
+
+\begin{proof}
+For $\ell=2$ this is Lemma~\ref{lem:rectangle}, and the proof is similar. Let $i_1,j_1,i_2,j_2,\dots,i_\ell,j_\ell$ be the rows and columns on the cycle in cyclic order. For $1\le t\le\ell$ let $a_t$ be the element of $S$ in the cell $(i_t,j_t)$, and let $b_t$ be the one in the cell $(i_{t+1},j_t)$, where $i_{\ell+1}=i_1$. Any two of the elements $a_1,\dots,a_\ell$ lie in different rows and in different columns. So the matrices $U_{a_1},\dots,U_{a_\ell}$ commute, for the same reason as $U_a$ and $U_b$ in the proof of Lemma~\ref{lem:rectangle}, and the same holds for $U_{b_1},\dots,U_{b_\ell}$. Let $\sigma$ and $\sigma'$ be the products of the signs of $a_1,\dots,a_\ell$ and of $b_1,\dots,b_\ell$. We have
+\begin{align*}
+  R&=U_{a_1}\cdots U_{a_\ell}=\sigma\,A_{i_1}A_{i_2}\cdots A_{i_\ell}\otimes B_{j_1}\cdots B_{j_\ell},\\
+  R'&=U_{b_1}\cdots U_{b_\ell}=\sigma'\,A_{i_2}\cdots A_{i_\ell}A_{i_1}\otimes B_{j_1}\cdots B_{j_\ell} .
+\end{align*}
+If we move $A_{i_1}$ in the second line from the last position to the first, the sign changes $\ell-1$ times. Since $\sigma\sigma'=(-1)^\ell$, it follows that $R'=(-1)^{\ell-1}\sigma\sigma'R=-R$.
+
+The matrix $R$ is an involution. Let $V$ be its eigenspace for the eigenvalue $(-1)^{\ell+1}$, and let $V'$ be the one for $(-1)^\ell$. There is no nonzero vector $v\in V$ with $U_{a_t}v=-v$ for all $t$, because this would imply $Rv=(-1)^\ell v$. As the matrices $U_{a_t}$ commute, $V$ is therefore the orthogonal sum of the subspaces
+\[
+  V_t=\{v\in V:\ U_{a_1}v=\dots=U_{a_{t-1}}v=-v,\ U_{a_t}v=v\}\qquad(1\le t\le\ell),
+\]
+and $V_t$ is contained in the range of $E_{a_t}$. On $V'$ we have $R'=-R=(-1)^{\ell+1}I$, and in the same way $V'$ is the orthogonal sum of subspaces of the ranges of $E_{b_1},\dots,E_{b_\ell}$. The projections onto these $2\ell$ subspaces satisfy \eqref{eq:resolvable}, if we put $F_x=0$ for the other elements of $S$.
+\end{proof}
+
+A sufficiently large set $S$ always contains such a cycle. To prove this we need a lemma about graphs.
+
+\begin{lemma}\label{lem:graph}
+Let $G$ be a finite simple bipartite graph with vertex classes $P\ne\emptyset$ and $Q$. If no two distinct vertices in $P$ are joined by three internally vertex-disjoint paths, then $G$ has at most $|Q|+2(|P|-1)$ edges.
+\end{lemma}
+
+\begin{proof}
+We use induction on $|P|$. The case $|P|=1$ is clear. Let $|P|\ge2$, and let $u$ and $u'$ be two distinct vertices in $P$. By Menger's theorem there is a set $X$ of at most two vertices, not containing $u$ or $u'$, that separates $u$ from $u'$. We choose $X$ as small as possible. Let $D$ be the component of $G-X$ that contains $u'$. We write $G$ as the union of the graph $G_1=G-D$ and the graph $G_2$ that consists of $X$, $D$ and all edges with at least one end in $D$. These graphs have no common edges, and $X$ is the set of their common vertices. For $t=1,2$ let $P_t$ and $Q_t$ be the vertex classes of $G_t$, and let $x=|X\cap P|$ and $y=|X\cap Q|$. Then $|P_1|+|P_2|=|P|+x$ and $|Q_1|+|Q_2|=|Q|+y$. Since $u$ belongs only to $P_1$ and $u'$ only to $P_2$, both classes are nonempty and smaller than $P$.
+
+If $2x+y\le2$, the induction hypothesis for $G_1$ and $G_2$ shows that the number of edges of $G$ is at most
+\[
+  |Q|+y+2(|P|+x-2)\le|Q|+2(|P|-1).
+\]
+Otherwise $X$ consists of a vertex $v\in P$ and one more vertex $w$. By the choice of $X$, both $v$ and $w$ have neighbors in $D$ and in the component of $G-X$ that contains $u$. Otherwise we could delete the vertex without such a neighbor from $X$, and the remaining vertex would still separate $u$ from $u'$. So there is a path from $v$ to $w$ whose interior lies in $D$, and there is one whose interior lies in $G_1-X$. If $w\in Q$, we add the edge $vw$ to $G_1$ and to $G_2$, unless it is already there. If $w\in P$, we add a new vertex to $G_1$ and to $G_2$, and join it to $v$ and $w$. In the enlarged graphs no two distinct vertices of $P_t$ are joined by three internally vertex-disjoint paths, because at most one of the paths could use the new connection between $v$ and $w$, and we could replace this connection by a path through the other part of $G$. So we can apply the induction hypothesis to the enlarged graphs. If $w\in Q$, they have together at least one edge more than $G$, and hence $G$ has at most
+\[
+  |Q|+1+2(|P|+1-2)-1=|Q|+2(|P|-1)
+\]
+edges. If $w\in P$, they have four edges more than $G$, and each of $Q_1$ and $Q_2$ gets one more vertex. In this case $G$ has at most $|Q|+2+2(|P|+2-2)-4=|Q|+2(|P|-1)$ edges.
+\end{proof}
+
+\begin{proposition}\label{prop:better}
+Every subset of $\Omega$ with more than $s+2(r-1)$ elements is resolvable. Hence, if $k>s+2(r-1)$, then $\KG(2rs,k)$ has a quantum coloring with $rs$ colors on $\C^d$, where $d=2^{\lfloor r/2\rfloor+\lfloor s/2\rfloor}$.
+\end{proposition}
+
+\begin{proof}
+Let $S\subseteq\Omega$ and $|S|>s+2(r-1)$. We may assume that $S$ contains no pair $\{x,-x\}$. By Lemma~\ref{lem:graph}, applied to $G_S$ with the rows as the class $P$, there are two rows that are joined by three internally vertex-disjoint paths. The lengths of these paths are even, say $2p_1$, $2p_2$ and $2p_3$. Any two of them form a cycle, and the three cycles obtained in this way have lengths $2\ell$ with $\ell=p_1+p_2$, $\ell=p_1+p_3$ and $\ell=p_2+p_3$. The product of the three numbers $(-1)^\ell$ is $1$. If we multiply the signs of the edges of all three cycles, the result is also $1$, because every edge is counted twice. Therefore it cannot happen that in each of the three cycles the product of the signs is different from $(-1)^\ell$. So Lemma~\ref{lem:cycle} applies to one of them. The second statement follows as in Section~\ref{sec:array}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+For $r=3$ and $s=9$ we have $2rs=54$, $rs=27$, $s+2(r-1)=13$ and $\lfloor\frac r2\rfloor+\lfloor\frac s2\rfloor=5$. So Proposition~\ref{prop:better} gives a quantum $27$-coloring of $\KG(54,14)$ on $\C^{32}$, and the chromatic number is $54-28+2=28$. The first inequality in the theorem follows from Lemma~\ref{lem:spread} with $n_0=54$ and $k_0=14$, and the second is \eqref{eq:LK}.
+\end{proof}
+
+\section{Words over the signed array and polynomial separation}\label{sec:words}
+
+In this section we prove Theorems~\ref{thm:poly} and~\ref{thm:density}. Let $\Omega$ be the signed array with $r$ rows and $s$ columns, where $r,s\ge2$, and put $\omega=|\Omega|=2rs$. Let $a<\omega$ be a positive integer such that every subset of $\Omega$ with more than $a$ elements is resolvable. We can take $a=s+r(r-1)$ by Lemma~\ref{lem:count}, if this is less than $\omega$, or $a=s+2(r-1)$ by Proposition~\ref{prop:better}. We write $\Hs$ for the space $\C^{d_0}$ with $d_0=2^{\lfloor r/2\rfloor+\lfloor s/2\rfloor}$, on which the matrices $U_x$ and $E_x$, $x\in\Omega$, act. For $h\ge0$ the elements of $\Omega^h$ are called \emph{words} of length $h$, and their entries are called \emph{letters}. We are going to color the graph $\KG(\Omega^h,k)$, which is isomorphic to $\KG(\omega^h,k)$.
+
+If the vertex $S$ were a product $S_1\times\dots\times S_h$ of sets $S_i\subseteq\Omega$ with $|S_i|>a$, we could apply Section~\ref{sec:array} in every coordinate. We would measure the $i$-th factor of $\Hs^{\otimes h}$ in order to select a letter $w_i\in S_i$, and the color of $S$ would consist of the cells of $w_1,\dots,w_h$. This takes $(\omega/2)^h$ colors, which is $2^{-h}$ times the size of the ground set. An arbitrary set $S$ of words is not a product. We can still try to select a word of $S$ letter by letter, but then it may happen that at some position there are at most $a$ letters that lead to sufficiently many words of $S$. At such a position we do not measure. We just take a letter that leads to many words, and since this letter is not protected by a measurement, we make its sign a part of the color. This costs a factor of two. We shall see that, if $S$ is large, it happens only at a small number of positions.
+
+\subsection{The colors}
+
+For a word $w=(w_1,\dots,w_h)$ and a set $J\subseteq[h]$ we define a projection on $\Hs^{\otimes h}$ by
+\[
+  D(w,J)=D_1\otimes\dots\otimes D_h,\qquad D_i=\begin{cases}I&\text{if }i\in J,\\ E_{w_i}&\text{if }i\notin J.\end{cases}
+\]
+The set $J$ will consist of the positions at which the letter is selected without a measurement. The \emph{color} of the pair $(w,J)$ consists of the set $J$, the cells of all letters $w_1,\dots,w_h$, and the signs of the letters $w_i$ with $i\in J$; see Figure~\ref{fig:word}.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=1.45cm,y=.72cm]
+  \foreach \i in {3,7} \fill[gray!30] (\i-1,0) rectangle (\i,-3);
+  \foreach \i in {1,...,8} \draw[gray] (\i-1,0) rectangle (\i,-3);
+  \draw[gray] (0,-1)--(8,-1) (0,-2)--(8,-2);
+  \foreach \i in {1,...,8} \node at (\i-.5,-.5) {$w_{\i}$};
+  \foreach \i in {1,2,4,5,6,8} {\node at (\i-.5,-1.5) {$E_{w_{\i}}$}; \node at (\i-.5,-2.5) {\small cell};}
+  \foreach \i in {3,7} {\node at (\i-.5,-1.5) {$I$}; \node at (\i-.5,-2.5) {\small cell, sign};}
+  \node[left] at (-.1,-.5) {\small word $w$};
+  \node[left] at (-.1,-1.5) {\small factors of $D(w,J)$};
+  \node[left] at (-.1,-2.5) {\small recorded in the color};
+\end{tikzpicture}
+\caption{A word $w$ of length $h=8$ with $J=\{3,7\}$. The color also contains the set $J$ itself.}
+\label{fig:word}
+\end{figure}
+
+\begin{lemma}\label{lem:colors}
+If $(w,J)$ and $(w',J')$ have the same color and $w\ne w'$, then $D(w,J)D(w',J')=0$.
+\end{lemma}
+
+\begin{proof}
+We have $J=J'$, and for every $i$ the letters $w_i$ and $w'_i$ have the same cell. Since $w\neq w'$, there is a position $i$ at which these letters have different signs, so that $w'_i=-w_i$. The signs at the positions in $J$ are recorded in the color, and therefore $i\notin J$. Thus the $i$-th tensor factor of $D(w,J)D(w',J')$ is $E_{w_i}E_{-w_i}=0$.
+\end{proof}
+
+\subsection{The measurements}
+
+Fix a set $A\subset\Omega$ with $a$ elements. For integers $h\ge0$ and $b$ let $L(h,b)$ be the number of words $w\in\Omega^h$ with more than $b$ letters in $A$. This number does not depend on the choice of $A$. If $b<0$, then $L(h,b)=\omega^h$. For $h\ge1$ we have
+\begin{equation}\label{eq:rec}
+  L(h,b)=(\omega-a)\,L(h-1,b)+a\,L(h-1,b-1),
+\end{equation}
+because after a first letter outside $A$ there have to be more than $b$ letters from $A$ among the remaining ones, and after a first letter in $A$ more than $b-1$.
+
+\begin{lemma}\label{lem:words}
+Let $h\ge0$ and $b$ be integers, and let $S\subseteq\Omega^h$ be a set with $|S|>L(h,b)$. Then there are projections $F_{w,J}$ on $\Hs^{\otimes h}$, one for each word $w\in S$ and each set $J\subseteq[h]$ with $|J|\le b$, such that
+\[
+  \sum_{w,J}F_{w,J}=I\qquad\text{and}\qquad F_{w,J}\le D(w,J).
+\]
+\end{lemma}
+
+\begin{proof}
+We use induction on $h$. If $b<0$, there is no set $S$ with $|S|>L(h,b)=\omega^h$. If $h=0$ and $b\ge0$, then $S$ consists of the empty word, and since $\Hs^{\otimes0}=\C$, we can take the number $1$ as the only projection. Now let $h\ge1$ and $b\ge0$, and assume that the lemma holds for words of length $h-1$. For $x\in\Omega$ let
+\[
+  S_x=\{v\in\Omega^{h-1}:xv\in S\},
+\]
+so that $|S|=\sum_x|S_x|$. We distinguish two cases; see Figure~\ref{fig:cases}.
+
+\medskip\noindent
+\emph{Case 1: There are more than $a$ letters $x$ with $|S_x|>L(h-1,b)$.} In this case we measure. The set $\Omega'$ of these letters is resolvable, so there are projections $F_x$ on $\Hs$ for $x\in\Omega'$ with $\sum_{x\in\Omega'}F_x=I$ and $F_x\le E_x$. For each $x\in\Omega'$ we apply the induction hypothesis to $S_x$ and $b$. We get projections $F^{(x)}_{v,K}$ on $\Hs^{\otimes(h-1)}$ with $v\in S_x$, $K\subseteq[h-1]$ and $|K|\le b$. For $x\in\Omega'$ and all these $v$ and $K$ we put
+\[
+  F_{xv,J}=F_x\otimes F^{(x)}_{v,K}\qquad\text{with}\quad J=\{i+1:i\in K\},
+\]
+and we let $F_{w,J}=0$ for all other pairs $(w,J)$. The sum of these projections is $\sum_{x\in\Omega'}F_x\otimes I=I$. Since $1\notin J$, we have $F_{xv,J}\le E_x\otimes D(v,K)=D(xv,J)$.
+
+\medskip\noindent
+\emph{Case 2: There are at most $a$ letters $x$ with $|S_x|>L(h-1,b)$.} We claim that then $|S_x|>L(h-1,b-1)$ for some $x$. Otherwise at most $a$ of the numbers $|S_x|$ are greater than $L(h-1,b)$, and these are at most $L(h-1,b-1)$. Since $L(h-1,b)\le L(h-1,b-1)$, it follows that
+\[
+  |S|=\sum_x|S_x|\le a\,L(h-1,b-1)+(\omega-a)\,L(h-1,b)=L(h,b),
+\]
+which contradicts the assumption. (For $b=0$ the claim is impossible, since $L(h-1,-1)=\omega^{h-1}$, and so Case~2 does not occur.) We fix a letter $x$ with $|S_x|>L(h-1,b-1)$ and do not measure the first factor. The induction hypothesis for $S_x$ and $b-1$ gives projections $F_{v,K}$ on $\Hs^{\otimes(h-1)}$ with $v\in S_x$, $K\subseteq[h-1]$ and $|K|\le b-1$. We put
+\[
+  F_{xv,J}=I\otimes F_{v,K}\qquad\text{with}\quad J=\{1\}\cup\{i+1:i\in K\},
+\]
+and $F_{w,J}=0$ for all other pairs. Again the sum is $I$. We have $|J|\le b$, and since $1\in J$, we have $F_{xv,J}\le I\otimes D(v,K)=D(xv,J)$.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=1.15cm,y=.8cm]
+  \fill[gray!28] (0,0) rectangle (2.2,3.0);
+  \fill[gray!28] (2.2,0) rectangle (9.2,1.5);
+  \draw[->] (0,0)--(9.9,0) node[right]{$x$};
+  \draw[->] (0,0)--(0,5.6) node[above]{$|S_x|$};
+  \draw[dashed,gray] (2.2,0)--(2.2,3.0) (0,1.5)--(2.2,1.5);
+  \draw (0,3.0)--(-.1,3.0) node[left]{\small$L(h-1,b-1)$};
+  \draw (0,1.5)--(-.1,1.5) node[left]{\small$L(h-1,b)$};
+  \draw (2.2,0)--(2.2,-.12) node[below]{\small$a$};
+  \draw (9.2,0)--(9.2,-.12) node[below]{\small$\omega$};
+  \draw[thick] plot[smooth,tension=.6] coordinates {(0,2.85) (2.2,2.62) (4.2,2.3) (6.2,1.62) (7.9,1.15) (9.2,.9)};
+  \draw[thick,densely dotted] plot[smooth,tension=.6] coordinates {(0,5.2) (.7,4.6) (1.35,3.1) (1.85,1.75) (2.4,1.42) (5.8,1.38) (9.2,1.33)};
+  \node[right] at (4.1,2.62) {\small Case 1};
+  \node[right] at (.95,4.5) {\small Case 2};
+\end{tikzpicture}
+\caption{The numbers $|S_x|$ in decreasing order. By \eqref{eq:rec} the gray region has area $L(h,b)$, which is less than $|S|=\sum_x|S_x|$. So the graph of $|S_x|$ cannot stay inside the gray region. It leaves it either to the right of $a$, as the solid curve does, or at the top left, as the dotted curve does.}
+\label{fig:cases}
+\end{figure}
+
+\begin{proposition}\label{prop:words}
+Let $h\ge1$, $0\le b\le h$ and $k>L(h,b)$. Then $\KG(\omega^h,k)$ has a quantum coloring on $\Hs^{\otimes h}$ with
+\begin{equation}\label{eq:ncolors}
+  \Big(\frac{\omega}2\Big)^h\,\sum_{j=0}^b\binom hj2^j
+\end{equation}
+colors.
+\end{proposition}
+
+\begin{proof}
+We apply Lemma~\ref{lem:select} with $M=\Omega^h$. The labels are the pairs $\lambda=(w,J)$ with $w\in\Omega^h$, $J\subseteq[h]$ and $|J|\le b$. We put $\pi(w,J)=w$ and $D_\lambda=D(w,J)$, and $\kappa(w,J)$ is the color of $(w,J)$. Then \eqref{eq:sep} is Lemma~\ref{lem:colors}, and the projections in \eqref{eq:FS} are provided by Lemma~\ref{lem:words}. To count the colors, note that for each $j\le b$ there are $\binom hj$ sets $J$ of size $j$, and for each of them there are $(\omega/2)^h$ choices for the cells and $2^j$ choices for the signs.
+\end{proof}
+
+For $h=1$ and $b=0$ this is the coloring that we already know. As another example, take $r=9$ and $s=72$, so that $\omega=1296$ and we can choose $a=s+r(r-1)=144=\frac19\omega$. For $h=2$ and $b=0$ we have $L(2,0)=\omega^2-(\omega-a)^2=\frac{17}{81}\omega^2$. So if $n=1296^2=1\,679\,616$ and $k=n/4$, then $\KG(n,k)$ has a quantum coloring with $n/4=419\,904$ colors, although its chromatic number is $n/2+2=839\,810$. If $k/n$ is fixed, one can save any constant factor in this way, with $b=0$ and larger arrays. In order to save a power of $n$, we have to admit positions at which we do not measure.
+
+To estimate $L(h,b)$ we use the following description. Let $w$ be a random word, chosen uniformly from $\Omega^h$, and let $\xi$ be the number of its letters that are in $A$. The letters of $w$ are independent, and each of them is in $A$ with probability $p=a/\omega$. So $\xi$ has the binomial distribution with parameters $h$ and $p$, and
+\begin{equation}\label{eq:xi}
+  \frac{L(h,b)}{\omega^h}=\Pr(\xi>b).
+\end{equation}
+
+\subsection{Proof of Theorem \ref{thm:poly}}
+
+\begin{proposition}\label{prop:N}
+Let $h\ge1$ and $N=1296^h$, and let $0.99^hN\le k\le N/2$. Then $\KG(N,k)$ has a quantum coloring with at most $0.884^hN$ colors on a space of dimension $2^{40h}$.
+\end{proposition}
+
+\begin{proof}
+We take $r=9$, $s=72$ and $a=144$ as above, so that $p=\frac19$ and $d_0=2^{40}$, and we choose $b=\lfloor h/6\rfloor$. The expected value of $2^\xi$ is $(\frac89+\frac29)^h=(\frac{10}9)^h$, and by \eqref{eq:xi} and Markov's inequality
+\[
+  \frac{L(h,b)}{N}=\Pr(\xi\ge b+1)\le2^{-(b+1)}\Big(\frac{10}9\Big)^h\le\Big(2^{-1/6}\cdot\frac{10}9\Big)^h<0.99^h ,
+\]
+where we used $b+1\ge h/6$. Therefore $k>L(h,b)$, and we can apply Proposition~\ref{prop:words}. For $j\le b\le h/6$ we have $2^j=8^j4^{-j}\le8^{h/6}4^{-j}$. So the number of colors in \eqref{eq:ncolors} is at most
+\[
+  \Big(\frac{\omega}2\Big)^h\,8^{h/6}\sum_{j=0}^h\binom hj4^{-j}
+  =\omega^h\Big(\frac12\cdot\sqrt2\cdot\frac54\Big)^h=\Big(\frac{5\sqrt2}8\Big)^hN<0.884^hN .\qedhere
+\]
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:poly}]
+Let $n$ and $k$ be positive integers with $1296\,n^{0.9986}\le k\le n/2$. Then $n\ge2$. Let $h\ge1$ be the smallest integer for which $N=1296^h$ is at least $n$. Then $N<1296\,n$. Since
+\[
+  \log_{1296}\frac1{0.99}>0.0014\qquad\text{and}\qquad\log_{1296}\frac1{0.884}>0.017 ,
+\]
+we have $0.99^hN<N^{0.9986}<1296\,n^{0.9986}\le k$ and $0.884^hN<N^{0.983}<1296\,n^{0.983}$. Now $\KG(n,k)$ is a subgraph of $\KG(N,k)$, and Proposition~\ref{prop:N} gives $\chi_q(\KG(n,k))\le\chi_q(\KG(N,k))<1296\,n^{0.983}$.
+\end{proof}
+
+\subsection{Proof of Theorem \ref{thm:density}}
+
+For $0<x<1$ let
+\[
+  H(x)=-x\log_2x-(1-x)\log_2(1-x)
+\]
+be the binary entropy. It is well known that
+\begin{equation}\label{eq:entropy}
+  \sum_{j\le\beta h}\binom hj\le2^{hH(\beta)}\qquad(0<\beta\le\tfrac12);
+\end{equation}
+see \cite[Chapter~10]{MS}. Indeed, for $j\le\beta h$ we have $\beta^j(1-\beta)^{h-j}\ge\beta^{\beta h}(1-\beta)^{(1-\beta)h}=2^{-hH(\beta)}$, and the sum of the numbers $\binom hj\beta^j(1-\beta)^{h-j}$ over all $j$ is $1$.
+
+\begin{proposition}\label{prop:entropy}
+Let $r,s\ge2$ and $\omega=2rs$, and suppose that $p=(s+2(r-1))/\omega$ satisfies $p+H(p)<1$. Let $0<\alpha<\frac12$. Then, for $N=\omega^h$ and $h\to\infty$,
+\[
+  \chi_q(\KG(N,k))\le N^{1-\delta+o(1)}\qquad\text{with}\quad\delta=\frac{1-p-H(p)}{\log_2\omega}>0 ,
+\]
+uniformly for all $k$ with $\alpha N\le k\le N/2$. These colorings have dimension $2^{(\lfloor r/2\rfloor+\lfloor s/2\rfloor)h}$.
+\end{proposition}
+
+\begin{proof}
+We have
+\[
+  p=\frac1{2r}+\frac{r-1}{rs}\le\frac1{2r}+\frac{r-1}{2r}=\frac12 ,
+\]
+and $p\ne\frac12$ because $\frac12+H(\frac12)>1$. So $0<p<\frac12$. We take $a=s+2(r-1)=p\,\omega$ and
+\[
+  b=\big\lceil ph+h^{2/3}\big\rceil .
+\]
+The number $\xi$ in \eqref{eq:xi} has expected value $ph$ and variance $p(1-p)h$. By Chebyshev's inequality
+\[
+  \frac{L(h,b)}N\le\Pr\big(\xi-ph\ge h^{2/3}\big)\le\frac{p(1-p)h}{h^{4/3}}\le h^{-1/3} .
+\]
+This tends to $0$, so for sufficiently large $h$ we have $L(h,b)<\alpha N\le k$, and Proposition~\ref{prop:words} applies to all these $k$.
+
+Let $\beta=b/h$. Then $\beta\to p$, and $\beta<\frac12$ if $h$ is large. By \eqref{eq:entropy},
+\[
+  \sum_{j=0}^b\binom hj2^j\le2^b\sum_{j=0}^b\binom hj\le2^{h(\beta+H(\beta))} .
+\]
+Hence the number of colors in \eqref{eq:ncolors} is at most
+\[
+  N\,2^{-h(1-\beta-H(\beta))}=N^{1-(1-\beta-H(\beta))/\log_2\omega} ,
+\]
+and since $H$ is continuous, the exponent tends to $1-\delta$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:density}]
+We take $r=31$ and $s=62$. Then $\omega=3844$, $s+2(r-1)=122$ and $p=\frac{122}{3844}=0.03173\ldots$, and a calculation gives $p+H(p)=0.23477\ldots$ and
+\[
+  1-\frac{1-p-H(p)}{\log_23844}=0.93574036028\ldots<0.936 .
+\]
+Let $n$ and $k$ be positive integers with $\alpha n\le k\le n/2$, and let $h\ge1$ be the smallest integer for which $N=3844^h$ is at least $n$. Then $N<3844\,n$, and therefore $k\ge\alpha n>\frac{\alpha}{3844}N$. So $k$ is still at least a fixed positive fraction of $N$, and we can apply Proposition~\ref{prop:entropy} with $\alpha/3844$ in place of $\alpha$. Since $\KG(n,k)$ is a subgraph of $\KG(N,k)$, we get, for all sufficiently large $n$,
+\[
+  \chi_q(\KG(n,k))\le\chi_q(\KG(N,k))\le N^{0.936}<3844\,n^{0.936} .
+\]
+The finitely many remaining values of $n$ are taken care of by the choice of $C_\alpha$. The last statement of the theorem follows if we replace $\alpha$ by $\alpha/2$, because $\lfloor\alpha n\rfloor\ge\frac\alpha2n$ for $n\ge2/\alpha$.
+\end{proof}
+
+We have not tried to optimize the exponents in the two theorems.
+
+\section{Quantum colorings with three colors}\label{sec:three}
+
+In this section we prove Theorem~\ref{thm:four}. Since $\chi(\KG(2k+2,k))=4$, we only have to show that $\KG(2k+2,k)$ has no quantum $3$-coloring.
+
+\subsection{From Borsuk graphs to Kneser graphs}
+
+The following lemma is implicit in B\'ar\'any's proof \cite{Barany} of \eqref{eq:LK}. In the language of graph homomorphisms it was stated by Simonyi and Tardos \cite[Proposition~15]{ST}, who also show that one can map to Schrijver's subgraph instead \cite[Proposition~17]{ST}. We include a proof, since we define Borsuk graphs in a slightly different way.
+
+\begin{lemma}\label{lem:borsuk}
+Let $m,k\ge1$. If $\varepsilon>0$ is sufficiently small, there is a homomorphism from $B(m,\varepsilon)$ to $\KG(2k+m,k)$.
+\end{lemma}
+
+\begin{proof}
+By a lemma of Gale \cite{Gale} there is a set $M$ of $2k+m$ points on $S^m$ such that every open hemisphere contains at least $k$ of them. For $x\in S^m$ let $f(x)$ be the $k$-th largest of the numbers $\ip xz$ with $z\in M$. Then $f$ is continuous, and $f(x)>0$, because the open hemisphere with center $x$ contains $k$ points of $M$. Since $S^m$ is compact, there is $\eta\in(0,1)$ with $f(x)\ge\eta$ for all $x$. For every $x\in S^m$ we choose a $k$-subset $S(x)$ of $M$ such that $\ip xz\ge\eta$ for all $z\in S(x)$.
+
+Let $\varepsilon\le\eta^2$, and let $x$ and $y$ be adjacent in $B(m,\varepsilon)$. Then $|x-y|\ge2-\varepsilon$, and hence
+\[
+  |x+y|^2=4-|x-y|^2\le4\varepsilon-\varepsilon^2<4\eta^2 .
+\]
+If there were a point $z\in S(x)\cap S(y)$, we would have $2\eta\le\ip xz+\ip yz=\ip{x+y}z\le|x+y|<2\eta$, a contradiction. So $S(x)$ and $S(y)$ are disjoint, and $x\mapsto S(x)$ is a homomorphism from $B(m,\varepsilon)$ to $\KG(M,k)$.
+\end{proof}
+
+\subsection{Transport along walks}
+
+Let $G$ be a graph with a quantum $3$-coloring $(P_{v,i})$ on $\C^d$. We take the elements of $\mathbb Z/3$ as colors. For two colors $i$ and $j$ let
+\[
+  \delta(i,j)=\begin{cases}0&\text{if }j=i,\\1&\text{if }j=i+1,\\-1&\text{if }j=i-1.\end{cases}
+\]
+For an edge $uv$ of $G$, taken in the direction from $u$ to $v$, and a real number $t$ we define
+\[
+  T_{uv}(t)=\sum_{i,j}e^{\mathrm i\,\delta(i,j)t}\,P_{u,i}P_{v,j} .
+\]
+For an ordinary coloring ($d=1$) this is the number $e^{\mathrm it}$ if the color increases by $1$ along the edge, and $e^{-\mathrm it}$ if it decreases by $1$. The product of these numbers along a closed walk then records the winding number of the coloring. The next lemma says that the matrices $T_{uv}(t)$ have the same formal properties.
+
+\begin{lemma}\label{lem:transport}
+\begin{enumerate}[label=\textup{(\alph*)},nosep]
+\item For every edge $uv$ we have $T_{uv}(0)=I$ and $T_{uv}(\pi)=-I$.
+\item For every edge $uv$ and every $t$ we have $T_{uv}(t)T_{vu}(t)=I$.
+\item If $v$ and $v'$ are common neighbors of $u$ and $w$, then $T_{uv}(t)T_{vw}(t)=T_{uv'}(t)T_{v'w}(t)$ for every $t$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) We have $\sum_{i,j}P_{u,i}P_{v,j}=I$, and the terms with $i=j$ are zero. For $t=0$ all coefficients are $1$, and for $t=\pi$ the coefficients of the terms with $i\ne j$ are $-1$.
+
+(b), (c) Let $v$ be a common neighbor of $u$ and $w$, where $u=w$ is allowed. Since the projections of $v$ are pairwise orthogonal,
+\[
+  T_{uv}(t)T_{vw}(t)=\sum_{i,j,l}e^{\mathrm i(\delta(i,j)+\delta(j,l))t}\,P_{u,i}P_{v,j}P_{w,l} .
+\]
+The terms with $j=i$ or $j=l$ are zero. If $i=l$, then $\delta(i,j)+\delta(j,i)=0$, and the sum over $j$ is
+\[
+  \sum_jP_{u,i}P_{v,j}P_{w,i}=P_{u,i}P_{w,i} .
+\]
+If $i\ne l$, only the third color $j$ remains. For this color $\delta(i,j)=\delta(j,l)=-\delta(i,l)$, and $P_{u,i}P_{v,j}P_{w,l}=\sum_{j'}P_{u,i}P_{v,j'}P_{w,l}=P_{u,i}P_{w,l}$. Therefore
+\[
+  T_{uv}(t)T_{vw}(t)=\sum_{i,l}e^{-2\mathrm i\,\delta(i,l)t}\,P_{u,i}P_{w,l} .
+\]
+The right-hand side does not depend on $v$, which proves (c). If $w=u$, the terms with $i\ne l$ are zero, and the right-hand side is $\sum_iP_{u,i}=I$. This is (b).
+\end{proof}
+
+For a walk $W=(v_0,v_1,\dots,v_\ell)$ in $G$ let $T_W(t)=T_{v_0v_1}(t)T_{v_1v_2}(t)\cdots T_{v_{\ell-1}v_\ell}(t)$, and let $T_W(t)=I$ if $\ell=0$. By Lemma~\ref{lem:transport} this matrix does not change if we apply one of the following \emph{moves} to $W$:
+\begin{itemize}[nosep]
+\item replace a part $(u,v,u)$ of the walk by $(u)$, or conversely;
+\item replace a part $(u,v,w)$ by $(u,v',w)$, where $v'$ is another common neighbor of $u$ and $w$.
+\end{itemize}
+We call a closed walk \emph{contractible} if it can be transformed into a walk of length $0$ by a sequence of moves.
+
+\begin{lemma}\label{lem:odd}
+Let $W$ be a closed walk of odd length in a graph $G$. If the closed walk $WW$, which runs through $W$ twice, is contractible, then $G$ has no quantum $3$-coloring.
+\end{lemma}
+
+\begin{proof}
+Suppose that $G$ has a quantum $3$-coloring on $\C^d$. Since $WW$ is contractible, $T_W(t)^2=T_{WW}(t)=I$ for all $t$. So all eigenvalues of $T_W(t)$ are $1$ or $-1$, and the trace of $T_W(t)$ is an integer. It depends continuously on $t$, and hence it is constant. But $W$ has odd length, so by Lemma~\ref{lem:transport}(a) we have $T_W(0)=I$ and $T_W(\pi)=-I$. These matrices have the traces $d$ and $-d$, a contradiction.
+\end{proof}
+
+\begin{remark}\label{rem:matsushita}
+Theorem~\ref{thm:four} can also be derived from results of Matsushita \cite{Matsushita}. Let $v$ be a fixed vertex of a graph $G$. The moves do not change the first and the last vertex of a walk. So the closed walks that start and end at $v$, considered up to moves, form a group with respect to concatenation. This is the $2$-fundamental group $\pi_1^2(G,v)$ of \cite{Matsushita} with base vertex $v$, and its identity element is the class of the contractible walks. The walks of even length form a subgroup, which is called the even part of $\pi_1^2(G,v)$. If $v$ is not isolated, the even part is isomorphic to the fundamental group of the neighborhood complex of $G$ with base point $v$ \cite[Theorem~1.1]{Matsushita}. Lov\'asz \cite{Lovasz} proved that the neighborhood complex of $\KG(n,k)$ is $(n-2k-1)$-connected, and Matsushita concludes in \cite[Section~5]{Matsushita} that for $n\ge2k+2$ the even part of $\pi_1^2(\KG(n,k),v)$ is trivial.
+
+Now let $W$ be a closed walk of odd length in $\KG(2k+2,k)$, which exists because the chromatic number is $4$, and let $v$ be its first vertex. Then $WW$ represents an element of the even part of $\pi_1^2(\KG(2k+2,k),v)$. Hence $WW$ is contractible, and Theorem~\ref{thm:four} follows from Lemma~\ref{lem:odd}. We prefer a direct argument on the sphere, which also applies to Borsuk graphs.
+\end{remark}
+
+\subsection{The equator of the sphere}
+
+\begin{proposition}\label{prop:sphere}
+For every $\varepsilon\in(0,2)$ we have $\chi_q(B(2,\varepsilon))\ge4$.
+\end{proposition}
+
+\begin{proof}
+Let $g$ be an odd integer with $\pi/g\le\varepsilon$. For $0\le j\le g$ and $i\in\mathbb Z$ let $p_{j,i}$ be the point of $S^2$ with latitude $\frac{j}{g}\cdot\frac\pi2$ and longitude $\frac ig\pi$, and put
+\[
+  v_{j,i}=(-1)^{i+j}p_{j,i} ;
+\]
+see Figure~\ref{fig:grid}. We have $v_{j,i+2g}=v_{j,i}$.
+
+We claim that $v_{j,i}$ is adjacent to $v_{j,i+1}$ and, if $j<g$, to $v_{j+1,i}$. In both cases the two vertices are of the form $x$ and $-y$, up to a common sign, where $x,y\in S^2$ are grid points whose distance is at most $\pi/g\le\varepsilon$. It follows that
+\[
+  |x-(-y)|^2=|x+y|^2=4-|x-y|^2\ge4-\varepsilon^2\ge(2-\varepsilon)^2 ,
+\]
+where the last inequality holds because $\varepsilon<2$. This proves the claim.
+
+For $0\le j\le g$ let $W_j=(v_{j,0},v_{j,1},\dots,v_{j,2g})$. This is a closed walk of length $2g$ along a circle of latitude. On the equator we have $p_{0,i+g}=-p_{0,i}$, and since $g$ is odd, $v_{0,i+g}=v_{0,i}$. So $W_0=WW$, where $W=(v_{0,0},v_{0,1},\dots,v_{0,g})$ is a closed walk of odd length $g$. By Lemma~\ref{lem:odd} it suffices to show that $W_0$ is contractible.
+
+Let $j<g$. We insert $v_{j+1,0}$ into $W_j$ and get the walk that starts with $v_{j,0},v_{j+1,0},v_{j,0},v_{j,1}$ and then continues as before. For $i=0,1,\dots,2g-1$ we now replace the part $(v_{j+1,i},v_{j,i},v_{j,i+1})$ by $(v_{j+1,i},v_{j+1,i+1},v_{j,i+1})$. This is a move, since $v_{j,i}$ and $v_{j+1,i+1}$ are common neighbors of $v_{j+1,i}$ and $v_{j,i+1}$. In the end we have the walk that goes from $v_{j,0}$ to $v_{j+1,0}$, then along $W_{j+1}$, and then back to $v_{j,0}$. If we do this for $j=0,1,\dots,g-1$, the walk $W_0$ is transformed into the walk
+\[
+  v_{0,0},\,v_{1,0},\dots,v_{g-1,0},\,W_g,\,v_{g-1,0},\dots,v_{1,0},\,v_{0,0} .
+\]
+All points $p_{g,i}$ are equal to the north pole $z$, so $W_g$ alternates between $z$ and $-z$. By moves of the first kind we can shorten it to the walk $(v_{g,0})$ of length $0$, and then remove the rest of the walk in the same way.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=.78cm,y=.72cm]
+  \fill[gray!32] (4,1) rectangle (5,2);
+  \foreach \j in {0,1,2} \draw[gray] (0,\j)--(10,\j);
+  \foreach \i in {0,...,10} \draw[gray] (\i,0)--(\i,2.35);
+  \foreach \i in {0,...,10} \draw[gray] (\i,3.65)--(\i,4);
+  \draw[gray] (0,4)--(10,4);
+  \draw[line width=1.3pt] (0,0)--(10,0);
+  \foreach \i in {0,...,10} \node at (\i,3) {$\vdots$};
+  \foreach \j in {0,1,2,4} \foreach \i in {0,...,10} {
+     \pgfmathtruncatemacro{\q}{mod(\i+\j+(\j==4 ? 1 : 0),2)}
+     \ifnum\q=0 \node[circle,draw,fill=white,inner sep=.6pt] at (\i,\j) {\scriptsize$+$};
+     \else \node[circle,draw,fill=white,inner sep=.6pt] at (\i,\j) {\scriptsize$-$}; \fi }
+  \node[left] at (-.35,0) {\small$W_0$}; \node[left] at (-.35,1) {\small$W_1$}; \node[left] at (-.35,2) {\small$W_2$}; \node[left] at (-.35,4) {\small$W_g$};
+  \node[right] at (10.35,0) {\small equator}; \node[right] at (10.35,4) {\small north pole};
+  \draw[decorate,decoration={brace,mirror,amplitude=4pt}] (.05,-.45)--(4.95,-.45) node[midway,below=5pt]{\small$W$};
+  \draw[decorate,decoration={brace,mirror,amplitude=4pt}] (5.05,-.45)--(9.95,-.45) node[midway,below=5pt]{\small$W$};
+\end{tikzpicture}
+\caption{The walks $W_j$ in the proof of Proposition~\ref{prop:sphere}, drawn for $g=5$. The sign at the grid point $p_{j,i}$ indicates whether $v_{j,i}$ is $p_{j,i}$ or $-p_{j,i}$. The left and the right side are identified. Since $g$ is odd, the equator is a closed walk $W$ of length $g$ that is run through twice. A walk is pushed upwards square by square, and all points in the top row are the north pole.}
+\label{fig:grid}
+\end{figure}
+
+\begin{proof}[Proof of Theorem~\ref{thm:four}]
+By \eqref{eq:LK} we have $\chi_q(\KG(2k+2,k))\le4$. By Lemma~\ref{lem:borsuk} with $m=2$ there is a homomorphism from $B(2,\varepsilon)$ to $\KG(2k+2,k)$ for some $\varepsilon>0$, and by \eqref{eq:hom} and Proposition~\ref{prop:sphere} we get $\chi_q(\KG(2k+2,k))\ge\chi_q(B(2,\varepsilon))\ge4$.
+\end{proof}
+
+By \cite[Proposition~17]{ST} the same proof shows that Schrijver's subgraph of $\KG(2k+2,k)$ also has quantum chromatic number $4$. Moreover, $\chi_q(\KG(n,k))\ge4$ for all $n\ge2k+2$, because $\KG(n,k)$ contains $\KG(2k+2,k)$. More generally, a graph with $\chi_q\le3$ does not admit a homomorphism from any of the graphs $B(2,\varepsilon)$. A large topological lower bound for $\chi$ alone does not have this effect: the graphs of Zeiss \cite{Zeiss} have $\chi_q=3$, and their chromatic numbers are bounded from below by means of the box complex.
+
+\section{Borsuk graphs, rank and dimension}\label{sec:further}
+
+\subsection{Borsuk graphs}
+
+\begin{proof}[Proof of Corollary~\ref{cor:borsuk}]
+By Lemma~\ref{lem:borsuk} and \eqref{eq:hom} we have
+\begin{equation}\label{eq:BK}
+  \chi_q(B(m,\varepsilon))\le\chi_q(\KG(2k+m,k))
+\end{equation}
+for all $m,k\ge1$ and all sufficiently small $\varepsilon>0$. Part (a) follows if we take $k=14$ and apply Theorem~\ref{thm:main}. For part (b) we take $k=m$. By Theorem~\ref{thm:density} with $\alpha=\frac13$ we get $\chi_q(\KG(3m,m))\le C_{1/3}(3m)^{0.936}$ for every $m\ge1$. In part (c) the lower bound is Proposition~\ref{prop:sphere}, and the upper bound is \eqref{eq:BK} with $m=2$ and any $k$.
+\end{proof}
+
+\subsection{Rank and dimension}\label{sec:rank}
+
+By \eqref{eq:rankone} the projections in a quantum coloring that saves a color cannot all have rank one. The following theorem makes this quantitative.
+
+\begin{theorem}\label{thm:dim}
+Let $n\ge2k\ge2$, and suppose that $\KG(n,k)$ has a quantum $c$-coloring on $\C^d$. Then
+\[
+  (c-1)d+1\ge n-2k+2 .
+\]
+If all projections of the coloring have the same rank $\rho$, then even $(c-1)\rho+1\ge n-2k+2$.
+\end{theorem}
+
+\begin{proof}
+Let $(P_{S,i})$ be the quantum coloring, and let $e_1,\dots,e_c$ be the standard basis of $\C^c$. For every vertex $S$ the matrix
+\[
+  Q_S=\sum_{i=1}^cP_{S,i}\otimes e_ie_i^*
+\]
+is a projection on $\C^d\otimes\C^c$. Its rank is the sum of the ranks of $P_{S,1},\dots,P_{S,c}$, and this is $d$, because these projections are pairwise orthogonal and their sum is $I$. If $S$ and $T$ are adjacent, then $Q_SQ_T=\sum_iP_{S,i}P_{T,i}\otimes e_ie_i^*=0$.
+
+We fix a subspace $V$ of $\C^d\otimes\C^c$ of dimension $cd-d+1$. For every $S$ the dimensions of $V$ and of the range of $Q_S$ add up to $cd+1$, so these two subspaces have a nonzero vector $x_S$ in common. If $S$ and $T$ are adjacent, then $x_S$ and $x_T$ are orthogonal. Thus the vectors $x_S$ form an orthogonal representation of $\KG(n,k)$ in $V$, and by \eqref{eq:AM} the dimension of $V$ is at least $n-2k+2$.
+
+If all projections have rank $\rho$, then $d=c\rho$. We now use the range of $P_{S,1}$, which has dimension $\rho$, instead of the range of $Q_S$, and a subspace $V$ of $\C^d$ of dimension $c\rho-\rho+1$. The rest of the argument is the same.
+\end{proof}
+
+For $\rho=1$ the second inequality is $c\ge n-2k+2$, which is \eqref{eq:rankone} again.
+
+Now let $k=\lfloor\alpha n\rfloor$ for a fixed $\alpha\in(0,\frac12)$. By Theorem~\ref{thm:dim}, the dimension $d$ of any quantum coloring of $\KG(n,k)$ with $O_\alpha(n^{0.936})$ colors satisfies
+\[
+  d=\Omega_\alpha(n^{0.064}) .
+\]
+So the dimension has to grow with $n$, and a power of $n$ is sufficient. The colorings in the proof of Theorem~\ref{thm:density} have dimension $2^{(15+31)h}=2^{46h}=N^{46/\log_23844}$ with $N<3844\,n$, and this is $O(n^{3.87})$. Similarly, the colorings in the proof of Theorem~\ref{thm:poly} have dimension $2^{40h}=N^{40/\log_21296}$ with $N<1296\,n$, which is also $O(n^{3.87})$. By \eqref{eq:ratio} these colorings use fewer colors than any coloring of rank one, by a factor of $\Omega_\alpha(n^{0.064})$ in the case of Theorem~\ref{thm:density}. This is different for the Hadamard graphs $\Omega_n$, where projections of rank one are enough to separate $\chi_q$ from $\chi$ \cite{CMNSW}.
+
+\section{Open problems}\label{sec:open}
+
+We do not know the order of magnitude of $\chi_q(\KG(n,k))$. A lower bound follows from the eigenvalues of the Kneser graph. Let $n>2k\ge4$. The eigenvalues of $\KG(n,k)$ are
+\[
+  \lambda_i=(-1)^i\binom{n-k-i}{k-i}\qquad(0\le i\le k),
+\]
+and for $i\ge1$ the multiplicity of $\lambda_i$ is $\binom ni-\binom n{i-1}$; see \cite{LovaszTheta}. Since $n-k>k$, we have
+\[
+  \frac{|\lambda_i|}{|\lambda_{i+1}|}=\frac{n-k-i}{k-i}>1\qquad(0\le i<k),
+\]
+so the numbers $|\lambda_i|$ are strictly decreasing. The sign of $\lambda_i$ is $(-1)^i$. Hence the smallest eigenvalue is $\lambda_1$, with multiplicity $n-1$, and the second largest is $\lambda_2$. The lower bound in \cite[Theorem~8]{WED} therefore becomes
+\[
+  \chi_q(\KG(n,k))\ge1+\min\Big\{n-1,\ \frac{|\lambda_1|}{\lambda_2}\Big\}=1+\frac{n-k-1}{k-1}=\frac{n-2}{k-1} .
+\]
+For $n=4k$ this is only slightly larger than $4$, whereas the upper bound in Theorem~\ref{thm:density} is a power of $n$.
+
+\begin{problem}\label{prob:ratio}
+Is $\chi_q(\KG(n,k))$ bounded by a function of $n/k$?
+\end{problem}
+
+This can also be stated in terms of the fractional chromatic number $\chi_f$. Let $G$ be a finite nonempty graph. The number $\chi_f(G)$ is the value of a linear program with integer coefficients, so there is an optimal fractional coloring with rational weights. Since subsets of independent sets are independent, we may assume that the weights of the independent sets containing a given vertex add up to exactly $1$. If we multiply the weights by a common denominator $k$, we get a family of $n=k\chi_f(G)$ independent sets, possibly with repetitions, such that every vertex lies in exactly $k$ of them. In other words, there is a homomorphism from $G$ to $\KG(n,k)$ with $n/k=\chi_f(G)$; see \cite[Chapter~3]{SU}. Problem~\ref{prob:ratio} is therefore the same as the question whether $\chi_q(G)$ is bounded by a function of $\chi_f(G)$ for all finite graphs $G$. For the ordinary chromatic number this is false, and the Kneser graphs are the standard example.
+
+The second problem concerns small parameters. If $m$ is fixed and $k$ grows, then $\chi_q(\KG(2k+m,k))$ does not increase, by Lemma~\ref{lem:extend}(b).
+
+\begin{problem}\label{prob:small}
+What is the least $k$ for which $\chi_q(\KG(n,k))<n-2k+2$ for some $n$? What is the least $m$ for which $\chi_q(\KG(2k+m,k))<m+2$ for some $k$?
+\end{problem}
+
+Let $k_{\min}$ and $m_{\min}$ be these two numbers. By the results quoted in the introduction and Theorems~\ref{thm:main} and~\ref{thm:four} we have
+\[
+  3\le k_{\min}\le14\qquad\text{and}\qquad3\le m_{\min}\le26 .
+\]
+The next case is $m=3$.
+
+\begin{problem}
+Is there a $k$ such that $\KG(2k+3,k)$, which has chromatic number $5$, has a quantum $4$-coloring?
+\end{problem}
+
+\section*{Declaration of generative AI use}
+The author developed much of the mathematical argument through conversations with ChatGPT (OpenAI). In particular, ChatGPT developed the following two arguments with limited input from the author. The first is the construction of a measurement from the four elements in the corners of a positive rectangle, in which an anticommutation relation makes the two diagonals act on complementary subspaces, so that no commutation between the diagonals is needed (Lemma~\ref{lem:rectangle}). The second is the induction that selects a word letter by letter and records the sign in the color at a bounded number of positions, namely those at which there are too few letters to choose from (Lemma~\ref{lem:words}). Claude (Anthropic) was used to check the arguments and to improve the exposition.
+
+The remaining arguments are mainly due to the author, and ChatGPT assisted only in simplifying some of them. The author directed the research, reviewed and verified the mathematical arguments, and takes full responsibility for the manuscript.
+
+
+
+\begin{thebibliography}{99}
+
+\bibitem{AM}
+M.~Alishahi and F.~Meunier, Topological bounds for graph representations over any field, \emph{SIAM J. Discrete Math.} \textbf{35} (2021), 91--104.
+
+\bibitem{AHKS}
+D.~Avis, J.~Hasegawa, Y.~Kikuchi and Y.~Sasaki, A quantum protocol to win the graph colouring game on all Hadamard graphs, \emph{IEICE Trans. Fundamentals} \textbf{E89-A} (2006), 1378--1381.
+
+\bibitem{Barany}
+I.~B\'ar\'any, A short proof of Kneser's conjecture, \emph{J. Combin. Theory Ser. A} \textbf{25} (1978), 325--326.
+
+\bibitem{BCT}
+G.~Brassard, R.~Cleve and A.~Tapp, Cost of exactly simulating quantum entanglement with classical communication, \emph{Phys. Rev. Lett.} \textbf{83} (1999), 1874--1877.
+
+\bibitem{BCW}
+H.~Buhrman, R.~Cleve and A.~Wigderson, Quantum vs.\ classical communication and computation, in: \emph{Proc. 30th Annual ACM Symposium on Theory of Computing (STOC 1998)}, ACM, 1998, pp.~63--68.
+
+\bibitem{CMNSW}
+P.~J. Cameron, A.~Montanaro, M.~W. Newman, S.~Severini and A.~Winter, On the quantum chromatic number of a graph, \emph{Electron. J. Combin.} \textbf{14} (2007), \#R81.
+
+\bibitem{Chelstowski}
+I.~Che{\l}stowski, \emph{Classical and quantum Kneser graphs}, PhD thesis, University of Warsaw, 2026.
+
+\bibitem{Ciardo}
+L.~Ciardo, On the quantum chromatic gap, in: \emph{Proc. 2026 Annual ACM-SIAM Symposium on Discrete Algorithms (SODA 2026)}, SIAM, 2026, pp.~3364--3377.
+
+\bibitem{CM}
+L.~Ciardo and A.~Mottet, On the quantum chromatic gap II, preprint, arXiv:2610.40571, 2026.
+
+\bibitem{CHTW}
+R.~Cleve, P.~H{\o}yer, B.~Toner and J.~Watrous, Consequences and limits of nonlocal strategies, in: \emph{Proc. 19th IEEE Annual Conference on Computational Complexity (CCC 2004)}, IEEE, 2004, pp.~236--249.
+
+\bibitem{EW}
+C.~Elphick and P.~Wocjan, Spectral lower bounds for the quantum chromatic number of a graph, \emph{J. Combin. Theory Ser. A} \textbf{168} (2019), 338--347.
+
+\bibitem{EKR}
+P.~Erd\H{o}s, C.~Ko and R.~Rado, Intersection theorems for systems of finite sets, \emph{Quart. J. Math. Oxford Ser. (2)} \textbf{12} (1961), 313--320.
+
+\bibitem{FR}
+P.~Frankl and V.~R\"odl, Forbidden intersections, \emph{Trans. Amer. Math. Soc.} \textbf{300} (1987), 259--286.
+
+\bibitem{Gale}
+D.~Gale, Neighboring vertices on a convex polyhedron, in: \emph{Linear Inequalities and Related Systems} (H.~W. Kuhn and A.~W. Tucker, eds.), Annals of Mathematics Studies, vol.~38, Princeton University Press, 1956, pp.~255--263.
+
+\bibitem{GW}
+V.~Galliard and S.~Wolf, Pseudo-telepathy, entanglement, and graph colorings, in: \emph{Proc. IEEE International Symposium on Information Theory (ISIT 2002)}, IEEE, 2002, p.~101.
+
+\bibitem{Greene}
+J.~E. Greene, A new short proof of Kneser's conjecture, \emph{Amer. Math. Monthly} \textbf{109} (2002), 918--920.
+
+\bibitem{Harris}
+S.~J. Harris, Universality of graph homomorphism games and the quantum coloring problem, \emph{Ann. Henri Poincar\'e} \textbf{25} (2024), 4321--4356.
+
+\bibitem{Haviv}
+I.~Haviv, Topological bounds on the dimension of orthogonal representations of graphs, \emph{European J. Combin.} \textbf{81} (2019), 84--97.
+
+\bibitem{Kneser}
+M.~Kneser, Aufgabe 360, \emph{Jahresber. Deutsch. Math.-Verein.} \textbf{58} (1955), 2.~Abteilung, p.~27.
+
+\bibitem{Lalonde}
+O.~Lalonde, On the quantum chromatic numbers of small graphs, \emph{Electron. J. Combin.} \textbf{32} (2025), \#P1.18.
+
+\bibitem{Lovasz}
+L.~Lov\'asz, Kneser's conjecture, chromatic number, and homotopy, \emph{J. Combin. Theory Ser. A} \textbf{25} (1978), 319--324.
+
+\bibitem{LovaszTheta}
+L.~Lov\'asz, On the Shannon capacity of a graph, \emph{IEEE Trans. Inform. Theory} \textbf{25} (1979), 1--7.
+
+\bibitem{LovaszSelf}
+L.~Lov\'asz, Self-dual polytopes and the chromatic number of distance graphs on the sphere, \emph{Acta Sci. Math. (Szeged)} \textbf{45} (1983), 317--323.
+
+\bibitem{LCLL}
+G.~Luo, X.~Cao, S.~Li and Y.~Li, On the exact quantum chromatic number of generalized Johnson graphs, preprint, arXiv:2609.04677, 2026.
+
+\bibitem{MS}
+F.~J. MacWilliams and N.~J.~A. Sloane, \emph{The Theory of Error-Correcting Codes}, North-Holland, Amsterdam, 1977.
+
+\bibitem{MRodd}
+L.~Man\v{c}inska and D.~E. Roberson, Oddities of quantum colorings, \emph{Baltic J. Modern Comput.} \textbf{4} (2016), 846--859.
+
+\bibitem{MR}
+L.~Man\v{c}inska and D.~E. Roberson, Quantum homomorphisms, \emph{J. Combin. Theory Ser. B} \textbf{118} (2016), 228--267.
+
+\bibitem{MatousekBook}
+J.~Matou\v{s}ek, \emph{Using the Borsuk--Ulam Theorem}, Universitext, Springer, Berlin, 2003.
+
+\bibitem{MatousekComb}
+J.~Matou\v{s}ek, A combinatorial proof of Kneser's conjecture, \emph{Combinatorica} \textbf{24} (2004), 163--170.
+
+\bibitem{Matsushita}
+T.~Matsushita, Fundamental groups of neighborhood complexes, \emph{J. Math. Sci. Univ. Tokyo} \textbf{24} (2017), 321--353.
+
+\bibitem{Mermin}
+N.~D. Mermin, Simple unified form for the major no-hidden-variables theorems, \emph{Phys. Rev. Lett.} \textbf{65} (1990), 3373--3376.
+
+\bibitem{PSSTW}
+V.~I. Paulsen, S.~Severini, D.~Stahlke, I.~G. Todorov and A.~Winter, Estimating quantum chromatic numbers, \emph{J. Funct. Anal.} \textbf{270} (2016), 2188--2222.
+
+\bibitem{Peres}
+A.~Peres, Incompatible results of quantum measurements, \emph{Phys. Lett. A} \textbf{151} (1990), 107--108.
+
+\bibitem{SU}
+E.~R. Scheinerman and D.~H. Ullman, \emph{Fractional Graph Theory}, Wiley, New York, 1997.
+
+\bibitem{Schrijver}
+A.~Schrijver, Vertex-critical subgraphs of Kneser graphs, \emph{Nieuw Arch. Wisk. (3)} \textbf{26} (1978), 454--461.
+
+\bibitem{ST}
+G.~Simonyi and G.~Tardos, On $4$-chromatic Schrijver graphs: their structure, non-$3$-colorability, and critical edges, \emph{Acta Math. Hungar.} \textbf{161} (2020), 583--617; arXiv:1912.03724 (numbering of results cited from the arXiv version).
+
+\bibitem{Stahl}
+S.~Stahl, $n$-tuple colorings and associated graphs, \emph{J. Combin. Theory Ser. B} \textbf{20} (1976), 185--203.
+
+\bibitem{WED}
+P.~Wocjan, C.~Elphick and P.~Darbari, Spectral lower bounds for the quantum chromatic number of a graph -- Part II, \emph{Electron. J. Combin.} \textbf{27} (2020), \#P4.47.
+
+\bibitem{Zeiss}
+J.~A. Zeiss, Explicit graphs with quantum chromatic number three and large chromatic number, Hexagon preprint, \href{https://hexagonmath.org/2612.00421}{hexagonmath.org/2612.00421}, 2026.
+
+\end{thebibliography}
+
+\end{document}

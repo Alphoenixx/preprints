@@ -1,0 +1,439 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage{amsmath,amsthm,amssymb}
+\usepackage[margin=1.05in,headheight=14pt]{geometry}
+\usepackage{microtype}
+\usepackage{xcolor}
+\definecolor{paperlink}{RGB}{0,0,114}
+\definecolor{figureblue}{RGB}{34,76,123}
+\definecolor{figurefocus}{RGB}{150,56,44}
+\definecolor{figureguide}{RGB}{110,121,134}
+\usepackage{tikz}
+\usepackage{algorithm}
+\usepackage[noend]{algpseudocode}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+\DeclareTextSymbolDefault{\textasteriskcentered}{OMS}
+\hypersetup{
+  colorlinks=true,linktoc=all,linkcolor=paperlink,citecolor=paperlink,urlcolor=paperlink,
+  pdftitle={Exact and Approximation Algorithms for One-Sided Local Crossing Minimization},
+  pdfauthor={},
+  pdfsubject={Approximation and exact recognition for two-layer graph drawing},
+  pdfkeywords={Graph drawing, Local crossing minimization, Approximation schemes, Dynamic programming, Bipartite graphs}
+}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small One-Sided Local Crossing Minimization}
+\fancyhead[R]{\small\thepage}
+\setlength{\parindent}{1.25em}
+\setlength{\emergencystretch}{1em}
+\setlength{\textfloatsep}{14pt plus 2pt minus 4pt}
+\numberwithin{equation}{section}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}[section]
+\theoremstyle{definition}
+\newtheorem{problem}{Problem}
+\DeclareMathOperator{\crn}{cr}
+\newcommand{\OPT}{\mathrm{OPT}}
+\newcommand{\algfail}{\textsc{Fail}}
+\algrenewcommand\algorithmicrequire{\textbf{Input}}
+\algrenewcommand\algorithmicensure{\textbf{Output}}
+
+\title{Exact and Approximation Algorithms for\\ One-Sided Local Crossing Minimization}
+\author{(author: see paper.pdf)\thanks{Department of Computer Science and Engineering, Government College of Engineering and Ceramic Technology, Kolkata, India.}}
+\date{}
+
+\begin{document}
+\maketitle
+\vspace{-1.5\baselineskip}
+
+\begin{abstract}
+In one-sided local crossing minimization, the vertices of a bipartite graph lie on two parallel lines. Given the order on one line, choose the other order to minimize the maximum number of crossings on a straight-line edge. Giannopoulos et al.\ (ISAAC~2026) asked whether the problem admits a polynomial-time approximation scheme. We give an efficient polynomial-time approximation scheme (EPTAS) for arbitrary simple bipartite graphs. For $0<\varepsilon\le1$ and $t=1/\varepsilon$, it achieves approximation ratio $1+\varepsilon$ in expected time $2^{O(t\log^{5/2}(2t))}n^{O(1)}$ or deterministic time $2^{O(t\log^3(2t))}n^{O(1)}$. Here~$n$ is the number of vertices, and its exponent is independent of~$\varepsilon$ in both bounds. A dynamic program searches compact prefix estimates for groups of vertices, and linear programs assign small vertices to buckets. We round these assignments while controlling the crossing error at every bucket boundary. For a prescribed crossing bound~$k$, we also give a deterministic $2^{O(k)}n^{O(1)}$-time recognition algorithm. It uses cumulative degree to bound the number of undecided vertices at each cut.
+
+\smallskip
+{\raggedright\noindent\textbf{Keywords}\quad Graph~drawing $\cdot$ Local~crossing~minimization $\cdot$ Approximation~schemes $\cdot$ Dynamic~programming $\cdot$ Bipartite~graphs\par}
+\end{abstract}
+
+\section{Introduction}
+
+In a \emph{two-layer drawing} of a bipartite graph $G_0=(X_0\cup Y_0,E_0)$, the parts lie on parallel lines and edges are straight segments. The order on~$X_0$ is given. Two edges cross exactly when their endpoints occur in opposite strict orders on the two lines. For an order~$\pi$ of~$Y_0$, let $\crn_\pi(e)$ be the number of edges that cross~$e$. One-sided local crossing minimization asks to minimize $\max_{e\in E_0}\crn_\pi(e)$. Write~$\OPT$ for this minimum and take the maximum over an empty edge set to be zero.
+
+Eades and Wormald~\cite{ew} studied total crossing minimization in this model. For the local problem, Giannopoulos et al.~\cite[Theorems~1 and~9]{ggglnorvw} proved NP-completeness even for forests of stars with centers on the free layer and gave a factor-three approximation. They asked for a polynomial-time approximation scheme~\cite[Section~7]{ggglnorvw}. We answer this question affirmatively with an EPTAS.
+
+\begin{theorem}\label{thm:ptas}
+For every $\varepsilon>0$, given a finite simple bipartite graph $G_0=(X_0\cup Y_0,E_0)$ and a linear order of~$X_0$, a Las Vegas algorithm returns an order~$\pi$ of~$Y_0$ with
+\begin{equation*}
+    \max_{e\in E_0}\crn_\pi(e)\le(1+\varepsilon)\OPT\,.
+\end{equation*}
+For $0<\varepsilon\le1$, $t=1/\varepsilon$, and $n=|X_0|+|Y_0|$, the expected running time is $2^{O(t\log^{5/2}(2t))}n^{O(1)}$. A deterministic variant runs in $2^{O(t\log^3(2t))}n^{O(1)}$ time.
+\end{theorem}
+
+Measured by cumulative degree, the first neighbor of a vertex confines its possible starts. Grouping first-neighbor positions into intervals leaves only constantly many groups with unknown edge counts at a bucket boundary. We encode these counts by quantiles and search the descriptions. Within a group, a subset dynamic program places medium vertices and a linear program assigns small vertices. The Gram--Schmidt walk rounds the latter assignments while controlling all prefix errors.
+
+For One-Sided $k$-Planarity, the prefix-set dynamic program of Giannopoulos et al.~\cite[Proposition~3]{ggglnorvw} ranges over all subsets of the free layer. Kobayashi, Okada, and Wolff~\cite[Theorem~3]{kow} store partial drawings and crossing counts in a window on the fixed layer, obtaining time $2^{O(k\log k)}n^{O(1)}$. We use the prefix-set recurrence and restrict its states by cumulative degree. At any cut, a vertex whose start window lies entirely to one side is forced into or out of the prefix. If a feasible order exists, at most~$8k+5$ windows contain the cut. Enumerating subsets of these undecided vertices gives the $2^{O(k)}n^{O(1)}$ bound of Theorem~\ref{thm:exact}.
+
+\section{Degree coordinates}\label{sec:positions}
+
+We test a positive integer~$K$ and allow at most~$K+10q$ crossings in the returned drawing, where $h=\lceil 10/\min\{\varepsilon,1\}\rceil$ and $q=K/h$. Measuring positions by cumulative degree allows vertices with nearby first neighbors to use a common interval of buckets.
+
+Put $T=\lfloor K+10q\rfloor$. Reject the trial if a fixed vertex has more than $2T+2$ nonleaf neighbors. Otherwise, repeatedly delete a leaf neighbor of any fixed vertex of degree greater than $2T+2$~\cite[Observation~1 and Lemma~2]{kow}. A drawing meeting~$K$ restricts to the reduced graph. To lift an order meeting~$T$, reinsert each deleted leaf in reverse order between the $(T+1)$st and $(T+2)$nd neighbors of its fixed endpoint. An edge crossing the new edge would already cross $T+1$ old edges at that fixed vertex. Set isolates aside, restoring them in the prescribed fixed order or at the end of the free order. In the reduced graph $G=(X\cup Y,E)$, write $m=|E|$ and $d(v)$ for degree. Every fixed vertex has degree at most $2T+2\le6K$.
+
+For a set~$A$ on one layer put $w(A)=\sum_{v\in A}d(v)$. Write~$p_x$ and~$s_y$ for the weights preceding~$x$ and~$y$ on their respective layers. In an order meeting~$K$, every edge~$xy$ gives
+\begin{equation}\label{eq:edge-position}
+    s_y\le p_x+d(x)+K,\qquad p_x\le s_y+d(y)+K\,.
+\end{equation}
+The edges in~$s_y$ going to the right of~$x$, and those in~$p_x$ going to the right of~$y$, cross~$xy$. When~$x$ is the first neighbor of~$y$, the edges in~$p_x$ avoid~$y$, giving $p_x\le s_y+K$.
+
+Let~$a_y$ be the degree position of the first neighbor of~$y$. Form groups $Y_i=\{y:iK\le a_y<(i+1)K\}$. Use buckets $[bq,(b+1)q)$ for $0\le b<M=\lceil m/q\rceil$. By~\eqref{eq:edge-position}, every order meeting~$K$ places the start of a vertex in~$Y_i$ in $[(i-1)K,(i+8)K)$, as in Figure~\ref{fig:group-localization}. The permitted bucket indices are
+\begin{equation}\label{eq:original-window}
+    B_i=\{b:0\le b<M,\ (i-1)h\le b<(i+8)h\}\,.
+\end{equation}
+At most nine of these intervals contain any one bucket. A vertex is \emph{large} if $d(y)>q$, and \emph{ordinary} otherwise. In an order meeting~$K$, a large vertex starts last in its bucket, since it advances the degree position by more than~$q$. The ordinary weight starting in one bucket is at most~$2q$, since the last ordinary vertex extends past the bucket by at most~$q$. In one group the ordinary weight is at most $9K+q\le10K$. For any $a>0$, the group has at most $1+9K/a$ vertices of degree greater than~$a$, because their starts are more than~$a$ apart.
+
+On~$X$, make vertices of degree above~$q$ singleton blocks. Group the other vertices by~$\lfloor p_x/q\rfloor$, obtaining consecutive blocks $I_1,\ldots,I_J$. A degree above~$q$ precludes any subsequent start in its bucket, so each value of~$\lfloor p_x/q\rfloor$ gives at most two blocks. Each nonsingleton block has weight at most~$2q$. If~$y$ is ordinary in~$Y_i$, then every neighbor satisfies $iK\le p_x<(i+10)K$ by~\eqref{eq:edge-position}. Thus its group uses at most $20h$ fixed blocks for ordinary edges. Before searching, reject a violation of this neighbor condition, of the ordinary group weight bound, or of the group counts at the degree thresholds used by the trial.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[x=1.20cm,y=1cm,font=\small,line join=round]
+  \fill[figureguide!6] (0,0) rectangle (11,.63);
+  \fill[figureblue!12] (1,0) rectangle (10,.63);
+  \fill[figureblue!32] (2,0) rectangle (3,.63);
+  \draw[figureguide,line width=.45pt] (0,0) rectangle (11,.63);
+  \foreach \boundary in {1,...,10}
+    \draw[figureguide,line width=.40pt] (\boundary,0) -- (\boundary,.63);
+  \draw[figureblue,line width=.8pt] (1,0) rectangle (10,.63);
+  \draw[figureblue,line width=.8pt] (2,0) rectangle (3,.63);
+  \foreach \slab/\index in {0/{i-2},1/{i-1},2/{i},3/{i+1},4/{i+2},5/{i+3},
+                           6/{i+4},7/{i+5},8/{i+6},9/{i+7},10/{i+8}}
+    \node at ({\slab+.5},.315) {$\index$};
+  \draw[figureblue,line width=.7pt] (2,.73) -- (2,.85) -- (3,.85) -- (3,.73);
+  \node[above=1pt] at (2.5,.85) {First-neighbor positions~$a_y$};
+  \draw[figureblue,line width=.7pt] (1,-.10) -- (1,-.23) -- (10,-.23) -- (10,-.10);
+  \node[below=1pt] at (5.5,-.23) {Window for starts~$s_y$};
+\end{tikzpicture}
+\caption{Degree-coordinate windows for~$Y_i$. The darker slab contains the first-neighbor positions. The window for~$s_y$ spans nine slabs of length~$K$, each with~$h$ buckets before restricting to~$0\le b<M$. (illustrations by GPT-6)}
+\label{fig:group-localization}
+\end{figure}
+
+\section{Prefix estimates}\label{sec:records}
+
+For a set of vertices assigned to buckets, $F(b,j)$ counts its edges from buckets of index less than~$b$ to fixed blocks of index at most~$j$. We first encode such prefix sums, then bound their change when rounding assignments.
+
+\begin{lemma}\label{lem:encoding}
+On an ordered grid with $O(h)$ rows and columns, let a nonnegative rational array have total mass~$O(K)$. For a rational $\eta=\Theta(K/h)$, its prefix sums have simultaneous estimates of additive error at most~$\eta$ described by $O(h\log^2(2h))$ bits. Given the grid and~$\eta$, each estimate can be decoded in polynomial time in~$h$ and the input bit length.
+\end{lemma}
+
+\begin{proof}
+The empty string gives zero estimates on an empty grid. Otherwise, use the quantile representation of Wei and Yi~\cite[Section~2]{weiyi}. Bisect the row list recursively to form a tree with $L=O(\log(2h))$ levels, and set $\rho=\eta/(2L+2)$. For a node~$u$, write $M_u(j)$ for its mass through column~$j$. For each positive integer~$r$ with $r\rho$ at most the node's total mass, define the $r$th quantile as the first column where $M_u(j)\ge r\rho$. Keep one entry per threshold, even when several thresholds are first reached in the same column. Thus the number of entries at or before~$j$ is exactly $\lfloor M_u(j)/\rho\rfloor$.
+
+Write a unary header giving the field width, then use fields of that width to store the number~$n_u$ of quantiles at each node~$u$. These lengths take $O(h\log(2h))$ bits, since each is $O(K/\rho)=O(hL)$. Write the root's list of columns. For a child~$v$ of~$u$, write the $n_u$ ranks in~$v$ at the columns of~$u$'s quantiles, in order. A nondecreasing list of length~$a$ with entries in~$\{0,\ldots,b\}$ takes $O(a+b)$ bits by unary increments, including zero increments for repetitions. Thus each child list takes $O(n_u+n_v)$ bits. Each level has $O(hL)$ quantiles in total and each parent has at most two children, giving $O(hL^2)$ bits overall.
+
+Reject incomplete fields, a stated count greater than the string length, or a child count exceeding its parent's. Read the prescribed number of increments in each list, with each increment written as a run of ones terminated by zero. Reject missing or trailing bits and entries outside the column range at the root or the rank range~$\{0,\ldots,n_v\}$ at a child~$v$. The nonnegative increments enforce nondecreasing lists. Every accepted string can be decoded in polynomial time.
+
+A query starts with the rank of its column cutoff at the root. Below the root it carries only a rank. At a partially included node of positive rank~$r$, entry~$r$ of each child list supplies the rank for that child. This moves the cutoff to the column of the last quantile at or before it. The mass after the move is at least~$r\rho$, and the original mass is less than~$(r+1)\rho$. The move loses less than~$\rho$, even when restricted to the queried rows. At rank zero, return zero with the same error bound. A fully included node contributes its rank times~$\rho$, losing less than another~$\rho$. There is at most one partially included node per level, so the total loss is at most $(2L+1)\rho\le\eta$.
+\end{proof}
+
+\begin{samepage}
+\begin{lemma}\label{lem:rounding}
+Let $\tau>0$ be rational. Suppose the bucket and block lists each have length at most~$2^{L-1}$, and each vertex of degree at most~$\tau$ is fractionally assigned to allowed buckets with rational weights summing to~$1$. In expected polynomial time in the explicit grid and assignment sizes, one can choose a single allowed bucket per vertex and change every joint prefix sum by at most $O(\tau L^{5/2})$.
+\end{lemma}
+\end{samepage}
+
+\begin{proof}
+Use binary interval trees on the two lists, with at most~$L$ levels. For a vertex~$y$ and a bucket choice~$b$, form a vector~$v_{y,b}$ indexed by products of the two trees' intervals. Its entries count the edges contributed to these rectangles by that choice. The vector for a single edge has at most~$L^2$ ones, so $\|v_{y,b}\|_2\le d(y)L\le\tau L$. Every prefix is a disjoint union of at most~$L^2$ tree rectangles (Figure~\ref{fig:dyadic-prefix}). Its query vector~$u$ has a one for each of these rectangles, and hence $\|u\|_2\le L$. Its inner product with~$v_{y,b}$ counts at most~$d(y)$ edges.
+
+Round the assignment weights by the dyadic selection argument of Bansal, Dadush, Garg, and Lovett~\cite[Theorem~1.8 and Section~4.3]{bdgl}. For $N\ge1$ allowed choices in total, let $R=\lceil\log_2(2N)\rceil$. For each vertex, round all but one weight down to multiples of~$2^{-R}$ and give the remaining choice the weight needed to bring the sum to~$1$. The total absolute change in the weights is at most~$2N2^{-R}\le1$, so every prefix changes by at most~$\tau$ in this step.
+
+At level~$\ell=R,\ldots,1$, write the weights with denominator~$2^\ell$. Each vertex has an even number of odd numerators because its numerators sum to~$2^\ell$. Pair its odd numerators and add one to one member of each pair while subtracting one from the other. Both choices keep the weights nonnegative and preserve the unit sum. The new numerators are even, so the denominator is now~$2^{\ell-1}$. At level zero each vertex has exactly one choice of weight~$1$.
+
+To orient the pairs at one level, give the Gram--Schmidt walk the vectors~$(v_{y,b}-v_{y,b'})/(2\tau L)$ for the paired choices~$(b,b')$ at each vertex~$y$. These vectors have norm at most~$1$. Run the walk from zero and let~$Z$ be its signed sum. Its sub-Gaussian bound~\cite[Theorem~1.4]{bdgl} gives $|\langle u,Z\rangle|>20L\lceil\sqrt L\rceil$ with probability at most~$2e^{-5L}$ for any query~$u$. There are at most~$2^{2L}$ queries, so all pass with probability at least~$1/2$. Check the inequalities exactly and repeat this level with a fresh walk if one fails. The change in rectangle counts is~$2\tau L\,2^{-\ell}Z$. Since $\sum_{\ell=1}^R2^{-\ell}<1$, the total prefix error, including the initial dyadic approximation, is at most~$\tau+40\tau L^2\lceil\sqrt L\rceil$.
+
+The walk's directions are solutions of rational systems formed from the input vectors and the coordinates that still lie strictly between~$-1$ and~$1$~\cite[Section~2]{bdgl}. Solving the projection equations on a basis gives polynomial-bit directions with a common denominator, by Cramer's rule. When a step sends coordinate~$j$ to~$\pm1$, the increment in any coordinate is the displacement in~$j$ times the ratio of their direction numerators. The state denominator thus gains at most one polynomial-bit factor, the absolute numerator in~$j$. Each step fixes at least one coordinate, so the bit length stays polynomial. Sample the rational step probabilities exactly by rejection sampling on binary integers. With at most two trials per level in expectation, the rounding takes expected polynomial time.
+\end{proof}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[x=.46cm,y=-.46cm,font=\small,line join=round]
+  \fill[figureblue!14] (0,0) rectangle (7,5);
+  \foreach \boundary in {1,...,7} {
+    \draw[figureguide!57,line width=.28pt] (\boundary,0) -- (\boundary,8);
+    \draw[figureguide!57,line width=.28pt] (0,\boundary) -- (8,\boundary);
+  }
+  \draw[figureguide,line width=.45pt] (0,0) rectangle (8,8);
+  \draw[figureblue,line width=.95pt] (0,0) rectangle (7,5);
+  \draw[figureblue,line width=.95pt] (4,0) -- (4,5) (6,0) -- (6,5) (0,4) -- (7,4);
+  \foreach \first/\last/\len in {0/4/4,4/6/2,6/7/1} {
+    \draw[figureblue,line width=.45pt]
+      (\first+.08,-.10) -- (\first+.08,-.25) -- (\last-.08,-.25) -- (\last-.08,-.10);
+    \node[above=1pt] at ({(\first+\last)/2},-.25) {$\len$};
+  }
+  \foreach \first/\last/\len in {0/4/4,4/5/1} {
+    \draw[figureblue,line width=.45pt]
+      (-.10,\first+.08) -- (-.25,\first+.08) -- (-.25,\last-.08) -- (-.10,\last-.08);
+    \node[left=1pt] at (-.25,{(\first+\last)/2}) {$\len$};
+  }
+  \node[above=1pt] at (4,-1.14) {Fixed blocks};
+  \node[rotate=90] at (-1.94,4) {Buckets};
+\end{tikzpicture}
+\caption{Dyadic decomposition on an illustrative~$8\times8$ grid. The first five rows split into intervals of sizes~$4$ and~$1$, and the first seven columns into sizes~$4$, $2$, and~$1$. Their products give the six outlined rectangles. (illustrations by GPT-6)}
+\label{fig:dyadic-prefix}
+\end{figure}
+
+\section{The algorithm}\label{sec:search}
+
+For the trial at~$K$, set $\eta=q/100$ and $L=1+\lceil\log_2(32h)\rceil$. An ordinary vertex is \emph{small} if $d(y)\le\tau$ and \emph{medium} otherwise. Set $\tau=\eta/(cL^2\lceil\sqrt L\rceil)$ for a fixed integer~$c$ large enough to make the error in Lemma~\ref{lem:rounding} at most~$\eta$.
+
+\paragraph{Records.}
+A record for~$Y_i$ specifies a bucket in~$B_i$ for each large vertex and one description from Lemma~\ref{lem:encoding} for each ordinary class. Enumerate all bounded-length strings that the decoder accepts on the local grid of~$B_i$ and the group's incident ordinary blocks. A global block prefix restricts to a prefix of this list. At the two boundaries of~$B_i$ and beyond, use the exact zero or full count. Let~$\widehat F(b,j)$ sum the ordinary estimates, and let~$A(j)$ count all ordinary edges into the first~$j$ blocks. If a bucket contains a large vertex, place it last.
+
+\paragraph{Crossing test.}
+For an edge from~$I_j$ to~$y$ in bucket~$b$, let~$C(b,j,y)$ be the exact contribution from large vertices after excluding edges into~$I_j$. These are the edges into blocks after~$I_j$ from large vertices in earlier buckets, and the edges into blocks before~$I_j$ from large vertices in later buckets. If~$y$ is ordinary, also count the latter kind of edge from the large vertex in its bucket, if present. Test
+\begin{equation}\label{eq:batch-crossings}
+    \widehat c_j(b,y)=\widehat F(b,J)-\widehat F(b,j)
+          +A(j-1)-\widehat F(b+1,j-1)+C(b,j,y)\,.
+\end{equation}
+With exact prefix sums, this count omits ordinary edges of bucket~$b$ and edges of block~$I_j$ (Figure~\ref{fig:blocks-batches}). Require $\widehat c_j(b,y)\le K+2q$ at every incident block for a large vertex at its assigned bucket. For each ordinary vertex, retain only the permitted buckets satisfying the same inequalities, and call them \emph{usable}. Require the estimated ordinary weight of each bucket to satisfy
+\begin{equation}\label{cond:crossings}
+    \widehat F(b+1,J)-\widehat F(b,J)\le3q\,.
+\end{equation}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[
+  x=1cm,y=1cm,font=\small,
+  band/.style={draw=figureguide,fill=figureguide!7,rounded corners=1pt,line width=.4pt},
+  target band/.style={band,draw=figurefocus!85,fill=figurefocus!9},
+  ordinary/.style={draw=figureblue,line width=1pt,dash pattern=on 3pt off 2pt},
+  large edge/.style={draw=black!83,line width=1.05pt,densely dotted},
+  tested edge/.style={draw=figurefocus,line width=1.25pt}
+]
+  \foreach \layerheight in {0,1.9} {
+    \path[band] (.50,\layerheight-.19) rectangle (4.25,\layerheight+.19);
+    \path[target band] (4.85,\layerheight-.19) rectangle (9.0,\layerheight+.19);
+    \path[band] (9.60,\layerheight-.19) rectangle (13.35,\layerheight+.19);
+    \draw[figureguide,line width=.42pt] (0,\layerheight) -- (13.85,\layerheight);
+  }
+  \node[left=3pt] at (0,1.9) {$X$};
+  \node[left=3pt] at (0,0) {$Y$};
+  \node[above=2pt] at (2.375,2.09) {Earlier blocks};
+  \node[above=2pt] at (6.925,2.09) {$I_j$};
+  \node[above=2pt] at (11.475,2.09) {Later blocks};
+  \node[below=2pt] at (2.375,-.19) {Earlier buckets};
+  \node[below=2pt] at (6.925,-.19) {Bucket~$b$};
+  \node[below=2pt] at (11.475,-.19) {Later buckets};
+  \draw[ordinary] (11.7,1.9) -- (1.55,0);
+  \draw[ordinary] (3.25,1.9) -- (12,0);
+  \draw[large edge] (1.65,1.9) -- (8.25,0);
+  \draw[tested edge] (6.7,1.9) -- (6.2,0);
+  \foreach \point in {1.65,3.25,6.7,11.7}
+    \fill[black!85] (\point,1.9) circle[radius=1.65pt];
+  \foreach \point in {1.55,6.2,12}
+    \fill[black!85] (\point,0) circle[radius=1.65pt];
+  \fill[black!85] ([xshift=-2pt,yshift=-2pt]8.25,0)
+    rectangle ([xshift=2pt,yshift=2pt]8.25,0);
+\end{tikzpicture}
+\caption{The solid edge ends at an ordinary vertex~$y$ in bucket~$b$. The dashed edges show the ordinary contributions from earlier and later buckets in~\eqref{eq:batch-crossings}. The dotted edge ends at the large vertex of bucket~$b$ (square) and contributes to~$C(b,j,y)$. (illustrations by GPT-6)}
+\label{fig:blocks-batches}
+\end{figure}
+
+\paragraph{Assignments in one group.}
+With the estimates and usable buckets fixed, check each group separately. For its medium vertices, a subset dynamic program scans~$B_i$. A state records the subset assigned before the current bucket and must match every recorded fixed-block prefix within~$\eta$. To advance, add any subset of the remaining vertices that can all use the current bucket and check the next prefix. Require the final subset to contain every medium vertex. If there are~$d$ medium vertices, there are at most~$3^d$ disjoint pairs of old and added subsets per bucket.
+
+For the small vertices, use a rational linear program with variables~$x_{yb}$ on usable buckets. Impose nonnegativity and $\sum_b x_{yb}=1$ for each~$y$. For each boundary~$b$ and each fixed-block prefix, constrain its induced count~$\sum_y d_{\le j}(y)\sum_{a<b}x_{ya}$ to differ from the group's small estimate by at most~$\eta$, where $d_{\le j}(y)$ counts edges from~$y$ to the first~$j$ blocks. After a successful search, Lemma~\ref{lem:rounding} assigns these vertices integrally with another~$\eta$ of error. The profile estimates within a group are therefore accurate to~$\eta$ for medium vertices and~$2\eta$ for small vertices.
+
+\paragraph{Searching the records.}
+Fix a bucket~$b$ and put $s=\lfloor b/h\rfloor$. By~\eqref{eq:original-window}, the permitted slabs for group~$g$ run from~$g-1$ through~$g+7$. If $g\le s-8$, all its buckets precede~$b$. If $g\ge s+2$, they all follow~$b$. At both boundaries~$b$ and~$b+1$, an earlier group's contribution to the ordinary prefix is its full count into the queried fixed blocks, and a later group's contribution is zero. The large edges of either group contribute to~$C(b,j,y)$ according to their fixed endpoints and the group's side of~$b$. These contributions are determined by the input and trial parameters. Thus the crossing, weight, and occupancy checks at~$b$ can depend only on records from~$s-7$ through~$s+1$.
+
+Group~$i$ uses buckets in slabs~$i-1$ through~$i+7$. Taking the union of the bucket dependencies over these slabs gives records~$i-8$ through~$i+8$, as in Figure~\ref{fig:record-window}. In particular, the tests for its large vertices and the usable buckets for its ordinary vertices read only this interval. The medium and small assignment tests then use those usable buckets and group~$i$'s own prefix estimates.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  x=.76cm,y=1cm,font=\small,line join=round,
+  record/.style={draw=figureblue!75,fill=figureblue!11,line width=.45pt,rounded corners=.55pt}
+]
+  \foreach \record in {0,...,16}
+    \path[record] (\record+.055,0) rectangle (\record+.945,.48);
+  \path[record,draw=figureblue,fill=figureblue!35,line width=.8pt] (8.055,0) rectangle (8.945,.48);
+  \foreach \record/\index in {0/{i-8},4/{i-4},8/{i},12/{i+4},16/{i+8}}
+    \node[above=1pt] at ({\record+.5},.48) {$\index$};
+  \draw[->,figureguide,line width=.65pt] (.055,1.03) -- (16.945,1.03)
+    node[midway,above=1pt,text=black!85] {Scan order};
+  \draw[figureblue,line width=.72pt] (.055,-.10) -- (.055,-.23) -- (16.945,-.23) -- (16.945,-.10);
+  \node[below=1pt] at (8.5,-.23) {Records that can affect group~$i$};
+\end{tikzpicture}
+\caption{The 17-record window for group~$i$. In the interior of the scan, all records that its checks can use have arrived by index~$i+8$. At either end of the scan, treat out-of-range groups as empty. (illustrations by GPT-6)}
+\label{fig:record-window}
+\end{figure}
+
+Scan the group indices from~$0$ to~$\lceil m/K\rceil-1$, with empty records outside this range. Run each check when its record interval ends, and reject a collision of large vertices as soon as both assignments are present. Groups that can share a bucket differ by at most eight indices, so the last 17 records suffice for this early check.
+
+After processing index~$r$, every pending check has a right endpoint greater than~$r$ and can read records at most 16 positions to its left. Any previously scanned record it reads is therefore in the retained suffix. Two reachable partial sequences at the same index with the same suffix have passed their completed checks, and adding the same future records gives identical inputs to all pending checks. They admit exactly the same future extensions, so store one predecessor per reachable suffix. At the end, perform all outstanding checks using the empty records beyond the scan, and discard the suffixes that fail.
+
+A record has $2^{O(hL^2)}$ choices by Lemma~\ref{lem:encoding} and the $O(h)$ large vertices with $O(h)$ buckets each. The constant suffix length preserves this bound. The medium test costs $2^{O(K/\tau)}$ times a polynomial in~$n,h$, and all other checks are polynomial in~$n,h$. Hence the search costs $2^{O(hL^{5/2})}n^{O(1)}$. Only recovery of small assignments uses randomness, in expected polynomial time.
+
+\paragraph{Correctness.}
+At most nine groups have uncertain counts at any boundary. The aggregate error in~$\widehat F$ is therefore at most~$9(2\eta+\eta)<q/2$, both for descriptions of an order meeting~$K$ and after recovery. With exact counts,~\eqref{eq:batch-crossings} counts a subset of the crossings. The three estimated prefixes add less than~$2q$. An order meeting~$K$ therefore passes all crossing tests, its bucket weights pass~\eqref{cond:crossings}, and its assignments make the group tests feasible.
+
+Conversely, let~$\pi$ concatenate the recovered buckets with each large vertex last. By~\eqref{cond:crossings} and the two prefix errors, each bucket contains at most~$4q$ ordinary weight. These ordinary edges account for the omitted crossings within the bucket. Edges in the same fixed block add at most~$2q$, or zero for a singleton. With the three prefix errors in~\eqref{eq:batch-crossings}, every edge of the reduced graph satisfies
+\begin{equation*}
+    \crn_\pi(e)\le
+    \underbrace{K+2q}_{\text{crossing test}}+
+    \underbrace{2q}_{\text{estimation error}}+
+    \underbrace{4q}_{\text{same bucket}}+
+    \underbrace{2q}_{\text{same block}}=K+10q\,.
+\end{equation*}
+By integrality the order meets~$T$, and we restore the deleted vertices. A failed trial implies $\OPT>K$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:ptas}]
+Add an arc $y\to y'$ on~$Y_0$ for each edge pair $xy,x'y'$ with $x<x'$ and $y\ne y'$. A topological order is exactly a zero-crossing solution. Otherwise try $K=1,\ldots,|E_0|$ as in Algorithm~\ref{alg:eptas}. The first successful trial has $K\le\OPT$ and returns value at most $K+10q\le(1+\varepsilon)\OPT$. There are at most $n^2$ trials. For $0<\varepsilon\le1$, $h=O(t)$ and $L=O(\log(2t))$, giving the claimed expected running time. Section~\ref{sec:det-rounding} proves the deterministic bound.
+\end{proof}
+
+\begin{algorithm}[!bp]
+\caption{Approximation scheme}\label{alg:eptas}
+\small
+\begin{algorithmic}[1]
+\Require Graph~$G_0$, order of~$X_0$, accuracy~$\varepsilon>0$, rounding variant
+\Ensure An order of~$Y_0$ with at most~$(1+\varepsilon)\OPT$ crossings per edge
+\State Test the zero-crossing precedence digraph and return a topological order if one exists
+\For{$K=1,\ldots,|E_0|$}
+    \State Set the trial parameters for the chosen variant and reduce at cap~$T$
+    \State Continue if reduction rejects. Return the restored order if the reduced graph is empty
+    \State Form blocks, groups and permitted buckets. Continue if a necessary group bound fails
+    \State Mark the empty record suffix reachable
+    \For{$i=0,\ldots,\lceil m/K\rceil-1$}
+        \State Extend each current suffix by each record for~$Y_i$
+        \State Discard extensions that assign more than one large vertex to any bucket
+        \State Run the remaining checks ending at~$i$
+        \State Store the last 17 records of each passing extension in the next layer, with a predecessor
+    \EndFor
+    \State Perform all outstanding checks on the surviving suffixes, discarding those that fail.
+    \State Continue if no suffix remains. Backtrack to recover the records and their group assignments
+    \State Round the small assignments. Concatenate the buckets with each large vertex last
+    \State \Return the order after restoration
+\EndFor
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Deterministic rounding}\label{sec:det-rounding}
+
+Set $\tau=\eta/(c'L^3)$ for a sufficiently large integer~$c'$. Start with an extreme point of the small-vertex linear program for a group, and let~$f$ count the variables strictly between~$0$ and~$1$. Any vertex with a fractional variable has at least two, since its assignment weights sum to~$1$. After fixing the integral variables there are at most $f/2$ vertex equations and $O(h^2)$ prefix inequalities. Extremality requires $f$ independent tight constraints on these coordinates, so initially $f=O(h^2)$.
+
+\begin{samepage}
+In one phase, keep the current integral coordinates fixed. For each dyadic bucket interval~$I$, give fixed block~$j$ mass
+\begin{equation*}
+    \sum_{\substack{(y,b):\ b\in I\\0<x_{yb}<1}} d_j(y)\,,
+\end{equation*}
+where $d_j(y)$ counts the edges from~$y$ to that block. Scan the blocks in order for~$I$. Close a segment at the first block that brings its mass to at least $4\tau L$, and begin a new segment at the next block. The last segment may be unfinished. Over all intervals, each fractional coordinate contributes its degree at most~$L$ times, so the total mass is at most~$f\tau L$. Thus there are at most~$f/4$ completed segments.
+\par
+\end{samepage}
+
+Keep the assigned edge count of each completed segment in its interval, along with each vertex's assignment sum. Take an extreme point of these equations in the box $[0,1]^f$. There are at most~$3f/4$ equations, so at most~$3f/4$ coordinates can remain fractional. Otherwise a nonzero perturbation supported on those coordinates would preserve the equations and stay in the box in both directions.
+
+For any interval~$I$, a fixed-block prefix can change only through its final segment. A proper prefix of a completed segment omits the closing block, so its mass is less than~$4\tau L$. The same bound holds for an unfinished segment. Each coordinate moves by at most~$1$, and a bucket prefix uses at most~$L$ dyadic intervals. Thus a joint prefix changes by at most $4\tau L^2$ per phase. The $O(\log(2h))=O(L)$ phases give total error $O(\tau L^3)\le\eta$.
+
+By Cramer's rule, one determinant of an integer submatrix suffices to extend the common denominator in each phase. The bit length stays polynomial, so rounding takes polynomial time. The same crossing proof applies, and the new~$\tau$ gives time $2^{O(hL^3)}n^{O(1)}=2^{O(t\log^3(2t))}n^{O(1)}$.
+
+\clearpage
+\section{Exact recognition}\label{sec:exact}
+
+\begin{theorem}\label{thm:exact}
+For every integer $k\ge0$, one can decide in deterministic time $2^{O(k)}n^{O(1)}$ whether the given fixed order extends to a drawing with at most~$k$ crossings per edge, and return such a drawing when one exists.
+\end{theorem}
+
+\begin{proof}
+Algorithm~\ref{alg:exact} applies the degree reduction of Section~\ref{sec:positions} with $T=k$. If it rejects, the answer is no. Otherwise an order meeting~$k$ in the reduced graph lifts to one meeting~$k$ in the input. For each $y\in Y$, let~$x$ be its first neighbor on~$X$. The degree inequalities give the following window for its start in any order meeting~$k$.
+\begin{equation*}
+    W_y=[a_y-k,a_y+d(x)+k]=[\ell_y,r_y],\qquad a_y=p_x\,.
+\end{equation*}
+Since $d(x)\le2k+2$, each interval has width at most~$4k+2$.
+
+For an integer cut~$s$ between~$0$ and~$m$, put $U_s=\{y:s\in W_y\}$ and $D_s=\{y:r_y<s\}$. If an order meeting~$k$ exists, the starts of the vertices in~$U_s$ are distinct integers in $[s-(4k+2),s+(4k+2)]$. Hence $|U_s|\le8k+5$. Reject if any cut violates this bound. If~$P$ is a prefix of such an order with $w(P)=s$, it contains~$D_s$ and excludes all vertices with $\ell_y>s$. It follows that every such prefix has the form $P=D_s\cup S$ for some $S\subseteq U_s$.
+
+Use the prefix-set dynamic program of Giannopoulos et al.~\cite[Proposition~3]{ggglnorvw} on these sets, storing only states with $w(P)=s$. Start with the empty prefix at zero. From a reachable state, try appending each $y\notin P$ with $s\in W_y$. For every edge~$xy$, require
+\begin{equation}\label{eq:exact-crossings}
+    \big|\{x'z\in E:z\in P,\ x'>x\}\big|
+      +\big|\{x'z\in E:z\in Y\setminus(P\cup\{y\}),\ x'<x\}\big|
+    \le k\,.
+\end{equation}
+This is the final crossing count on~$xy$ for any completion with prefix set~$P$ followed by~$y$. If the check passes and the successor state is present at cut $s+d(y)$, mark it reachable. Different histories of a state permit the same extensions because the test depends only on~$P$ and~$y$. Every order meeting~$k$ follows these transitions. At cut~$m$, all vertices have been placed since they have positive degree. A path to that cut therefore checks every edge, and its predecessors recover the order.
+
+There are at most $(m+1)2^{8k+5}$ states. Each has at most~$|Y|$ transitions, with polynomial work per transition. As $m\le n^2$, the claimed time bound follows.
+\end{proof}
+
+\begin{algorithm}[htbp]
+\caption{Exact recognition}\label{alg:exact}
+\small
+\begin{algorithmic}[1]
+\Require Graph~$G_0$, order of~$X_0$, crossing bound~$k\ge0$
+\Ensure An order of~$Y_0$ meeting the bound, or \algfail
+\State Reduce at cap~$k$ as in Section~\ref{sec:positions}. Return \algfail\ if reduction rejects
+\State For each $y\in Y$ with first neighbor~$x$, set $W_y=[\ell_y,r_y]=[p_x-k,p_x+d(x)+k]$
+\State For $s=0,\ldots,m$, form $D_s=\{y:r_y<s\}$ and $U_s=\{y:s\in W_y\}$
+\State Return \algfail\ if $|U_s|>8k+5$ for any~$s$
+\State Mark $(0,\varnothing)$ reachable
+\For{$s=0,\ldots,m-1$}
+    \For{each reachable state $(s,P)$ and $y\in Y\setminus P$ with $s\in W_y$}
+        \State Set $s'=s+d(y)$ and $P'=P\cup\{y\}$
+        \State Continue unless $D_{s'}\subseteq P'\subseteq D_{s'}\cup U_{s'}$
+        \State Continue unless every edge incident to~$y$ satisfies~\eqref{eq:exact-crossings}
+        \State Mark $(s',P')$ reachable and record its predecessor and~$y$
+    \EndFor
+\EndFor
+\State Return \algfail\ if $(m,Y)$ is unreachable
+\State \Return the backtracked order after restoring the deleted leaves and isolates
+\end{algorithmic}
+\end{algorithm}
+
+\paragraph{Fully polynomial schemes.}
+A fully polynomial-time approximation scheme would imply $\mathrm{P}=\mathrm{NP}$. Run it with $\varepsilon=1/(|E_0|+1)$. Since $\OPT\le |E_0|$, the returned integer value is less than $\OPT+1$ and therefore equals~$\OPT$. The running time is polynomial, since $1/\varepsilon\le n^2+1$. This would solve One-Sided $k$-Planarity, which is NP-complete~\cite[Theorem~1]{ggglnorvw}.
+
+\section{Open problem}\label{sec:open-problems}
+
+\begin{problem}\label{prob:eptas-rate}
+Does One-Sided Local Crossing Minimization admit a $(1+\varepsilon)$-approximation algorithm running in time $2^{O(1/\varepsilon)}n^{O(1)}$?
+\end{problem}
+
+\bigskip
+\bigskip
+\bigskip
+\bigskip
+\noindent\textbf{AI use declaration.} The author used ChatGPT (OpenAI, GPT-6) to explore proof strategies and assist with drafting, editing, and the TikZ figures. GPT-6 suggested the dyadic rectangle vectors in Lemma~\ref{lem:rounding} and the bound on undecided prefix vertices in Theorem~\ref{thm:exact}. The author takes responsibility for the originality, accuracy, and integrity of the manuscript.
+
+\begin{thebibliography}{9}
+\setlength{\itemsep}{1pt}
+
+\bibitem{bdgl}
+N.~Bansal, D.~Dadush, S.~Garg, and S.~Lovett.
+The Gram--Schmidt walk: A cure for the Banaszczyk blues.
+\emph{Theory of Computing}, 15(21):1--27, 2019.
+\url{https://doi.org/10.4086/toc.2019.v015a021}.
+
+\bibitem{ew}
+P.~Eades and N.~C. Wormald.
+Edge crossings in drawings of bipartite graphs.
+\emph{Algorithmica}, 11(4):379--403, 1994.
+\url{https://doi.org/10.1007/BF01187020}.
+
+\bibitem{ggglnorvw}
+P.~Giannopoulos, M.~Goetze, G.~Gutowski, M.~L\"offler, M.~N\"ollenburg, Y.~Okada, J.~Rollin, B.~Vogtenhuber, and A.~Wolff.
+One-Sided Local Crossing Minimization.
+In \emph{Proc.\ ISAAC 2026}, LIPIcs 399, pp.~31:1--31:16, 2026.
+\url{https://doi.org/10.4230/LIPIcs.ISAAC.2026.31}.
+
+\bibitem{kow}
+Y.~Kobayashi, Y.~Okada, and A.~Wolff.
+Recognizing 2-Layer and Outer $k$-Planar Graphs.
+In \emph{Proc.\ SoCG 2025}, LIPIcs 332, pp.~65:1--65:16, 2025.
+\url{https://doi.org/10.4230/LIPIcs.SoCG.2025.65}.
+
+\bibitem{weiyi}
+Z.~Wei and K.~Yi.
+Tight space bounds for two-dimensional approximate range counting.
+\emph{ACM Transactions on Algorithms}, 14(2):23:1--23:17, 2018.
+\url{https://doi.org/10.1145/3205454}.
+
+\end{thebibliography}
+
+\end{document}

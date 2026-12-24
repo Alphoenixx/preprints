@@ -1,0 +1,3812 @@
+
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=20mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{microtype}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage[font=small,labelfont=bf,labelsep=period]{caption}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\definecolor{ink}{RGB}{17,62,98}
+\definecolor{rust}{RGB}{154,60,28}
+\hypersetup{colorlinks=true,linkcolor=ink,citecolor=ink,urlcolor=ink,
+  pdftitle={The approximability of the art gallery problem},
+  pdfauthor={}}
+\setlist{leftmargin=*,itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{1.5em}
+\setlength{\footskip}{11mm}
+\raggedbottom
+\clubpenalty=5000
+\widowpenalty=5000
+\displaywidowpenalty=5000
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\E}{\mathbb E}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\Poly}{\mathsf{P}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\OPT}{\operatorname{OPT}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\lineof}[2]{\overleftrightarrow{#1#2}}
+\newcommand{\calL}{\mathcal L}
+\newcommand{\calA}{\mathcal A}
+\newcommand{\calB}{\mathcal B}
+\newcommand{\calF}{\mathcal F}
+\newcommand{\calH}{\mathcal H}
+\newcommand{\calT}{\mathcal T}
+\newcommand{\yes}{{\normalfont\scshape Yes}}
+\newcommand{\no}{{\normalfont\scshape No}}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv\,#1}}
+\title{\vspace{-9mm}\bfseries The approximability of the art gallery problem}
+\author{(author: see paper.pdf)\\[2pt]
+\small Department of Computer Science and Engineering\\[-1pt]
+\small Government College of Engineering and Ceramic Technology, Kolkata, India}
+\date{}
+\begin{document}
+\maketitle
+\vspace{-8mm}
+
+\begin{abstract}
+How well can one approximate the minimum number $\OPT$ of guards
+needed to see a simple polygon with rational vertices? Guards may
+stand anywhere in the polygon, including its boundary. We prove that a deterministic
+polynomial-time constant-factor approximation exists if and only if
+$\Poly=\NP$. The hardness holds even for a rectangle with triangular
+pockets along one side. The main step is to prove hardness of
+approximation within every fixed factor for hitting lines by points
+in the plane.
+
+For a rational polygonal domain with $h$ holes and fractional
+optimum $k$, we give a deterministic polynomial-time algorithm
+using $O(k\log(2+h+k))$ guards. For simple polygons the approximation
+factor is $O(\log(1+\OPT))$. We construct simple polygons on $n$
+vertices with integrality gap $\Omega(\log n/\log\log n)$.
+
+The algorithm uses a grid of polynomial description length on
+which $(2+o(1))\OPT$ guards suffice. If arbitrary denominators are
+allowed, $2\OPT-1$ rational guards suffice for every rational
+polygonal domain. This bound is attained for every value of $\OPT$,
+even in simple polygons with integer vertices.
+\end{abstract}
+
+\section{Introduction}
+
+In 1973 Victor Klee asked how many guards suffice to watch an art
+gallery with $n$ walls~\cite[p.~2]{OR}. Chv\'atal~\cite{Chvatal}
+proved in 1975 that $\lfloor n/3\rfloor$ guards always suffice and
+are sometimes necessary. A convex gallery, on the other hand,
+needs just one guard, however many walls it has. How many guards
+do we need for a \emph{given} gallery?
+
+Let $P$ be the closed region bounded by a simple polygon. Two points
+of $P$ see each other if the segment joining them lies in $P$.
+A set $G\subseteq P$ \emph{guards} $P$ if every point of $P$ sees
+at least one point of $G$. We write $\OPT(P)$ for the minimum size
+of such a set. The guards may be anywhere in $P$, including its
+boundary.
+
+In 2001 Eidenbenz, Stamm and Widmayer~\cite{ESW} proved that it is
+NP-hard to approximate $\OPT(P)$ within a factor of $1+\delta$ for
+some $\delta>0$. Could one still find, in polynomial time, a set
+of at most $C\OPT(P)$ guards for some larger constant $C$?
+Our first theorem rules this out unless $\Poly=\NP$.
+
+\begin{theorem}\label{thm:gap}
+For every fixed $C>1$, it is NP-hard, given a simple polygon $P$ with
+$n$ vertices at integer coordinates and a positive integer $b$, to
+distinguish
+\[
+                 \OPT(P)\le b
+       \qquad\text{from}\qquad
+                 \OPT(P)>Cb .
+\]
+The coordinates may be bounded in magnitude by a polynomial in $n$.
+The result holds for a rectangle with disjoint triangles attached to
+one side. It also holds for polygons in general position. In both
+cases the polygon is weakly visible from an edge.
+\end{theorem}
+
+A polygon is \emph{weakly visible from an edge} if every point of the
+polygon sees some point of that edge. By \emph{general position}
+we mean that no three vertices are collinear and no three distinct
+lines through pairs of vertices meet at a point other than a vertex.
+Theorem~\ref{thm:gap} gives two families of examples. In the
+rectangular construction the bases of all the triangles are
+collinear. In the second construction we perturb the wall carrying
+the triangles to obtain general position. The degrees of the
+polynomials bounding the coordinates and the running time of the
+reduction may depend on $C$.
+
+Bhattacharya, Ghosh and Roy~\cite{BGR} proved NP-hardness for
+point guards in polygons weakly visible from an edge. Their
+approximation result for this class concerns vertex guards.
+
+\paragraph{From a grid to arbitrary positions.}
+In 2006 Efrat and Har-Peled~\cite{EHP} gave a randomized logarithmic
+approximation for guards restricted to a grid. To use their algorithm
+for the unrestricted problem, one has to compare the grid optimum
+with $\OPT(P)$. In 2017 Bonnet and Miltzow~\cite{BM} made this
+comparison under a general position assumption and obtained an
+$O(\log(1+\OPT(P)))$ approximation for simple polygons. They asked
+whether one can dispense with general position and whether polygons
+with holes admit an $O(\log n)$ approximation~\cite[Section~4]{BM}.
+We answer both questions affirmatively.
+
+Throughout, the input vertices have rational coordinates given
+in binary. Running time is measured in the total input length.
+There is no bound on the precision of the coordinates in terms
+of $n$. The guards defining $\OPT(P)$ may have real coordinates.
+A \emph{polygonal domain} is obtained from a closed simple polygon
+by removing the interiors of $h$ pairwise disjoint closed simple
+polygons contained in its interior. We count the vertices on all
+boundary components.
+
+A fractional cover assigns nonnegative weights to finitely many guards
+so that every point of $P$ sees weight at least one. Let $\OPT^*(P)$
+be the infimum of the total weight of such a cover. We write
+$\OPT_\Gamma(P)$ and $\OPT^*_\Gamma(P)$ for the two optima when
+guards are restricted to a set $\Gamma\subseteq P$. In each case
+the guards must see all of $P$.
+
+\begin{theorem}\label{thm:short}
+For a rational polygonal domain $P$ and an integer $j\ge1$ one can
+compute a square grid with rational origin and spacing whose set
+$\Gamma$ of points in $P$ satisfies
+\[
+       \OPT_\Gamma(P)\le(2+1/j)\OPT(P),\qquad
+       \OPT^*_\Gamma(P)\le(2+1/j)\OPT^*(P).
+\]
+The running time and the bit length of the grid description are
+polynomial in the input length and $2^j$. In particular,
+$j=\lceil\log_2 n\rceil$ gives a polynomial-time construction.
+\end{theorem}
+
+Although the grid may have exponentially many points, we can
+compute a fractional cover supported on polynomially many of them.
+Rounding this cover gives our algorithmic result.
+
+\begin{theorem}\label{thm:log}
+There is a deterministic polynomial-time algorithm that guards a
+rational polygonal domain with $h$ holes using
+\[
+                         O\bigl(k\log(2+h+k)\bigr)
+                         \qquad\text{guards},\qquad k=\OPT^*(P).
+\]
+In particular the approximation factor for simple polygons is
+$O(\log(1+\OPT(P)))$.
+\end{theorem}
+
+Since $k\le\OPT(P)\le n$ and $h\le n$, the approximation factor is
+$O(\log n)$ for arbitrary $h$. How much of this factor do we
+lose in passing from fractional to integral guards? By
+Corollary~\ref{cor:lp} in Section~\ref{sec:lp}, even simple
+polygons can have $\OPT(P)/\OPT^*(P)=\Omega(\log n/\log\log n)$.
+
+What happens if $\Poly=\NP$? The exact decision problem is complete
+for the existential theory of the reals~\cite{AAM}, so this assumption
+alone does not immediately give a way to find an optimal placement.
+For approximation it suffices to search the grid of
+Theorem~\ref{thm:short}. A cover of the required size on this grid
+has a polynomial-length certificate.
+
+\begin{corollary}\label{cor:main}
+In the binary input model, a deterministic polynomial-time
+constant-factor approximation for point guarding simple polygons
+exists if and only if $\Poly=\NP$.
+\end{corollary}
+
+\paragraph{How many rational guards suffice?}
+In 2017 Abrahamsen, Adamaszek and Miltzow~\cite{irrational} gave
+polygons with real optimum $3t$ and rational optimum $4t$. They
+asked for better bounds on the ratio of the two
+optima~\cite[p.~3:14]{irrational}. Meijer and Miltzow~\cite{MM}
+subsequently found a polygon whose unique optimal pair of guards
+has irrational coordinates. We determine the largest possible
+rational optimum for each real optimum $t$. It is $2t-1$, even
+for simple polygons with integer vertices
+(Theorem~\ref{thm:tight}). Here arbitrary denominators are allowed.
+
+\subsection{Hitting lines by points}
+
+Consider a rectangular room with narrow triangular pockets along
+one wall. To see a tip a guard must stand close to the axis of its
+pocket. A guard at the intersection of two axes may see both pockets.
+If many axes pass through the same point, one guard may see them all.
+
+Brod\'en, Hammar and Nilsson~\cite{BHN} used this observation in 2001
+to transfer their APX-hardness result for hitting lines to the art
+gallery problem. See also Das, Filtser, Katz and
+Mitchell~\cite[Section~2.3]{DFKM}. We use the same construction.
+The main difficulty is to obtain a large gap for lines.
+
+For a finite family $\calL$ of affine lines in the plane, let
+$\tau(\calL)$ be the minimum number of points meeting every line.
+
+\begin{theorem}\label{thm:lines}
+For every fixed $C>1$, it is NP-hard to distinguish $\tau(\calL)\le b$
+from $\tau(\calL)>Cb$ for a family of nonvertical rational lines
+and a positive integer $b$. The same gap holds for covering a finite
+set of rational points by a minimum number of lines.
+\end{theorem}
+
+In 2015 Dumitrescu and Jiang~\cite{DJ} showed that the greedy
+algorithm for covering points by lines can lose a logarithmic factor.
+They asked in Section~7 of the full version whether a polynomial-time
+constant-factor approximation exists. The second assertion of
+Theorem~\ref{thm:lines} gives a negative answer unless $\Poly=\NP$.
+The passage to the dual problem requires some care. A vertical
+covering line in the dual plane accounts for a whole parallel class
+of lines in the original instance.
+
+Suppose we are given a collection of $k$-tuples and wish to choose
+as few symbols as possible so that every tuple contains a chosen
+symbol. A natural attempt at a reduction is to place one point for
+each symbol and draw a line through the points of each tuple. Such
+a drawing need not exist. Even if it does, many of the lines may
+meet at a point that represents no symbol.
+
+We give each symbol many representatives. In an array with a constant
+number of columns and a large number of rows we mark a small fraction
+of the positions, assigning one symbol to each mark. Whenever the
+marks on a $k$-term arithmetic progression of positions, read from
+left to right, form a prescribed tuple, we draw its supporting line.
+If a set of symbols meets every tuple, its representatives hit all
+the lines.
+
+For the converse we use instances with the following property.
+There is a distribution on the tuples under which every large set
+of symbols contains a random tuple with probability bounded below
+by a positive constant. Given a proposed hitting set, delete the marks
+at its points.
+Finding just one progression among the remaining marks would not
+suffice. Its line might have been hit elsewhere, as in
+Figure~\ref{fig:grid}. We find many progressions, all with the
+same tuple and the same columns. On fixed columns these progressions
+determine distinct lines.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=.88cm,y=.42cm,font=\small]
+\foreach \x in {0,...,6}{
+  \draw[black!15] (\x,-.35)--(\x,6.35);
+  \foreach \y in {0,...,6}{\fill[black!28] (\x,\y) circle(1pt);}
+}
+\draw[ink,thick] (-.25,-.25)--(6.35,6.35);
+\draw[ink,thick] (-.25,6.25)--(6.35,-.35);
+\foreach \x in {0,2,4,6}{
+  \fill[ink] (\x,\x) circle(2.45pt);
+  \fill[ink] (\x,6-\x) circle(2.45pt);
+}
+\foreach \x/\y in {1/6,1/3,3/1,4/5,5/0,5/4,6/3}
+   \draw[fill=white] (\x,\y) circle(1.9pt);
+\filldraw[rust,fill=white,very thick] (3,3) circle(2.8pt);
+\node[rust,above=3pt] at (3,3) {$z$};
+\foreach \x/\v in {0/0,2/1,4/2,6/3}
+   \node[below] at (\x,-.35) {$c_{\v}$};
+\end{tikzpicture}
+\caption{Two intact progressions whose supporting lines both pass through $z$.}
+\label{fig:grid}
+\end{figure}
+
+How many of these lines can pass through a point $z$ of the hitting
+set? Each must contain $k$ marks \emph{other than $z$}. If the
+positions are marked independently, these events are independent
+for different lines through $z$, since they have no other point
+in common. We choose the density so that, even after summing over
+the points of a small hitting set, we have accounted for only a
+small fraction of the surviving progressions.
+
+Sparsity also makes it harder to count the progressions that survive.
+We use the dense model lemma of Zhao~\cite{Zhao} and the counting
+lemma of Conlon, Fox and Zhao~\cite{CFZ}. The order of the choices
+matters. We first obtain a dense function for each symbol in each
+column. We then find \emph{one} tuple and \emph{one} choice of columns
+for which the dense count is large. We need the counting lemma only
+for this choice. An error tending to zero suffices, however many
+tuples there are.
+
+\subsection{Replacing a set of guards}
+
+Why is it difficult to pass from arbitrary guards to a fine grid?
+As Bonnet and Miltzow~\cite{BM} observed, two reflex vertices may
+leave in view a very short interval. A small motion of the guard
+can move this interval to one disjoint from it. Their proof uses
+nearby grid points and adds a reflex vertex for each of certain
+regions containing the guard. General position bounds the number
+of these regions.
+
+The same hypothesis enters the bound of $9\OPT$ on the rational
+optimum cited by Abrahamsen, Adamaszek and
+Miltzow~\cite[p.~3:14]{irrational}. They refer to Bonnet and
+Miltzow, who count seven nearby grid points and two vertices in
+the proof of Lemma~2 of the full version of~\cite{BM}. That proof
+assumes integer coordinates and excludes both collinear triples
+of vertices and concurrences in $P$ of three distinct vertex-pair
+lines away from the vertices. Clearing denominators preserves all
+these incidences.
+
+Our starting point is to move the \emph{target} first. Suppose that
+several lines through pairs of vertices meet at $w$ and that a
+guard $g$ is very close to $w$. If $g$ sees a point sufficiently
+far from all the lines joining $w$ to the vertices, then $w$ sees it
+too. For a point $q$ arbitrarily close to one of these lines we
+choose a nearby point $q'$ in the same cell of a line arrangement.
+Then $w$ sees $q$ if it sees $q'$.
+
+There is no reason why $g$ should see $q'$. We use the fact that
+\emph{some} guard of the original cover sees $q'$. More precisely,
+we choose a short list $Z_g$ for each guard $g$ and then, for each
+$q$ in a dense subset of $P$, a single $q'$ for which
+\[
+       g\text{ sees }q'\quad\Longrightarrow\quad
+       \text{some member of }Z_g\text{ sees }q
+       \qquad\text{for every }g.
+\]
+Thus the union of the lists guards a dense set and hence, by
+closedness, all of $P$. Near a vertex, the two incident edges tell
+us in which direction to move the target.
+
+Away from intersections, at most one line through two or more
+vertices can be close to $g$. Usually two points suffice. In the
+one case where we use a third, projecting $g$ onto the nearby line
+changes a visibility test at a vertex. We show that the distance
+from $g$ to the line must then lie in a certain interval. By varying
+the scale we obtain disjoint intervals, one of which contains the
+distances of very few guards.
+
+\paragraph{Finding the guards.}
+Elbassioni~\cite[Theorem~1]{Elb} gave a deterministic bicriteria
+approximation which, given $\delta>0$, covers at least a $1-\delta$
+fraction of the area. To cover every point we use the grid
+reweighting method of Efrat and Har-Peled~\cite{EHP}. We replace
+sampling by a lattice counting argument. A second ingredient is a
+bound on the number of distinct subsets of $m$ guards visible from
+individual targets. By cutting the holes open we obtain a bound
+polynomial in $m$ and $h$, independent of $n$.
+
+\paragraph{A proposed constant factor.}
+Vaezi and Ghodsi~\cite[Theorem~5 and Sections~5--6]{VG} propose a
+constant-factor approximation using a decomposition into regions and
+lists of regions visible from a guard. To apply the rounding theorem of Chan, Grant, K\"onemann
+and Sharpe~\cite{CGKS} as proposed, one needs a bound of $O(t)$
+on the union complexity of \emph{any} $t$ lists. The estimate in their proof concerns the union of \emph{all}
+lists and depends on the size of the decomposition. Adding sets can hide parts of the boundary, so the bound for
+the whole family does not imply the required estimate. The authors also leave open how
+the optimum at a fixed refinement depth compares with $\OPT(P)$.
+For the alternative based on a grid they propose a running time
+polynomial in the ratio of the largest to the smallest distance
+between vertices. On our general position instances this ratio is
+polynomial in $n$, by the integer coordinate bound. Such a
+constant-factor algorithm would therefore imply $\Poly=\NP$.
+
+\paragraph{Organization.}
+Section~\ref{sec:tuple} describes the tuple problem and
+Section~\ref{sec:array} constructs the array. We prove the hardness
+result for lines in Section~\ref{sec:count}.
+Section~\ref{sec:polygon} transfers it to polygons and
+gives the lower bound on the integrality gap. The grid construction
+is independent of this reduction. We study visibility during a motion
+in Section~\ref{sec:vis}, choose the target in
+Sections~\ref{sec:near}--\ref{sec:move} and complete the lists of
+guards in Section~\ref{sec:far}. Section~\ref{sec:finish} counts the
+guards and determines their precision. Section~\ref{sec:algorithm}
+gives the algorithm, and Section~\ref{sec:tight} determines the
+exact cost of requiring rational guards.
+
+\paragraph{Notation.}
+We write $[m]=\{1,\ldots,m\}$. All polygons, segments and triangles
+include their boundaries. Line families are finite and consist of
+distinct affine lines. We write $|x-y|$ for Euclidean distance and
+$\dist(x,S)$ for distance to a set. Logarithms are natural unless
+a base is indicated.
+
+\section{A covering problem on tuples}\label{sec:tuple}
+
+A set $S\subseteq[m]$ \emph{meets} a tuple in $[m]^k$ if it
+contains at least one of its entries. We allow repeated entries.
+If every cover has more than $b$ symbols, then every set of
+$m-b$ symbols contains a tuple, by taking complements. We need
+a stronger assertion. In Section~\ref{sec:count} we shall have many
+large sets of symbols and shall need a \emph{single} tuple contained
+in a positive fraction of them. We obtain this assertion by adapting
+the first hypergraph construction of Dinur, Guruswami and
+Khot~\cite[Section~3]{DGK}. For a stronger hardness factor for
+uniform hypergraph vertex cover, see Dinur, Guruswami, Khot and
+Regev~\cite{DGKR}.
+
+\begin{lemma}\label{lem:tuple}
+Fix an integer $s\ge2$ and $0<\delta\le1/2$. Put $k=4s$. There is a constant
+$\beta>0$ for which the following distinction is NP-hard, given
+an explicitly listed $\calT\subseteq[m]^k$.
+\begin{description}[leftmargin=14mm,style=multiline]
+\item[\yes.] Some set of at most $m/s$ symbols meets every tuple.
+\item[\no.] There is a probability distribution $\Pi$ on $\calT$ such that
+for every $S\subseteq[m]$ of size at least $\delta m$,
+\begin{equation}\label{eq:robust}
+          \Pr_{T\sim\Pi}[T\in S^k]\ge\beta .
+\end{equation}
+\end{description}
+\end{lemma}
+
+The alternatives are disjoint. In the \yes~case the complement
+of the stated cover has size at least $m/2$ and contains no tuple.
+The point of~\eqref{eq:robust} is that the same $\Pi$ works for
+every $S$. Indeed, if $S_1,\ldots,S_\ell$ all have size at least
+$\delta m$, then
+\[
+   \E_{T\sim\Pi}\bigl|\{i:T\in S_i^k\}\bigr|
+      =\sum_{i=1}^{\ell}\Pr_{T\sim\Pi}[T\in S_i^k]\ge\beta\ell.
+\]
+Some tuple therefore belongs to at least $\beta\ell$ of the sets
+$S_i^k$. We need only the existence of $\Pi$.
+
+\begin{proof}
+Each symbol will represent a set of labels. We first show that
+in a sufficiently large family of these sets we can choose $2s$
+whose intersection is small. This intersection will serve as a
+list of candidate labels in the soundness proof.
+
+\smallskip
+\noindent\emph{The size of the lists.}
+For a finite set $A$ let $\mu_p$ be the distribution on subsets of $A$
+in which each element is included independently with probability $p$.
+Put $p=1-1/s$. We first choose an integer $t\ge1$, depending only on $s$
+and $\delta$, such that any family $\calF$ of $\mu_p$-measure at least
+$\delta/2$ has $2s$ members, with repetitions allowed, whose
+intersection has size at most $t$.
+
+To see this, draw $s$ independent sets with law $\mu_p$. Their
+intersection has law $\mu_{p^s}$, and with probability at least
+$(\delta/2)^s$ all $s$ sets belong to $\calF$. Hence the family
+of all $s$-fold intersections from $\calF$ has $\mu_{p^s}$-measure
+at least $(\delta/2)^s$. Since
+$p^s\le e^{-1}<1/2$, the core lemma of Dinur, Guruswami and
+Khot~\cite[Lemma~2.3]{DGK}, with measure threshold $(\delta/2)^s/2$,
+gives two such intersections with at most $t$ elements in common.
+
+\smallskip
+\noindent\emph{The projection instance.}
+Now choose $0<\sigma<1$ so small that $t^2\sigma<\delta^2/8$.
+By the projection form of the PCP theorem with parallel
+repetition~\cite[Theorem~2.6]{DGK}, there are fixed finite alphabets
+$A,B$ for which the following distinction is NP-hard. The input
+is a bipartite graph with parts $X,Y$ and a map $\pi_e\colon A\to B$
+for each edge $e=xy$. The vertices of $X$ have equal positive degree.
+We discard isolated vertices of $Y$. A labelling assigns $a_x\in A$
+to each $x\in X$ and $b_y\in B$ to each $y\in Y$. It satisfies $e$
+if $\pi_e(a_x)=b_y$. We have to distinguish the case in which all
+edges can be satisfied from the case in which every labelling
+satisfies at most a $\sigma$ fraction of them.
+
+The size of $A$ may depend on $\sigma$. This is why we bounded $t$
+uniformly over all finite sets $A$ before choosing $\sigma$.
+
+\smallskip
+\noindent\emph{Constructing the tuples.}
+For each $x\in X$ introduce a block of $D=s^{|A|}$ symbols. A subset
+$F\subseteq A$ occurs in this block with $(s-1)^{|F|}$ distinct copies.
+The binomial theorem gives $D$ copies in all, and the probability
+that a uniform symbol in the block represents $F$ is
+\[
+        \frac{(s-1)^{|F|}}{s^{|A|}}
+            =p^{|F|}(1-p)^{|A|-|F|}=\mu_p(\{F\}).
+\]
+We thus have $m=|X|D$ symbols.
+
+For each ordered pair of edges $e=xy$, $e'=x'y$ with the same
+right endpoint, we consider all ordered choices of $2s$ symbols
+from the block of $x$ followed by $2s$ from that of $x'$, with
+replacement. Writing $F_i,F'_i$ for the corresponding subsets,
+we include the resulting tuple in $\calT$ if
+\begin{equation}\label{eq:disjoint}
+  \pi_e\left(\bigcap_{i=1}^{2s} F_i\right)
+   \ \cap\
+  \pi_{e'}\left(\bigcap_{i=1}^{2s} F'_i\right)=\varnothing .
+\end{equation}
+Here $\pi_e(U)$ denotes the image of a set. We allow $e=e'$ and
+keep a tuple only once if several choices give it. The construction
+takes polynomial time since the block size and tuple length are
+fixed. Every symbol occurs in some tuple, since we can choose all
+the other entries to represent the empty set.
+
+\smallskip
+\noindent\emph{Completeness.}
+Given a satisfying labelling, choose in each block all symbols whose
+subsets omit $a_x$. These form a $1/s$ fraction of the block. If a tuple
+were missed, both images in~\eqref{eq:disjoint} would contain $b_y$.
+
+\smallskip
+\noindent\emph{A distribution for soundness.}
+Suppose every labelling satisfies at most a $\sigma$ fraction of
+the edges. We sample $y$ with probability proportional to its degree
+and then sample $e,e'$ independently and uniformly among its incident
+edges. Equivalently, $e$ is a uniform edge and $e'$ is a uniform
+edge at its right endpoint. We draw the $k$ symbols independently
+and uniformly in their respective blocks. Let $T_0$ be the resulting
+tuple. We accept a draw if the sampled edges and symbols
+satisfy~\eqref{eq:disjoint}. Let $\Pi$ be the conditional law of
+$T_0$ given acceptance. The conditioning event has positive
+probability because all $k$ symbols can represent the empty set.
+
+Fix $S$ as in~\eqref{eq:robust}. Call $x$ heavy if at least a $\delta/2$
+fraction of its block is in $S$. At least a $\delta/2$ fraction of $X$ is
+heavy, since the other blocks together contain at most $\delta m/2$
+members of $S$. In a heavy block, the subsets having at least one
+copy in $S$ form a family of $\mu_p$-measure at least $\delta/2$.
+We fix an ordered list of $2s$ copies in $S$ whose associated sets
+have intersection $U_x$ of size at most $t$.
+
+Let $h_y$ be the fraction of edges at $y$ with heavy left endpoint.
+Before conditioning we have
+\[
+ \Pr[x,x'\text{ heavy}]=\E_y h_y^2\ge(\E_y h_y)^2\ge\delta^2/4 .
+\]
+Indeed, a uniform edge has a uniform left endpoint by left regularity,
+so $\E_y h_y$ is the fraction of heavy vertices in $X$.
+
+\smallskip
+\noindent\emph{Decoding the lists.}
+Let $B_0$ be the event that $x,x'$ are heavy and the images
+$\pi_e(U_x),\pi_{e'}(U_{x'})$ intersect. We claim that
+$\Pr[B_0]\le t^2\sigma$. Consider the following random labelling.
+Each heavy $x$ takes a uniform label from $U_x$ if this set is
+nonempty. Independently, each $y$ samples an incident edge $e'=x'y$
+and takes a uniform label from $\pi_{e'}(U_{x'})$ if $x'$ is heavy
+and the image is nonempty. We use arbitrary labels otherwise.
+
+To compute the expected fraction of satisfied edges, choose a uniform
+edge $e=xy$ and expose the edge $e'$ sampled by $y$. This gives
+exactly the pair distribution used above. If $B_0$ occurs, fix one
+label common to the two images. With probability at least $1/t$ the
+label chosen at $x$ projects to it, and independently with probability
+at least $1/t$ the label chosen at $y$ equals it. Independence holds
+even when $x=x'$, since $y$ uses only the list at $x'$ and never its
+randomly chosen label. Consequently
+\[
+       \frac{\Pr[B_0]}{t^2}
+       \le \E[\text{fraction of satisfied edges}]\le\sigma .
+\]
+
+With probability at least $\delta^2/4-t^2\sigma\ge\delta^2/8$
+both left endpoints are heavy and their fixed lists have disjoint
+images. Given such edges, the probability of drawing the prescribed
+copies in order is $D^{-k}$. This event gives a tuple in $S^k$ that
+passes~\eqref{eq:disjoint}. Since the probability of acceptance is
+at most one,
+\[
+    \Pr_{T\sim\Pi}[T\in S^k]
+     =\frac{\Pr[T_0\in S^k\text{ and accepted}]}{\Pr[T_0\text{ accepted}]}
+     \ge \frac{\delta^2}{8}D^{-k}.
+\]
+We may thus take $\beta=\delta^2/(8D^k)$. The lists used to
+prove the bound depend on $S$, whereas the sampling procedure
+defining $\Pi$ is the same for every $S$.
+\end{proof}
+
+\section{A sparse array of representatives}\label{sec:array}
+
+We shall draw a line whenever the $k$ symbols of a tuple occur on
+an arithmetic progression of marked positions. Two estimates are
+needed. After deleting marks we want to count the progressions
+that remain. We also want to bound the number of their lines that
+can pass through a given point. The second estimate will use the
+sparsity of the marks. For the first we need them to be distributed
+much as if we had marked the positions independently.
+
+The array has $M$ columns and $N$ rows. We keep the progression
+length $k\ge3$ and the number of columns $M\ge k$ fixed as the
+number $m$ of symbols tends to infinity. Our implicit constants
+may depend on $k$ and $M$. Set
+\begin{equation}\label{eq:params}
+ \rho=m^{-(k+2)},\qquad \alpha=m\rho,\qquad
+ b_0=k2^{k-1},\qquad D_0=100(k+2)(b_0+1).
+\end{equation}
+We choose a prime $N$ between $m^{D_0}$ and $2m^{D_0}$. Bertrand's
+postulate guarantees one, and trial division takes polynomial time
+in $m$ since $D_0$ is fixed. Write $Z=\Z/N\Z$ and
+$I=\{0,\ldots,\lfloor N/4\rfloor-1\}$. We use $Z$ for averaging and
+the ordinary representatives $0,\ldots,N-1$ for drawing points in the
+plane. Restricting the rows to $I$ will ensure that progressions
+modulo $N$ are ordinary arithmetic progressions.
+
+A position $(c,y)\in[M]\times Z$ is blank or bears one symbol in $[m]$.
+For $\lambda=(c,v)$ put
+\[
+   \nu_\lambda(y)=\rho^{-1}\one_{\{(c,y)\text{ bears }v\}} .
+\]
+The reason for using two densities is that when counting a
+progression we prescribe all its symbols, whereas in bounding
+the number of lines through a point we can ignore the symbols.
+Suppose we mark the positions independently with probability
+$\alpha$ and assign a uniform random symbol to each mark,
+independently. The probability of a given symbol at a position
+is then $\rho=\alpha/m$. Fix the columns of a progression and
+prescribe its $k$ symbols. The first row and the
+common difference give $N^2$ choices modulo $N$, so we expect
+$N^2\rho^k$ occurrences before restricting the rows to $I$.
+
+Now fix a point $z$ of a proposed hitting set. Each of the
+$O_M(N)$ nonvertical lines through $z$ determined by array positions
+contains at most $M$ positions. To support a surviving progression
+such a line needs $k$ marks other than $z$. The expected number of
+these lines is $O_M(N\alpha^k)$. Since we expect $MN\alpha$ marks
+in all, we would like even a comparable number of hits to account
+for few of the progressions with the prescribed symbols. This
+suggests the inequality
+\[
+               N\alpha\cdot N\alpha^k=o(N^2\rho^k).
+\]
+The choice in~\eqref{eq:params} gives
+$\alpha^{k+1}/\rho^k=1/m$. We shall make the estimates simultaneous
+for all $z$, so that the hitting set can be chosen after the array
+is known.
+
+To count progressions after deletions we use a linear forms
+condition. We give its precise form here. Put
+$J=\{0,\ldots,k-1\}$. For variables $x_i$ in $Z$ let
+\begin{equation}\label{eq:psi}
+   \psi_j(x)=\sum_{i\ne j}(i-j)x_i
+     =\sum_i i x_i-j\sum_i x_i,\qquad j\in J .
+\end{equation}
+Thus the $k$ values form an arithmetic progression, and the $j$th
+value does not involve $x_j$. For example, when $k=3$ the three forms are
+$x_1+2x_2$, $-x_0+x_2$ and $-2x_0-x_1$.
+The counting lemma in Section~\ref{sec:count} requires us to
+duplicate each variable. We take independent copies $x_i^0,x_i^1$
+of $x_i$. For $\omega\in\{0,1\}^{J\setminus\{j\}}$ write
+$\psi_j^\omega=\sum_{i\ne j}(i-j)x_i^{\omega_i}$.
+Thus each $j$ gives $2^{k-1}$ forms, for a total of $b_0$.
+All averages over finite groups below are
+uniform, with independent variables unless otherwise indicated.
+
+\begin{lemma}\label{lem:array}
+For fixed $k,M$ one can construct an array deterministically in
+time polynomial in $m$ with the following properties. All estimates
+are uniform in the indicated choices.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item For every $\lambda$,
+$\E_y\one_I(y)\nu_\lambda(y)=1/4+o(1)$.
+\item For every choice of $\lambda_j\in[M]\times[m]$, $j\in J$,
+and every subcollection $U$ of the $b_0$ indices $(j,\omega)$,
+\begin{equation}\label{eq:lf}
+             \E_{x^0,x^1}\prod_{(j,\omega)\in U}
+                    \nu_{\lambda_j}(\psi_j^\omega)=1+o(1).
+\end{equation}
+\item For each $z\in\R^2$, at most $O(N\alpha^k)$ nonvertical lines
+through $z$ contain $k$ or more marked positions distinct from $z$.
+The same bound holds for the number of lines of any one finite slope
+containing $k$ or more marked positions.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+We first bound the expected errors in the three assertions and then
+choose the entries deterministically. At each position, independently,
+we put symbol $v$ with probability $\rho$ for each $v\in[m]$ and
+leave the position blank with probability $1-\alpha$. We denote
+expectation over the array by $\mathbb E_{\rm arr}$.
+
+\smallskip
+\noindent\emph{(i) The number of representatives.}
+For fixed $\lambda=(c,v)$ the number of copies of $v$ in column
+$c$ in the rows of $I$ is binomial with parameters $|I|,\rho$.
+Dividing by $N\rho$ gives the average in (i), with mean
+$|I|/N=1/4+O(1/N)$ and variance at most $1/(N\rho)$.
+
+\smallskip
+\noindent\emph{(ii) The linear forms.}
+Consider the average $T$ on the left of~\eqref{eq:lf}. The doubled
+forms are distinct as linear forms over $Z$ when $N>k$. Forms belonging
+to different $j$ omit different indices, and two forms for the same $j$
+use different copies of some variable. The difference of two distinct
+forms has a nonzero coefficient, which is invertible since $N$ is
+prime. Thus their values agree with probability $1/N$.
+
+To compute $\mathbb E_{\rm arr}T^2$, we average over two independent
+copies of the group variables, \emph{using the same array} for both.
+The forms in the two copies are still pairwise distinct. With
+probability $1-O_k(1/N)$ over the group variables, all their values
+are different. Conditional on such values the factors use different
+array positions, even if two of the $\lambda_j$ agree. The expected
+product over the marks is then one. In the remaining cases the product
+is at most $\rho^{-2b_0}$. Applying the same argument to $T$ gives
+\[
+ \mathbb E_{\rm arr}T=1+O_k(N^{-1}\rho^{-b_0}),\qquad
+ \mathbb E_{\rm arr}T^2=1+O_k(N^{-1}\rho^{-2b_0}).
+\]
+Consequently
+\begin{equation}\label{eq:second}
+             \mathbb E_{\rm arr}(T-1)^2
+                      =O_k(N^{-1}\rho^{-2b_0}).
+\end{equation}
+Summing~\eqref{eq:second} over at most $(Mm)^k2^{b_0}$ tests and
+adding the $Mm$ variance bounds from (i) gives $o(1)$ by~\eqref{eq:params}.
+
+\smallskip
+\noindent\emph{(iii) Lines through a point and parallel lines.}
+Form the family $\calH$ of all nonvertical lines determined
+by pairs of array positions in distinct columns, including blank
+positions. There are $O_M(N^2)$ lines.
+Every line counted in (iii) belongs to $\calH$. It suffices to test
+the intersections of two distinct members and the slopes of members.
+Any other point is on at most one member, and $N\alpha^k$ tends to
+infinity.
+
+Fix one test $z$. In a point test take the lines of $\calH$ through $z$
+and discard the position $z$ itself if present. In a slope test take
+all lines of the specified slope and discard no positions. In either
+case the remaining sets of positions on these lines are disjoint and
+nonempty. Hence there are at most $MN$ lines in the test. If $X_z$ is
+the number with at least $k$ remaining marks, then $X_z$ is a sum of
+independent indicators. Since each nonvertical line meets at most
+$M$ positions, a union bound over the choices of $k$ of them gives
+\[
+        \mu_z=\mathbb E_{\rm arr}X_z
+            \le MN\binom{M}{k}\alpha^k=:U_0 .
+\]
+A variance bound would suffice for a single test. To control all
+$O_M(N^4)$ tests at once, we use the twelfth moment. Write
+$X_z-\mu_z=\sum_\ell Y_\ell$ as a sum of centred indicators, one
+for each line in the test. In the expansion of the twelfth power,
+a product in which some $Y_\ell$ occurs just once has expectation
+zero by independence. Every other product uses at most six distinct
+lines. There are $O_M(N^6)$ such products, each of absolute value
+at most one. Consequently
+\[
+  \mathbb E_{\rm arr}(X_z-\mu_z)^{12}=O_M(N^6),\qquad
+  \sum_z\mathbb E_{\rm arr}
+        \left(\frac{X_z-\mu_z}{U_0}\right)^{12}
+     = O_M(N^{-2}\alpha^{-12k})=o(1),
+\]
+where the power $N^{-2}$ comes from $N^4N^6/N^{12}$.
+
+\smallskip
+\noindent\emph{Choosing the entries.}
+Let $\Phi$ be the sum of the squared deviations in (i) from $|I|/N$,
+the squared deviations in (ii) from one, and the normalized twelfth
+powers in (iii). The preceding estimates give
+\[
+  \mathbb E_{\rm arr}\Phi
+   =O_{k,M}\left(\frac{m}{N\rho}
+       +\frac{m^k}{N\rho^{2b_0}}+\frac{1}{N^2\alpha^{12k}}\right)=o(1),
+\]
+since the three terms have exponents in $m$ at most
+$k+3-D_0$, $k+2b_0(k+2)-D_0$ and $12k(k+1)-2D_0$, respectively.
+
+We fix the entries one at a time. The current conditional expectation
+of $\Phi$ is a weighted average of its values conditional on the
+$m+1$ possible choices for the next entry. Choosing a minimizer
+never increases it. Hence the final value of $\Phi$ is $o(1)$.
+All the summands are nonnegative, so every deviation in (i) and
+(ii) is $o(1)$ and every $X_z$ is at most $2U_0$ for large $m$.
+
+To compute a conditional expectation exactly, expand each square as
+a sum over at most $4k$ group variables.
+Each summand involves at most $2b_0$ positions. In a twelfth power a
+summand involves at most twelve lines, hence at most $12M$ positions.
+The constants $\mu_z$ are sums of binomial tail probabilities.
+For each summand we enumerate all assignments to its still unfixed
+positions, using the same value for every occurrence of a position.
+This takes at most $(m+1)^{\max\{2b_0,12M\}}$ assignments per
+summand. Both the exponent and the number of group variables are fixed,
+so there are polynomially many terms to evaluate. Each term is a
+product of a bounded number of rationals of polynomial bit length.
+Even the product of all their denominators has polynomial bit
+length, so the conditional expectations can be compared exactly
+in polynomial time.
+\end{proof}
+
+\section{Counting the progressions that remain}\label{sec:count}
+
+After a deletion, the rows in which symbol $v$ survives in column
+$c$ form a sparse subset of $Z$. We wish to count progressions
+whose $j$th term belongs to the set specified by $(c_j,v_j)$.
+We have to choose both the tuple and the columns \emph{after} the
+deletion. In particular, when we approximate the indicator for
+$(c,v)$, we do not yet know in which position of the progression
+it will occur.
+
+We use the arithmetic transference argument of Zhao~\cite{Zhao}
+with different functions in the $k$ positions. The following lemma
+lets us choose one bounded function for each $(c,v)$ that works
+simultaneously in all positions.
+
+\begin{lemma}\label{lem:transfer}
+Suppose the arrays satisfy \textup{\eqref{eq:lf}} uniformly, and for
+each $\lambda$ let $0\le f_\lambda\le\nu_\lambda$ with $\E f_\lambda\le1$.
+There are functions $g_\lambda\colon Z\to[0,1]$ with
+$\E g_\lambda=\E f_\lambda$ such that, uniformly over
+$\lambda_0,\ldots,\lambda_{k-1}$,
+\begin{equation}\label{eq:transfer}
+ \E_{y,d}\prod_{j\in J}f_{\lambda_j}(y+jd)
+  =\E_{y,d}\prod_{j\in J}g_{\lambda_j}(y+jd)+o(1).
+\end{equation}
+The error is uniform also in the original functions $f_\lambda$.
+\end{lemma}
+
+\begin{proof}
+We first check that all $k$ positions give the same discrepancy
+test. We then choose the bounded functions and compare the two
+progression counts.
+
+\smallskip
+\noindent\emph{One test for all positions.}
+Put $r=k-1$. For a surjective homomorphism $\psi\colon Z^r\to Z$
+and a real function $h$ on $Z$, define
+\[
+ \Delta_\psi(h)=
+ \sup_{u_1,\ldots,u_r}
+ \left|\E_x h(\psi(x))\prod_{i=1}^r u_i(x_{-i})\right|.
+\]
+Here $x_{-i}$ omits coordinate $i$ and the $u_i$ take values in $[0,1]$.
+We regard $\psi_j$ as a map of the $r$ coordinates other than $j$.
+For each $i\ne j$, the substitution $z_i=(i-j)x_i$ is a bijection
+of $Z$, since $N$ is prime and $N>k$. It carries $\psi_j$ to a
+sum of $r$ variables and carries each test $u_i$ to an arbitrary
+test omitting $z_i$. Relabelling the variables therefore gives
+$\Delta_{\psi_j}(h)=\Delta_{\psi_0}(h)$ for every $j$.
+
+\smallskip
+\noindent\emph{Choosing the models.}
+Let $h=\nu_\lambda-1$. Repeated Cauchy--Schwarz gives
+\begin{equation}\label{eq:box}
+ \Delta_{\psi_0}(h)^{2^r}
+ \le \E_{x^0,x^1}
+       \prod_{\omega\in\{0,1\}^{J\setminus\{0\}}} h(\psi_0^\omega).
+\end{equation}
+For the first step, write $H(x)=h(\psi_0(x))$ and separate the
+test $u_1$, which is independent of $x_1$. Cauchy--Schwarz gives
+\[
+ \left|\E_x H(x)\prod_{i=1}^r u_i(x_{-i})\right|^2
+ \le \E_{x_{-1}}\left|\E_{x_1}H(x)
+                         \prod_{i=2}^r u_i(x_{-i})\right|^2 .
+\]
+Expanding the square gives two independent copies of $x_1$. For each
+$i\ge2$ the product of the two corresponding tests is still bounded
+by one and still omits $x_i$. Thus the same step removes $u_2$ and
+duplicates $x_2$, and so on. After $r$ steps the only factors left
+are the $2^r$ copies of $h$ in~\eqref{eq:box}.
+
+Write each factor on the right of~\eqref{eq:box} as
+$\nu_\lambda(\psi_0^\omega)-1$ and expand. Each subproduct of
+the $\nu_\lambda(\psi_0^\omega)$ has average $1+o(1)$
+by~\eqref{eq:lf}, taking only indices with $j=0$. The constant
+terms cancel since $(1-1)^{2^r}=0$. The number of terms depends
+only on $k$, so $\Delta_{\psi_0}(\nu_\lambda-1)=o(1)$ uniformly
+in $\lambda$.
+
+The dense model lemma in the arithmetic formulation of
+Zhao~\cite[Lemma~3.3]{Zhao} now gives $0\le g_\lambda\le1$ of the same
+mean as $f_\lambda$ with
+$\Delta_{\psi_0}(f_\lambda-g_\lambda)=o(1)$. More explicitly, for each
+desired accuracy the hypothesis on $\Delta_{\psi_0}(\nu_\lambda-1)$
+has a positive threshold independent of the group and of $\lambda$.
+Thus for any fixed accuracy, once $m$ is large enough we can meet
+that accuracy for every $\lambda$. Since all the discrepancy tests
+agree, the functions so chosen satisfy
+\[
+        \max_{\lambda,\,j}\Delta_{\psi_j}(f_\lambda-g_\lambda)=o(1).
+\]
+
+\smallskip
+\noindent\emph{Counting the specified product.}
+Now fix $\lambda_0,\ldots,\lambda_{k-1}$. We apply the counting
+lemma to the $(k-1)$-uniform hypergraph on $J$ with edges
+$e_j=J\setminus\{j\}$. Each vertex class is a copy of $Z$.
+Since $\psi_j$ omits $x_j$, we may use the majorant
+$\nu_{\lambda_j}\circ\psi_j$ on $Z^{e_j}$ and compare the weights
+$f_{\lambda_j}\circ\psi_j$ and $g_{\lambda_j}\circ\psi_j$.
+The linear forms condition of Conlon, Fox and
+Zhao~\cite[Definition~2.8]{CFZ} asks for the averages of every
+subproduct obtained by doubling each vertex class. These are exactly
+\eqref{eq:lf}. The discrepancy tests on $e_j$ in their Definition~2.13
+are products of indicators, each omitting one coordinate of $e_j$,
+and hence occur in the definition of $\Delta_{\psi_j}$. We also
+have $0\le f_{\lambda_j}\le\nu_{\lambda_j}$ and
+$0\le g_{\lambda_j}\le1$. Their counting lemma~\cite[Theorem~2.17]{CFZ}
+therefore gives
+\[
+   \E_{x\in Z^J}\prod_{j\in J} f_{\lambda_j}(\psi_j(x))
+      =\E_{x\in Z^J}\prod_{j\in J} g_{\lambda_j}(\psi_j(x))+o(1).
+\]
+Finally, the homomorphism
+\[
+             x\longmapsto \left(\sum_i i x_i,-\sum_i x_i\right)
+\]
+is onto $Z^2$, as is seen by varying $x_0,x_1$ alone. All fibres
+have the same size. Its image $(y,d)$ is therefore uniform, and
+$\psi_j(x)=y+jd$ by~\eqref{eq:psi}. This proves~\eqref{eq:transfer}.
+
+To check uniformity, suppose the error stayed bounded away from
+zero for some choices of the functions and indices along a subsequence.
+The linear forms and discrepancy estimates just proved would still
+hold along that subsequence. The counting lemma, with the same fixed
+index set $J$, would give a contradiction.
+\end{proof}
+
+We use two familiar forms of Szemer\'edi's theorem. In the first, every
+subset of $[M]$ of a fixed positive density contains an increasing
+$k$-term arithmetic progression if $M$ is large enough. In the second,
+for each $\gamma>0$ there is $a(k,\gamma)>0$ such that for sufficiently
+large $N$ and $Y\subseteq Z$ of size at least $\gamma N$,
+\begin{equation}\label{eq:sz}
+            \E_{y,d}\prod_{j\in J}\one_Y(y+jd)\ge a(k,\gamma).
+\end{equation}
+See~\cite[Theorem~2.1]{CFZ}. To deduce the first form, embed $[M]$
+in the cyclic group of order $4M$.
+The density drops by a factor of four, so~\eqref{eq:sz} gives
+$\Omega(M^2)$ progressions in the cyclic group with every term in
+the given subset. Only $O(M)$ have zero difference. Consecutive
+integer differences in $[M]$ that agree modulo $4M$ must be equal,
+and we can reverse any decreasing progression.
+
+\subsection{Choosing the tuple before counting}
+
+We must find a tuple for which the dense count is bounded below by
+a constant. A lower bound that decreased with $m$ could be smaller
+than the error in~\eqref{eq:transfer}. Fix $s\ge2$ and take $\delta=1/32$ in
+Lemma~\ref{lem:tuple}. For the resulting $k,\beta$ choose $M$
+large enough that every subset of $[M]$ of density at least
+$\beta/32$ contains an increasing $k$-term progression. From this point on
+$M$ is fixed.
+
+\begin{lemma}\label{lem:dense}
+There are constants $a_0>0$ and $N_0$ depending only on
+$k,\beta,M$ with the following property. Let $\calT$ be a \no~instance of Lemma~\ref{lem:tuple}, let $N\ge N_0$, and suppose
+$g_{c,v}\colon Z\to[0,1]$ satisfy
+$\E_{c,v,y}g_{c,v}(y)\ge1/8$. Then some tuple
+$(v_0,\ldots,v_{k-1})\in\calT$ and some choice of columns
+$c_j=c_0+jh\in[M]$, $h>0$, satisfy
+\[
+         \E_{y,d}\prod_{j\in J}g_{c_j,v_j}(y+jd)\ge a_0 .
+\]
+\end{lemma}
+
+\begin{proof}
+For each pair $(c,y)$ let $S(c,y)=\{v:g_{c,v}(y)\ge\delta\}$.
+If $|S(c,y)|<\delta m$, the mean of $g_{c,v}(y)$ over $v$ is at
+most $2\delta$, since the symbols in $S(c,y)$ contribute at most
+$\delta$ to the mean and so do the others. Hence at least a fraction
+$1/8-2\delta=1/16$ of the pairs $(c,y)$ have $|S(c,y)|\ge\delta m$.
+Using the same $\Pi$ for all these pairs, we get
+\[
+  \E_{T\sim\Pi}\Pr_{c,y}[T\in S(c,y)^k]
+    =\E_{c,y}\Pr_{T\sim\Pi}[T\in S(c,y)^k]\ge\beta/16 .
+\]
+Fix a tuple $T=(v_0,\ldots,v_{k-1})$ attaining at least this mean.
+
+At least $\beta N/32$ rows have at least $\beta M/32$ columns
+with $T\in S(c,y)^k$. Otherwise these rows would contribute less
+than $\beta/32$ to the fraction of pairs, and the remaining rows
+would contribute at most $\beta/32$. By the choice of $M$, in each
+of the former rows we can choose $k$ such columns in increasing
+arithmetic progression. There are at most $M^2$ choices of the
+first column and the common difference. Some progression
+$c_0,\ldots,c_{k-1}$ is therefore chosen on a set $Y$ of at least
+$\beta N/(32M^2)$ rows.
+
+The advantage of having the \emph{whole} tuple in $S(c,y)^k$ at
+each of the selected positions is that
+$g_{c_j,v_j}(y)\ge\delta$ for every $j$ and every $y\in Y$.
+We can now let the row vary along a progression in $Y$. Indeed,
+\[
+  \E_{y,d}\prod_j g_{c_j,v_j}(y+jd)
+     \ge \delta^k\E_{y,d}\prod_j\one_Y(y+jd)
+     \ge \delta^k a\bigl(k,\beta/(32M^2)\bigr)
+\]
+by~\eqref{eq:sz}. The last expression is the desired $a_0$.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:lines}}
+
+We now draw the lines and compare the number of surviving progressions
+with the number of lines a proposed hitting set could meet elsewhere.
+
+\begin{proof}
+Fix an integer $s>8C$. We use Lemma~\ref{lem:tuple} with
+$\delta=1/32$, choose $M$ as above and construct the array of
+Lemma~\ref{lem:array}. We call a progression
+\begin{equation}\label{eq:planar}
+              (c_0+jh,y+jd),\qquad 0\le j<k ,
+\end{equation}
+admissible if $c_0,h,y,d$ are integers, $h>0$, all columns lie in $[M]$,
+all rows lie in $I$, and the $k$ marks in order form a tuple of $\calT$.
+The row difference $d$ may have either sign or be zero. We take
+$\calL$ to consist of the distinct supporting lines of the admissible
+progressions. There are $O_M(N^2)$ candidates to examine, since the
+first two positions determine the progression. Put
+\[
+                   L=MN\alpha,\qquad b=\lfloor L/(2s)\rfloor .
+\]
+
+\smallskip
+\noindent\emph{Completeness.}
+In the \yes~case, let $S$ be a set of at most $m/s$ symbols
+meeting every tuple. The positions in the rows of $I$ bearing a
+symbol of $S$ meet every line. By Lemma~\ref{lem:array}(i) they
+number at most
+\[
+       M\frac{m}{s}\left(\tfrac14+o(1)\right)N\rho
+                =\left(\tfrac14+o(1)\right)L/s\le b
+\]
+for large $m$.
+
+\smallskip
+\noindent\emph{Deleting positions.}
+In the \no~case we allow a proposed hitting set $H$ to contain both
+ordinary points and slopes. A slope hits every line of that slope.
+Let $|H|\le L/16$. We delete only the array positions that are
+ordinary points of $H$. For the remaining marks put
+\[
+ f_{c,v}(y)=\nu_{c,v}(y)\one_I(y)\one_{\{(c,y)\notin H\}} .
+\]
+By Lemma~\ref{lem:array}(i) each $f_{c,v}$ has mean at most
+$1/4+o(1)$. Deleting a position decreases the sum over $c,v,y$
+by at most $\rho^{-1}$, since the position bears at most one
+symbol. Consequently
+\[
+       \E_{c,v,y} f_{c,v}(y)
+        \ge \tfrac14-o(1)-\frac{|H|}{MmN\rho}
+        \ge \tfrac18
+\]
+for large $m$, since $MmN\rho=L$. By Lemma~\ref{lem:transfer} the
+functions $g_{c,v}$ have the same means as the $f_{c,v}$. We apply
+Lemma~\ref{lem:dense} to the $g_{c,v}$ and fix the tuple and
+columns it supplies. For this one choice~\eqref{eq:transfer} gives
+\[
+                \E_{y,d}\prod_j f_{c_j,v_j}(y+jd)\ge a_0-o(1)\ge a_0/2 .
+\]
+A nonzero summand is exactly $\rho^{-k}$. Hence at least
+$(a_0/2)N^2\rho^k$ pairs $(y,d)$ give progressions avoiding $H$ at all
+their positions. These are planar progressions of the
+form~\eqref{eq:planar}. Indeed, the successive differences of the representatives in $I$ are congruent
+modulo $N$ and have absolute value less than $N/4$, so all are equal
+as integers.
+
+\smallskip
+\noindent\emph{Hits away from the progression.}
+For the fixed columns, different pairs give different supporting lines.
+A line determines its first two heights and these determine $(y,d)$
+modulo $N$. If a point $z$ of $H$ hits one of these lines, the line has
+$k$ marks distinct from $z$. If a slope in $H$ hits the line,
+we simply count all its marks. Thus both kinds of hits are covered
+by Lemma~\ref{lem:array}(iii). They account in total for at most
+\[
+      O_M(|H|N\alpha^k)=O_M(N^2\alpha^{k+1})
+                       =o(N^2\rho^k)
+\]
+lines. For the last estimate, recall that $\alpha=m\rho$. In particular
+\[
+                   \frac{\alpha^{k+1}}{\rho^k}
+                      =m^{k+1}\rho=\frac1m .
+\]
+For large $m$ this accounts for fewer than $(a_0/2)N^2\rho^k$
+of the lines on our fixed columns. At least one such line remains
+unhit. Since $Cb\le CL/(2s)<L/16$, this proves the required gap
+even when slopes are allowed in the \no~case.
+
+\smallskip
+\noindent\emph{Duality and size of the reduction.}
+We send the line $y=ax+b'$ to the point $(a,b')$. An ordinary
+hitting point $(u,v)$ corresponds to the covering line $b'=v-ua$.
+These are all the nonvertical covering lines. A vertical line
+$a=a_0$ covers precisely the points corresponding to lines of slope
+$a_0$. Thus our allowance for slopes accounts for the only extra
+choice available in the dual problem.
+
+For fixed $C$ the integers $s,k,M,D_0$ are constants. Every
+symbol occurs in the tuple instance, so even the number of rows
+$N\le 2m^{D_0}$ is polynomial in the length of that instance.
+We construct the array and enumerate the lines deterministically
+in polynomial time. Neither the functions $g_{c,v}$ nor the
+distribution $\Pi$ need to be computed.
+
+All estimates hold once $m$ exceeds a fixed threshold independent
+of the projection instance. We can ensure this by taking a fixed
+number of disjoint copies of the projection instance before
+constructing the tuples. A satisfying labelling extends to all
+copies. In the other case at most a $\sigma$ fraction of the edges
+of each copy can be satisfied, so the same holds for their union.
+\end{proof}
+
+\subsection{Many intersections on a single line}
+
+For a family $M$ of lines write $w(M)$ for the largest number of
+distinct intersection points on a member of $M$. In the regime
+$\tau(M)=o(w(M))$, Brimkov~\cite[Theorem~6(ii)]{Brimkov}
+asserts the existence of APX-hard subclasses. The last paragraph of the
+proof in the November 2026 version invokes reductions from hitting set
+satisfying this condition. It does not give the straight-line realization
+or bound the effect of allowing hits outside the designated points.
+We show how to enforce the additional condition on $w$ in
+Theorem~\ref{thm:lines} at the cost of two points.
+
+Start with the gap $3C$ of Theorem~\ref{thm:lines} and let
+$t=|\calL|$. We add a pencil of $(t+2)^2$ new lines of distinct
+slopes through one point, together with a transversal missing this
+point and parallel to none of the pencil lines. For instance take the
+origin, positive integer slopes avoiding the input slopes, and a
+horizontal line of nonzero integer height different from every input
+horizontal line. These choices require only polynomially many trials.
+For the enlarged family $M$,
+\[
+  \tau(\calL)\le\tau(M)\le\tau(\calL)+2,\qquad
+  w(M)\ge(t+2)^2,\qquad
+  \frac{\tau(M)}{w(M)}\le\frac1{t+2}.
+\]
+Indeed, the centre of the pencil and one point on the transversal
+hit all the new lines. The transversal meets the pencil in $(t+2)^2$
+distinct points, and $\tau(\calL)\le t$. With the new threshold
+$b+2$, a cover of at most $b$ points extends to a cover of at most
+$b+2$, while any cover of the enlarged family still hits all the
+original lines. The gap follows from
+$3Cb\ge C(b+2)$ for $b\ge1$. In fact $|M|=t+(t+2)^2+1$, so the
+restriction can be written as $\tau(M)/w(M)=O(|M|^{-1/2})$.
+
+\section{From lines to a simple polygon}\label{sec:polygon}
+
+We return to the construction of Brod\'en, Hammar and
+Nilsson~\cite{BHN}, used also by Bhattacharya, Ghosh and
+Roy~\cite[Section~5]{BGR} for polygons weakly visible from an edge.
+A guard seeing the tip of a narrow triangular pocket must lie in a
+narrow cone. We choose the cones so that a guard can see several
+tips only if the corresponding lines are concurrent. Conversely,
+at a point of concurrence we want one guard to see all the
+corresponding pockets. Both properties will survive small changes
+to the polygon vertices, even when arbitrarily many lines meet at
+one point.
+
+\begin{proposition}\label{prop:polygon}
+Given a family $\calL$ of $t\ge1$ distinct nonvertical rational
+lines, one can construct in polynomial time a simple polygon $P$
+with $3t+4$ integer vertices and $t$ distinguished vertices, the
+\emph{tips}, such that
+\[
+        \tau(\calL)=\OPT(P)
+          =\min\{|G|:G\subseteq P\text{ and every tip sees a guard in }G\}.
+\]
+The polygon may be a rectangle with triangular pockets along one side.
+Alternatively, the room may be convex, with the pockets attached to
+distinct edges and all $3t+4$ vertices in general position.
+In both cases $P$ is weakly visible from a single edge. If the lines have integer equations with coefficients
+of magnitude at most $H$, the coordinates have magnitude $(t+H)^{O(1)}$.
+\end{proposition}
+
+\begin{proof}
+Write the lines as $y=\ell_i(x)=a_i x+b_i$. Choose a positive
+integer $B$ larger than the absolute value of the abscissa of every
+finite pairwise intersection. Next choose a positive integer $T$
+such that $|\ell_i(x)|<T-1$ for every $i$ and $-B\le x\le B+1$.
+Start with the rectangle $[-B,B]\times[-T,T]$. To its right side
+attach the triangles with bases and tips
+\[
+    b_i^\pm=(B,\ell_i(B)\pm\varepsilon),\qquad
+    t_i=(B+1,\ell_i(B+1)).
+\]
+We shall specify $\varepsilon$ below. For now take
+$0<\varepsilon<1$ small enough that the closed bases are disjoint. The order of the lines is the same at $B$ and $B+1$,
+so the triangles are disjoint by linear interpolation.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1cm,y=.82cm,font=\small]
+\fill[ink!4] (0,0) rectangle (6,4);
+\fill[ink!8] (6,2.82)--(7.6,3.55)--(6,3.38)--cycle;
+\fill[ink!8] (6,.6)--(7.6,.23)--(6,1.16)--cycle;
+\draw[thick] (0,0)--(6,0)--(6,.6)--(7.6,.23)--(6,1.16)--(6,2.82)--(7.6,3.55)--(6,3.38)--(6,4)--(0,4)--cycle;
+\draw[black!50,dashed] (6,.6)--(6,1.16) (6,2.82)--(6,3.38);
+\draw[ink] (0,1.4125)--(7.6,3.55) (0,3.3175)--(7.6,.23);
+\draw[rust,densely dashed] (2.771,2.192)--(6,2.82) (2.771,2.192)--(6,3.38);
+\fill (2.771,2.192) circle(2pt) node[below=3pt] {$p$};
+\node[right] at (7.6,3.55) {$t_i$};
+\node[right] at (7.6,.23) {$t_j$};
+\node[below] at (6,-.04) {$B$};
+\node[below] at (7.6,-.04) {$B+1$};
+\node[left,ink] at (0,1.4125) {$\ell_i$};
+\node[left,ink] at (0,3.3175) {$\ell_j$};
+\end{tikzpicture}
+\caption{A common point of two axes sees both triangles.}
+\label{fig:spike}
+\end{figure}
+
+\smallskip
+\noindent\emph{Seeing a whole triangle.}
+Let $U$ consist of all finite pairwise intersections together with
+the point of abscissa zero on each line. There is a minimum hitting
+set contained in $U$. Indeed, a point on two lines already belongs
+to $U$, and a point hitting just one line may be moved along it
+to abscissa zero. Each $p\in U$ is interior
+to the rectangle. If $p$ lies on line $i$, the segment $[p,t_i]$
+crosses the base at its midpoint. The convex hull of $p$ and the
+triangle is therefore the union of two triangles sharing that base,
+as in Figure~\ref{fig:spike}. One lies in the rectangle and the other
+is the pocket. Thus $p$ sees the entire pocket. The same
+argument applies to $p=(-B,\ell_i(-B))$ on the left edge. Each
+triangle is therefore visible from a point of this edge, and the
+whole rectangle is visible from every point of it.
+
+Notice that the crossing need not be at the midpoint. When we
+perturb the construction we shall keep the room convex, with $U$
+in its interior, each base on its boundary and the left edge fixed.
+For each of the segments just considered, it suffices that the
+crossing with the base remain in the relative interior of both
+segments.
+
+\smallskip
+\noindent\emph{Seeing several tips.}
+Set $w=32(B+2)\varepsilon$. Even after moving each vertex by a
+sufficiently small amount we have the implication
+\begin{equation}\label{eq:strip}
+       p\text{ sees the tip of triangle }i
+                    \quad\Longrightarrow\quad
+                |p_y-\ell_i(p_x)|\le w .
+\end{equation}
+Indeed, require that each vertex of the triangle have vertical
+deviation at most $2\varepsilon$ from the original line, that each
+base endpoint be at least $1/2$ to the left of the tip, and that all
+abscissae be in $[-B-1,B+2]$. Write $t,c^-,c^+$ for the new tip
+and endpoints. If $p$ sees $t$, the segment from $t$ to $p$ starts in the
+triangle. Hence $p=t+\alpha(c^--t)+\beta(c^+-t)$ for some
+$\alpha,\beta\ge0$, allowing $\alpha=\beta=0$ when $p=t$.
+Since $(\alpha+\beta)/2\le t_x-p_x\le 2B+3$, we have
+$\alpha+\beta\le4(B+2)$. The signed vertical deviation is affine,
+so its absolute value at $p$ is bounded by
+$2\varepsilon(1+2\alpha+2\beta)<w$.
+
+For distinct parallel lines require $2w<|b_i-b_j|$. For nonparallel
+$i,j$, let $x_{ij}$ be the abscissa of their intersection. Whenever
+a third line $\ell_h$ misses this intersection, require
+\begin{equation}\label{eq:separate}
+ 2w\left(1+\frac{|a_i-a_h|}{|a_i-a_j|}\right)
+       <|\ell_i(x_{ij})-\ell_h(x_{ij})| .
+\end{equation}
+Suppose $p$ sees tips $i,j$. By~\eqref{eq:strip} we have
+$|\ell_i(p_x)-\ell_j(p_x)|\le2w$, which excludes a parallel pair
+and gives $|p_x-x_{ij}|\le 2w/|a_i-a_j|$. If $p$ also sees tip $h$,
+then
+\[
+ \begin{split}
+  |\ell_i(x_{ij})-\ell_h(x_{ij})|
+     &\le |\ell_i(p_x)-\ell_h(p_x)|+|a_i-a_h|\,|p_x-x_{ij}|\\
+     &\le 2w\left(1+\frac{|a_i-a_h|}{|a_i-a_j|}\right).
+ \end{split}
+\]
+By~\eqref{eq:separate} line $h$ must pass through the intersection
+of $i$ and $j$. Hence a guard seeing two or more tips can be replaced
+by a single point of $U$ hitting all their lines. For one tip we use
+the point of abscissa zero on its line. We may discard guards seeing
+no tip. This proves the lower bound for the tips alone. Conversely,
+any hitting set in $U$ guards all the pockets, and any one of its
+points guards the room.
+
+\smallskip
+\noindent\emph{Coordinates and general position.}
+Take $\varepsilon$ dyadic below all the positive upper bounds just
+specified. We explain how to choose a common mesh for the vertices.
+Keep the two left corners fixed. In the rectangular version, round only
+the ordinates of the tips and base endpoints to a sufficiently fine
+dyadic mesh. The corners and the abscissae are already integral.
+
+For the second version, first change the abscissa of each point
+$(B,y)$ of the right chain of the room, including its two ends, to
+$B-\gamma y^2$ for a sufficiently small positive dyadic $\gamma$.
+The strict concavity of $B-\gamma y^2$ gives a strictly convex
+chain. The two left corners remain strictly on the inner side of
+each edge of the chain, and the strict supporting inequalities
+for the other three sides persist by continuity. The room is now
+strictly convex. We may thus vary every vertex except the two left
+corners in a small open square, keeping each tip strictly beyond
+its base, the closed triangles disjoint and $U$ in the interior
+of the room.
+Every required crossing with a base is proper, including those from
+the specified points on the left edge, so all these crossings persist.
+Each triangle then meets the room precisely along its base.
+
+We give the precision details since we need a bound on the
+\emph{magnitude} of the integer coordinates. Clear denominators in
+each line equation and let $H$ bound the absolute values of the
+resulting coefficients. We can take $B,T$ to be the least positive
+integers satisfying their respective bounds, computing $T$ from
+the values of the linear functions at the two endpoints. Both
+integers, all the positive upper bounds on $\varepsilon$ and their
+reciprocals have magnitude $(H+2)^{O(1)}$. Choose the largest
+admissible dyadic power for $\varepsilon$. At each of the two
+subsequent perturbations we preserve strict inequalities of bounded
+degree involving a constant number of coordinates, such as the four
+orientation tests for a proper crossing. For disjoint triangles one
+may use a strict separating projection onto a normal of an edge of
+one of them. Indeed, their difference is a convex polygon missing the
+origin, so one of its edge inequalities excludes the origin, and its
+edge directions come from the two triangles. Keep that projection
+fixed during the perturbation. All these tests have rational slack
+at least $(H+2)^{-O(1)}$, and their first derivatives in a unit
+neighbourhood are bounded by $(H+2)^{O(1)}$. These bounds follow by
+clearing denominators, since each test involves a bounded number of
+operations and there are only two perturbation stages. One can use,
+for instance, the minimum slack divided by twice an upper bound on
+the sum of absolute partial derivatives for each test. Choosing the
+first sufficiently small dyadic step therefore requires $O(\log(H+2))$
+halvings at each stage.
+
+Finally, choose the vertices in their squares one at a time. Avoid
+every line through two earlier vertices and every line joining an
+earlier vertex to a distinct intersection of two earlier pair lines.
+There are $O(t^5)$ forbidden lines. If there are $q$ forbidden lines, a $(q+1)\times(q+1)$ array of
+mesh points in the square suffices. Each line contains at most
+$q+1$ array points, so at least $q+1$ points remain available.
+A common dyadic mesh of reciprocal $(t+H)^{O(1)}$ is fine enough
+for all these choices. The choice precludes
+three collinear vertices. In a new concurrence away from the vertices,
+at most one line could use the new vertex, since two such lines meet
+there. The other two were already present, and their intersection
+was excluded. Scaling by the reciprocal mesh size gives the claimed
+integer coordinates in both versions.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:gap}]
+The coefficients of our lines are polynomially bounded in the
+number $N$ of rows. To bound them in terms of the number of
+polygon vertices, we first ensure that we have at least $N$ lines.
+
+Use the reduction of Theorem~\ref{thm:lines} with gap $2C$. Add
+$N$ lines through the origin with distinct positive integer slopes
+avoiding all input slopes. Increase the threshold from $b$ to $b+1$.
+In the \yes~case the origin suffices for all the new lines. In
+the \no~case the old lines alone require more than
+$2Cb\ge C(b+1)$ points. There are $O_M(N^2)$ original lines, each
+determined by two integer positions in $[M]\times I$. The first $N$
+available slopes are also $O_M(N^2)$.
+Thus the equations have coefficients of magnitude $N^{O(1)}$ for
+fixed $C$. Proposition~\ref{prop:polygon} gives both assertions,
+including the coordinate bound.
+\end{proof}
+
+\paragraph{Two consequences.}
+In Proposition~\ref{prop:polygon}, guarding the tips costs as much as
+guarding $P$. Thus the same hardness gap holds when the targets are
+only the vertices or only the boundary, with guards still allowed
+anywhere in $P$.
+
+The strip argument also applies to hitting lines by unit disks.
+Scale the plane by an integer $A$ with $Aw>\max_i(1+|a_i|)$,
+where $w$ satisfies the separation inequalities. If a disk hits
+scaled line $i$, then its centre $p$ in the original coordinates
+satisfies
+\[
+       |p_y-\ell_i(p_x)|\le \sqrt{1+a_i^2}/A<w .
+\]
+All the lines hit by one disk therefore have a common point.
+Conversely a disk centred at a hitting point meets all the lines
+through it. The two optima agree, and the bounds above allow us
+to choose $A$ of polynomial bit length.
+
+\subsection{The fractional optimum}\label{sec:lp}
+
+The construction preserves the fractional optimum as well. Recall that
+$\OPT^*(P)$ is the infimum of $\sum_z x_z$ over nonnegative weights of
+finite support in $P$ satisfying
+\[
+                    \sum_{z:\,[z,q]\subseteq P}x_z\ge1
+                             \qquad(q\in P).
+\]
+For lines we write $\tau^*(\calL)$ for the analogous infimum, with
+$\sum_{z\in\ell}x_z\ge1$ for every $\ell\in\calL$. Let $U$ consist of all
+finite pairwise intersections and the point of abscissa zero on each
+line. In either version of Proposition~\ref{prop:polygon},
+\[
+  \OPT^*(P)=\tau^*(\calL)=
+  \min\left\{\sum_{z\in U} x_z :
+        \sum_{z\in U\cap\ell}x_z\ge1\quad(\ell\in\calL),\
+        x_z\ge0\quad(z\in U)\right\}.
+\]
+We identify $U$ with its scaled copy in the integer polygon.
+Indeed, we can move the weight of any point hitting at least one
+line to a point of $U$ hitting all the same lines. Conversely, a
+feasible solution of the displayed program covers the whole polygon.
+For each pocket, the guards on its line have total weight at least
+one and see the entire pocket. All guards in $U$ see the room.
+
+To pass from guards to lines, group the guards according to the
+set of tips they see. For each nonempty set transfer the total
+weight of the group to a point of $U$ on all the corresponding
+lines. The weight on a line is then at least the weight that saw
+its tip. This argument also works for finite Borel measures,
+since each tip has a closed visibility region.
+
+In particular, restricting guards to \emph{any} grid containing
+the scaled copy of $U$ preserves both optima. Such a grid has a
+polynomial-length description. We can take the reciprocal of the
+product of the coordinate denominators in this copy of $U$ as
+the spacing. Thus the gap below persists even when all candidate
+guards lie on a common grid.
+
+An unbounded gap already follows from Section~\ref{sec:count}.
+Take all tuples in $[m]^k$, with the uniform distribution. Then
+\eqref{eq:robust} holds with $\beta=\delta^k$. Choosing $M$ for
+this value of $\beta$, we obtain $\tau>L/16$ as before. Give
+weight $1/k$ to every mark in the rows of $I$. Each admissible
+progression contains $k$ distinct marks, so its line receives
+weight at least one. The total weight is at most $(1/4+o(1))L/k$. This gives a ratio of at least
+$k/(4+o(1))$ as $m\to\infty$ for any fixed $k=4s$. We next give a
+quantitative bound in terms of the size of the polygon.
+
+\begin{corollary}\label{cor:lp}
+For arbitrarily large $n$ there are simple polygons with $n$ vertices for which
+\[
+                 \frac{\OPT(P)}{\OPT^*(P)}
+                    =\Omega\!\left(\frac{\log n}{\log\log n}\right).
+\]
+Both families in Theorem~\ref{thm:gap} admit such examples. The same
+bound holds for $\tau/\tau^*$ for families of $n$ lines in the plane.
+\end{corollary}
+
+The distinction between strong and weak $\varepsilon$-nets is
+important here. Given a finite planar point set $X$, consider the
+lines containing at least $\varepsilon |X|$ points of $X$. A strong
+net must hit these lines with points of $X$. A weak net may use any
+point of the plane. For strong nets Alon~\cite{Alon} proved a superlinear
+lower bound in $1/\varepsilon$, and Hoshen and
+Samotij~\cite[Theorem~1.1]{HS} obtained the optimal order
+$\varepsilon^{-1}\log(1/\varepsilon)$. For a lower bound for weak nets
+see Balogh and Solymosi~\cite[Theorem~2.3 and Section~7]{BS}.
+For our purposes a lower bound must hold for weak nets. A single
+point outside $X$ may hit many of the lines at once.
+
+\begin{proof}[Proof of Corollary~\ref{cor:lp}]
+For each large integer $r$ we construct a set $X$ of $s$ points
+and a family of lines each containing at least $r$ points of $X$.
+We shall need $\Omega(s)$ points to hit the lines, while uniform
+weights on $X$ cost only $s/r$.
+
+We first work in higher dimension. The first coordinate will
+parametrize every line. On each line the number of possible
+intersection parameters will be polynomial in $r$, although the
+number of lines is exponential in $r\log r$. This allows us to
+count the possible hits outside $X$ before projecting to the plane.
+
+\smallskip
+\noindent\emph{The lines.}
+Put
+\[
+     L=r^3,\qquad K=r^{12},\qquad M=r^{18},\qquad
+     Q=[L]\times[M]^r,\qquad N=|Q|=LM^r,\qquad D=K^r .
+\]
+In $\R^{r+1}$ take the lines
+\[
+     (t,b+tu),\qquad t\in\R,\quad
+     u\in[K]^r,\quad b\in\{1-LK,\ldots,M\}^r .
+\]
+For a point $(t,y)\in Q$ and each $u\in[K]^r$ the only possible
+intercept is $b=y-tu$, and all its coordinates lie in the allowed
+range. Thus every point of $Q$ lies on exactly $D$ lines, and no
+point of the ambient space lies on more. A line contains at most
+$L$ points of $Q$. The number of lines is
+\[
+       D(M+LK)^r=\frac{ND}{L}(1+r^{-3})^r\le 2ND/L .
+\]
+
+\smallskip
+\noindent\emph{Accounting for all possible hits.}
+On a fixed line, an intersection with another line has first coordinate
+\[
+                       t=\frac{b'_i-b_i}{u_i-u'_i}
+\]
+for some $i$ with $u_i\ne u'_i$. There are at most $r^{32}$ possible
+values, since $|b'_i-b_i|<M+LK$ and $0<|u_i-u'_i|<K$.
+Here we count distinct fractions, regardless of which coordinate
+gives them. List the set of incident lines at each intersection
+and also a singleton for each line. Every point hitting at least one line
+gives one of the listed sets. Counting the sets containing each line
+shows that the sum of their sizes is at most $(r^{32}+1)2ND/L$.
+
+A union bound over the entries of this list would be too costly.
+Group consecutive entries, ending a group as soon as the sum of
+the sizes of its entries reaches $D$. Since each entry has size at
+most $D$, the sum in each group is at most $2D$, and in every group
+except possibly the last it is at least $D$. Thus we have at most
+\[
+             1+\frac{(r^{32}+1)2ND}{LD}\le r^{34}N
+\]
+groups. For any $j$ points of the ambient space, choose the groups
+containing their entries and delete all lines in these groups.
+This removes every line hit by the $j$ points and at most $2jD$
+lines in all. It will suffice to take a union bound over groups.
+
+\smallskip
+\noindent\emph{A random subset of the box.}
+Let $s=\lfloor N/r^5\rfloor$ and choose an $s$-element subset $X$ of
+$Q$ uniformly at random. Fix a collection of at most $s/100$ groups
+and delete its lines. Let $\calH$ be the $r$-uniform hypergraph on
+$Q$ whose edges are all $r$-subsets contained in a surviving line.
+We bound the probability that $X$ is independent in $\calH$.
+
+We use Theorem~A of Campos and Samotij~\cite{CS}. For an $r$-uniform
+hypergraph on $N$ vertices and $0<p\le1/(8r^2)$ it gives a collection
+of sets $C$, called containers, indexed by subsets of at most $8r^2pN$
+vertices. Every independent set lies in a container. For each $C$
+there is a family $\calF_C$ of subsets of $C$, all of size at least two,
+such that every edge in $C$ contains some $F\in\calF_C$ and
+\[
+                           \sum_{F\in\calF_C}p^{|F|}\le p|C|.
+\]
+We apply the theorem with $p=r^{-9}$. We claim that every container
+has fewer than $N/r$ vertices.
+
+Indeed, if $|C|\ge N/r$, then the points of $C$ have at least $ND/r$
+incidences with the original lines. Deletions account for at most
+$2DsL/100$ incidences. Lines containing fewer than $r$ points of $C$
+account for at most $2rND/L$. The sum of these two bounds is less
+than $ND/(2r)$ for large $r$. Since a line has at most $L$ points,
+at least $ND/(2rL)$ surviving lines contain $r$ or more points of $C$.
+Choose one edge on each such line. Two chosen edges have at most one
+point in common, so they must contain \emph{distinct} members of
+$\calF_C$. Each of these members has size at most $r$. Hence
+\[
+             p|C|\ge\sum_{F\in\calF_C}p^{|F|}
+                    \ge\frac{ND}{2rL}p^r
+                    =\frac{N r^{3r}}{2r^4}>pN ,
+\]
+a contradiction.
+
+For each fixed deletion the probability of independence is thus
+at most
+\[
+ \sum_C\frac{\binom{|C|}{s}}{\binom Ns}
+       \le r^{-s}\sum_{i\le8N/r^7}\binom Ni
+       = r^{-s+o(s)} .
+\]
+Here the binomial ratio is at most $(|C|/N)^s$, and the logarithm
+of the last sum is $O(Nr^{-7}\log r)=o(s\log r)$. The number of possible choices of the deleted groups is at most
+\[
+         \sum_{j\le s/100}\binom{r^{34}N}{j}
+           \le (1+s)\left(\frac{100e r^{34}N}{s}\right)^{s/100}
+           \le r^{s/2}
+\]
+for large $r$, since $N/s=(1+o(1))r^5$ and $39/100<1/2$.
+The union bound gives a failure probability of at most
+$r^{-s/2+o(s)}<1$. Fix an $X$ for which every such deletion leaves
+a line with at least $r$ points of $X$. Keep only the lines containing
+at least $r$ points of $X$. If at most $s/100$ points of $\R^{r+1}$
+hit them all, deleting the groups for those points would have left
+no such line.
+
+\smallskip
+\noindent\emph{Projection to the plane.}
+Two skew lines may meet after projection. This can save a factor
+of two in the hitting number. To rule out any greater saving, we
+choose a linear map $F\colon\R^{r+1}\to\R^2$ that creates no new
+concurrence of three lines. We also require that $F$ separate the
+points of $Q$ and take the retained lines to distinct nonvertical
+lines.
+
+We express these requirements by nonvanishing polynomials in the
+entries of $F$. To separate two points, require the first component
+of their difference under $F$ to be nonzero. The same test on a
+direction vector excludes vertical image lines. To keep distinct
+parallel lines distinct, require a nonzero determinant for the images
+of their common direction and a vector joining the two lines.
+For two nonparallel lines use their two direction vectors instead.
+Each such pair of vectors is linearly independent, so each of these
+determinants is a nonzero polynomial.
+
+Consider now three lines with no common point. A parallel pair
+has already been dealt with. If two lines meet at $p$ and the
+third misses $p$, use the determinant for the direction of the
+third line and a vector from that line to $p$. It remains to treat
+three pairwise disjoint lines of pairwise different directions.
+Use the determinant of the three homogeneous image line equations.
+To see that this polynomial is nonzero, choose a linear functional
+constant on the third line and nonconstant on the first two. Such
+a choice is possible because each of the latter two directions
+excludes only a proper subspace of the functionals vanishing on
+the third direction. The level hyperplane containing the third
+line meets the first two in distinct points. A second functional
+can separate these points and be nonconstant on the third line.
+In this particular projection the third image line is vertical and
+meets the other two at distinct heights. Thus the three equations
+have nonzero determinant. We used this projection only to test
+one polynomial.
+
+All the polynomials have bounded degree. Their product is nonzero
+and has degree $N^{O(1)}$, since there are at most $2ND/L\le 2N^2$
+lines. A nonzero polynomial of degree $d$
+cannot vanish on all of $\{0,\ldots,d\}$ in every variable, by induction
+using the univariate root bound. Thus the map can have integer entries
+of magnitude $N^{O(1)}$.
+
+Suppose a point hits at least three image lines. Any three of their
+originals are concurrent. Fix two of them. Every other original must
+pass through their unique intersection, so one point hits them all.
+A point on just one or two image lines costs at most two points in
+the original space. Thus the planar hitting number is greater than
+$s/200$. Giving weight $1/r$ to each of the $s$ image points costs
+$s/r$ and covers every line. The ratio is therefore greater than
+$r/200$. The same example requires more than $s/200$ points in a
+weak $\varepsilon$-net for $\varepsilon=r/s$.
+
+The number of retained lines lies between $s/200$ and $2N^2$.
+Their integer equations have coefficients bounded by $N^{O(1)}$.
+Proposition~\ref{prop:polygon} uses a linear number of vertices and
+preserves the two optima. Whether $n$ counts lines or vertices,
+$\log n=\Theta(\log N)=\Theta(r\log r)$ and
+$\log\log n=\Theta(\log r)$. Substituting in the bound $r/200$
+proves the assertion.
+\end{proof}
+
+\section{Visibility during a motion}\label{sec:vis}
+
+We turn to the grid theorem, Theorem~\ref{thm:short}. To round
+a guard we shall move one endpoint of a visible segment and then
+the other. A vertex on the moving segment can obstruct visibility.
+We first give two ways to rule this out. One keeps track of the
+sides of the line of sight on which the vertices lie. The other
+allows a vertex to cross the line beyond an endpoint.
+
+From now on $P$ may have holes. We suppress straight angles and
+apply a rational translation and a positive rational scaling so
+that $P$ lies in the open unit square and has diameter at most one.
+This normalization uses polynomially many bits. Let $V$ be the
+remaining vertex set, with $|V|\le n$. Triangulating $P$ without
+adding vertices shows that $V$ guards $P$.
+
+Let $\calA$ be the arrangement of all distinct lines through two members
+of $V$. We use the same notation for its set of lines. Its faces of
+dimensions zero, one and two are relatively open. The face $F(g)$
+containing $g$ is determined by the signs, including zeros, of the line
+equations at $g$. The boundary of $P$ is a union of faces, so that
+$\overline{F(g)}\subseteq P$ for $g\in P$. Write $W$ for all intersections
+of nonparallel lines of $\calA$. In particular $V\subseteq W$.
+
+For distinct points $a,b$ write $\lineof ab$ for their full line.
+Near a point $w\in W\cap P$ we often use $w$ itself as a guard.
+For this reason we refine $\calA$ by adding every line $\lineof wa$
+with $w\in W$, $a\in V$ and $w\ne a$. Denote the resulting
+arrangement by $\calB$. We use \emph{face} for a relatively open
+face of $\calA$ and \emph{cell} for an open two-dimensional face
+of $\calB$. A guard at $w$, as we shall see, sees all or none of
+a given cell.
+
+For $a\in V$ and $q\ne a$ put
+\[
+   d_a(q)=\frac{q-a}{|q-a|},\qquad
+   D_a(g,q)=\det(g-a,q-a),\qquad
+   E_a(g,q)=\det(g-a,d_a(q)).
+\]
+The sign of $D_a$ records on which side of the directed line from
+$g$ to $q$ the vertex $a$ lies. We use both
+$D_a(g,q)=|q-a|E_a(g,q)$ and its normalized form $E_a(g,q)$.
+The former is affine in each endpoint separately. The latter is
+the signed distance from $g$ to $\lineof aq$. Moving $g$ a distance
+$t$ changes it by at most $t$, however close $q$ is to $a$.
+
+The visibility relation is closed. Indeed, if $[g_i,q_i]\subseteq P$
+and $(g_i,q_i)\to(g,q)$, each convex combination of $g$ and $q$ is a
+limit of points of $P$. Thus a finite set of guards seeing a dense
+subset of $P$ guards $P$. More generally, a lower bound on the
+visible weight of a finite set of guards on a dense subset holds
+throughout $P$. Indeed, each guard invisible at a point remains
+invisible in a neighbourhood of that point. In the intersection
+of these finitely many neighbourhoods the visible weight can only
+decrease.
+
+\begin{lemma}\label{lem:sign}
+Let $g,g'\in P$ lie in the same face of $\calA$, and let $q,q'$
+lie in the same two-dimensional face of $\calA$ inside $P$.
+Suppose $D_a(g,q)$ and $D_a(g',q')$ have the same nonzero sign
+for every $a\in V$, except that we omit $a$ if $a=g=g'$. Then
+$g$ sees $q$ if and only if $g'$ sees $q'$.
+
+If $g\notin V$ and the signs agree strictly for every $a\in V$,
+the implication from visibility of $[g,q]$ to visibility of $[g',q']$
+still holds under the weaker assumption $g'\in\overline{F(g)}$.
+\end{lemma}
+
+\begin{proof}
+No vertex lies on the open sight segment, and $q$ is off every
+edge line. Hence every meeting of the open segment with the boundary
+is a proper crossing. An edge containing $g$ cannot be met again.
+For every other edge $ab$ a proper crossing occurs precisely when
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item $g$ and $q$ lie strictly on opposite sides of $\lineof ab$, and
+\item $D_a(g,q)$ and $D_b(g,q)$ have strictly opposite signs.
+\end{enumerate}
+The two faces determine the first test, including the case that
+$g$ lies on the line outside the edge. The hypothesis gives the
+second test. Membership of $g$ in an edge is constant on its face
+since the endpoints are vertices of the arrangement. Thus exactly
+the same edges are crossed by the two segments. A proper crossing
+precludes visibility. In its absence the open segment lies in the
+interior since $q$ does.
+
+For the second assertion approach $g'$ through $F(g)$, keeping $q'$
+fixed. All the determinant signs at $(g',q')$ are strict and hence
+persist sufficiently close to $g'$. Apply the first assertion and
+then closedness.
+\end{proof}
+
+In particular, a guard at $w\in W\cap P$ sees all or none of each
+cell in $P$. For every $a\ne w$ the sign at $w$ is constant there
+because $\lineof wa$ belongs to $\calB$.
+
+\paragraph{A continuous crossing test.}
+Let $g(t),q(t)\in P$ vary continuously for $0\le t\le1$, with
+$q(t)$ in a fixed cell. For $0\le t<1$ suppose $g(t)$ stays in
+the interior of $P$ or in the relative interior of a fixed boundary
+edge, and suppose
+\[
+                  [g(t),q(t)]\cap V=\varnothing .
+\]
+If $g(0)$ sees $q(0)$, then $g(1)$ sees $q(1)$. The last segment
+may contain vertices.
+
+For an interior guard, the set of times of visibility is both
+open and closed in $[0,1)$. To see openness, consider a visible
+segment with interior endpoints that avoids all vertices. Contact
+with an edge would give either a proper crossing or a collinear
+overlap containing a vertex. The segment therefore lies in the
+interior and has positive distance from the boundary. Closedness
+was proved above. Since $[0,1)$ is connected, visibility persists
+up to time $1$ and hence also at time $1$ by closedness. The
+guard may cross faces of $\calA$ in this argument.
+
+For a guard on a boundary edge, fix $b<1$ and restrict the motion
+to $[0,b]$. The guard stays in a compact subinterval of the open
+edge. The target starts on the inward side of the edge line and
+stays there, since the line belongs to $\calB$. Along this compact
+subinterval $P$ coincides locally with the inward half-plane in
+disks of a common positive radius. Hence for every sufficiently
+small $\epsilon>0$ the points
+$(1-\epsilon)g(t)+\epsilon q(t)$ are interior throughout $[0,b]$.
+The shortened segments still avoid all vertices and are visible
+at time zero. Apply the interior case, then let $\epsilon$ tend
+to zero and $b$ tend to one. This proves the assertion. For a
+guard fixed at a polygon vertex we use constancy on a cell.
+
+\paragraph{A scale fixed by the polygon.}
+For each face $F$ of $\calA$ in $P$ choose a rational point $c_F\in F$.
+For each cell of $\calB$ in $P$ choose a rational interior point.
+These faces and cells are bounded since they lie in $P$.
+In dimension $j$ we may average $j+1$ affinely independent vertices
+of the closure. The average is relatively interior, since a supporting
+hyperplane containing it would contain all $j+1$ vertices.
+
+Choose a power of two $0<\lambda<1/(1000n)$ such that every positive
+quantity in the following list is at least $10\lambda$. Incidences
+and parallelisms are allowed throughout.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item Distances between distinct points of $W$, from $W$ to lines of
+$\calA$, from $V$ to lines of $\calB$, and between parallel lines of
+$\calA$.
+\item Distances from vertices to nonincident boundary edges, and
+absolute sines of angles between nonparallel lines of $\calB$.
+\item Distances from each chosen point to the lines of its arrangement.
+\end{enumerate}
+All these comparisons can be made with squared rational quantities.
+The two arrangements have polynomial size. Clearing denominators in
+a two-by-two determinant shows that each line, intersection and chosen
+point has polynomial bit length. The same holds for the squares of the
+distances and sines, since each requires only a bounded number of
+further rational operations. A positive rational of bit length $b$
+is at least $2^{-b}$. Taking the first sufficiently small power of two
+by successive halving therefore takes polynomial time.
+
+\section{Moving a target near a vertex}\label{sec:near}
+
+When a target lies very close to a line $\lineof wa$ of $\calB$,
+we would like to move it a short distance away from the line.
+Near a vertex $v$, the direction of such a move matters. Write
+$q=v+td$ with $t>0$ and $|d|=1$. For $a\ne v$ we have
+\begin{equation}\label{eq:ray}
+               D_a(g,q)=\det(g-a,v-a)+t\det(g-a,d).
+\end{equation}
+At $v$ itself, the corresponding identity is
+\begin{equation}\label{eq:rotate}
+                     E_v(g,q)=\det(g-v,d).
+\end{equation}
+In~\eqref{eq:ray} a radial displacement changes the determinant by
+at most the length of the displacement. In~\eqref{eq:rotate} it has
+no effect at all.
+A sideways displacement of the same length can turn the ray
+through a large angle if $t$ is small. We shall choose a new target
+$q'$ and later move it back to $q$. To make this last motion safe
+we use the directions of the two edges incident to $v$.
+
+Fix a line $J\in\calA$ through $v$. Take $v$ as origin and $J$
+as horizontal axis, with the target in the first quadrant.
+We compute determinants in these local coordinates. Reflecting
+an axis reverses all their signs and preserves every comparison
+of signs. Put
+\begin{equation}\label{eq:h}
+                      \sigma=\lambda^4,\qquad \theta=\lambda^4 .
+\end{equation}
+We use $\sigma$ as a radius and $\theta$ as a slope bound. At least
+one edge at $v$ leaves $J$, since straight angles have been suppressed.
+For every incident edge that leaves $J$, its other endpoint is at
+distance at least $10\lambda$ from $J$.
+
+\begin{lemma}\label{lem:near}
+Let $q',q$ belong to the same cell. Suppose their abscissae are
+positive, their distances from $v$ are at most $2\sigma$, and their
+slopes from $v$ are $m',m\in(0,2\theta]$. Let $z\ne v$ see $q'$,
+with $v\notin[z,q']$. As the target moves linearly from $q'$ to $q$,
+suppose the segments from $z$ meet no vertex other than possibly $v$
+and the fixed endpoint $z$. Then $z$ sees $q$ in either of the
+following cases.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item An incident edge at $v$ enters the upper half-plane and $m'\ge m$.
+\item An incident edge at $v$ enters the lower half-plane and $m'\le m$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For a vertex guard the conclusion follows from constancy on a
+cell. Suppose then that $z$ is not a vertex. By the continuous
+crossing test it suffices to rule out a segment through $v$.
+Suppose there is one. At that instant the target lies on a ray
+of slope $c$ between $m$ and $m'$, since the whole target path
+lies in the angle between the two rays. The guard lies on the
+opposite ray, say $z=(-b,-bc)$ with $b>0$. We have $c\ne m'$
+because $v\notin[z,q']$.
+Write $q'=(a,am')$, and let $H$ be the affine function whose graph
+contains $[z,q']$. Interpolating between abscissae $-b$ and $a$
+gives
+\[
+           H(0)=\frac{ab}{a+b}(m'-c),\qquad
+           0<|H(0)|\le2\theta\min\{a,b\},
+           \qquad |H'|\le 2\theta .
+\]
+In case~\textup{(i)}, $c<m'$ and $H(0)>0$. In case~\textup{(ii)},
+$c>m'$ and $H(0)<0$. In either case an incident edge enters the
+open half-plane containing $(0,H(0))$.
+
+On this edge take the point of height $2H(0)$. It exists since
+$2|H(0)|\le4\theta a<10\lambda$. Its distance from $v$ is at most
+$2|H(0)|/(10\lambda)$, since the entire edge has length at most one
+and reaches absolute height at least $10\lambda$. Its abscissa $x$
+therefore satisfies
+\[
+             |x|\le\frac{4\theta}{10\lambda}\min\{a,b\}
+                      <\min\{a,b\}.
+\]
+Thus $-b<x<a$ and
+\[
+                   |H(x)-H(0)|\le
+                \frac{4\theta}{10\lambda}|H(0)|<|H(0)|/2 .
+\]
+At the origin the vertical difference between the edge and the graph
+is $-H(0)$. At the chosen point it is $2H(0)-H(x)$, which has the
+opposite sign. Both abscissae lie strictly inside the horizontal
+span of $[z,q']$. We have found a proper crossing of that segment,
+contrary to the visibility of $q'$.
+Figure~\ref{fig:direction} shows case (i). Thus the motion avoids
+$v$, and the continuous crossing test of Section~\ref{sec:vis}
+finishes the proof.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1.14cm,y=.97cm,>=Stealth,font=\small]
+\fill[ink!6] (0,0)--(4,.22)--(4,1.8)--cycle;
+\draw[black!60,->] (-4.45,0)--(4.95,0) node[right] {$J$};
+\draw[black!55,dashed] (0,0)--(4,1.8) (0,0)--(4,.22);
+\draw[black!55,dashed] (-4,-.75)--(4,.75);
+\draw[rust,thick] (0,0)--(.60,2.15);
+\draw[ink,thick] (-4,-.75)--(4,1.8);
+\draw[ink,->,thick] (4,1.71)--(4,.31);
+\draw[black!65] (0,.525)--(-.58,.525) node[left] {$H(0)$};
+\foreach \x/\y in {-4/-.75,0/0,4/.22,4/1.8,0/.525}{\fill (\x,\y) circle(1.65pt);}
+\fill[rust] (.293,1.05) circle(1.8pt) node[right=3pt] {$2H(0)$};
+\node[left] at (-4,-.75) {$z$};
+\node[below right] at (0,0) {$v$};
+\node[right] at (4,1.8) {$q'$};
+\node[above right] at (4,.22) {$q$};
+\end{tikzpicture}
+\caption{A turn through $v$ would force a crossing on the original segment $[z,q']$.}
+\label{fig:direction}
+\end{figure}
+
+The factor $\min\{a,b\}$ in the estimate for $H(0)$ is useful.
+It keeps the crossing between the endpoints even when the guard
+and the target both approach $v$.
+
+\section{Choosing a nearby target}\label{sec:move}
+
+Let $G\subset P$ be a finite set of guards. The object of this
+section and the next is to associate with each $g\in G$ a list
+$Z_g$ of at most three rational points with the following property.
+For every interior target $q$ off the lines of $\calB$ there is
+a point $q'$ in its cell such that
+\[
+            g\text{ sees }q'
+          \quad\Longrightarrow\quad
+            \text{some }z\in Z_g\text{ sees }q
+                    \qquad(g\in G).
+\]
+The lists must be independent of $q$. The point $q'$ may depend
+on all of $G$, but must work for every guard at once. This last
+requirement is essential. If different guards used different
+targets, a cover of $P$ by $G$ would give no assurance that any
+guard saw the target chosen for it.
+
+For now fix a power $R$ of $\lambda$, with $0<R\le\lambda^{10}$.
+We assume that for each $g\in G$ both numbers
+$\dist(g,W)$ and $\dist(g,\bigcup\calA)$ satisfy
+\begin{equation}\label{eq:gap}
+                 d<R\lambda^{200}\qquad\text{or}\qquad d>R .
+\end{equation}
+The two distances may satisfy different alternatives. In
+Section~\ref{sec:finish} we choose $R$ from a finite list, discarding
+a small amount of weight in the fractional case. Once $R$ is fixed
+the other scales are
+\[
+   r=R\lambda^{32},\qquad
+   \xi=R\lambda^{60},\qquad s=R\lambda^{70},\qquad
+   \delta=R\lambda^{82}.
+\]
+The first two points on each list are within $2r$ of $g$, including
+a rounding error of at most $\xi$. We use $s$ to bound the motion
+of the target and $\delta$ to measure its distance from the lines.
+The scales satisfy
+\[
+        R\lambda^{200}<\delta<s<\xi<r<R .
+\]
+In particular, the target can acquire clearance $\delta$ from a
+line even if the guard is much closer to that line.
+
+\subsection{How far to move and which way to turn}
+
+Recall the radius $\sigma$ and the slope bound $\theta$
+from~\eqref{eq:h}. We first describe the choice of $q'$. It
+will belong to the cell of $q$ and avoid every line joining a
+guard $g\in G$ to a vertex $a\ne g$, so that $D_a(g,q')\ne0$.
+There are only finitely many lines to avoid and each construction
+below gives an open set of choices. We seek the three estimates
+\begin{equation}\label{eq:proxy}
+    |q-q'|\le5s,\qquad
+    \dist(q',L)\ge\delta\quad(L\in\calA),\qquad
+    |d_a(q')-d_a(q)|\le R\lambda^{63}\quad(a\in V).
+\end{equation}
+The displacement bound always holds. The clearance bound may fail
+for one line, and the direction bound may fail at one vertex.
+We describe exactly when we allow these exceptions.
+
+\smallskip
+\noindent\emph{Away from vertices.}
+If $\dist(q,V)\ge\sigma$, move a fraction $s$ of the way from $q$
+to the chosen point of its cell. Signed distances to lines of $\calB$
+interpolate without changing sign, so the new distances are at least
+$10\lambda s>\delta$. A perturbation of length less than $\lambda s$
+suffices to avoid the additional lines. The direction estimate follows
+from
+\[
+     \left|\frac{x}{|x|}-\frac{y}{|y|}\right|
+                       \le \frac{2|x-y|}{|x|}\qquad(x,y\ne0)
+\]
+and $10s/\sigma<R\lambda^{63}$.
+
+\smallskip
+\noindent\emph{Within $\sigma$ of a vertex $v$.}
+By the choice of $\lambda$, only lines of $\calB$ through $v$ meet
+the disk of radius $2\sigma$ about $v$. Thus within the disk it
+suffices to stay in the angular sector containing $q$. For $a\ne v$,
+$|q-a|>9\lambda$, so the direction estimate follows as above.
+Write $q=v+td$ with $t=|q-v|$ and $d=d_v(q)$. We distinguish
+the case in which $q$ is close to a line through $v$ in both
+distance and angle. More precisely, we ask whether there is a line
+$J\in\calA$ through $v$ for which
+\[
+                x>0,\qquad 0<y<\delta,\qquad 0<y/x<\theta ,
+\]
+in coordinates with $v$ as origin, $J$ as horizontal axis and
+the signs of the axes chosen so that $x\ge0$, $y>0$. At most one
+line qualifies, since the absolute sine of the angle between any
+two distinct lines through $v$ in $\calA$ is at least $10\lambda$.
+
+\smallskip
+\noindent\emph{A small change of direction.}
+If there is no such line, choose $q'=v+t'd'$ with $|d'|=1$ and
+\[
+      \max\{t,s\}<t'<\max\{t,s\}+s,\qquad
+      \angle(d,d')<2s .
+\]
+Choose $d'$ at angular distance at least $s/2$ from the rays of
+$\calB$ through $v$, in the same sector as $d$. This is possible
+since the sector has angle at least $10\lambda$. If $d$ is within
+angle $2\theta$ of a ray of $\calA$, turn slightly away from that
+ray. It is then a bounding ray of the sector and the other bounding
+ray is at angular distance at least $10\lambda-2\theta$.
+
+If a line of $\calA$ through $v$ makes angle less than
+$\arctan\theta$ with $d$, its distance from $q$ was already at least
+$\delta$. Both the radius and the angle with this line increase.
+All remaining lines of $\calA$ through $v$ make angle at least
+$\arctan\theta-2s$ with $d'$. Their distance from $q'$ is at least
+$s\theta/3>\delta$. Since $t'-t<2s$ and $|d'-d|<2s$, we have
+$|q'-q|\le t'-t+t|d'-d|<4s$. Thus all of~\eqref{eq:proxy} holds.
+We record that for \emph{every} line of $\calB$ through $v$ the
+absolute sine of the angle with $d'$ is at least $s/3$.
+
+\smallskip
+\noindent\emph{A turn at $v$.}
+Suppose now that $J$ exists. In this case we say that we make
+a \emph{turn at $v$}. Choose $x'$ strictly between $\max\{x,s\}$
+and $\max\{x,s\}+s$ and put $q'=(x',m'x')$. We choose the slope
+according to Lemma~\ref{lem:near}.
+
+If an edge at $v$ enters the upper half-plane, turn away from $J$
+by taking
+\[
+          \max\{y/x,2\delta/x'\}<m'<2\theta,\qquad
+          m'x'<\max\{x'y/x,2\delta\}+\delta .
+\]
+The interval is nonempty since $y/x<\theta$ and
+$2\delta/x'<2\lambda^{12}<\theta$. This gives clearance from $J$
+and ensures that Lemma~\ref{lem:near}(i) applies to the direction
+of the return motion.
+
+If no edge enters the upper half-plane, some edge enters the lower
+one. Lemma~\ref{lem:near}(ii) now requires a turn \emph{towards} $J$.
+We shall use the resulting freedom to make the new slope as small
+as needed. Take $0<m'<\min\{y/x,\delta\}$ so small that for every
+$g\in G$ off $J$ and $a\in V\cap J$ we have
+\[
+            |(x(g)-x(a))m'x'|
+                          < |y(g)(x'-x(a))| .
+\]
+Each right side is positive. We have $y(g)\ne0$, and $x'>0$
+whereas $x(v)=0$ and $|x(a)|\ge10\lambda>x'$ for $a\ne v$.
+There are only finitely many inequalities. For all the indicated
+pairs $g,a$ we then have
+\[
+     \operatorname{sign}D_a(g,q')
+          =\operatorname{sign}\bigl(-y(g)(x'-x(a))\bigr).
+\]
+In this case alone we call $J$ the \emph{exceptional line}.
+There is no lower bound on the distance of $q'$ to $J$. This is
+harmless for the bit bound, since $q'$ is used only in the proof.
+
+In both cases $|x'-x|<2s$. In the first case the height increases
+by at most $(x'-x)y/x+3\delta<2s\theta+3\delta$. In the second
+case both heights are below $\delta$. Thus $|q'-q|<5s$, and $q'$
+is still within $2\sigma$ of $v$. Both rays have slope between
+zero and $2\theta$. No other line through $v$ in $\calB$ lies
+between them, since each makes an angle of absolute sine at least
+$10\lambda$ with $J$. In fact each such line has distance at least
+$x'(10\lambda-2\theta)>\delta$ from $q'$. All lines missing $v$
+are farther away. Thus $q'$ stays in the cell of $q$.
+
+We have allowed the direction bound in~\eqref{eq:proxy} to fail
+at $v$. To apply Lemma~\ref{lem:near} to a nonvertex replacement
+$z$ seeing $q'$, it remains to check that $v\notin[z,q']$ and
+that the return motion encounters no other vertex.
+
+\subsection{Guards close to an intersection}
+
+Suppose $\dist(g,W)<R\lambda^{200}$ and let $w$ be the nearest
+intersection. A line of $\calA$ missing $w$ is at distance at least
+$10\lambda$ from it and cannot meet $[g,w]$. For a line through $w$
+the sign at $g$ persists on $[g,w)$, including when it is zero.
+Thus $[g,w)$ stays in $F(g)$ and $w\in\overline{F(g)}\subset P$. We take
+\[
+             Z_g=\{w,f\},\qquad f=(1-r)w+r c_{F(g)} .
+\]
+Since $c_{F(g)}\in F(g)$ and $w\in\overline{F(g)}$, we have
+$f\in F(g)$ and $|f-g|\le r+R\lambda^{200}<2r$. If a line of
+$\calA$ through $w$ misses $g$, its distance from $c_{F(g)}$ is
+at least $10\lambda$, so its distance from $f$ is at least
+$10r\lambda$. We shall need $f$ only if the exceptional line
+passes through $w$.
+
+\begin{lemma}\label{lem:snap}
+If $g$ sees $q'$ and there is no exceptional line through $w$, then
+$w$ sees $q$.
+\end{lemma}
+
+\begin{proof}
+If $g=w$, constancy on a cell gives the claim. Suppose $g\ne w$.
+For $a\in V$ distinct from $w$ consider
+the line $\lineof wa\in\calB$. If $q'$ is at distance at least
+$\delta$ from this line, then
+\[
+             |E_a(w,q')|=\frac{|w-a|}{|q'-a|}
+                    \dist(q',\lineof wa)\ge 10\lambda\delta .
+\]
+A smaller distance is possible only in the case of a small change
+of direction near $v$, for a line $\lineof wa$ through $v$ that
+does not belong to $\calA$. Then $a=v$, since otherwise this line
+would contain two vertices. The angular estimate in that case gives
+$|E_a(w,q')|\ge |w-a|s/3>10\lambda\delta$.
+
+In both cases the lower bound exceeds $|w-g|$. Hence $E_a$ has
+the same strict sign throughout the motion from $g$ to $w$.
+If $w$ itself is a vertex, its determinant at $(1-t)g+tw$ is
+$(1-t)D_w(g,q')$ and vanishes only at $t=1$. By
+Lemma~\ref{lem:sign}, $q'$ remains visible as the guard approaches
+$w$. By closedness $w$ sees $q'$ and hence its whole cell.
+\end{proof}
+
+\section{Guards away from the intersections}\label{sec:far}
+
+Suppose now that $\dist(g,W)>R$. Call a line of $\calA$
+\emph{nearby} if its distance from $g$ is at most $R\lambda^4$.
+There is at most one such line.
+The separation of parallel lines excludes a parallel pair. If two
+such lines meet at $w$, let $p$ be the projection of $g$ on the
+first. Since $p$ is within $2R\lambda^4$ of the second, the sine
+bound gives
+\[
+       |g-w|\le |g-p|+|p-w|
+          \le R\lambda^4+\frac{2R\lambda^4}{10\lambda}<R ,
+\]
+a contradiction. By~\eqref{eq:gap}, either all lines are farther
+than $R$ from $g$, or the unique nearby line is at distance less
+than $R\lambda^{200}$.
+
+\subsection{The choice of points}\label{sec:points}
+
+Each list starts with two points. If $\dist(g,\bigcup\calA)>R$,
+choose a unit vector $e$ making an angle of absolute sine at least
+$4\lambda$ with every $g-a$, $a\in V$. Such a direction exists since
+the forbidden arcs have total length at most $4n\arcsin(4\lambda)<2\pi$.
+We take $g+re$ and $g-re$. For fixed $a$ and $q'$, these moves
+change $E_a$ by $r\det(e,d_a(q'))$ and its negative. Including both
+moves allows us to choose $e$ independently of the target.
+
+If there is a nearby line $L$, let $p$ be the projection of $g$
+onto $L$ and $d=|g-p|$. Fix either of the two unit vectors $u$
+along $L$. When $d>0$ let $e$ be the unit normal pointing from
+$p$ to $g$. We take
+\begin{equation}\label{eq:two}
+             b_+=p+ru+r\lambda^4 e,\qquad b_-=p-ru .
+\end{equation}
+For $d=0$ omit the normal component. The two opposite tangential moves
+will deal with a sight line close to a vertex off $L$. For vertices on
+$L$ we will use the point on $L$, except when we need to keep the guard
+strictly on its original side.
+
+We round both points to rational points $z_+,z_-$ with error
+at most $\xi$. To keep a point on $L$, write it as $a+t(b-a)$
+using two vertices $a,b$ on $L$ and round $t$ to the nearest
+multiple of $\xi/4$. This moves the point by at most $\xi/8$,
+since $|a-b|\le1$. Elsewhere we use a square mesh of spacing
+$\xi/4$. Both rounded points are within $2r$ of $g$.
+
+When there is no nearby line both points belong to $F(g)$.
+In the case of~\eqref{eq:two}, no line other than $L$ is within
+$R\lambda^4$ of $g$. If $d=0$, both points remain in $F(g)$. If $d>0$, $z_+$ stays
+on the original side at distance at least $r\lambda^4-\xi$ from $L$,
+while $z_-$ lies on $L$. Hence $z_+\in F(g)$ and
+$z_-\in\overline{F(g)}$. In particular both points belong to $P$.
+
+There is one possible addition to the list. In the case of
+\eqref{eq:two}, include a vertex $w\in V\cap L$ if
+\[
+                 |g-w|<\lambda
+          \qquad\text{and}\qquad
+                 R^2\lambda^{200}<d<R\lambda^{200}.
+\]
+There is at most one such vertex. The lower bound on $d$ is important
+in the final count.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1.09cm,y=.9cm,font=\small,>=Stealth]
+\begin{scope}
+\draw[black!60,->] (-2.85,0)--(3,0) node[right] {$L$};
+\draw[black!55,dashed] (0,0)--(0,.61) (2,0)--(2,1.44);
+\draw[ink,->,thick] (0,.61)--(2,1.44);
+\draw[rust,->,thick] (0,.61)--(-2,0);
+\fill (0,.61) circle(1.8pt) node[above] {$g$};
+\fill (0,0) circle(1.6pt) node[below] {$p$};
+\fill (2,1.44) circle(1.6pt) node[above] {$b_+$};
+\fill (-2,0) circle(1.6pt) node[below] {$b_-$};
+\node at (0,-1.04) {(a)};
+\end{scope}
+\begin{scope}[xshift=7.8cm]
+\draw[black!60,->] (-3,0)--(3,0) node[right] {$L$};
+\draw[black!55,dashed] (-2.5,0)--(-2.5,.9);
+\draw[ink,thick] (-2.5,.9)--(2.57,-.85);
+\draw[rust,thick] (-2.5,0)--(2.57,-.85);
+\draw[black!65,densely dashed] (-1.45,0)--(2.57,-.85);
+\fill (-2.5,.9) circle(1.7pt) node[above] {$g$};
+\fill (-2.5,0) circle(1.7pt) node[below] {$p$};
+\fill (-1.45,0) circle(1.7pt) node[below=4pt] {$w$};
+\fill (2.57,-.85) circle(1.7pt) node[right] {$q'$};
+\node at (0,-1.04) {(b)};
+\end{scope}
+\end{tikzpicture}
+\caption{(a) The two moves before rounding. (b) A projection that changes the sign at $w$.}
+\label{fig:motion}
+\end{figure}
+
+\subsection{Which vertices can be encountered?}
+
+Suppose $g$ sees $q'$. As the guard moves to a rounded point of
+Section~\ref{sec:points}, only vertices close to the line of sight
+can obstruct the motion. For this pair $g,q$ let
+\[
+ V_*=\begin{cases}
+ \{v\},&\text{if }v\in V,\ |q-v|\le\sigma\text{ and }|g-v|<\lambda,\\
+ V,&\text{otherwise}.
+ \end{cases}
+\]
+The separation of the vertices makes $v$ unique. In the first case
+both motions stay in the disk of radius $2\lambda$ about $v$, as
+we verify below. We call a vertex $a\in V_*$ \emph{active} if
+\begin{equation}\label{eq:active}
+                        |E_a(g,q')|\le R\lambda^{20}.
+\end{equation}
+Write $A_*$ for the set of active vertices. Only vertices in
+$V_*\setminus A_*$ are called inactive. We keep both sets fixed
+throughout the motion. The choice of $q'$ and the fact that $g\notin V$ give
+$E_a(g,q')\ne0$. We first move the guard to one of the rounded
+points $z$ and then return the target to $q$. The changes in the
+two steps satisfy
+\[
+ \begin{aligned}
+ |E_a(z,q')-E_a(g,q')|&\le |z-g|\le 2r,\\
+ |E_a(z,q)-E_a(z,q')|&\le |z-a|\,|d_a(q)-d_a(q')|
+                         \le R\lambda^{63},
+ \end{aligned}
+\]
+where the second bound may fail at the vertex of a turn. Since
+$2r+R\lambda^{63}<R\lambda^{20}$, an inactive vertex keeps its
+strict sign in the first step and, with this one possible exception,
+in the second. It suffices to check signs at the endpoints of
+each motion, since $D_a$ is affine in each argument separately
+and has the sign of $E_a$.
+
+For a long segment, any two active vertices are on the one nearby
+line. Indeed, if $|g-q'|\ge\lambda^6$, then the distance of an active
+vertex to $\lineof g{q'}$ is
+\begin{equation}\label{eq:tiny}
+                \frac{|D_a(g,q')|}{|g-q'|}\le R\lambda^{14}.
+\end{equation}
+For two such vertices $a,b$, expand the determinant in coordinates
+parallel and perpendicular to the sight line. By~\eqref{eq:tiny},
+\begin{equation}\label{eq:stripnear}
+    \dist(g,\lineof ab)=\frac{|\det(a-g,b-g)|}{|a-b|}
+       \le\frac{2R\lambda^{14}}{10\lambda}< R\lambda^4 .
+\end{equation}
+Here each parallel component has absolute value at most one,
+and $|a-b|\ge10\lambda$. Thus $\lineof ab$ is the unique nearby
+line. Pairing any further active vertex with $a$ shows that it too
+lies on this line.
+
+\smallskip
+\noindent\emph{Two local cases.}
+If $V_*=\{v\}$, then $|q'-v|\le\sigma+5s$ and each rounded
+point $z$ satisfies $|z-v|<\lambda+2r$. Thus the disk of radius
+$2\lambda$ about $v$ contains $g,z,q',q$ and, by convexity, every
+sight segment during the two motions. No other vertex lies in this
+disk, even if it satisfies~\eqref{eq:active}.
+If there is a nearby line $L$, it contains $v$, since a line
+missing $v$ is at distance at least $10\lambda$ from it.
+
+Suppose we are outside this case and $|g-q'|<\lambda^6$.
+Then $\dist(q',V)\ge\sigma/2$. Otherwise a vertex $v$ within
+$\sigma/2$ of $q'$ would satisfy both
+$|q-v|<\sigma/2+5s<\sigma$ and
+$|g-v|<\sigma/2+\lambda^6<\lambda$.
+The disk of radius $2\lambda^6$ about $q'$
+contains both rounded points and $q$, and meets at most one edge.
+To verify this, two nonparallel edge lines meeting the disk would
+intersect within
+$2\lambda^6+4\lambda^6/(10\lambda)<\sigma/2$ of $q'$. If both
+edges contain this intersection it is a common vertex. Otherwise,
+on an edge missing the intersection an endpoint lies between it
+and a point of the edge in the disk. In either case there is a
+vertex within $\sigma/2$ of $q'$, a contradiction. Parallel
+distinct lines are too far apart, and two disjoint collinear
+edges cannot meet the disk without an endpoint in it. Thus the
+disk meets at most one edge and contains no endpoint. Its
+intersection with $P$ is either the whole disk or its intersection
+with a closed half-plane. In particular both rounded points see $q$.
+
+This disposes of the second local case. In the first, $|A_*|\le1$
+by definition. In all other cases~\eqref{eq:stripnear} puts any
+two active vertices on the unique nearby line. Thus either no
+active vertex lies on a nearby line and $|A_*|\le1$, or a nearby
+line contains all of $A_*$.
+
+\begin{lemma}\label{lem:single}
+Suppose $g$ sees $q'$ and $|A_*|\le1$. If a nearby line $L$
+exists, suppose also that $A_*\cap L=\varnothing$. Then one of
+the two rounded points sees $q$.
+\end{lemma}
+
+\begin{proof}
+If $A_*=\varnothing$, use a rounded point in $F(g)$ and apply the
+sign test below to all of $V_*$. Otherwise write $A_*=\{a\}$ and put $\eta=\operatorname{sign}E_a(g,q')$.
+We choose a displacement that increases $\eta E_a(\,\cdot\,,q')$.
+Since $|g-a|>R$, we obtain from~\eqref{eq:active}
+\[
+     \left|\det\left(\frac{g-a}{|g-a|},d_a(q')\right)\right|
+           =\frac{|E_a(g,q')|}{|g-a|}\le\lambda^{20}.
+\]
+Thus $d_a(q')$ is within $2\lambda^{20}$ of one of the two unit
+vectors parallel to $g-a$. If all lines are farther than $R$, the
+choice of $e$ gives $|\det(e,d_a(q'))|\ge 4\lambda-2\lambda^{20}$.
+If $L$ is nearby and $a\notin L$, the absolute sine between $u$ and
+$g-a$ is at least $(10\lambda-d)/|g-a|\ge9\lambda$. In either case,
+writing $u_0$ for $e$ or $u$ respectively, we can choose a sign with
+\[
+   \eta\bigl(E_a(g\pm ru_0,q')-E_a(g,q')\bigr)
+             = r|\det(u_0,d_a(q'))|\ge 2r\lambda .
+\]
+The actual move may also include projection to $L$ and a normal
+displacement. Together with rounding and the return of the target,
+these change the signed distance by at most
+\[
+               R\lambda^{200}+r\lambda^4+\xi+R\lambda^{63}
+                           < r\lambda ,
+\]
+where we omit the target term at the vertex of a turn and check that
+vertex by Lemma~\ref{lem:near} instead.
+
+Thus at the rounded point with target $q'$ every relevant sign
+agrees strictly with its initial value. The guard moves in its face
+until possibly the last instant. The continuous crossing test gives
+visibility of $q'$ there.
+On returning to $q$, the signs just checked exclude all relevant
+vertices except possibly the vertex of a turn. Lemma~\ref{lem:near}
+excludes a loss of visibility in this last case.
+\end{proof}
+
+\subsection{Projection onto a line through several vertices}
+
+If the line of sight runs almost along $L$, a displacement parallel
+to $L$ can have arbitrarily little effect on the signed distances.
+We use a different fact. For a guard on $L$, the order of the points
+on $L$ and the side containing the target determine the signs at
+\emph{all} vertices on $L$.
+
+\begin{lemma}\label{lem:side}
+Suppose $g$ sees $q'$ and $\varnothing\ne A_*\subseteq L$ for
+a nearby line $L$ that is not exceptional. Then $z_-$ or the additional vertex on
+the list sees $q$.
+\end{lemma}
+
+\begin{proof}
+For $a\in V\cap L$ we have $|p-a|\ge |g-a|-d>R/2$.
+Since $|p-z_-|\le r+\xi<R/2$, the points $z_-$ and $p$ are on
+the same side of $a$ along $L$. The targets
+$q,q'$ are on the same side of $L$. In particular $D_a(z_-,q)$ and
+$D_a(z_-,q')$ have the strict sign of $D_a(p,q')$.
+
+If these signs agree with those at $(g,q')$ for every $a\in V_*\cap L$,
+we can move the guard to $z_-$ and then the target to $q$.
+Indeed, every vertex in $V_*\setminus L$ is inactive. As in
+Lemma~\ref{lem:single}, the sign estimates exclude a crossing
+at each such vertex except possibly the vertex of a turn, where
+Lemma~\ref{lem:near} applies.
+
+Suppose instead that projection changes the sign at $w\in V_*\cap L$,
+as in Figure~\ref{fig:motion}(b). The segment $[g,p]$ then
+contains a zero of $D_w(\,\cdot\,,q')$. The change in this determinant
+is at most $|g-p|\,|q'-w|\le d$. Since $L$ is not exceptional,
+\eqref{eq:proxy} gives
+\begin{equation}\label{eq:heights}
+       |p-w|\delta\le |p-w|\dist(q',L)=|D_w(p,q')|
+                                \le |g-p|=d .
+\end{equation}
+Substituting $\delta=R\lambda^{82}$ and $d<R\lambda^{200}$
+gives $|p-w|<\lambda^{118}$, whence $|g-w|<\lambda$.
+On the other hand $|p-w|>R/2$, so
+$d>R\delta/2>R^2\lambda^{200}$. These are exactly the conditions
+for including $w$ on the list. The same estimate would put any other vertex of $V\cap L$ whose
+sign changes within $\lambda$ of $g$. Since distinct vertices are
+at least $10\lambda$ apart, there is no such vertex.
+
+To see that $w$ suffices, move $g$ straight to $w$ with $q'$ fixed.
+This motion stays in $P$, since only the two edges at $w$ can meet
+the disk of radius $\lambda$ about it and the local region is star-shaped
+from $w$. In fact $g$ is interior, since $d>0$ and no other line of
+$\calA$ is nearby. The open radial segment to $w$ is interior as well.
+By~\eqref{eq:heights} the distance of $q'$ to $L$ is at most
+$2d/R<2\lambda^{200}$. The moving guard also stays within
+$2\lambda^{200}$ of $L$. The whole sight segment therefore stays
+in this strip, whereas vertices off $L$ have distance at least
+$10\lambda$ from $L$.
+
+For every $a\in V\cap L$ other than $w$, the points $p$ and $w$
+are on the same side of $a$ and projection did not change its sign. Thus
+$D_a(w,q')$ and $D_a(g,q')$ agree strictly in sign. At $w$ itself
+we have
+\[
+       D_w\bigl((1-t)g+tw,q'\bigr)=(1-t)D_w(g,q') .
+\]
+This vanishes only at the end. The continuous crossing test gives
+visibility of $q'$ from $w$. As $w$ is a vertex,
+it sees $q$ as well.
+\end{proof}
+
+\subsection{Keeping the guard on its original side}
+
+On the exceptional line the lower bound on $\dist(q',L)$
+in~\eqref{eq:heights} is unavailable. Instead we use the choice
+of the slope $m'$ to keep the signs at all vertices of this line.
+The same argument works near an intersection and away from the
+intersections.
+
+\begin{lemma}\label{lem:many}
+Suppose there is an exceptional line $J$. If $g$ sees $q'$ and either
+its chosen intersection $w$ lies on $J$ or its nearby line $L$ is $J$,
+then some point of $Z_g$ sees $q$.
+\end{lemma}
+
+\begin{proof}
+If $g=w$ in the first case, $w$ sees the entire cell of $q'$.
+Otherwise take $z=f$ in the first case and $z=z_+$ in the second.
+In both cases $z\in F(g)$ and $|z-g|<2r$. If $g\notin J$, the
+distance of $z$ from $J$ is at least $10r\lambda$ in the first
+case and at least $r\lambda^4-\xi$ in the second. Hence
+\begin{equation}\label{eq:margins}
+              \dist(z,J)>r\lambda^5,\qquad
+              y(z)y(g)>0 ,
+\end{equation}
+using the coordinates of the turn. A guard on $J$ stays on $J$ and
+preserves its order relative to every vertex there, since $z$ is in
+the same face. We first move the guard, then the target. The guard starts
+within $R\lambda^{200}$ of $J$, and both targets have height less
+than $\delta$. Since $|z-g|<2r$, all moving segments have absolute
+height less than $3r$ and miss every vertex off $J$.
+
+For a guard on $J$, each sight segment meets $J$ only at the guard.
+The moving guard stays in $F(g)$ and never encounters a vertex.
+The continuous crossing test proves the assertion in this case.
+Suppose $g\notin J$. For $a\in V\cap J$ we have
+\[
+                D_a(z,q')=(x(z)-x(a))m'x'-y(z)(x'-x(a)).
+\]
+The sign is that of the second term. For $a=v$ cancel $x'$ and
+use $|x(z)|m'\le m'<\delta<r\lambda^5<|y(z)|$. For $a\ne v$ the
+first term has absolute value at most $m'x'<\delta$, while the
+second has absolute value at least $9\lambda|y(z)|>9r\lambda^6$.
+At $g$ the second term dominates by our choice of $m'$.
+By~\eqref{eq:margins} the signs agree, so the guard motion
+preserves visibility.
+
+When the target returns to $q$, the same estimate applies at
+each $a\ne v$ on $J$, since $y<\delta$ and $x'-x(a),x-x(a)$
+have the same sign and absolute value at least $9\lambda$.
+At $v$ the slope increases, and an edge enters the lower half-plane.
+Lemma~\ref{lem:near}(ii) finishes the proof.
+\end{proof}
+
+Figure~\ref{fig:order} compares the two uses of the line. With a
+lower bound on the target height we can project the guard. Without
+it we instead choose $q'$ so close to the line that the guard's side
+determines the crossings. The only remaining test is at the vertex
+from which we measured the slope.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=.98cm,y=.8cm,>=Stealth,font=\small]
+\begin{scope}
+\draw[black!60] (-.3,0)--(6.4,0) node[right] {$L$};
+\draw[black!60,dashed] (0,-.37)--(0,0);
+\draw[ink,thick] (0,-.37)--(5.95,1.5);
+\draw[rust,thick] (0,0)--(5.95,1.5);
+\draw[black,thick] (1.86,-.83)--(2.2,0)--(2.42,-.74)
+(3.88,-.75)--(4.2,0)--(4.62,-.81);
+\fill (0,-.37) circle(1.6pt) node[below left] {$g$};
+\fill (0,0) circle(1.6pt) node[above left] {$p$};
+\fill (5.95,1.5) circle(1.6pt) node[above] {$q'$};
+\node at (3,-1.62) {(a)};
+\end{scope}
+\begin{scope}[xshift=8cm]
+\draw[black!60] (-.3,0)--(6.4,0) node[right] {$J$};
+\draw[black!60,dashed] (5.92,.40)--(5.63,1.60);
+\draw[ink,thick] (5.92,.40)--(.76,.06);
+\draw[rust,thick] (5.63,1.60)--(.49,.48);
+\draw[black,thick] (1.86,-.83)--(2.2,0)--(2.42,-.74)
+(3.88,-.75)--(4.2,0)--(4.62,-.81) (-.18,-.77)--(0,0)--(.35,-.68);
+\fill (5.92,.40) circle(1.6pt) node[above right] {$g$};
+\fill (5.63,1.60) circle(1.6pt) node[above] {$z$};
+\fill (.49,.48) circle(1.6pt) node[above] {$q$};
+\fill (.76,.06) circle(1.6pt) node[below right] {$q'$};
+\node[below left=1pt] at (0,0) {$v$};
+\node at (3,-1.62) {(b)};
+\end{scope}
+\end{tikzpicture}
+\caption{(a) Projection to $L$. (b) A return from an arbitrarily small height above $J$.}
+\label{fig:order}
+\end{figure}
+
+\section{The number and precision of the guards}\label{sec:finish}
+
+The lists in the preceding two sections have at most two points
+except in the case of Lemma~\ref{lem:side} where projection changes
+a sign. We now choose the scale $R$ so that few guards can require
+a third point and the distance gap~\eqref{eq:gap} holds. The scale
+may depend on the cover. The grid must depend only on $P$ and $j$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:short}]
+Write $A$ for the total weight of a finite cover $G$ of $P$. We may
+assume $A\le n+1$, since the vertices give a cover of cost at most $n$.
+This allows for covers approaching the fractional infimum. We use
+unit weights for the integral assertion. Fix an integer $j\ge1$.
+
+\smallskip
+\noindent\emph{Step 1. Bounding the cost of a third point.}
+By the rule in Section~\ref{sec:points}, for $R=\lambda^e$ the
+list for $g$ can have three points only if
+\[
+           \lambda^{2e+200}
+             < \dist(g,\textstyle\bigcup\calA)<\lambda^{e+200}.
+\]
+We group the trial exponents into blocks. Passing from one block
+to the next will separate the intervals above, while the trials
+\emph{within} a block will supply the gap~\eqref{eq:gap}.
+In each of $2j$ blocks use
+$B_0=16(n+1)j$ successive exponents spaced $201$ apart. Start the
+first block at $10$. If $b$ is the last exponent of a block, start
+the next at $2b+201$. For a block with first and last exponents $a,b$,
+the displayed interval for every trial is contained in
+\[
+                         [\lambda^{2b+200},\lambda^a].
+\]
+The next block has upper endpoint $\lambda^{2b+201}$, strictly
+below the present lower endpoint. Thus the intervals are disjoint.
+Each guard contributes to at most one block, so in some block
+the total weight of guards whose distance to $\bigcup\calA$ belongs
+to its interval is at most $A/(2j)$. Fix such a block. This bounds
+the cost of the third points for every trial in the block.
+
+\smallskip
+\noindent\emph{Step 2. Obtaining the gap.}
+Within the block the closed intervals
+$[\lambda^{e+200},\lambda^e]$ are disjoint. Each of the two distances
+in~\eqref{eq:gap} belongs to at most one of them. Thus each guard
+fails the gap condition in at most two trials. Summing the weight
+of the failing guards over all trials gives at most $2A$. For some
+trial the failing guards have weight at most
+$2A/B_0\le1/(8j)$. Omit them and set $R=\lambda^e$ for this trial.
+In the integral case no guard is omitted, since $1/(8j)<1$.
+
+Give each point of $Z_g$ the weight of its retained guard $g$, adding
+weights at coincidences. For an interior target $q$ off $\calB$ take
+the common $q'$ from Section~\ref{sec:move} for the retained guards.
+We verify that each retained guard seeing $q'$ has a replacement
+seeing $q$.
+\begin{itemize}
+\item Near $W$, Lemma~\ref{lem:snap} applies unless the chosen
+intersection lies on the exceptional line. In that case use
+Lemma~\ref{lem:many}.
+\item Away from $W$, the short segment in the second local case
+of Section~\ref{sec:far} is covered directly by convexity. In all
+remaining cases form $A_*$ using only the vertex $v$ in the first
+local case and all of $V$ otherwise. If no nearby line meets $A_*$,
+then $|A_*|\le1$ and we use
+Lemma~\ref{lem:single}. Otherwise use Lemma~\ref{lem:side} unless
+the line is exceptional, in which case use Lemma~\ref{lem:many}.
+\end{itemize}
+In each case the list contributes at least the guard's weight to
+$q$. Since the original cover gave $q'$ weight at least one, $q$
+receives weight at least $1-1/(8j)$. By closedness the same holds
+for every target.
+
+For unit weights we have a cover of size at most
+$2A+\lfloor A/(2j)\rfloor$ by Step~1. For general weights the
+lists have total weight at most $2A+A/(2j)$. Dividing every weight
+by $1-1/(8j)$ gives a fractional cover of cost at most
+\[
+             \frac{2+1/(2j)}{1-1/(8j)}A
+                         \le (2+1/j)A .
+\]
+It remains to place all these covers on a common grid before
+taking the infimum over fractional covers.
+
+\smallskip
+\noindent\emph{Step 3. One grid for all choices.}
+Write the lines of $\calA$ as $A_i x+B_i y+C_i=0$ with integer coefficients obtained
+by clearing denominators. Let $D$ be the product of the normalized
+vertex-coordinate denominators and the absolute values of the nonzero
+integers among
+\[
+                       A_i,\quad B_i,\quad A_iB_l-A_lB_i .
+\]
+There are polynomially many factors of polynomial bit length. Cramer's
+rule puts $W$ in $D^{-1}\Z^2$. The averages $c_F$ belong to
+$(6D)^{-1}\Z^2$, since they use at most three vertices of a face.
+
+Let $b_*$ be the last exponent in the last block and define
+\[
+               2^{-T}=\lambda^{b_*+60}/4,\qquad
+               Q=6D2^T,\qquad \Gamma=P\cap Q^{-1}\Z^2 .
+\]
+For any trial $e\le b_*$, both $\xi/4=\lambda^{e+60}/4$ and
+$r=\lambda^{e+32}$ are integer multiples of $2^{-T}$. Thus
+rounding in the plane gives points of $\Gamma$. Rounding on a line
+gives a point $a+t(b-a)$, with $a,b\in D^{-1}\Z^2$ and
+$t\in2^{-T}\Z$, so this point also belongs to $\Gamma$. Finally, since
+$w,c_{F(g)}\in(6D)^{-1}\Z^2$, the point $w+r(c_{F(g)}-w)$ lies
+on the same grid. This accounts for every point of every list.
+
+In particular $\Gamma$ is independent of the cover. Applying the
+integral bound to a minimum cover and taking the infimum in the
+fractional bound proves both inequalities of the theorem.
+Undoing the normalization gives a square grid of rational origin
+and spacing.
+
+If $b_i$ is the last exponent of block $i$, then
+$b_1=10+201(B_0-1)$ and $b_{i+1}=2b_i+201B_0$. It follows that
+$b_*=b_{2j}=O((n+1)j4^j)$. Hence the
+grid description and the running time for computing it are
+polynomial in the input length and $2^j$. Indeed, writing
+$\lambda=2^{-b}$ gives $T=b(b_*+60)+2$, with $b$ polynomially
+bounded in the input length. Taking $j=\lceil\log_2 n\rceil$ gives
+the polynomial-time bound. Taking $j>n$ instead makes
+$\lfloor A/(2j)\rfloor=0$ for an optimal integral cover. We save
+one more guard in Section~\ref{sec:tight}.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:main}]
+Suppose a polynomial-time algorithm has approximation factor $c$.
+Apply Theorem~\ref{thm:gap} with an integer $C>c$. In the \yes~case the algorithm returns at most $cb<Cb$ guards. In the \no~case any cover has more than $Cb$ guards. Comparing the returned
+cardinality with $Cb$ solves the NP-hard distinction, so
+$\Poly=\NP$.
+
+Conversely, suppose $\Poly=\NP$ and use the grid of Theorem~\ref{thm:short} with
+$j=\lceil\log_2 n\rceil$. The existence of a cover by at most $k\le 3n$
+grid points is in $\NP$. A certificate gives two integer grid
+indices per guard, each with $O(\log(2Q))$ bits in normalized
+coordinates. Given the guards, test grid membership and form the
+arrangement of $\calA$ and the lines through each guard and
+each distinct polygon vertex. For every open two-dimensional face
+inside $P$, test visibility of a rational interior point from the
+proposed guards. One can do this by splitting a sight segment at its
+boundary intersections and testing the intervening intervals.
+Lemma~\ref{lem:sign} gives constancy on the face, and closedness covers
+the remaining targets. The arrangement has polynomial size and can be
+constructed by intersecting and sorting rational lines with polynomial
+bit complexity.
+
+We can therefore find the minimum $k$ by decision queries. To
+recover the guards, pad certificates to a common polynomial length.
+Starting with the empty prefix, ask whether a valid certificate
+extends the current prefix followed by a zero. Append zero if the
+answer is yes, and one otherwise. Each query is again in $\NP$,
+and at each step the prefix extends to some valid certificate.
+The resulting cover has size at most $(2+1/j)\OPT(P)$.
+\end{proof}
+
+\section{A deterministic algorithm on the grid}\label{sec:algorithm}
+
+An explicit list of the grid points may be exponentially long.
+Efrat and Har-Peled~\cite[Theorem~4]{EHP} implement the reweighting
+method of Br\"onnimann and Goodrich~\cite{BG} by sampling from the
+grid. We keep their representation of the weights. In place of
+sampling, we construct a small weighted set that approximates the
+mass of every visibility region simultaneously. This lets us solve
+the fractional problem on the grid to any prescribed relative
+accuracy. We then round the solution using a bound on the number
+of distinct subsets of its support visible from points of $P$.
+
+Work with the normalized grid $\Gamma=P\cap Q^{-1}\Z^2$ of
+Section~\ref{sec:finish}. Write $K=|\Gamma|$ and
+$S_q=\{z\in\Gamma:[z,q]\subseteq P\}$. We have $\log(2K)=O(\log(2Q))$.
+If a probability distribution on $\Gamma$ gives every $S_q$ mass at
+least $1/U$, multiplying its weights by $U$ gives a fractional cover
+of cost $U$. We will use only interior queries $q$ off $\calA$, since a lower
+bound on the mass of $S_q$ for a dense set of targets extends to all
+of $P$ by closedness.
+
+\subsection{Approximating the mass of a visibility region}
+
+Starting with unit weights, an update at $q$ multiplies the weight of
+each point of $S_q$ by a fixed rational $1+\rho>1$. After queries
+$q_1,\ldots,q_l$, the weight at $z$ is
+\[
+                       w(z)=(1+\rho)^{|\{i:z\in S_{q_i}\}|}.
+\]
+Form the arrangement of $\calA$ and the lines from each $q_i$ to
+each vertex. The weight is constant on every relatively open face
+in $P$, including those of lower dimension. Indeed, for a fixed $q_i$
+Lemma~\ref{lem:sign} applies unless the face is on a line joining
+$q_i$ to a vertex. On such a line, $q_i$ is a subdivision point, since it is
+the intersection of at least two of the added lines. On
+each ray from it the visible part is an initial closed interval whose
+last point is on a boundary edge. This point is also a subdivision
+point, since $q_i$ is off the edge lines. Zero-dimensional faces can
+be tested individually. The same argument applies to the arrangement
+for any new query.
+
+After scaling by $Q$ the grid points become lattice points. Clear
+denominators and replace a strict inequality $a x+b y<c$ with integer
+coefficients by $a x+b y\le c-1$. This gives a closed rational polytope
+with exactly the lattice points of the relatively open face.
+An equality defining a lower-dimensional face is kept unchanged.
+Thus a point on a common boundary is counted only on its own face.
+By Barvinok's theorem~\cite{Barvinok} we can count the lattice
+points in this polytope in polynomial time, also after intersecting
+it with a rational box or additional rational half-planes. If the
+count is positive, we recover one point by bisecting the two
+coordinate intervals in turn and retaining a half with positive
+count.
+In particular we can compute $K$ and the total weight exactly.
+
+\begin{lemma}\label{lem:coreset}
+For rational $0<\zeta<1$ one can compute a distribution $\mu$ on
+polynomially many points of $\Gamma$ such that
+\[
+           \left|\mu(S_q)-
+           \frac{\sum_{z\in S_q}w(z)}{\sum_{z\in\Gamma}w(z)}\right|
+                     \le\zeta
+\]
+simultaneously for all interior $q$ off $\calA$. The time and support
+size are polynomial in the input and query descriptions, $\log Q$,
+the bit length of $\rho$ and $1/\zeta$.
+\end{lemma}
+
+\begin{proof}
+On each face containing grid points we approximate the uniform
+distribution on those points. We then combine the distributions in
+proportion to the exact face weights.
+
+A query at $q$ gives an arrangement of at most $m_0=n^2+n$ lines,
+namely those in $\calA$ and those joining $q$ to the vertices.
+Visibility is constant on each relatively open face. Say a line
+\emph{splits} a group of points if its equation takes at least
+two different signs on the group, counting zero as a separate sign.
+When we transfer the mass of a group to one of its members, an
+error can arise only if some query line splits the group. We show how to ensure that a single line splits
+groups of total relative mass at most $10^5\eta$, where
+$\eta=\zeta/(10^5m_0)$.
+
+\smallskip
+\noindent\emph{Points in a row.}
+If $M$ points occur consecutively on a lattice line, divide them in
+order into blocks of at most $\lfloor\eta M\rfloor$ points, using
+singletons when $\eta M<1$. Take full blocks except possibly the last.
+There are at most $2/\eta+1$ blocks. A transverse line splits at most
+one, of mass at most $\eta$ relative to the row. A line containing the
+row splits none. This proves the claim in dimension at most one.
+
+\smallskip
+\noindent\emph{Normalizing a two-dimensional face.}
+Let $D$ be the closed polygon after conversion of the strict
+inequalities. If this conversion drops the dimension below two,
+use the preceding construction. Otherwise find a triangle of maximum area
+among triples of its vertices. Map it by
+a rational affine transformation to the triangle with vertices
+$(0,0),(1,0),(0,1)$. Its image polygon $D'$ lies in $[-1,1]^2$,
+since a larger absolute coordinate of a vertex would give a larger
+triangle on one of the two coordinate sides. The transformed lattice
+is a translate of a lattice with a rational basis.
+
+We use a basis $u,v$ for which $|u|\le 2|v|$ and the sine of the
+angle between them has absolute value at least $1/2$. Here is a short
+way to obtain one. Starting with $u$ the shorter vector, subtract
+from $v$ a nearest integer multiple of $u$ so that its projection
+onto $u$ has length at most $|u|/2$. If the new $v$ has length at
+least $3|u|/4$, the absolute cosine is at most $2/3$ and both
+inequalities hold. Otherwise interchange the vectors and repeat. On each interchange
+the first length decreases by a factor of at least $4/3$. A common
+denominator of the original basis remains a common denominator, and
+lengths never increase beyond the original maximum. This proves both
+the iteration and the bit bounds.
+
+\smallskip
+\noindent\emph{Few rows or small cells.}
+If $|v|\ge\eta$, the lines of the translated lattice parallel to $u$
+are spaced by at least $\eta/2$. Only $O(1/\eta)$ rows meet $D'$.
+Their indices are obtained by projecting $D'$ onto the second
+coordinate in the lattice basis. In each row the indices along $u$
+form an integer interval, obtained by substituting the row in the
+inequalities. Use the preceding block construction in each interval.
+Summing the relative error times the row masses costs at most $\eta$
+per line.
+
+If $|v|<\eta$, attach a half-open fundamental parallelogram based at
+each lattice point. These tiles have diameter at most $3\eta$ and
+area $\Delta=|\det(u,v)|$. There are at least $1/(64\Delta)$ lattice
+points in $D'$. Indeed, the tiles covering $[1/8,1/4]^2$ have their
+base points in the normalized triangle, since the square lies at
+distance greater than $3\eta$ from its boundary. Dividing the area
+of the square by $\Delta$ gives the bound. Partition $[-1,1]^2$ into
+squares of side $\eta$, allowing shorter end intervals and assigning
+each boundary to just one piece. A square contains at most
+$49\eta^2/\Delta$ lattice points, by containment of their tiles in a
+square of side $7\eta$. A line meets the closures of at most
+$20/\eta$ squares, since it crosses at most
+$\lceil2/\eta\rceil+1$ grid lines of each orientation unless it
+coincides with one of them. At a grid vertex at most four squares
+are incident, and along a grid line only the two adjacent rows or
+columns are met. Thus the total
+relative mass of squares it meets is at most
+$64\cdot 49\cdot 20\eta<10^5\eta$.
+
+In each nonempty group use one point and give it the entire group
+mass. Counts and representatives in the square case are computed by
+pulling the inequalities back to the original integer coordinates.
+All comparisons, including the length tests after squaring, are
+rational. In each face the mass of groups split by at least one
+query line is at most $10^5m_0\eta=\zeta$ relative to that face.
+Taking the weighted average over faces preserves this bound.
+\end{proof}
+
+\subsection{A fractional cover of small support}
+
+For a distribution $\mu$ of polynomial support we can find a
+target minimizing $\mu(S_q)$ by checking the open two-dimensional
+faces of the verification arrangement in the proof of
+Corollary~\ref{cor:main}. Every target is a limit of interior points
+of one of these finitely many faces. All guards visible throughout
+the face remain visible at its limit points. Thus a minimum occurs
+in an open face, off $\calA$. Since Lemma~\ref{lem:coreset} holds
+simultaneously for all such queries, we may choose this minimizing
+target \emph{after} computing $\mu$.
+
+\begin{proposition}\label{prop:fptas}
+For every rational $0<\varepsilon\le1$ there is a deterministic
+algorithm returning a feasible fractional cover on $\Gamma$ of cost
+at most $(1+\varepsilon)\OPT^*_\Gamma(P)$. Its running time is
+polynomial in the input and grid descriptions and $1/\varepsilon$.
+\end{proposition}
+
+\begin{proof}
+Set $\rho=\varepsilon/8$. Try successive guesses
+$k=1,1+\rho,(1+\rho)^2,\ldots$ for $\OPT^*_\Gamma(P)$, with fresh
+unit weights at each guess. For each iteration compute $\mu$ using
+Lemma~\ref{lem:coreset} with $\zeta=\rho/(2k)$ and find a minimizing
+target $q$. If
+\[
+                         \mu(S_q)\ge(1-2\rho)/k ,
+\]
+return $\mu$ multiplied by $k/(1-2\rho)$. This is a feasible cover
+since $q$ minimizes the mass for $\mu$ itself. Otherwise the fraction
+of the current grid weight on $S_q$ is less than
+\[
+                   \frac{1-2\rho}{k}+\zeta
+                        =\frac{1-3\rho/2}{k}<\frac{1-\rho}{k}.
+\]
+Multiply the weights on $S_q$ by $1+\rho$. Abandon a guess after
+$\lceil4k\lceil\log_2(2K)\rceil/\rho^2\rceil$ updates.
+
+We show that the algorithm succeeds before this cutoff whenever
+$k\ge\OPT^*_\Gamma(P)$. Fix an optimal fractional grid cover. It
+exists since the grid is finite and only finitely many distinct
+subsets $S_q$ occur. Each update meets at least unit weight of
+this cover. In fact, if $x_z$ is its weight at $z$
+and $t_z$ is the number of updates involving $z$, then
+\[
+              \sum_z x_z t_z
+                 =\sum_{i=1}^l\sum_{z\in S_{q_i}} x_z\ge l .
+\]
+Since $\sum_z x_z\le k$, some $t_z$ is at least $l/k$. On the other
+hand each update increases the current total weight by a fraction
+at most $\rho(1-\rho)/k$. Thus after $l$ updates the total weight
+$W_l$ satisfies
+\[
+        (1+\rho)^{l/k}\le W_l
+          \le K\left(1+\frac{\rho(1-\rho)}{k}\right)^l
+          \le K\exp\left(\frac{\rho(1-\rho)l}{k}\right).
+\]
+Since $\log(1+\rho)\ge\rho-\rho^2/2$, this implies
+$l\rho^2/(2k)\le\log K$, which is impossible at the cutoff.
+The first successful guess is at most $(1+\rho)\OPT^*_\Gamma(P)$,
+and $(1+\rho)/(1-2\rho)\le1+\varepsilon$.
+
+The grid contains $V$, so the optimum is at most $n$. The number
+of guesses and updates is polynomial. A new query is constructed
+from input vertices and points of $\Gamma$ alone. Thus its coordinate
+bit length is bounded independently of earlier queries. The weights
+are powers with polynomially bounded exponents and a common rational
+base. Counts have $O(\log(2Q))$ bits, and all the distributions and
+comparisons above use rational numbers of polynomial bit length.
+\end{proof}
+
+\subsection{How many subsets can a target see?}
+
+For a finite set $S\subseteq P$, the \emph{trace} of $q$ on $S$ is
+$\{z\in S:[q,z]\subseteq P\}$. For simple polygons Valtr~\cite{Valtr}
+bounded the VC-dimension of visibility regions by $23$, and
+Gilbers and Klein~\cite[Theorem~1]{GK} improved the bound to $14$.
+Aiger and Har-Peled~\cite{AH} recently obtained the sharp bound
+of six. Thus on $m$ points there are at most
+$\sum_{i=0}^6\binom mi$ traces by Sauer's lemma~\cite{Sauer}.
+
+For a domain with $h$ holes, applying Sauer's lemma directly to
+Valtr's bound of $O(\log(h+2))$ on the VC-dimension would put $h$
+in the exponent of $m$. We need a polynomial in both variables.
+The following argument works with any constant upper bound $d$
+for simple polygons.
+
+\begin{lemma}\label{lem:traces}
+Let $d$ be an upper bound on the VC-dimension of visibility in
+simple polygons. In a polygonal domain with $h$ holes, the number
+of traces on $m$ points is $O((1+hm)^2(1+m)^d)$. In particular
+one may take $d=6$.
+\end{lemma}
+
+\begin{proof}
+For $m=0$ only the empty trace occurs, and for $h=0$ the assertion
+follows from the simple-polygon bound. Suppose $m,h\ge1$. Set aside
+the at most $m$ traces realized at points of $S$. For each
+remaining trace fix a witness $q$ seeing precisely that subset.
+There are only finitely many such witnesses. In the interior of each
+hole choose a point $b_i$ on none of the lines joining a witness to
+a member of $S$. The lines $\lineof{b_i}z$, $z\in S$, divide the plane
+into $O((1+hm)^2)$ open cells, and all witnesses lie in those cells.
+
+Consider one cell containing a witness. Choose $q_0$ in this cell,
+avoiding the finitely many lines that would align two cut directions,
+send a cut through a vertex or make it parallel to an edge. From
+each $b_i$ cut along the ray pointing directly away from $q_0$. For any witness $q$ in the cell and any $z\in S$, the segment
+$[q,z]$ misses every cut. Indeed $q_0$ and $q$ are on the same open
+side of the line $\lineof{b_i}z$. The cut, except at its start, lies
+on the other open side. The only point of $[q,z]$ on the line is $z$,
+which differs from $b_i$. This is the reason for using a common point
+$q_0$ for the whole cell.
+
+The rays lie on distinct lines through $q_0$ and omit $q_0$,
+so they are disjoint. Stop them outside a box containing $P$.
+Thicken them into disjoint open rectangles with the starting ends
+inside their respective holes and the other ends outside the box.
+There is positive clearance from all the finitely many segments just
+considered, so we can choose the widths to preserve every one of those
+segments and to cross boundary edges transversely away from vertices.
+At a transverse intersection of rectangle and polygon boundaries,
+exactly one of the four local sectors belongs to the remaining
+domain. Thus its boundary consists of disjoint polygonal cycles.
+Its complement is connected, since each rectangle joins a hole to
+the exterior. Each remaining component is therefore a simple
+polygon. Every previously visible witness--guard segment has been
+preserved, and removing points cannot create new visibility.
+
+Each nonempty trace now belongs to a single simple component. If the
+components containing points of $S$ contain $m_1,m_2,\ldots$ of them,
+the simple-polygon bound gives $O(\sum_i m_i^d)=O(m^d)$ nonempty
+traces in this cell. Summing over the cells and adding the empty
+trace and the at most $m$ traces set aside proves the result.
+\end{proof}
+
+\subsection{Rounding a fractional cover}
+
+The trace bound lets us remove the dependence on $n$ from the size of
+the rounded solution when $h$ is fixed. The usual $\varepsilon$-net
+argument~\cite{HW} samples points of a fractional cover. We first reduce
+its support deterministically until even the number of traces is bounded
+by a polynomial in the cost and the number of holes.
+
+\begin{proof}[Proof of Theorem~\ref{thm:log}]
+Use Proposition~\ref{prop:fptas} with $\varepsilon=1/2$ and
+Theorem~\ref{thm:short} with $j=\lceil\log_2 n\rceil$. Write $U$ for
+the resulting cost. Thus $1\le U=O(\OPT^*(P))$. Normalize the fractional
+cover to a probability distribution. Every target sees mass at least
+$1/U$.
+
+\smallskip
+\noindent\emph{Reducing the support.}
+Suppose the current support size is $m>C(U+h+2)^{16}$ for a sufficiently
+large absolute constant $C$. Consider $l=\lceil\sqrt m\rceil$ independent
+draws from the current distribution. For each trace of mass $a$ the
+probability that its empirical mass differs from $a$ by more than
+$m^{-1/8}$ is at most
+\[
+                         2\exp(-2l m^{-1/4})
+\]
+by Hoeffding's inequality~\cite[Theorem~2]{Hoeffding}. By
+Lemma~\ref{lem:traces} the expected number of violations is less than
+one. Indeed $h<m$, so with $d=6$ there are $O(m^{10})$ traces,
+whereas the tail probability is at most $2\exp(-2m^{1/4})$.
+Any fixed $d$ suffices here, in particular the published bound
+$d=14$.
+It suffices to count the traces on open two-dimensional faces of
+the verification arrangement, since we need the mass lower bound on
+a dense set of targets.
+
+Enumerate these traces, removing duplicates. Fix the draws one by
+one to minimize the conditional expected number of violations.
+If $b$ of the draws fixed so far belong to a trace of mass $a$
+and $r$ draws remain, its final count has conditional law
+$b+\operatorname{Bin}(r,a)$. Thus we can sum the two binomial tails
+exactly, testing deviations from $a$ against $m^{-1/8}$ by taking
+eighth powers. At each step some choice has conditional expectation
+no larger than the present one. At the end the number of violations
+is a nonnegative integer less than one, hence zero.
+
+Repeat with this distribution. The new support size is at most
+$\lceil\sqrt m\rceil\le m^{2/3}$. The sum of the errors over the
+successive reductions is at most twice the last error.
+Indeed, if $m'$ is the next support size, then
+$(m')^{-1/8}/m^{-1/8}\ge m^{1/24}$, which is at least two for our
+choice of $C$. The last reduction starts above $C(U+h+2)^{16}$,
+so the sum is at most $2C^{-1/8}(U+h+2)^{-2}\le1/(2U)$.
+Thus every target sees mass at least $1/(2U)$ on a support of size
+polynomial in $U+h+2$. At each reduction closedness extends the
+mass bound from the open faces to every target.
+
+\smallskip
+\noindent\emph{Hitting the remaining traces.}
+By Lemma~\ref{lem:traces} there are now at most $(U+h+2)^{O(1)}$
+different open-face traces. If $b$ of them remain unhit, the expected
+number hit by one point of the current distribution is at least
+$b/(2U)$. Choose a point hitting the largest number and delete the
+traces it meets. After $t$ choices at most
+\[
+               (U+h+2)^{O(1)}(1-1/(2U))^t
+                 \le (U+h+2)^{O(1)}e^{-t/(2U)}
+\]
+traces remain. This is less than one for some
+$t=O(U\log(U+h+2))$. Since all open faces are guarded, closedness
+gives coverage of the whole polygon. The repeated arrangements have
+polynomial size in the input, and after each reduction the probabilities
+are multiples of $1/l$. This proves the deterministic running-time
+and cardinality bounds.
+\end{proof}
+
+The same rounding applies to any explicitly listed finite set of
+rational candidate guards that covers $P$, with its own fractional
+optimum. For example,
+restricting the candidates to the polygon vertices simply changes
+the initial fractional program, which can then be written down using
+the verification arrangement.
+
+\section{The exact cost of rational guards}\label{sec:tight}
+
+For a rational polygonal domain $P$ write $\OPT_{\mathbb Q}(P)$ for
+the minimum number of rational guards, with arbitrary denominators.
+Abrahamsen, Adamaszek and Miltzow~\cite{irrational} gave a simple
+polygon with real optimum three and rational optimum four.
+Meijer and Miltzow~\cite[Theorem~1]{MM} gave a polygon whose
+unique optimum consists of two irrational guards. How large can
+$\OPT_{\mathbb Q}(P)$ be when $\OPT(P)=k$?
+
+\begin{theorem}\label{thm:tight}
+If a rational polygonal domain can be guarded by $k\ge1$ points,
+it can be guarded by $2k-1$ rational points. For every $k\ge2$
+there is a simple integer polygon $P_k$ with $O(k^2)$ vertices and
+a set $G_k$ of $k$ irrational points such that
+\[
+        \OPT(P_k)=k,\qquad \OPT_{\mathbb Q}(P_k)=2k-1 .
+\]
+Moreover, every cover of $P_k$ by $m\le 2k-2$ guards contains at
+least $2k-m$ members of $G_k$. In particular $G_k$ is the unique
+optimum.
+\end{theorem}
+
+\subsection{Saving the last guard}
+
+The grid argument suggests using two rational guards in place of
+each real one. We save one guard by treating the last real guard
+differently. Once all the other guards are rational, the region left
+to be guarded has a rational description.
+
+Fix a cover by $k$ guards and set one guard $g_0$ aside. For all the
+others choose a common $R$ so small that every positive distance
+in~\eqref{eq:gap} exceeds $R$. Such an $R$ exists because the cover
+is finite, but it can depend on the guard positions. This is why
+we no longer have a bound on the denominators.
+
+Call an interior target \emph{generic} if it lies off the lines
+of $\calB$ and off every line joining an original guard to a
+distinct vertex. Keep each guard in $W$, which is already rational.
+For every remaining $g\ne g_0$, the two rounded points of
+Section~\ref{sec:points} see between them every generic target
+seen by $g$.
+
+Indeed, take $q'=q$. The second local case of Section~\ref{sec:far}
+follows directly by convexity. In the first local case we test
+\eqref{eq:active} only at $v$, since the whole sight segment stays
+in the disk of radius $2\lambda$ about $v$. In every other case we
+test all vertices. With $A_*$ so defined, Lemma~\ref{lem:single}
+applies if no nearby line meets $A_*$. Otherwise
+$\varnothing\ne A_*\subseteq L$ for the nearby line $L$.
+Our choice of $R$ forces $g\in L$, since every positive distance
+from $g$ to such a line exceeds $R$. Hence $p=g$ and projection
+changes no sign. The first case of Lemma~\ref{lem:side} applies
+without any target motion or clearance bound for $q'$.
+
+Now draw the lines of $\calA$ and the lines joining the new rational
+guards to the vertices distinct from them. By Lemma~\ref{lem:sign},
+each new guard sees all or none of each open two-dimensional face
+in $P$. On any face missed by these guards, $g_0$ must have seen
+every generic target. Such targets are dense in the face, so $g_0$
+sees its closure. We are left with a finite family of rational
+convex polygons, all visible from $g_0$. We need \emph{one} rational
+guard that sees all of them.
+
+Triangulate the closures using their vertices. A guard $z$ sees a
+whole triangle $T$ precisely when $\operatorname{conv}(T\cup\{z\})$
+lies in $P$, since this hull is the union of $[z,q]$ over $q\in T$.
+To test this condition even in the presence of holes,
+triangulate the closure of the complement of $P$ in a rational box
+containing $P$ in its interior, using rational vertices. For each
+exterior triangle $U$ the two convex polygons
+$\operatorname{conv}(T\cup\{z\})$ and $U$ must have disjoint
+interiors. These tests suffice, since any point of the hull outside
+$P$ can be approached by interior points of the hull outside $P$ and
+off the triangulation edges.
+
+Two convex polygons have disjoint interiors precisely when the line
+of an edge of one weakly separates them. Indeed, the origin is then
+outside or on the boundary of their Minkowski difference. One of its
+edge inequalities separates the origin from the interior, and the
+edge normal comes from one of the two polygons.
+
+For each $T,U$ we can therefore test the lines through pairs of
+distinct points of $V(T)\cup\{z\}$ and the three edge lines of $U$,
+where $V(T)$ denotes the vertices of $T$. For each line we ask
+whether $V(T)\cup\{z\}$ lies in one closed half-plane and the
+vertices of $U$ in the other. This also works if $z$ lies inside
+$T$ or on an edge line. Each orientation determinant is constant
+or rational affine in $z$, since $z$ occurs at most once after
+discarding repeated arguments. To record coincidences $z=a$ we
+include the two coordinate equalities for each fixed vertex $a$
+of $T$.
+
+Form the arrangement of $\calA$ and all the lines defined by
+nonconstant tests. On the face containing $g_0$, all signs, including
+zeros, agree with those at $g_0$. The face lies in $P$ and contains
+a rational point by the averaging argument of Section~\ref{sec:vis}.
+This one point sees every required triangle. We have used
+at most $2(k-1)+1$ rational guards to cover a dense subset of $P$,
+hence all of $P$.
+
+\subsection{A room with a constraint for every pair}
+
+One might try to repeat a two-guard example in disjoint rooms. This
+would cost three rational guards for every two real guards. To make
+the cost approach two per guard we put all $k$ guards in one room.
+For \emph{every} pair we add pockets which the two guards just
+manage to cover. We must allow for the possibility that a guard placed elsewhere
+helps with several pairs. We place a disk around each prescribed
+position. Outside the disks a guard will be able to help with at
+most one pair involving any \emph{fixed} index. This weaker property
+will suffice for the count.
+
+The room is $C=[-1,1]\times[-2,2]$. Put
+\[
+        \Delta=\frac{\sqrt2}{10},\qquad a_i=\frac{i}{4k},
+        \qquad y_i=a_i^2,\qquad
+        g_i=(a_i+\Delta,y_i) \quad (1\le i\le k).
+\]
+Let $G_k=\{g_1,\ldots,g_k\}$. Write $H_i$ for the horizontal line
+through $g_i$ and $L_{ij}$ for the line through $g_i,g_j$. The latter
+has equation
+\[
+                    y=(a_i+a_j)(x-\Delta)-a_i a_j .
+\]
+On either vertical side $x=\sigma$, $\sigma\in\{-1,1\}$, the
+intercepts of all these lines are distinct and lie in $(-2,2)$.
+Those of $H_i$ are distinct rationals. For $L_{ij}$ the intercept
+is $\sigma(a_i+a_j)-a_i a_j-(a_i+a_j)\Delta$. Its irrational
+part determines $a_i+a_j$ and its rational part then determines
+$a_i a_j$. Together these determine the unordered pair $\{i,j\}$. The points $g_i$ lie on a translate of a
+parabola, so no three are collinear.
+
+Take disjoint open disks $D_i$ about $g_i$ inside the room, with their
+closures missing every one of the above lines that does not contain
+$g_i$. Choose thin strips about the lines. We require each strip to
+miss the same disks as its line. Also, outside $D_i$ no two strips
+for $H_i$ and the $L_{ij}$, $j\ne i$, may overlap. This is possible
+since any two of the corresponding lines meet only at $g_i$. Fix
+also disjoint open sets of directions about the unoriented lines
+$L_{ij}$ through each $g_i$, avoiding the horizontal direction.
+Denote these sets by $I_{ij}$, with $i$ fixed.
+
+We attach convex pockets to the vertical sides of $C$, each along
+a segment called its base. The opposite side of a quadrilateral
+pocket is its \emph{wall}. For a triangle we use the tip opposite the
+base. We use the following two observations about disjoint pockets.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item If guards in the interior of the room cover the wall, they cover
+the pocket. Indeed, a guard sees a wall point precisely when its
+segment to that point crosses the base, possibly at an endpoint.
+The cone from the guard through the base is convex, so it contains
+the whole triangle spanned by the base and that wall point. The
+guard sees this triangle. As the point runs over the wall, these
+triangles fill the pocket. The same argument
+applies to a triangular pocket and its tip.
+\item We can require \emph{every} guard seeing any point of a wall
+or the tip of a triangle to lie in the strip about a specified line.
+First choose a small positive depth $\tau$ for the pocket. Keep its wall
+or tip at horizontal distance at least $\tau/2$ from the base line.
+Bring the base and wall or tip sufficiently close to the specified
+line. A guard in the pocket is then in the strip by convexity. From
+anywhere else a sight segment must pass through the base. Extrapolating
+from the wall through the base multiplies the maximum vertical error
+by at most $1+16/\tau$. Indeed, if $t$ is the wall point and $b$
+the base crossing, a guard on the continued ray has the form
+$t+\alpha(b-t)$. Since the whole construction lies in $[-2,2]^2$,
+horizontal distances give $\alpha\le 4/(\tau/2)=8/\tau$. The vertical
+deviation from the specified line is affine, so its absolute value
+is multiplied by at most $1+2\alpha$.
+\end{enumerate}
+
+The distinct intercepts allow us first to reserve disjoint neighbourhoods
+on the two sides and then to fix depths so small that pockets close
+to the indicated lines stay in these neighbourhoods. Two pockets for
+the same pair on the same side will lie on opposite sides of $L_{ij}$.
+
+\subsection{What a pair of guards can see}
+
+We use the triangular and quadrilateral pockets of Meijer and
+Miltzow~\cite[Sections~2.2, 2.3 and~4]{MM}. As in their construction,
+two sight lines must meet on a wall with rational endpoints. Their
+Figure~12 illustrates why the rational line through the meeting point
+need not give a valid wall. We give the equation of the wall and
+check the sides of both base endpoints. We will need the effect of
+moving a guard in \emph{any} direction, even off its horizontal line.
+
+\begin{lemma}\label{lem:pockets}
+For each pair $i,j$ one can attach four rational quadrilateral
+pockets, two on each vertical side of the room, with the following
+properties.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item The guards $g_i,g_j$ cover the four pockets. Every guard seeing
+any point of their walls is in the strip about $L_{ij}$.
+\item Suppose $z_i,z_j$ are sufficiently close to $g_i,g_j$,
+respectively, and together cover the four walls. If
+$0<|z_i-g_i|$ and $|z_i-g_i|\ge |z_j-g_j|$, then the direction of
+$z_i-g_i$ belongs to $I_{ij}$. The symmetric assertion holds for $j$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\emph{(i) Construction of the pockets.}
+We construct two pockets on each side. Each wall imposes a weak
+inequality on the two guard positions, with equality at $g_i,g_j$.
+We shall then compare the inequalities on opposite sides of the
+room.
+
+Work on the side $x=\sigma$, where $\sigma=1$ or $-1$, in coordinates
+$X=\sigma x$, $Y=y$. The side is $X=1$. Write $Y=\ell(X)$ for
+$L_{ij}$ in these coordinates, and put, for $\nu=i,j$,
+\[
+                 A_\nu=1-\sigma a_\nu,\qquad
+                 d_\nu=A_\nu-\sigma\Delta .
+\]
+Thus $d_\nu$ is the horizontal distance of $g_\nu$ from the side.
+
+\smallskip
+\noindent\emph{The base.}
+Fix a small depth $\tau>0$. Aim the two sight lines from $g_i,g_j$ at
+\[
+                         (1+\tau,\ell(1+\tau)+\epsilon)
+\]
+for a small nonzero $\epsilon$. They cross the side at heights
+\[
+                     \ell(1)+\epsilon\,\frac{d_\nu}{d_\nu+\tau}.
+\]
+The function $d\mapsto d/(d+\tau)$ is strictly increasing for $d>0$.
+Since $d_i\ne d_j$, the heights are distinct and reverse order
+when $\epsilon$ changes sign. Move them slightly to rational heights
+$b_i,b_j$, keeping this order and keeping both points strictly on
+the chosen side of $L_{ij}$. The sight lines through the new endpoints $B_\nu=(1,b_\nu)$
+still meet, say at $T$, at depth greater than $\tau/2$ and on the chosen
+side of $L_{ij}$. This follows by continuity, since before perturbation
+the two lines met off $L_{ij}$ and were distinct. We may make the
+perturbations as small as needed for (ii) of the preceding observations.
+For both choices of sign, $b_\nu-y_\nu$ has the sign of the nonzero
+slope of $\ell$.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=.94cm,y=.77cm,font=\small]
+\fill[black!4] (-.5,-3.18) rectangle (8,3.18);
+\draw[black!60,dashed] (.12,0)--(13.55,0) node[right,black] {$L_{ij}$};
+\draw[black!65] (8,3.18)--(8,1.7931) (8,1.04)--(8,-1.04)
+  (8,-1.7931)--(8,-3.18);
+\foreach \s in {-1,1}{
+\begin{scope}[yscale=\s]
+\fill[ink!9] (8,1.04)--(8,1.7931)--(10.15,2.56)--(13.05,2.64)--cycle;
+\draw[black!70] (8,1.7931)--(10.15,2.56) (8,1.04)--(13.05,2.64);
+\draw[black!50,dashed] (8,1.04)--(8,1.7931);
+\draw[ink,thick] (0,0)--(11.6,2.6);
+\draw[rust,thick] (5.6,0)--(11.6,2.6);
+\draw[rust,line width=1.65pt] (10.15,2.56)--(11.6,2.6);
+\draw[ink,line width=1.65pt] (11.6,2.6)--(13.05,2.64);
+\fill (8,1.7931) circle(1.7pt) (8,1.04) circle(1.7pt)
+ (11.6,2.6) circle(1.8pt);
+\end{scope}}
+\fill[ink] (0,0) circle(2pt) node[left] {$g_i$};
+\fill[rust] (5.6,0) circle(2pt) node[above left=1pt] {$g_j$};
+\node[above left] at (8,1.7931) {$B_i$};
+\node[below right] at (8,1.04) {$B_j$};
+\node[below left] at (8,-1.7931) {$B_i$};
+\node[above right] at (8,-1.04) {$B_j$};
+\node[above] at (11.6,2.6) {$T$};
+\node[below] at (11.6,-2.6) {$T$};
+\node[above] at (8,3.18) {$X=1$};
+\end{tikzpicture}
+\caption{The two pockets on one side, drawn schematically with
+$L_{ij}$ horizontal. The order of the base endpoints reverses.
+The left part of each wall is visible from $g_j$ and the right
+part from $g_i$. The two intervals meet at $T$.}
+\label{fig:pockets}
+\end{figure}
+
+\noindent\emph{The wall.}
+We assign a coordinate to a sight line through $B_\nu$. For a guard
+$z=(x,y)$ in the original coordinates near $g_\nu$ define
+\[
+       c_\nu=\frac{b_\nu-y_\nu}{A_\nu^2-\Delta^2},\qquad
+       t_\nu(z)=\sigma\left(
+         \frac{b_\nu-y}{c_\nu(1-\sigma x)}-A_\nu\right).
+\]
+The slope in the $(X,Y)$ coordinates is $c_\nu(A_\nu+\sigma t_\nu(z))$.
+Both $c_i$ and $c_j$ are rational since $\Delta^2=1/50$.
+The point of this parametrization is that the prescribed guards
+give the same value, namely
+\[
+               t_i(g_i)=t_j(g_j)=\Delta ,
+\]
+since $(A_\nu^2-\Delta^2)/d_\nu=A_\nu+\sigma\Delta$.
+
+For a wall point $Z=(X,Y)$, $X>1$, the corresponding sight line
+through $B_\nu$ has coordinate
+\[
+               h_\nu(Z)=\sigma\left(
+                    \frac{Y-b_\nu}{c_\nu(X-1)}-A_\nu\right).
+\]
+We want $h_i(Z)=h_j(Z)$ along the whole wall. Clearing the common
+denominator gives the rational line
+\begin{equation}\label{eq:wall}
+       \frac{Y-b_i}{c_i}-\frac{Y-b_j}{c_j}
+                      -(A_i-A_j)(X-1)=0 .
+\end{equation}
+Equation~\eqref{eq:wall} defines a line because $A_i\ne A_j$.
+It contains $T$,
+where both sight line coordinates equal $\Delta$. At $B_i,B_j$
+the left side takes the values $(b_j-b_i)/c_j$ and $(b_j-b_i)/c_i$,
+of the same strict sign. The base thus lies strictly on one side
+of the proposed wall line. Conversely, a sufficiently short segment
+of this line about $T$ lies strictly beyond the base line $X=1$.
+The segments are therefore opposite edges of their convex hull.
+Rational points are dense on a rational line, so we can choose
+rational endpoints on either side of $T$, keeping the wall at
+depth greater than $\tau/2$, on the chosen side of $L_{ij}$ and within
+the required strip tolerance. This gives the two disjoint pockets of
+Figure~\ref{fig:pockets}.
+
+\smallskip
+\noindent\emph{The inequality imposed by the wall.}
+On the wall the common coordinate $h=h_i=h_j$ is strictly monotone.
+A level line of $h_i$ passes through $B_i$, which is off the wall
+line. In particular $\Delta$ is in the interior of the interval of
+values of $h$.
+
+For $z_\nu$ near $g_\nu$ one of the two tests for visibility through
+the base is strict throughout this short wall. This is the test at
+the \emph{other} endpoint of the base. At $g_\nu,T$ the sight line
+passes through $B_\nu$ and misses the other endpoint. We shorten the
+wall first and then take a sufficiently small neighbourhood of $g_\nu$.
+The remaining test compares $Y$ to the height of the line from $z_\nu$
+through $B_\nu$ at $X$. Their difference is
+\[
+          Y-b_\nu-(X-1)c_\nu(A_\nu+\sigma t_\nu(z_\nu))
+                 =\sigma c_\nu(X-1)(h(Z)-t_\nu(z_\nu)).
+\]
+The difference must be nonpositive at the upper base endpoint and
+nonnegative at the lower one. Indeed, interpolation back to $X=1$
+multiplies it by the positive factor $(1-\sigma x)/(X-\sigma x)$,
+where $x$ is the guard's original abscissa. Also $\sigma c_\nu>0$
+because $a_i+a_j>0$ and the slope in these coordinates is
+$\sigma(a_i+a_j)$.
+
+For example, suppose $b_i>b_j$. The two visible intervals are
+given by
+\[
+            h(Z)\le t_i(z_i),\qquad h(Z)\ge t_j(z_j),
+\]
+respectively. Both cut points are interior for guards sufficiently
+close to $g_i,g_j$, since $\Delta$ is interior to the range of $h$.
+The wall is therefore covered if and only if $t_j(z_j)\le t_i(z_i)$.
+In the other pocket $b_i<b_j$ and the inequality is reversed, with
+the coefficients of that pocket. At $g_i,g_j$ both cut points are
+$T$. Thus $g_i,g_j$ see all four walls and hence all four pockets.
+The choice of widths confines every guard seeing a wall point to
+the prescribed strip.
+
+\smallskip
+\noindent\emph{(ii) The direction of a displacement.}
+Write $z_\nu=g_\nu+(u_\nu,v_\nu)$ in the original coordinates.
+Subtracting the value at $g_\nu$ and using
+$(b_\nu-y_\nu)/c_\nu=d_\nu(A_\nu+\sigma\Delta)$ gives
+\begin{equation}\label{eq:shift}
+    t_\nu(z_\nu)-\Delta
+      =\frac{A_\nu+\sigma\Delta}{d_\nu-\sigma u_\nu}
+         \left(u_\nu-\frac{\sigma d_\nu}{b_\nu-y_\nu}v_\nu\right).
+\end{equation}
+Here the effect of moving the bases towards $L_{ij}$ is particularly
+simple. If $m=a_i+a_j$ is the slope in the original coordinates, then
+$b_\nu-y_\nu\to\sigma m d_\nu$ on both sides of the room.
+
+We cannot simply combine the two opposite inequalities on one side
+to obtain equality. Each uses its own base heights. We show that
+they give equality \emph{in the limit}, after normalizing the
+displacements.
+
+For each positive integer $p$ choose a four-pocket construction
+as above with offsets and rational perturbations smaller than $1/p$
+in absolute value. For this construction take guard neighbourhoods
+of radius at most $1/p$ in which the wall tests hold. Suppose that
+for infinitely many $p$ there are guards in these neighbourhoods
+covering all four walls and violating~\textup{(ii)}. After passing
+to a subsequence and interchanging $i,j$ if necessary, we may assume
+that
+\[
+        0<|z_i-g_i|,\qquad |z_i-g_i|\ge|z_j-g_j|,\qquad
+                   \operatorname{dir}(z_i-g_i)\notin I_{ij},
+\]
+where $\operatorname{dir}$ denotes the unoriented direction.
+Divide both displacements by $|z_i-g_i|$. They lie in the closed
+unit disk, so along a further subsequence they converge to
+$(U_i,V_i),(U_j,V_j)$, with $\lVert(U_i,V_i)\rVert=1$.
+
+Subtract $\Delta$ on both sides of each wall inequality and divide
+by the same positive number $|z_i-g_i|$. By~\eqref{eq:shift}, the
+opposing inequalities on side $\sigma$ have the same limiting
+coefficients, so they force
+\[
+   \alpha_i^\sigma (U_i-V_i/m)=\alpha_j^\sigma(U_j-V_j/m),
+   \qquad
+   \alpha_\nu^\sigma=
+       \frac{1-\sigma a_\nu+\sigma\Delta}
+            {1-\sigma a_\nu-\sigma\Delta}.
+\]
+The two equations are independent in the two parenthesized
+quantities. To see this, consider the ratio
+\[
+     \frac{\alpha_\nu^+}{\alpha_\nu^-}
+                 =\frac{(1+\Delta)^2-a_\nu^2}{(1-\Delta)^2-a_\nu^2}.
+\]
+It is strictly increasing in $a_\nu^2$ on our interval. The denominator
+is positive and the numerator exceeds it by the constant $4\Delta$.
+Since $a_i^2\ne a_j^2$, the two equations force both parenthesized
+quantities to vanish. In particular $V_i=mU_i$.
+The limiting unit vector is parallel to $L_{ij}$. Its direction
+lies in the open set $I_{ij}$, so the directions along the sequence
+must eventually lie there too. This contradicts our choice of the
+displacements. Consequently every sufficiently late construction
+in the sequence has both required properties.
+\end{proof}
+
+\subsection{Forcing and counting the guards}
+
+Fix the pockets of Lemma~\ref{lem:pockets} for every pair.
+Since each index occurs in only finitely many pairs, we can choose
+an open disk $E_i$ about $g_i$ inside $D_i$ small enough for all
+the corresponding conclusions of the lemma to hold simultaneously. We
+add two kinds of triangular pockets.
+
+First put a tip on $H_i$ on each side of the room, with the right
+base extending upwards from $H_i$ and the left base downwards.
+Use rational coordinates and make the triangles narrow enough to
+confine every guard seeing either tip to the strip about $H_i$.
+A single guard in the room seeing both tips must lie on $H_i$.
+Indeed the right tip requires height at least $y_i$, and the left
+tip requires height at most $y_i$. The guard $g_i$ sees both.
+
+Next we require a guard in each $E_i$ whenever fewer than $2k$ guards
+are used. For each $i$ choose $2k$ lines through $g_i$ meeting
+the right side of the room in its relative interior. Take all
+$2k^2$ attachment points distinct and outside the closed bases
+of earlier pockets. Around the lines take strips so thin that
+any two for the same index meet only inside $E_i$.
+At each attachment put a
+narrow triangle whose tip can be seen only from the corresponding
+strip. To do so, first choose a short depth and put the tip on the
+line with the base centred at the attachment point. The segment from
+$g_i$ to the tip passes through the relative interior of the base.
+Both this condition and containment of the possible guards in the
+strip persist under sufficiently small changes to rational coordinates,
+by the strict error bound in observation (ii). All attachments can be
+kept disjoint by choosing the depths first, then the widths. Without
+a guard in $E_i$ the $2k$ tips for this index require distinct guards.
+
+In all we have $4\binom{k}{2}$ quadrilateral pockets, $2k$
+triangles on the horizontal lines and $2k^2$ further triangles.
+All bases are disjoint, and every pocket lies outside the room
+except for its base. This gives a simple polygon with $O(k^2)$
+rational vertices.
+The $k$ guards in $G_k$ cover the room and all the pockets. Since
+each of the disjoint disks $E_i$ must contain a guard in any smaller
+cover, the optimum is exactly~$k$.
+
+\smallskip
+\noindent\emph{Counting the guards.}
+Suppose $m\le2k-2$ guards cover the polygon. Let $S$ consist of the
+indices $i$ for which $D_i$ contains just one guard, denoted by $z_i$.
+Write $s=|S|$ and let $e$ count the guards outside all the disks
+$D_i$. Each $D_i$ contains a guard in $E_i$, so
+\[
+                         m\ge s+2(k-s)+e=2k-s+e,\qquad e\le s-2 .
+\]
+We claim that $z_i=g_i$ for every $i\in S$. Otherwise choose
+$i\in S$ maximizing $|z_i-g_i|$. This maximum is positive.
+
+Consider the $s-1$ pairs of $i$ with $j\in S\setminus\{i\}$.
+If no outside guard sees any point of the four walls for $i,j$,
+then $z_i,z_j$ must cover those walls. Indeed the strip about
+$L_{ij}$ misses all other disks. Lemma~\ref{lem:pockets} places
+the direction of $z_i-g_i$ in $I_{ij}$. This can happen for at most
+one $j$, and for none if the displacement is horizontal. Moreover,
+each outside guard can help with at most one of these pairs, since
+their strips are disjoint outside $D_i$.
+
+\begin{samepage}
+A horizontal displacement therefore requires at least $s-1$ outside
+guards. For any other displacement at least $s-2$ are needed for
+the pairs. Since $z_i$ is off $H_i$ in this case, it misses one of
+the two tips on $H_i$. That tip needs a further outside guard.
+Indeed the strip about $H_i$ misses all the other disks and is
+disjoint outside $D_i$ from each of the pair strips just used.
+In both cases $e\ge s-1$, a contradiction.
+\end{samepage}
+
+The cover thus contains at least $s\ge 2k-m$ of the prescribed
+points. When $m=k$ this accounts for all $k$ guards, proving
+uniqueness. Since the prescribed points are irrational, no rational
+cover can use fewer than $2k-1$ guards. The upper bound proved in
+Section~\ref{sec:tight} gives equality. Scaling the entire
+construction, including $G_k$, by a common denominator of the
+polygon vertices preserves visibility and rationality in both
+directions. This proves Theorem~\ref{thm:tight}.\qed
+
+For $k\le m\le2k-2$ the count is sharp. Keep any $2k-m$ prescribed
+guards and replace each of the others by a rational pair as in the
+upper bound. This uses $(2k-m)+2(m-k)=m$ guards. The lower bound
+used only tips and walls, so the real and rational optima of these
+polygons remain $k$ and $2k-1$ even if only the boundary has to be seen.
+
+\section{Further questions}
+
+For simple polygons with rational vertices, a deterministic
+polynomial-time constant-factor approximation exists if and only
+if $\Poly=\NP$ (Corollary~\ref{cor:main}). Yet we can compute in
+polynomial time a grid of polynomial description length on which
+the optimum is at most $(2+o(1))\OPT(P)$ (Theorem~\ref{thm:short}).
+Thus the difficulty of obtaining a constant-factor approximation
+persists even when the guards are restricted to this grid.
+
+In the proof of Theorem~\ref{thm:gap}, both the number of columns
+in the array and the degree of the polynomial in the reduction
+depend on the approximation factor. Assuming $\Poly\ne\NP$, can
+one obtain an explicit
+inapproximability bound that tends to infinity with $n$?
+
+For the fractional relaxation, Corollary~\ref{cor:lp} gives a lower
+bound of order $\log n/\log\log n$ on the worst-case integrality gap
+in simple polygons. Theorem~\ref{thm:log} gives an upper bound of
+order $\log n$. What is the correct order of growth?
+
+Finally, can one compute in polynomial time a grid containing a
+cover of size at most $2\OPT(P)$ for every rational simple polygon?
+Theorem~\ref{thm:short} gives a factor tending to two from above.
+Theorem~\ref{thm:tight} gives the sharp bound $2\OPT(P)-1$ when
+the denominators may depend on the positions in an optimal cover.
+Can one attain this bound with a grid of polynomial description
+length computed from the polygon alone?
+
+\section*{Declaration of generative AI use}
+
+The author developed the proofs in this paper through back and forth
+conversations with ChatGPT (OpenAI). It assisted
+the author in developing the following four arguments.
+
+\begin{enumerate}
+\item In Lemma~\ref{lem:transfer}, the linear forms condition yields
+bounded approximations to the functions that describe the surviving
+representatives. The approximations are chosen simultaneously for
+all pairs of columns and symbols, before the tuple and the columns
+supporting an arithmetic progression are selected in
+Lemma~\ref{lem:dense}.
+
+\item The proof of Corollary~\ref{cor:lp} groups the possible
+intersections on each line before applying the hypergraph container
+theorem. The subsequent projection to the plane preserves incidences
+and introduces no new concurrence of three lines. These two steps
+allow the lower bound to account for hitting points outside the
+original point set.
+
+\item The displacement argument in Sections~\ref{sec:move}
+and~\ref{sec:far} treats targets arbitrarily close to a line through
+several polygon vertices. The choice of the direction of the turn
+in Lemma~\ref{lem:near} and the two ways of moving the guard in
+Lemmas~\ref{lem:side} and~\ref{lem:many} preserve visibility without
+a lower bound on the distance of the target from the line.
+
+\item The construction in Lemma~\ref{lem:pockets} uses four pockets
+to constrain the displacements of two guards. After normalization
+and passage to a convergent subsequence, the inequalities imposed
+by the opposing pockets yield two independent equations. These
+equations force both limiting displacement vectors to be parallel
+to the line joining the prescribed guard positions.
+\end{enumerate}
+
+The author also used ChatGPT to edit the exposition, proofread the
+manuscript, check calculations, review the relevant literature and
+prepare the figures. The author verified the proofs and calculations,
+made the necessary revisions and takes full responsibility for the
+contents of the paper.
+
+\clearpage
+\begin{thebibliography}{99}
+\scriptsize
+\setlength{\itemsep}{2pt}
+\setlength{\parskip}{0pt}
+
+\bibitem{irrational}
+M.~Abrahamsen, A.~Adamaszek, and T.~Miltzow.
+\href{https://doi.org/10.4230/LIPIcs.SoCG.2017.3}{Irrational guards are sometimes needed}.
+In \emph{33rd International Symposium on Computational Geometry},
+LIPIcs \textbf{77} (2017), article 3.
+
+\bibitem{AAM}
+M.~Abrahamsen, A.~Adamaszek, and T.~Miltzow.
+\href{https://doi.org/10.1145/3486220}{The art gallery problem is $\exists\mathbb R$-complete}.
+\emph{Journal of the ACM} \textbf{69} (2022), article 4, 1--70.
+
+\bibitem{AH}
+D.~Aiger and S.~Har-Peled.
+The VC-dimension of visibility in simple polygons is six.
+Preprint, \arxiv{2611.31760v1} (2026).
+
+\bibitem{Alon}
+N.~Alon.
+\href{https://doi.org/10.1007/s00454-010-9323-7}{A non-linear lower bound for planar epsilon-nets}.
+\emph{Discrete \& Computational Geometry} \textbf{47} (2012), 235--244.
+
+\bibitem{BS}
+J.~Balogh and J.~Solymosi.
+\href{https://discreteanalysisjournal.com/article/4438-on-the-number-of-points-in-general-position-in-the-plane}{On the number of points in general position in the plane}.
+\emph{Discrete Analysis} (2018), article 16, 20~pp.
+
+\bibitem{Barvinok}
+A.~I.~Barvinok.
+\href{https://doi.org/10.1287/moor.19.4.769}{A polynomial time algorithm for counting integral points in polyhedra when the dimension is fixed}.
+\emph{Mathematics of Operations Research} \textbf{19} (1994), 769--779.
+
+\bibitem{BGR}
+P.~Bhattacharya, S.~K.~Ghosh, and B.~Roy.
+\href{https://doi.org/10.1016/j.dam.2016.12.015}{Approximability of guarding weak visibility polygons}.
+\emph{Discrete Applied Mathematics} \textbf{228} (2017), 109--129.
+
+\bibitem{BM}
+\'E.~Bonnet and T.~Miltzow.
+\href{https://doi.org/10.4230/LIPIcs.SoCG.2017.20}{An approximation algorithm for the art gallery problem}.
+In \emph{33rd International Symposium on Computational Geometry},
+LIPIcs \textbf{77} (2017), article 20.
+Full version, \arxiv{1607.05527}.
+
+\bibitem{Brimkov}
+V.~E.~Brimkov.
+On guarding line arrangements.
+\arxiv{2611.02046v1} (November 2026).
+
+\bibitem{BHN}
+B.~Brod\'en, M.~Hammar, and B.~J.~Nilsson.
+\href{https://cccg.ca/proceedings/2001/mikael-2351.ps.gz}{Guarding lines and 2-link polygons is APX-hard}.
+In \emph{13th Canadian Conference on Computational Geometry} (2001), 45--48.
+
+\bibitem{BG}
+H.~Br\"onnimann and M.~T.~Goodrich.
+\href{https://doi.org/10.1007/BF02570718}{Almost optimal set covers in finite VC-dimension}.
+\emph{Discrete \& Computational Geometry} \textbf{14} (1995), 463--479.
+
+\bibitem{CS}
+M.~Campos and W.~Samotij.
+\href{https://doi.org/10.1007/s00493-026-00214-1}{Towards an optimal hypergraph container lemma}.
+\emph{Combinatorica} \textbf{46} (2026), article 24.
+
+\bibitem{CGKS}
+T.~M.~Chan, E.~Grant, J.~K\"onemann, and M.~Sharpe.
+\href{https://doi.org/10.1137/1.9781611973099.125}{Weighted capacitated, priority, and geometric set cover via improved quasi-uniform sampling}.
+In \emph{23rd Annual ACM--SIAM Symposium on Discrete Algorithms} (2012), 1576--1585.
+
+\bibitem{Chvatal}
+V.~Chv\'atal.
+\href{https://doi.org/10.1016/0095-8956(75)90061-1}{A combinatorial theorem in plane geometry}.
+\emph{Journal of Combinatorial Theory, Series B} \textbf{18} (1975), 39--41.
+
+\bibitem{CFZ}
+D.~Conlon, J.~Fox, and Y.~Zhao.
+\href{https://doi.org/10.1007/s00039-015-0324-9}{A relative Szemer\'edi theorem}.
+\emph{Geometric and Functional Analysis} \textbf{25} (2015), 733--762.
+We use the numbering of \arxiv{1305.5440v2}.
+
+\bibitem{DFKM}
+R.~Das, O.~Filtser, M.~J.~Katz, and J.~S.~B.~Mitchell.
+\href{https://doi.org/10.4230/LIPIcs.SoCG.2024.47}{Robustly guarding polygons}.
+In \emph{40th International Symposium on Computational Geometry},
+LIPIcs \textbf{293} (2024), 47:1--47:17.
+
+\bibitem{DGK}
+I.~Dinur, V.~Guruswami, and S.~Khot.
+\href{https://www.wisdom.weizmann.ac.il/~dinuri/mypapers/DGK.pdf}{Vertex cover in $k$-uniform hypergraphs is hard to approximate within factor $k-3-\varepsilon$}.
+\emph{Electronic Colloquium on Computational Complexity}, TR02-027 (2002).
+
+\bibitem{DGKR}
+I.~Dinur, V.~Guruswami, S.~Khot, and O.~Regev.
+\href{https://doi.org/10.1137/S0097539704443057}{A new multilayered PCP and the hardness of hypergraph vertex cover}.
+\emph{SIAM Journal on Computing} \textbf{34} (2005), 1129--1146.
+
+\bibitem{DJ}
+A.~Dumitrescu and M.~Jiang.
+\href{https://doi.org/10.1016/j.comgeo.2015.06.006}{On the approximability of covering points by lines and related problems}.
+\emph{Computational Geometry} \textbf{48} (2015), 703--717.
+Full version, \arxiv{1312.2549}.
+
+\bibitem{EHP}
+A.~Efrat and S.~Har-Peled.
+\href{https://doi.org/10.1016/j.ipl.2006.05.014}{Guarding galleries and terrains}.
+\emph{Information Processing Letters} \textbf{100} (2006), 238--245.
+We use the numbering of the
+\href{https://valis.cs.illinois.edu/p/06/galleries/ric.pdf}{authors' version}.
+
+\bibitem{ESW}
+S.~Eidenbenz, C.~Stamm, and P.~Widmayer.
+\href{https://doi.org/10.1007/s00453-001-0040-8}{Inapproximability results for guarding polygons and terrains}.
+\emph{Algorithmica} \textbf{31} (2001), 79--113.
+
+\bibitem{Elb}
+K.~Elbassioni.
+A deterministic bicriteria approximation algorithm for the art gallery problem.
+Preprint, \arxiv{2512.23297v2} (2026).
+
+\bibitem{GK}
+A.~Gilbers and R.~Klein.
+\href{https://doi.org/10.1016/j.comgeo.2013.08.012}{A new upper bound for the VC-dimension of visibility regions}.
+\emph{Computational Geometry} \textbf{47} (2014), 61--74.
+
+\bibitem{HW}
+D.~Haussler and E.~Welzl.
+\href{https://doi.org/10.1007/BF02187876}{$\varepsilon$-nets and simplex range queries}.
+\emph{Discrete \& Computational Geometry} \textbf{2} (1987), 127--151.
+
+\bibitem{Hoeffding}
+W.~Hoeffding.
+\href{https://doi.org/10.1080/01621459.1963.10500830}{Probability inequalities for sums of bounded random variables}.
+\emph{Journal of the American Statistical Association} \textbf{58} (1963), 13--30.
+
+\bibitem{HS}
+I.~Hoshen and W.~Samotij.
+Optimal lower bounds for epsilon-nets for lines in the plane.
+\arxiv{2608.11457v1} (2026).
+
+\bibitem{MM}
+L.~Meijer and T.~Miltzow.
+\href{https://doi.org/10.46298/dmtcs.11563}{Sometimes two irrational guards are needed}.
+\emph{Discrete Mathematics \& Theoretical Computer Science}
+\textbf{28:2} (2026), article 10.
+
+\bibitem{OR}
+J.~O'Rourke.
+\href{https://www.science.smith.edu/~jorourke/books/ArtGalleryTheorems/}{\emph{Art Gallery Theorems and Algorithms}}.
+Oxford University Press, 1987.
+
+\bibitem{Sauer}
+N.~Sauer.
+\href{https://doi.org/10.1016/0097-3165(72)90019-2}{On the density of families of sets}.
+\emph{Journal of Combinatorial Theory, Series A} \textbf{13} (1972), 145--147.
+
+\bibitem{VG}
+A.~Vaezi and M.~Ghodsi.
+A constant-factor approximation algorithm for point guarding an art gallery.
+\arxiv{2112.01104v1} (2021).
+
+\bibitem{Valtr}
+P.~Valtr.
+\href{https://doi.org/10.1007/BF02897056}{Guarding galleries where no point sees a small area}.
+\emph{Israel Journal of Mathematics} \textbf{104} (1998), 1--16.
+
+\bibitem{Zhao}
+Y.~Zhao.
+\href{https://doi.org/10.1017/S0305004113000662}{An arithmetic transference proof of a relative Szemer\'edi theorem}.
+\emph{Mathematical Proceedings of the Cambridge Philosophical Society}
+\textbf{156} (2014), 255--261. See also \arxiv{1307.4959v2}.
+
+\end{thebibliography}
+\end{document}

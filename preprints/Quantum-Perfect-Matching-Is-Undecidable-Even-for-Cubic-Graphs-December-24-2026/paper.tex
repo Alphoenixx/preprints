@@ -1,0 +1,1335 @@
+\documentclass[11pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=20mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!35!black,urlcolor=blue!50!black]{hyperref}
+
+\numberwithin{equation}{section}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{problem}[theorem]{Problem}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\RE}{\mathsf{RE}}
+\newcommand{\MIP}{\mathsf{MIP}}
+\newcommand{\Lk}{\mathcal{L}}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\ran}{ran}
+\renewcommand{\Re}{\operatorname{Re}}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\ang}{\mathrel{\angle}}
+\newcommand{\In}[1]{\Sigma_{#1}}
+
+\tikzset{
+  vtx/.style={circle,fill=black,inner sep=1.35pt},
+  thinedge/.style={gray!65,line width=.35pt},
+  port/.style={line width=1.1pt},
+  cut/.style={dashed,line width=.7pt},
+  link/.style={densely dotted,line width=.9pt},
+  lab/.style={font=\small}
+}
+
+\title{Quantum perfect matching is undecidable\\ even for cubic graphs}
+\author{(author: see paper.pdf)\\[3pt]
+{\small Department of Computer Science and Engineering}\\
+{\small Government College of Engineering and Ceramic Technology, Kolkata, India}}
+\date{}
+
+\hypersetup{pdftitle={Quantum Perfect Matching Is Undecidable Even for Cubic Graphs},pdfauthor={}}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+A quantum perfect matching of a graph assigns to every edge a projection on a common finite-dimensional Hilbert space so that, at each vertex, the projections on the incident edges sum to the identity. Cui, Man\v{c}inska, Nezhadi and Roberson introduced this notion and asked whether its existence can be decided for graphs. We show that it cannot. For every fixed $k\ge3$, the set of simple $k$-regular graphs with a quantum perfect matching is $\RE$-complete, whereas for $k\le2$ the problem is decidable. The proof is a reduction from quantum $3$-coloring. It rests on two rank inequalities for the complete graph $K_7$ with one or two disjoint edges cut open, in which equality forces both ends of every cut edge to carry the same projection. The inequality for two edges is proved by an explicit sum of squares with integer coefficients. As consequences, no computable function of the number of vertices bounds the dimension of a quantum perfect matching, the quantum independence number is not computable on line graphs of cubic graphs, and there is a cubic graph with a quantum perfect matching but no perfect matching. The problem remains undecidable for limits of finite-dimensional strategies and for commuting-operator strategies, and the three models lead to three different notions of quantum perfect matching, again for every degree $k\ge3$.
+
+\medskip\noindent
+\textbf{2020 Mathematics Subject Classification.} 05C70, 03D35, 81P40, 68Q17.
+
+\noindent
+\textbf{Keywords.} Quantum perfect matching, nonlocal games, quantum graph theory, undecidability, RE-completeness, cubic graphs, quantum constraint satisfaction, sum-of-squares certificates.
+\end{abstract}
+
+\section{Introduction}
+
+A \emph{perfect matching} of a graph is a set of edges that covers every vertex exactly once. Petersen \cite{Petersen} proved in 1891 that every bridgeless cubic graph has one, Tutte \cite{Tutte} characterized all graphs with a perfect matching in 1947, and Edmonds \cite{Edmonds} showed in 1965 that a perfect matching can be found in polynomial time. The subject is treated in the book by Lov\'asz and Plummer \cite{LP}. This paper is about a quantum version of the problem, which was introduced by Cui, Man\v{c}inska, Nezhadi and Roberson \cite{CMNR} in 2025. A \emph{quantum perfect matching} of a graph $G$ consists of a projection $P_e$ on $\C^d$ for every edge $e$ of $G$, with the same $d\ge 1$ for all edges, such that
+\begin{equation}\label{eq:qpm}
+  \sum_{e\ni v}P_e=I\qquad\text{for every vertex $v$ of $G$}.
+\end{equation}
+If $d=1$, this is a perfect matching. In general, quantum perfect matchings are the perfect strategies of a game in which each of two players receives a vertex and has to name the edge that covers it \cite[Lemma~6.1]{CMNR}. Cui et al.\ proved, among other things, that the complete graph $K_n$ has a quantum perfect matching if and only if $n\notin\{1,3,5\}$. They also stated that the existence of a quantum perfect matching is undecidable for hypergraphs; we give a direct proof in Proposition~\ref{prop:hyper}. Whether this is true for graphs is the first of the open questions in their paper \cite[Section~1.2]{CMNR}. We answer it, and we determine for which degrees the problem is undecidable on regular graphs.
+
+\paragraph{Background.} Finite systems of constraints that can be satisfied by projections, but not by the numbers $0$ and $1$, go back to Kochen and Specker \cite{KS}, who constructed one in 1967. In 1990 Mermin \cite{Mermin} and Peres \cite{Peres} found a very small example with parity constraints, the magic square. Since then such systems have been studied mostly through nonlocal games. Galliard and Wolf \cite{GW} considered the game for graph colorings in 2002, and Cleve, H{\o}yer, Toner and Watrous \cite{CHTW} developed the general framework in 2004. The quantum chromatic number was studied systematically by Cameron, Montanaro, Newman, Severini and Winter \cite{CMNSW} in 2007. Man\v{c}inska and Roberson \cite{MR} extended the theory to graph homomorphisms in 2016, which led to quantum versions of the clique number and the independence number. Graph isomorphism \cite{AMRSSV} and Boolean constraint satisfaction problems \cite{AKS} followed in 2019. That perfect quantum strategies correspond to solutions of the constraints in projections was proved for binary variables by Cleve and Mittal \cite{CM}.
+
+There is no obvious way to tell whether such a solution exists. One can look for it in dimension $1$, $2$, $3$ and so on, but it is not clear when to stop. In two papers from 2019 and 2020, Slofstra \cite{SlofstraClosed,SlofstraEmbedding} proved that it is undecidable whether a system of parity constraints has a quantum solution. Reductions between constraint satisfaction problems that work for quantum solutions had been studied by Ji \cite{Ji} in 2013, and undecidability soon reached other problems. In 2024 Harris \cite{Harris} proved that it is undecidable whether a graph is quantum $3$-colorable. Culf and Mastel \cite{CulfMastel} showed in 2025, starting from the theorem $\MIP^*=\RE$ of Ji, Natarajan, Vidick, Wright and Yuen \cite{MIPRE}, that succinctly presented constant-gap versions of entangled $3$-coloring and of all NP-complete Boolean constraint satisfaction problems are complete for the class $\RE$ of recursively enumerable problems. In the same year Man\v{c}inska, Spaas and Spirig \cite{MSS} obtained a similar result for independent sets. Quantum colorings with more colors and quantum homomorphisms to other graphs have been treated since \cite{KFN,CHJKM,CJM,Culf}.
+
+\paragraph{Two occurrences.} In \eqref{eq:qpm} every variable $P_e$ occurs in exactly two constraints, because an edge has two ends. This makes ordinary perfect matchings tractable: the corresponding problem for hypergraphs, exact cover, is NP-complete \cite{Karp}. It is also the restriction in a well-known theorem of Arkhipov \cite{Arkhipov} from 2012. A system of parity constraints in which every variable occurs exactly twice is a graph whose vertices are the constraints and whose edges are the variables. Arkhipov proved that, if this graph is connected and the system has no solution in $\{0,1\}$, then it has a quantum solution if and only if the graph is not planar; see also \cite{PRSS}. Thus for parity constraints the restriction turns an undecidable problem into one that can be solved in linear time. Our main result says that for constraints of the form ``exactly one'' it has no such effect; see Table~\ref{tab:arkhipov}.
+
+\begin{table}[ht]
+\centering\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}l@{\quad}l@{\quad}l@{}}
+\hline
+Constraints & \begin{tabular}[t]{@{}l@{}}No restriction on\\ the occurrences\end{tabular} & Every variable occurs twice\\
+\hline
+Parity & undecidable \cite{SlofstraClosed} & \begin{tabular}[t]{@{}l@{}}decided by planarity, if the graph is connected and\\ there is no solution in $\{0,1\}$ \cite{Arkhipov}\end{tabular}\\
+Exactly one & \begin{tabular}[t]{@{}l@{}}undecidable \cite{CMNR},\\ Proposition~\ref{prop:hyper}\end{tabular} & \begin{tabular}[t]{@{}l@{}}$\RE$-complete, even if all constraints have exactly\\ three variables (Theorem~\ref{thm:main})\end{tabular}\\
+\hline
+\end{tabular}
+\caption{The existence of quantum solutions for two types of constraints.}
+\label{tab:arkhipov}
+\end{table}
+
+\begin{theorem}\label{thm:main}
+For every fixed integer $k\ge3$, the set of finite simple $k$-regular graphs that have a quantum perfect matching is $\RE$-complete. In particular, it is undecidable whether a finite simple cubic graph has a quantum perfect matching. For $k\le2$ it is decidable whether a finite simple $k$-regular graph has a quantum perfect matching.
+\end{theorem}
+
+The related problems that are weaker or stronger than this one are easy on the same class of graphs. Ordinary perfect matchings are found by Edmonds' algorithm. The nonsignaling perfect matchings of \cite{CMNR}, a relaxation of quantum perfect matchings, exist for all $k$-regular graphs with $k\ge3$. Indeed, by \cite[Theorem~6.8]{CMNR} a graph has a nonsignaling perfect matching if and only if it has a fractional perfect matching with total weight at most $1$ on every triangle, and in a $k$-regular graph we can give weight $1/k$ to every edge.
+
+Theorem~\ref{thm:main} and its proof have three immediate consequences. The first is that the dimension $d$ in the definition cannot be controlled.
+
+\begin{corollary}\label{cor:dimension}
+Let $k\ge3$. For every computable function $g\colon\N\to\N$ there is a finite simple $k$-regular graph $G$ which has a quantum perfect matching, but none on $\C^d$ with $d\le g(|V(G)|)$.
+\end{corollary}
+
+The second concerns the quantum independence number $\alpha_q$, whose definition is recalled in Section~\ref{sec:prelim}. A graph $G$ has a perfect matching if and only if its line graph $L(G)$ has an independent set of size $|V(G)|/2$. Cui et al.\ proved that $G$ has a quantum perfect matching if and only if $\alpha_q(2L(G))=|V(G)|$, where $2L(G)$ denotes the disjoint union of two copies of $L(G)$ \cite[Theorem~6.2]{CMNR}, and asked whether $\alpha_q$ can be computed on line graphs.
+
+\begin{corollary}\label{cor:line}
+Let $k\ge3$. The set of pairs $(H,t)$, where $H$ is the line graph of a finite simple $k$-regular graph and $t$ is an integer with $\alpha_q(H)\ge t$, is $\RE$-complete. In particular, $\alpha_q$ is not computable on line graphs of cubic graphs, and hence not on $4$-regular claw-free graphs.
+\end{corollary}
+
+The third is an example. We are not aware of an earlier example of a cubic graph that has a quantum perfect matching, but no perfect matching.
+
+\begin{corollary}\label{cor:cubic}
+There is a connected simple cubic graph with $910$ vertices that has a quantum perfect matching on $\C^6$, but no perfect matching. More generally, for every $k\ge3$ there is a connected simple $k$-regular graph with this property.
+\end{corollary}
+
+So far we have only considered finite-dimensional strategies. A \emph{quantum approximate} strategy is a limit of finite-dimensional ones, and a \emph{quantum commuting} strategy is one in which the tensor product structure is replaced by the condition that the measurements of the two players commute; precise definitions are given in Section~\ref{sec:models}. For nonlocal games in general these models are known to be different \cite{SlofstraClosed,MIPRE}. The next theorem shows that they already differ for the perfect matching game on regular graphs of any fixed degree at least $3$.
+
+\begin{theorem}\label{thm:models}
+Let $k\ge3$.
+\begin{enumerate}[label=\textup{(\alph*)},nosep]
+\item It is undecidable whether the perfect matching game of a finite simple $k$-regular graph has a perfect quantum approximate strategy, and it is undecidable whether it has a perfect quantum commuting strategy.
+\item There is a finite simple $k$-regular graph whose perfect matching game has a perfect quantum approximate strategy, but no perfect finite-dimensional strategy.
+\item There is a finite simple $k$-regular graph whose perfect matching game has a perfect quantum commuting strategy, but no perfect quantum approximate strategy.
+\end{enumerate}
+\end{theorem}
+
+Finally, Cui et al.\ asked for a combinatorial characterization of the graphs with a quantum perfect matching \cite[Section~1.2]{CMNR}. In Section~\ref{sec:criterion} we show that $G$ has a quantum perfect matching if and only if there is a homomorphism from the line graph of a regular multigraph obtained by multiplying the edges of $G$ to one of a family of explicit finite graphs (Theorem~\ref{thm:criterion}). In this description a quantum perfect matching is replaced by a finite combinatorial object, but by Theorem~\ref{thm:main} the size of the smallest such object is not bounded by any computable function of $G$.
+
+\paragraph{Why known reductions do not apply.} The undecidability of quantum constraint satisfaction problems without further restrictions does not imply Theorem~\ref{thm:main}. The equations \eqref{eq:qpm} for simple $k$-regular graphs are systems of constraints with the following properties:
+\begin{itemize}[nosep]
+\item every constraint says that exactly one of its variables is $1$;
+\item every constraint has exactly $k$ variables;
+\item every variable occurs in exactly two constraints;
+\item two different constraints have at most one variable in common;
+\item in $\{0,1\}$ such systems can be solved in polynomial time.
+\end{itemize}
+The first, second and fourth properties can be achieved by standard means. Fritz \cite[Lemma~2.15]{Fritz} showed that every system of constraints of the first type can be rewritten so that all constraints have three variables, and any two have at most one in common. But each step of such a rewriting uses a variable in additional constraints. For example, the relation $PQ=0$ is expressed by a constraint $P+Q+R=I$ with a new projection $R$, and equality of $P$ and $P'$ by two constraints $P+R=I$ and $P'+R=I$. If $P$ belongs to two constraints already, there is no room for a third, and one cannot first make copies of $P$, because a gadget that copies $P$ has to contain $P$ as well. The same difficulty occurs for independent sets. In the reductions of \cite{Harris,MSS} a vertex stands for a question together with an answer, and it is adjacent to all vertices that are incompatible with it. In a line graph the neighborhood of a vertex is covered by two cliques.
+
+\paragraph{The idea of the proof.} We reduce from quantum $3$-coloring. A quantum $3$-coloring of a graph $F$ consists of projections $P_{v,c}$, one for each vertex $v$ and each color $c\in\{1,2,3\}$, such that $P_{v,1}+P_{v,2}+P_{v,3}=I$ for every $v$ and $P_{u,c}P_{v,c}=0$ for every edge $uv$ and every $c$. For hypergraphs, where a projection may occur in many constraints, this can be encoded directly (Proposition~\ref{prop:hyper}). For graphs we need a way to copy projections, and a way to test a relation between two projections without using them up.
+
+Both are provided by $K_7$. In every quantum perfect matching of $K_7$ on $\C^d$ all projections have rank $d/6$, and the projections $P$ and $Q$ on two disjoint edges satisfy $PQP=\frac14P$, which means that their ranges are at angle $\pi/3$ (Lemma~\ref{lem:rigid}). Now delete an edge $x_0x_1$ of $K_7$, and attach at $x_0$ and at $x_1$ a new edge that leads out of the block. If the two new edges carry the same projection, we may put it back on $x_0x_1$, so the block transmits a projection from one end to the other. A priori the two projections can be different. The main step of the proof is to show that any difference between them increases their rank: the two new edges have total rank at least $d/3$, with equality only if they carry the same projection. For two deleted disjoint edges the four new edges have total rank at least $2d/3$, again with equality only if the projections agree in pairs (Lemmas~\ref{lem:one} and~\ref{lem:two}). If we join such blocks by vertices of degree six that receive only edges of this kind, then the average rank of these edges is exactly $d/6$, and equality has to hold in every block. In this way a global count of ranks replaces the equality constraints that we are not allowed to use. A block with two deleted edges then transmits two projections and at the same time forces them to be at angle $\pi/3$. Four of these blocks suffice to force two projections to be orthogonal, and orthogonality is all we need in order to describe quantum $3$-colorings.
+
+This proves undecidability for $6$-regular graphs. To pass to an arbitrary degree $k\ge3$, we split the vertices, attach small gadgets with edges that can only carry the projection $0$, and remove parallel edges by means of the complete bipartite graph $K_{k,k-1}$. These steps are purely algebraic, so they preserve the dimension and work in all models of entanglement.
+
+\paragraph{What is new.} We use the following results of others: the undecidability of quantum $3$-coloring, the $21$ vectors of Lison\v{e}k, Badzi\k{a}g, Portillo and Cabello \cite{LBPC}, which form a quantum perfect matching of $K_7$ on $\C^6$, and the descriptions of perfect strategies of synchronous games by projections in tracial algebras \cite{PSSTW,KPS}. The splitting of vertices is a standard device for ordinary matchings. The main contributions of this paper are
+\begin{itemize}[nosep]
+\item the rigidity of $K_7$ for projections of arbitrary rank (Lemma~\ref{lem:rigid});
+\item the rank inequalities for $K_7$ with one or two edges cut, and the exact sum of squares that proves the second one (Lemmas~\ref{lem:one} and~\ref{lem:two});
+\item the use of a global rank count to force equality in all blocks at once (Proposition~\ref{prop:replace});
+\item a test for orthogonality that can be applied to a projection any number of times (Lemma~\ref{lem:test});
+\item the reduction to regular graphs of any degree $k\ge3$ (Theorem~\ref{thm:regular}), and with it Theorems~\ref{thm:main} and~\ref{thm:models}.
+\end{itemize}
+
+\paragraph{Exact and approximate solutions.} All our results are about perfect strategies. They do not say that it is hard to distinguish graphs with a quantum perfect matching from graphs for which every strategy fails with probability at least some constant $\varepsilon>0$. Results of this kind are known for $3$-coloring \cite{CulfMastel} and for independent sets \cite{MSS}. The inequalities \eqref{eq:onequant} and \eqref{eq:twoquant} below bound the distance between the projections at the two ends of a cut edge by the excess of the rank, but we have not tried to control how errors accumulate in our construction.
+
+\paragraph{Organization.} Section~\ref{sec:prelim} contains the definitions and the results that we use. Section~\ref{sec:K7} deals with $K_7$ and Section~\ref{sec:cut} with the two rank inequalities. In Section~\ref{sec:multi} we use them to replace the edges of a $6$-regular multigraph by copies of $K_7$, and in Section~\ref{sec:reduction} we reduce quantum $3$-coloring to quantum perfect matching in $6$-regular graphs. Section~\ref{sec:regular} contains the reduction to arbitrary degrees and the proofs of Theorem~\ref{thm:main} and its corollaries. Theorem~\ref{thm:models} is proved in Section~\ref{sec:models}. Section~\ref{sec:criterion} contains the combinatorial characterization, and Section~\ref{sec:further} some further questions. In Appendix~\ref{app:sos} we describe the structure of the sum of squares and explain how it was found.
+
+\section{Preliminaries}\label{sec:prelim}
+
+All graphs are finite and undirected, and have at least one vertex. They are simple unless we speak of a multigraph; multigraphs may have parallel edges, but no loops. We write $e\ni v$ if the vertex $v$ is an end of the edge $e$. The line graph $L(G)$ of a multigraph $G$ has the edges of $G$ as its vertices, and two of them are adjacent if they are different and have a common end.
+
+A \emph{projection} on $\C^d$ is a matrix $P\in\C^{d\times d}$ with $P=P^*=P^2$. We write $\ran P$ for its range, $\tr$ for the unnormalized trace, so that $\tr P=\rank P$, and $I$ for the identity matrix. For self-adjoint matrices, $S\ge0$ means that $S$ is positive semidefinite. We regard $\C^{d\times d}$ as a \emph{real} vector space with the inner product and norm
+\[
+  \ip V{V'}=\Re\tr(V^*V'),\qquad \norm V^2=\tr(V^*V) ,
+\]
+so $\norm\cdot$ is the Hilbert--Schmidt norm.
+
+\subsection{Quantum perfect matchings}
+
+A quantum perfect matching of a multigraph $G$ on $\C^d$ is a family $(P_e)_{e\in E(G)}$ of projections on $\C^d$ that satisfies \eqref{eq:qpm}. Some of the $P_e$ may be zero. The following well-known fact will be used throughout.
+
+\begin{lemma}\label{lem:orth}
+If $P_1,\dots,P_k$ are projections on $\C^d$ with $P_1+\dots+P_k=I$, then $P_iP_j=0$ for $i\ne j$.
+\end{lemma}
+
+\begin{proof}
+Multiplying the equation by $P_i$ from both sides gives $\sum_{j\ne i}P_iP_jP_i=0$. Every summand is of the form $(P_jP_i)^*(P_jP_i)\ge0$, so all of them vanish, and $P_jP_i=0$ for $j\neq i$.
+\end{proof}
+
+In a quantum perfect matching the projections on two edges with a common end are therefore orthogonal. Conversely, a sum of pairwise orthogonal projections is again a projection. If we take traces in \eqref{eq:qpm}, we see that $e\mapsto\frac1d\rank P_e$ is a fractional perfect matching of $G$.
+
+\subsection{Projections at angle \texorpdfstring{$\pi/3$}{pi/3}}
+
+We say that two projections $P$ and $Q$ on $\C^d$ are \emph{at angle $\pi/3$}, and write $P\ang Q$, if
+\begin{equation}\label{eq:angle}
+  PQP=\tfrac14P\qquad\text{and}\qquad QPQ=\tfrac14Q .
+\end{equation}
+Since $\frac14=\cos^2\frac\pi3$, this means that all principal angles between $\ran P$ and $\ran Q$ are equal to $\pi/3$. In the terminology of Lemmens and Seidel \cite{LS}, the two ranges are isoclinic with parameter $\frac14$. Taking traces in \eqref{eq:angle} we get $\rank P=4\tr(PQ)=\rank Q$.
+
+\subsection{Quantum 3-colorings and quantum independent sets}
+
+A \emph{quantum $3$-coloring} of a graph $F$ on $\C^d$ is a family of projections $P_{v,c}$ on $\C^d$, where $v\in V(F)$ and $c\in\{1,2,3\}$, such that
+\begin{equation}\label{eq:coloring}
+  \sum_{c=1}^3P_{v,c}=I\ \ (v\in V(F)),\qquad P_{u,c}P_{v,c}=0\ \ (uv\in E(F),\ c\in\{1,2,3\}).
+\end{equation}
+The graph $F$ is \emph{quantum $3$-colorable} if it has a quantum $3$-coloring on $\C^d$ for some $d\ge1$. This is equivalent to $\chi_q(F)\le3$, where $\chi_q$ is the quantum chromatic number \cite{CMNSW,MR}.
+
+The \emph{quantum independence number} $\alpha_q(H)$ of a graph $H$ is the largest $t$ for which there are $d\ge1$ and projections $P_{i,x}$ on $\C^d$, where $1\le i\le t$ and $x\in V(H)$, such that $\sum_xP_{i,x}=I$ for every $i$, and $P_{i,x}P_{j,y}=0$ whenever $i\ne j$ and either $x=y$ or $xy\in E(H)$ \cite{MR}.
+
+\subsection{RE-completeness}
+
+A set of finite graphs is recursively enumerable if some algorithm lists its members. It is \emph{$\RE$-complete} if, in addition, every recursively enumerable set can be reduced to it by a computable function. Such a set is undecidable, because the halting problem is.
+
+\begin{theorem}[\cite{Harris,MIPRE}]\label{thm:harris}
+The set of quantum $3$-colorable graphs is $\RE$-complete.
+\end{theorem}
+
+Undecidability is stated in \cite[Corollary~4.13]{Harris}. As completeness is not stated there in this form, we explain how it follows from the literature.
+
+By \cite[Theorem~12.6]{MIPRE} one can compute from a Turing machine $M$ a two-player game $\mathcal G$ with the following properties. If $M$ halts on the empty input, then $\mathcal G$ has a finite-dimensional strategy that wins with certainty, and this strategy can be chosen to be projective and \emph{consistent}, which means that a player's measurement for any question, if it is performed by both players on the shared state, always gives two equal outcomes. If $M$ does not halt, no finite-dimensional strategy for $\mathcal G$ wins with probability greater than $\frac12$. The questions of $\mathcal G$ for the first player come from a finite set $\mathcal X$ and those for the second player from a finite set $\mathcal Y$, and these sets may overlap although the measurements of the two players for the same question are different. We therefore attach to every question the name of the player to whom it belongs. Let $\mathcal G'$ be the game in which the questions for both players are the elements of $(\mathcal X\times\{1\})\cup(\mathcal Y\times\{2\})$, all questions have the same finite set of answers, which contains the answers of both players in $\mathcal G$, and the rules are as follows.
+\begin{itemize}[nosep]
+\item If both players receive the same question, they win if and only if their answers are equal.
+\item If the questions are $(x,1)$ and $(y,2)$, in this order, and $(x,y)$ has positive probability in $\mathcal G$, they win if and only if their answers are admissible answers to $x$ and $y$ and win $\mathcal G$.
+\item For all other pairs of questions they always win.
+\end{itemize}
+This game is synchronous. Suppose that $M$ halts, and take the strategy for $\mathcal G$ described above. If both players use the first player's measurement for $x$ when they receive $(x,1)$, and the second player's measurement for $y$ when they receive $(y,2)$, they win $\mathcal G'$ with certainty; for equal questions this is the consistency. Conversely, a finite-dimensional strategy that wins $\mathcal G'$ with certainty contains one that wins $\mathcal G$ with certainty, so none exists if $M$ does not halt. We may add answers that lose against all pairs of the second type, so we can assume that there are at least three answers. This is the hypothesis of \cite[Corollary~4.7]{Harris}, which says that from the synchronous game $\mathcal G'$ one can compute a graph that is quantum $3$-colorable if and only if $\mathcal G'$ has a finite-dimensional strategy that wins with certainty. Thus the halting problem reduces to quantum $3$-colorability.
+
+It remains to list the quantum $3$-colorable graphs. For fixed $d$, the existence of a quantum $3$-coloring of $F$ on $\C^d$ amounts to the solvability of a finite system of real polynomial equations with integer coefficients, which can be decided by Tarski's algorithm \cite{Tarski}. We run through all pairs $(F,d)$ in some order, for instance by treating in the $n$-th step the first $n$ graphs and all $d\le n$, and list $F$ whenever a quantum $3$-coloring on $\C^d$ is found.
+
+Culf and Mastel \cite{CulfMastel} also established $\RE$-completeness for a constant-gap promise version of succinctly presented entangled $3$-coloring. Their result concerns the quantum value of the associated game. The reduction above establishes the exact finite-dimensional formulation required here.
+
+\section{Quantum perfect matchings of \texorpdfstring{$K_7$}{K7}}\label{sec:K7}
+
+Suppose that a projection $P_e$ is given for every edge $e$ of some graph. For a set $W$ of vertices we denote by $\In W$ the sum of the projections $P_e$ over all edges $e$ with both ends in $W$.
+
+\begin{lemma}\label{lem:rigid}
+Let $(P_e)$ be a quantum perfect matching of $K_7$ on $\C^d$. Then every $P_e$ has rank $d/6$, and $P_e\ang P_f$ for any two disjoint edges $e$ and $f$.
+\end{lemma}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=1.05]
+  \coordinate (a) at (0,0); \coordinate (b) at (0,1.8); \coordinate (c) at (1.9,1.8); \coordinate (d) at (1.9,0);
+  \coordinate (p) at (4.6,0); \coordinate (q) at (4.6,1.8); \coordinate (s) at (6.0,0.9);
+  \foreach \u in {a,b,c,d} \foreach \v in {p,q,s} \draw[thinedge] (\u)--(\v);
+  \draw (a)--(d) (b)--(c) (a)--(c) (b)--(d);
+  \draw (p)--(q)--(s)--(p);
+  \draw[line width=1.8pt] (a)--(b) node[midway,left=2pt,lab]{$e$};
+  \draw[line width=1.8pt] (d)--(c) node[pos=.27,right=1pt,lab,fill=white,inner sep=1pt]{$f$};
+  \foreach \v in {a,b,c,d,p,q,s} \node[vtx] at (\v){};
+  \node[lab] at (.95,-.5){$W$}; \node[lab] at (5.05,-.5){$W'$};
+\end{tikzpicture}
+\caption{The two parts of $K_7$ in the proof of Lemma~\ref{lem:rigid}. The twelve edges between $W$ and $W'$ are drawn in gray.}
+\label{fig:rigid}
+\end{figure}
+
+\begin{proof}
+Let $e$ and $f$ be disjoint, let $W$ be the set of their four ends, and let $W'$ be the set of the other three vertices; see Figure~\ref{fig:rigid}. We add the equations \eqref{eq:qpm} for the vertices of $W$, and subtract those for the vertices of $W'$. Edges between $W$ and $W'$ cancel, edges inside $W$ or $W'$ are counted twice, and we obtain
+\begin{equation}\label{eq:43}
+  2\In W-2\In{W'}=4I-3I=I .
+\end{equation}
+Any two of the three edges inside $W'$ have a common end. By Lemma~\ref{lem:orth}, $\In{W'}$ is a sum of pairwise orthogonal projections, hence a projection, and \eqref{eq:43} gives
+\[
+  (\In W-I)^2=(\In{W'}-\tfrac12I)^2=\tfrac14I .
+\]
+Each of the four edges inside $W$ other than $e$ and $f$ meets $e$. Therefore $\In WP_e=P_e+P_fP_e$, that is, $(\In W-I)P_e=P_fP_e$, and
+\[
+  P_eP_fP_e=(P_fP_e)^*(P_fP_e)=P_e(\In W-I)^2P_e=\tfrac14P_e .
+\]
+By symmetry $P_fP_eP_f=\frac14P_f$. Hence $P_e\ang P_f$, and $P_e$ and $P_f$ have the same rank. Two edges with a common end are both disjoint from some third edge, since they cover only three vertices. So all $21$ projections have the same rank, and by \eqref{eq:qpm} this rank is $d/6$.
+\end{proof}
+
+We also need the converse, that $K_7$ does have quantum perfect matchings and that they are flexible enough. The first quantum perfect matching of $K_7$ was found, in a different language, in \cite{LBPC}. It consists of $21$ projections of rank $1$ on $\C^6$. Bu, Wu and Xu \cite{BWX} proved recently that, up to relabeling and a unitary transformation, these are the only $21$ rays in $\C^6$ that prove the Kochen--Specker theorem. This concerns rank $1$ and dimension $6$, whereas Lemma~\ref{lem:rigid} holds for projections of any rank, but only describes the relation between two of them. We describe the vectors in terms of the projective line over $\F_5$, because in this form they can be checked by hand.
+
+\begin{lemma}\label{lem:exist}
+$K_7$ has a quantum perfect matching on $\C^6$.
+\end{lemma}
+
+\begin{proof}
+Let $\Pi=\F_5\cup\{\infty\}$ be the projective line over $\F_5$. We take $\Pi\cup\{*\}$ as the vertex set of $K_7$, and index the coordinates of $\C^6$ by $\Pi$. For $i\in\F_5$ put $\hat\imath=(i,1)^{\mathsf T}$, and let $\hat\infty=(1,0)^{\mathsf T}$. We write $[i,j]$ for the determinant of the matrix with columns $\hat\imath$ and $\hat\jmath$, we put $\omega=e^{2\pi\mathrm i/3}$, and we let $\chi$ be the quadratic character of $\F_5$, so $\chi(1)=\chi(4)=1$ and $\chi(2)=\chi(3)=-1$. To the edge $*i$ we assign the standard basis vector $w_{*i}=e_i$. To an edge $ij$ with $i,j\in\Pi$ we assign the vector $w_{ij}\in\C^\Pi$ with coordinates
+\begin{equation}\label{eq:rays}
+  w_{ij}(k)=
+  \begin{cases}
+    0 & \text{if } k\in\{i,j\},\\
+    \omega^{\chi([i,j][j,k][k,i])} & \text{otherwise.}
+  \end{cases}
+\end{equation}
+If $i$ and $j$ are interchanged, the product $[i,j][j,k][k,i]$ is multiplied by $(-1)^3=-1$. As $-1$ is a square modulo $5$, this does not change the value of $\chi$, and $w_{ij}=w_{ji}$.
+
+We claim that the six vectors at each vertex are pairwise orthogonal. This is clear for the vertex $*$. Let $i\in\Pi$. The vector $w_{*i}=e_i$ is orthogonal to all $w_{ij}$, because $w_{ij}(i)=0$. It remains to show that
+\begin{equation}\label{eq:rayorth}
+  w_{ij}\perp w_{il}\qquad\text{for distinct } i,j,l\in\Pi .
+\end{equation}
+A matrix $g\in GL_2(\F_5)$ permutes the points of $\Pi$, and $g\hat\imath$ is a multiple of the vector representing $g(i)$. If we apply $g$ to all vectors $\hat\imath$, every determinant is multiplied by $\det g$, and the product in \eqref{eq:rays} by $(\det g)^3$. If we multiply one of the vectors $\hat\imath$, $\hat\jmath$, $\hat k$ by a scalar, the product is multiplied by a square. Thus passing from $i,j,k$ to $g(i),g(j),g(k)$ multiplies the exponent in \eqref{eq:rays} by $\chi(\det g)$, which does not depend on $i,j,k$. It follows that, up to complex conjugation, the inner product of $w_{ij}$ and $w_{il}$ does not change if $i,j,l$ are replaced by $g(i),g(j),g(l)$. Since $GL_2(\F_5)$ is transitive on ordered triples of distinct points, it suffices to check \eqref{eq:rayorth} for $(i,j,l)=(\infty,0,1)$.
+
+In this case only the coordinates $k=2,3,4$ contribute to the inner product. We have $[\infty,0]=[\infty,1]=1$, $[0,k]=-k$, $[1,k]=1-k$ and $[k,\infty]=-1$, and hence
+\[
+  w_{\infty0}(k)=\omega^{\chi(k)},\qquad w_{\infty1}(k)=\omega^{\chi(k-1)} .
+\]
+For $k=2,3,4$ the values of $\chi(k)$ are $-1,-1,1$, and those of $\chi(k-1)$ are $1,-1,-1$. The three terms $\overline{w_{\infty0}(k)}\,w_{\infty1}(k)$ are therefore $\omega^2,\,1,\,\omega^{-2}=\omega$, and their sum is $0$.
+
+At every vertex we now have six nonzero, pairwise orthogonal vectors in $\C^6$. The projections onto the lines spanned by the $21$ vectors form a quantum perfect matching.
+\end{proof}
+
+\begin{lemma}\label{lem:prescribe}
+Let $d=6r$, and let $e$ and $f$ be disjoint edges of $K_7$.
+\begin{enumerate}[label=\textup{(\alph*)},nosep]
+\item For every projection $P$ of rank $r$ on $\C^d$ there is a quantum perfect matching of $K_7$ on $\C^d$ with $P_e=P$.
+\item For all projections $P,Q$ of rank $r$ on $\C^d$ with $P\ang Q$ there is a quantum perfect matching of $K_7$ on $\C^d$ with $P_e=P$ and $P_f=Q$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+If we take the tensor product of all projections in Lemma~\ref{lem:exist} with the identity matrix of size $r$, we get a quantum perfect matching $(P_g^\circ)$ of $K_7$ on $\C^6\otimes\C^r=\C^d$ in which all projections have rank $r$. For every unitary matrix $V$ the family $(VP^\circ_gV^*)$ is again a quantum perfect matching. This proves (a), because any two projections of the same rank are conjugate by a unitary matrix.
+
+For (b) recall that $P_e^\circ\ang P_f^\circ$ by Lemma~\ref{lem:rigid}. We show that any two pairs of projections of rank $r$ at angle $\pi/3$ are conjugate. Let $P\ang Q$ be such a pair, let $u_1,\dots,u_r$ be an orthonormal basis of $\ran P$, and put $v_i=2Qu_i$. Then
+\[
+  \ip{v_i}{v_j}=4\ip{u_i}{PQPu_j}=\ip{u_i}{u_j}\qquad\text{and}\qquad \ip{u_i}{v_j}=2\ip{u_i}{PQPu_j}=\tfrac12\ip{u_i}{u_j} .
+\]
+So $v_1,\dots,v_r$ is an orthonormal basis of $\ran Q$, and all inner products among the $2r$ vectors $u_i$ and $v_j$ are determined by $r$ alone. If $P'\ang Q'$ is a second pair, with vectors $u_i'$ and $v_i'$ obtained in the same way, then $u_i\mapsto u_i'$, $v_i\mapsto v_i'$ defines a linear isometry between the spans of these vectors. It extends to a unitary matrix $V$, and $VPV^*=P'$, $VQV^*=Q'$.
+\end{proof}
+
+\section{Cutting edges of \texorpdfstring{$K_7$}{K7}}\label{sec:cut}
+
+Let $j\in\{1,2\}$. The \emph{block} $B_j$ is obtained from $K_7$ by deleting $j$ disjoint edges and attaching one new edge at each of their $2j$ ends. The new edges are called \emph{ports}. Their outer ends are left open for the moment; later they will be identified with other vertices. Two ports attached at the ends of the same deleted edge are called \emph{partners}. We name the ends of the deleted edges $x_0,x_1$ and, if $j=2$, $y_0,y_1$; see Figure~\ref{fig:blocks}.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=1.12]
+\newcommand{\Kseven}{%
+  \foreach \name/\an in {x0/155,x1/205,y0/25,y1/-25,z1/90,z2/250,z3/290} \coordinate (\name) at (\an:1.3);
+  \foreach \u/\v in {x0/y0,x0/y1,x0/z1,x0/z2,x0/z3,x1/y0,x1/y1,x1/z1,x1/z2,x1/z3,y0/z1,y0/z2,y0/z3,y1/z1,y1/z2,y1/z3,z1/z2,z1/z3,z2/z3} \draw[gray!80,line width=.4pt] (\u)--(\v);}
+\begin{scope}
+  \Kseven
+  \draw[gray!80,line width=.4pt] (y0)--(y1);
+  \draw[cut] (x0)--(x1);
+  \draw[port] (x0)--++(-1.0,0) node[left,lab]{$X_0$};
+  \draw[port] (x1)--++(-1.0,0) node[left,lab]{$X_1$};
+  \foreach \v in {x0,x1,y0,y1,z1,z2,z3} \node[vtx] at (\v){};
+  \node[lab,above left=0pt] at (x0){$x_0$}; \node[lab,below left=0pt] at (x1){$x_1$};
+  \node[lab] at (0,-1.85){$B_1$};
+\end{scope}
+\begin{scope}[xshift=6.6cm]
+  \Kseven
+  \draw[cut] (x0)--(x1) (y0)--(y1);
+  \draw[port] (x0)--++(-1.0,0) node[left,lab]{$X_0$};
+  \draw[port] (x1)--++(-1.0,0) node[left,lab]{$X_1$};
+  \draw[port] (y0)--++(1.0,0) node[right,lab]{$Y_0$};
+  \draw[port] (y1)--++(1.0,0) node[right,lab]{$Y_1$};
+  \foreach \v in {x0,x1,y0,y1,z1,z2,z3} \node[vtx] at (\v){};
+  \node[lab,above left=0pt] at (x0){$x_0$}; \node[lab,below left=0pt] at (x1){$x_1$};
+  \node[lab,above right=0pt] at (y0){$y_0$}; \node[lab,below right=0pt] at (y1){$y_1$};
+  \node[lab] at (0,-1.85){$B_2$};
+\end{scope}
+\end{tikzpicture}
+\caption{The blocks $B_1$ and $B_2$. Deleted edges are dashed. The ports are drawn thick and labeled with their projections.}
+\label{fig:blocks}
+\end{figure}
+
+An \emph{assignment} on a block in $\C^d$ is a family of projections on $\C^d$, one for every edge of the block including the ports, such that the projections on the six edges at each of its seven vertices sum to $I$. There is no condition at the outer ends of the ports. We always write $X_0,X_1,Y_0,Y_1$ for the projections on the ports at $x_0,x_1,y_0,y_1$.
+
+If partners carry the same projection, the cut edges can be closed again.
+
+\begin{lemma}\label{lem:close}
+In every assignment on $B_1$ with $X_0=X_1$, this projection has rank $d/6$. In every assignment on $B_2$ with $X_0=X_1$ and $Y_0=Y_1$, both projections have rank $d/6$, and $X_0\ang Y_0$. Conversely, let $6\mid d$. Every projection $X$ of rank $d/6$ occurs as $X=X_0=X_1$ in an assignment on $B_1$, and every pair $X\ang Y$ of projections of rank $d/6$ occurs as $X=X_0=X_1$, $Y=Y_0=Y_1$ in an assignment on $B_2$.
+\end{lemma}
+
+\begin{proof}
+If we remove the ports and put the common projection of two partners on the deleted edge between them, we obtain a quantum perfect matching of $K_7$. The first two statements follow from Lemma~\ref{lem:rigid}. For the converse we take the quantum perfect matching provided by Lemma~\ref{lem:prescribe}, delete the edges that carry $X$ and $Y$, and put these projections on the ports.
+\end{proof}
+
+The purpose of this section is to show that partners carry the same projection as soon as the ports have the smallest possible rank. We begin with a relation that holds for both blocks. It reflects the fact that there are no three disjoint edges on five vertices.
+
+\begin{lemma}\label{lem:five}
+Consider an assignment on $B_1$ or $B_2$. Let $W$ be the set of the five vertices other than $x_0$ and $x_1$, and let $N$ be the sum of the projections on the ports at $x_0,x_1$ minus the sum of the projections on the ports at the vertices of $W$. Then
+\begin{equation}\label{eq:five}
+  2\In W=3I+N\qquad\text{and}\qquad \tr\bigl((N^2-I)(N+3I)\bigr)=0 .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+There is no edge between $x_0$ and $x_1$. If we add the equations for the five vertices of $W$ and subtract those for $x_0$ and $x_1$, the edges between $W$ and $\{x_0,x_1\}$ cancel. What remains is $2\In W-N=5I-2I$, which is the first equation.
+
+Let $e$ be an edge of the block inside $W$. An edge inside $W$ that does not meet $e$ joins two of the remaining three vertices of $W$. Any two such edges have a common end, so the sum $R$ of their projections is a projection by Lemma~\ref{lem:orth}. All other edges inside $W$, except $e$ itself, meet $e$. Hence $\In WP_e=P_e+RP_e$, and
+\[
+  NP_e=(2\In W-3I)P_e=(2R-I)P_e .
+\]
+Since $(2R-I)^2=I$, it follows that $P_eN^2P_e=(NP_e)^*(NP_e)=P_e$ and $\tr\bigl((N^2-I)P_e\bigr)=0$. Summing over all edges inside $W$ we get $\tr\bigl((N^2-I)\In W\bigr)=0$, and the second equation follows from the first.
+\end{proof}
+
+\subsection{One deleted edge}
+
+For $B_1$ this relation is all we need. It even gives an exact formula.
+
+\begin{lemma}\label{lem:one}
+In every assignment on $B_1$ in $\C^d$,
+\begin{equation}\label{eq:one}
+  \rank X_0+\rank X_1+4\tr(X_0X_1)=d ,
+\end{equation}
+or, equivalently,
+\begin{equation}\label{eq:onequant}
+  \rank X_0+\rank X_1=\tfrac d3+\tfrac23\norm{X_0-X_1}^2 .
+\end{equation}
+Consequently $\rank X_0+\rank X_1\ge d/3$, with equality if and only if $X_0=X_1$.
+\end{lemma}
+
+\begin{proof}
+There are no ports at $W$, so $N=X_0+X_1$. Put $s=\tr N$ and $q=\tr(X_0X_1)$. Expanding the powers of $N$ and using $X_i^2=X_i$ we find $\tr N^2=s+2q$. In $\tr N^3$ there are six mixed terms, each equal to $q$, and $\tr N^3=s+6q$. The second equation in \eqref{eq:five} becomes
+\[
+  0=\tr N^3+3\tr N^2-\tr N-3d=(s+6q)+3(s+2q)-s-3d=3(s+4q-d),
+\]
+which is \eqref{eq:one}. Moreover, $\norm{X_0-X_1}^2=\tr\bigl((X_0-X_1)^2\bigr)=s-2q$. If we eliminate $q$ from this and $s+4q=d$, we get $3s=d+2\norm{X_0-X_1}^2$, which is \eqref{eq:onequant}. The last statement is clear from \eqref{eq:onequant}.
+\end{proof}
+
+For $d=1$ the formula \eqref{eq:one} says that a perfect matching of $B_1$ contains exactly one of the two ports, which is clear because $K_7$ has an odd number of vertices. In higher dimension the ports can do with a third of this rank, but only if they carry the same projection.
+
+\subsection{Two deleted edges}
+
+For $B_2$ the argument is longer, because the projections at $x_0,x_1$ and those at $y_0,y_1$ interact. We denote by $C_{ij}$ the projection on the edge $x_iy_j$, for $i,j\in\{0,1\}$. All other notation that is used in this subsection is collected in Table~\ref{tab:notation}. The matrices in the first part of the table are self-adjoint. For pairs of matrices we add the inner products of the components.
+
+\begin{table}[ht]
+\centering\small
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}l@{\qquad}l@{}}
+\hline
+\multicolumn{2}{@{}l}{\emph{Sums and differences of projections}}\\
+$A_x=X_0+X_1$ & $A_y=Y_0+Y_1$\\
+$D_x=X_0-X_1$ & $D_y=Y_0-Y_1$\\
+$C=C_{00}+C_{01}+C_{10}+C_{11}$ & $U=A_x+A_y+2C-2I$\\
+$C_x=(C_{00}+C_{01})-(C_{10}+C_{11})$ & $C_y=(C_{00}+C_{10})-(C_{01}+C_{11})$\\
+$N=A_x-A_y$, as in Lemma~\ref{lem:five} & $Z=D_x^2+D_y^2$\\
+\hline
+\multicolumn{2}{@{}l}{\emph{Pairs of matrices, and products}}\\
+$\delta=(D_x,\,D_y)$ & $\alpha=(D_x(A_x-I),\,D_y(A_y-I))$\\
+$\beta=(D_xA_y,\,D_yA_x)$ & $\gamma=(D_xC,\,D_yC)$\\
+$\lambda=(C_xA_y,\,C_yA_x)$ & \\
+$S=D_xD_y$ & $T=D_xC_y+C_xD_y$\\
+\hline
+\multicolumn{2}{@{}l}{\emph{Numbers}}\\
+$\kappa=\Re\tr(A_xCA_y)$ & $\Phi=\norm\delta^2+3\ip\delta\beta+4\ip\delta\lambda$\\
+\hline
+\end{tabular}
+\caption{Notation for assignments on $B_2$.}
+\label{tab:notation}
+\end{table}
+
+\begin{lemma}\label{lem:two}
+In every assignment on $B_2$ in $\C^d$,
+\begin{equation}\label{eq:twoquant}
+  \rank X_0+\rank X_1+\rank Y_0+\rank Y_1\ge\tfrac23d+\tfrac1{21}\norm{D_x^2+D_y^2}^2 .
+\end{equation}
+Consequently the sum of the four ranks is at least $\frac23d$, with equality if and only if $X_0=X_1$ and $Y_0=Y_1$.
+\end{lemma}
+
+The second statement follows from \eqref{eq:twoquant}. If the sum is $\frac23d$, then $D_x^2+D_y^2=0$, hence $D_x=D_y=0$. Conversely, if $X_0=X_1$ and $Y_0=Y_1$, all four ranks are $d/6$ by Lemma~\ref{lem:close}. To prove \eqref{eq:twoquant} we write
+\[
+  3(\rank X_0+\rank X_1+\rank Y_0+\rank Y_1)-2d
+\]
+as an expression that is quadratic in the differences $D_x$ and $D_y$, and then show that this expression is a sum of squares. The proof uses only the edges at $x_0,x_1,y_0,y_1$, together with two relations that contain all the information about the other three vertices that we need.
+
+\begin{proof}
+\emph{Step 1. Relations at the four vertices.}
+The whole situation is symmetric under the interchange of $x$ and $y$.
+Let $R_0$ and $R_1$ be projections, with sum $R_+$ and difference $R_-=R_0-R_1$. Then $R_+^2+R_-^2=2R_+$ and $R_+R_-+R_-R_+=2R_-$. We apply this to $X_0$ and $X_1$, to the projections $C_{00}+C_{01}$ and $C_{10}+C_{11}$, and to the projections $C_{00}+C_{10}$ and $C_{01}+C_{11}$, and obtain
+\begin{align}
+  A_x^2+D_x^2&=2A_x, & A_xD_x+D_xA_x&=2D_x, \label{eq:AD}\\
+  C^2+C_x^2&=2C, & C^2+C_y^2&=2C, \label{eq:CC}
+\end{align}
+and also \eqref{eq:AD} with $y$ in place of $x$. At the vertex $x_0$ the projection $X_0=\frac12(A_x+D_x)$ is orthogonal to $C_{00}+C_{01}=\frac12(C+C_x)$, and at $x_1$ the projection $\frac12(A_x-D_x)$ is orthogonal to $\frac12(C-C_x)$. Adding and subtracting the equations $(A_x+D_x)(C+C_x)=0$ and $(A_x-D_x)(C-C_x)=0$ we get
+\begin{equation}\label{eq:AC}
+  A_xC=-D_xC_x,\qquad A_xC_x=-D_xC,\qquad A_yC=-D_yC_y,\qquad A_yC_y=-D_yC ,
+\end{equation}
+where the last two relations come from $y_0$ and $y_1$. We shall also use the adjoints of these relations, for instance $CA_x=-C_xD_x$ and $CA_y=-C_yD_y$.
+
+\medskip\noindent
+\emph{Step 2. Two global relations.}
+Let $\Delta$ be the set of the three vertices other than $x_0,x_1,y_0,y_1$. We add the equations for $x_0,x_1,y_0,y_1$ and subtract those for $\Delta$. This gives $A_x+A_y+2C-2\In\Delta=I$. As in the proof of Lemma~\ref{lem:rigid}, $\In\Delta$ is a projection. Hence
+\begin{equation}\label{eq:U}
+  U=A_x+A_y+2C-2I=2\In\Delta-I\qquad\text{satisfies}\qquad U^2=I .
+\end{equation}
+For the second relation we apply Lemma~\ref{lem:five} twice. With the pair $x_0,x_1$ we have $N=A_x-A_y$. If $y_0,y_1$ play the role of $x_0,x_1$, then $N$ is replaced by $-N$. We add the two resulting equations $\tr\bigl((N^2-I)(N+3I)\bigr)=0$ and $\tr\bigl((N^2-I)(-N+3I)\bigr)=0$ and find
+\begin{equation}\label{eq:N}
+  \tr\bigl((A_x-A_y)^2\bigr)=d .
+\end{equation}
+
+\medskip\noindent
+\emph{Step 3. A formula for the rank.}
+We claim that
+\begin{equation}\label{eq:excess}
+  3\tr(A_x+A_y)-2d=\tr(D_x^2+D_y^2)+3\tr(D_x^2A_y+D_y^2A_x)-8\kappa .
+\end{equation}
+By \eqref{eq:AD} and \eqref{eq:AC} we have $A_xU=A_xA_y-D_x^2-2D_xC_x$, and taking adjoints, $UA_x=A_yA_x-D_x^2-2C_xD_x$. Since $U^2=I$ by \eqref{eq:U},
+\[
+  \tr A_x=\tr(A_xU\cdot U)=\tr(A_xA_yU)-\tr(D_x^2U)-2\tr(D_xC_xU).
+\]
+In the first and the third term we move $A_x$ to the end by means of $D_xC_x=-A_xC$ and the cyclicity of the trace, and then insert the formula for $UA_x$. In the second term we insert the definition of $U$. With $C_xD_x=-CA_x$, $A_y^2=2A_y-D_y^2$ and $\tr(D_x^2A_x)=\tr D_x^2$, which follows from \eqref{eq:AD}, the real parts of the three terms are
+\begin{align*}
+  \Re\tr(A_yUA_x)&=2\tr(A_xA_y)-\tr(D_y^2A_x)-\tr(D_x^2A_y)+2\kappa,\\
+  -\tr(D_x^2U)&=\tr D_x^2-\tr(D_x^2A_y)-2\tr(D_x^2C),\\
+  2\Re\tr(CUA_x)&=2\kappa-2\tr(D_x^2C)+4\tr(A_xC^2).
+\end{align*}
+The terms that contain $C$ but not $\kappa$ cancel, because
+\[
+  \tr(D_x^2C)=\tr(A_xC)=\tr(A_xC^2).
+\]
+Indeed, \eqref{eq:AC} gives $A_xCA_x=-D_xC_xA_x=D_xCD_x$, so $\tr(A_x^2C)=\tr(D_x^2C)$, and by \eqref{eq:AD} the sum of these two numbers is $2\tr(A_xC)$. In the same way $CA_xC=-CD_xC_x=C_xA_xC_x$, so $\tr(A_xC^2)=\tr(A_xC_x^2)$, and by \eqref{eq:CC} the sum of these is $2\tr(A_xC)$ as well.
+
+Adding the three lines we obtain
+\[
+  \tr A_x=2\tr(A_xA_y)+\tr D_x^2-2\tr(D_x^2A_y)-\tr(D_y^2A_x)+4\kappa .
+\]
+We interchange $x$ and $y$, which does not change $\kappa$, and add the two equations:
+\begin{equation}\label{eq:sum1}
+  \tr(A_x+A_y)=4\tr(A_xA_y)+\tr(D_x^2+D_y^2)-3\tr(D_x^2A_y+D_y^2A_x)+8\kappa .
+\end{equation}
+On the other hand, \eqref{eq:N} and \eqref{eq:AD} give
+\begin{equation}\label{eq:sum2}
+  d=\tr(A_x^2+A_y^2)-2\tr(A_xA_y)=2\tr(A_x+A_y)-\tr(D_x^2+D_y^2)-2\tr(A_xA_y).
+\end{equation}
+Eliminating $\tr(A_xA_y)$ from \eqref{eq:sum1} and \eqref{eq:sum2} we arrive at \eqref{eq:excess}.
+
+The first two terms on the right-hand side of \eqref{eq:excess} are nonnegative. The sign of the third term is not immediately controlled. It vanishes together with $D_x$ and $D_y$, since $\kappa=-\Re\tr(D_xC_xA_y)$, but it remains to show that it cannot outweigh the other two.
+
+\medskip\noindent
+\emph{Step 4. Inner products.}
+Recall that $\ip V{V'}=\Re\tr(V^*V')$ is the inner product of the \emph{real} vector space $\C^{d\times d}$. In particular it is symmetric and bilinear over $\R$. The real part of a trace does not change if the factors under the trace are permuted cyclically, or if the product under the trace is replaced by its adjoint. We consider the pairs $\delta,\alpha,\beta,\gamma,\lambda$ and the matrices $S,T,Z$ in Table~\ref{tab:notation}. If $D_x=D_y=0$, then all of these are $0$; for $\lambda$ this follows from relation (iii) below. So each of them measures in some way how far the partners are from agreeing.
+By \eqref{eq:AC}, $\ip{D_x}{C_xA_y}=\Re\tr(D_xC_xA_y)=-\kappa$, and likewise $\ip{D_y}{C_yA_x}=-\kappa$. So \eqref{eq:excess} takes the form
+\begin{equation}\label{eq:Phi}
+  3\tr(A_x+A_y)-2d=\Phi=\norm\delta^2+3\ip\delta\beta+4\ip\delta\lambda .
+\end{equation}
+The following relations hold:
+\begin{enumerate}[label=\textup{(\roman*)},itemsep=1pt,topsep=4pt]
+\item $\ip\delta\alpha=0$ and $\norm\alpha^2=\norm\delta^2+2\norm S^2-\norm Z^2$;
+\item $\norm\beta^2=2\ip\delta\beta-2\norm S^2$;
+\item $\norm\lambda=\norm\gamma$;
+\item $\ip\beta\gamma=-\ip ST$;
+\item $\ip\alpha\lambda=\ip\delta\lambda-\ip ST$;
+\item $\ip\beta\lambda=2\ip\delta\lambda-\ip ST$;
+\item $\norm T^2=2\ip\delta\gamma-\norm\gamma^2-\ip\gamma\lambda$;
+\item $\norm{-\delta+\alpha+\beta+2\gamma}=\norm\delta$.
+\end{enumerate}
+We verify them one after the other. It is enough to compute the contribution of the first components. Interchanging $x$ and $y$ replaces $S$ by $S^*$ and $D_xC_y$ by $(C_xD_y)^*$, so it turns $\ip S{D_xC_y}$ into $\ip S{C_xD_y}$ and vice versa.
+
+(i) Put $a=A_x-I$. By \eqref{eq:AD}, $D_xa=-aD_x$ and $a^2=I-D_x^2$. The first equation gives $\tr(D_x\cdot D_xa)=-\tr(D_xaD_x)=-\tr(D_x\cdot D_xa)$, so this trace is $0$. The second gives $\norm{D_xa}^2=\tr(D_x^2a^2)=\tr D_x^2-\tr D_x^4$. Therefore $\norm\alpha^2=\norm\delta^2-\tr D_x^4-\tr D_y^4$. As $\norm Z^2=\tr D_x^4+\tr D_y^4+2\tr(D_x^2D_y^2)$ and $\norm S^2=\tr(D_x^2D_y^2)$, this is (i).
+
+(ii) $\norm{D_xA_y}^2=\tr(D_x^2A_y^2)=2\tr(D_x^2A_y)-\tr(D_x^2D_y^2)=2\ip{D_x}{D_xA_y}-\norm S^2$.
+
+(iii) By \eqref{eq:AC} and \eqref{eq:CC}, $\norm{D_xC}^2=\norm{A_xC_x}^2=\tr(A_x^2C_x^2)=\tr(A_x^2C_y^2)=\norm{C_yA_x}^2$. So the first component of $\gamma$ has the same norm as the second component of $\lambda$, and by symmetry the second component of $\gamma$ has the same norm as the first component of $\lambda$.
+
+(iv) $\ip{D_xA_y}{D_xC}=\Re\tr(D_x^2CA_y)=-\Re\tr(D_x^2C_yD_y)=-\ip{D_xD_y}{D_xC_y}=-\ip S{D_xC_y}$.
+
+(v) By \eqref{eq:AC}, $aC_x=-D_xC-C_x$. Using $aD_x=-D_xa$ and the computation in (iv), we get
+\begin{align*}
+  \ip{D_xa}{C_xA_y}&=\Re\tr(aD_xC_xA_y)=-\Re\tr(D_xaC_xA_y)\\
+  &=\Re\tr(D_x^2CA_y)+\Re\tr(D_xC_xA_y)=-\ip S{D_xC_y}+\ip{D_x}{C_xA_y} .
+\end{align*}
+
+(vi) Since $A_y^2=2A_y-D_y^2$,
+\begin{align*}
+  \ip{D_xA_y}{C_xA_y}&=\Re\tr(A_y^2D_xC_x)=2\Re\tr(A_yD_xC_x)-\Re\tr(D_y^2D_xC_x)\\
+  &=2\ip{D_x}{C_xA_y}-\ip S{C_xD_y} .
+\end{align*}
+
+(vii) By \eqref{eq:CC}, $\norm{D_xC_y}^2=\tr(D_x^2C_y^2)=2\tr(D_x^2C)-\tr(D_x^2C^2)=2\ip{D_x}{D_xC}-\norm{D_xC}^2$, and similarly for $C_xD_y$ with $x$ and $y$ interchanged. Hence $\norm T^2=2\ip\delta\gamma-\norm\gamma^2+2\ip{D_xC_y}{C_xD_y}$. Moreover,
+\[
+  \ip{D_xC}{C_xA_y}=\Re\tr(A_yCD_xC_x)=-\Re\tr(D_yC_yD_xC_x)=-\ip{D_xC_y}{C_xD_y},
+\]
+and the second components give the same value, so $\ip\gamma\lambda=-2\ip{D_xC_y}{C_xD_y}$.
+
+(viii) By the definition of $U$, $D_xU=-D_x+D_x(A_x-I)+D_xA_y+2D_xC$. This is the first component of $-\delta+\alpha+\beta+2\gamma$, and $\norm{D_xU}^2=\tr(D_x^2U^2)=\tr D_x^2$ by \eqref{eq:U}.
+
+\medskip\noindent
+\emph{Step 5. A sum of squares.}
+We claim that
+\begin{align}\label{eq:sos}
+  42\,\Phi={}&2\norm{-4\delta+3\alpha+2\beta+4\gamma+\lambda}^2+\norm{2\delta+2\beta-2\gamma+\lambda}^2+3\norm{3\beta+2\lambda}^2+9\norm{2\beta+\lambda}^2\notag\\
+  &+12\norm{3S+T}^2+6\norm S^2+6\norm Z^2 .
+\end{align}
+To see this, we use (viii) to write the left-hand side as $42\Phi+12\bigl(\norm{-\delta+\alpha+\beta+2\gamma}^2-\norm\delta^2\bigr)$, subtract it from the right-hand side, and expand. The products $\ip\alpha\beta$ and $\ip\alpha\gamma$ cancel, $\ip\delta\alpha=0$, and the difference is
+\begin{align*}
+  &6\bigl(\norm\alpha^2-\norm\delta^2\bigr)+63\bigl(\norm\beta^2-2\ip\delta\beta\bigr)+\bigl(24\norm\lambda^2-12\norm\gamma^2-24\ip\delta\gamma+12\ip\gamma\lambda\bigr)\\
+  &\quad-24\ip\beta\gamma+\bigl(12\ip\alpha\lambda+84\ip\beta\lambda-180\ip\delta\lambda\bigr)+114\norm S^2+72\ip ST+12\norm T^2+6\norm Z^2 .
+\end{align*}
+By (i) the first term is $12\norm S^2-6\norm Z^2$. By (ii) the second is $-126\norm S^2$. By (iii) and (vii) the third is $-12\norm T^2$. By (iv) the fourth is $24\ip ST$, and by (v) and (vi) the fifth is $-96\ip ST$. Everything cancels, and \eqref{eq:sos} is proved.
+
+By \eqref{eq:Phi} and \eqref{eq:sos},
+\[
+  \rank X_0+\rank X_1+\rank Y_0+\rank Y_1=\tr(A_x+A_y)=\tfrac23d+\tfrac13\Phi\ge\tfrac23d+\tfrac1{21}\norm{D_x^2+D_y^2}^2 .
+\]
+This is \eqref{eq:twoquant}.
+\end{proof}
+
+\begin{remark}
+We found the coefficients in \eqref{eq:sos} by solving a small semidefinite program numerically, and then replacing the solution by a rational one with small denominators. This is described in Appendix~\ref{app:sos}. The verification above does not depend on it.
+\end{remark}
+
+\begin{remark}
+There is no analogous statement for three deleted edges. If we cut three disjoint edges in a quantum perfect matching of $K_7$ on $\C^d$, the total rank of the six ports is $6\cdot\frac d6=d$. But the total rank $d$ is also attained by assignments in which partners do not agree. For $d=1$, let $x_0x_1$, $y_0y_1$, $z_0z_1$ be the deleted edges and $w$ the seventh vertex, and take the perfect matching that consists of the port at $x_0$ and the edges $x_1y_0$, $y_1z_0$, $z_1w$.
+\end{remark}
+
+\section{From multigraphs to simple graphs}\label{sec:multi}
+
+We now use the blocks as building material. The result of this section allows us to work with multigraphs in which all projections have the same rank, and in which we may require that certain pairs of projections are at angle $\pi/3$.
+
+\begin{definition}
+A \emph{linked multigraph} $(M,\Lk)$ consists of a $6$-regular multigraph $M$ and a set $\Lk$ of pairwise disjoint pairs $\{e,f\}$ of edges of $M$. The pairs in $\Lk$ are called \emph{links}, and an edge is \emph{linked} if it belongs to one of them. A \emph{balanced solution} of $(M,\Lk)$ on $\C^d$ is a family $(P_e)_{e\in E(M)}$ of projections of rank $d/6$ on $\C^d$ such that
+\[
+  \sum_{e\ni v}P_e=I\ \ (v\in V(M))\qquad\text{and}\qquad P_e\ang P_f\ \ (\{e,f\}\in\Lk).
+\]
+\end{definition}
+
+From a linked multigraph we construct a graph $\Gamma(M,\Lk)$. We start with the vertex set $V(M)$ and no edges. For every edge $e=ab$ of $M$ that is not linked, we add a new copy of $B_1$ and identify the outer ends of its two ports with $a$ and $b$. For every link $\{e,f\}$ with $e=ab$ and $f=a'b'$, we add a new copy of $B_2$, identify the outer ends of the ports at $x_0$ and $x_1$ with $a$ and $b$, and those of the ports at $y_0$ and $y_1$ with $a'$ and $b'$. Figure~\ref{fig:replace} illustrates both steps. The construction takes linear time.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=1]
+  % single edge
+  \node[vtx,label=above:{\small$a$}] (a) at (0,0){}; \node[vtx,label=above:{\small$b$}] (b) at (1.9,0){};
+  \draw (a)--(b) node[midway,above,lab]{$e$};
+  \draw[->,>=stealth,line width=.6pt] (2.6,0)--(3.5,0);
+  \node[vtx,label=above:{\small$a$}] (a2) at (4.2,0){}; \node[vtx,label=above:{\small$b$}] (b2) at (9.2,0){};
+  \draw[rounded corners=5pt,gray!70,fill=gray!8] (5.4,-.55) rectangle (8.0,.55);
+  \node[vtx] (u) at (5.75,0){}; \node[vtx] (v) at (7.65,0){};
+  \draw[cut] (u)--(v); \draw[port] (a2)--(u) (b2)--(v);
+  \node[lab] at (6.7,.3){$B_1$};
+  % link
+  \begin{scope}[yshift=-2.3cm]
+  \node[vtx,label=above:{\small$a$}] (c) at (0,.45){}; \node[vtx,label=above:{\small$b$}] (d) at (1.9,.45){};
+  \node[vtx,label=below:{\small$a'$}] (c1) at (0,-.45){}; \node[vtx,label=below:{\small$b'$}] (d1) at (1.9,-.45){};
+  \draw (c)--(d) node[pos=.3,above,lab]{$e$}; \draw (c1)--(d1) node[pos=.3,below,lab]{$f$};
+  \draw[link] (.95,.45)--(.95,-.45);
+  \draw[->,>=stealth,line width=.6pt] (2.6,0)--(3.5,0);
+  \node[vtx,label=above:{\small$a$}] (e) at (4.2,.45){}; \node[vtx,label=above:{\small$b$}] (f) at (9.2,.45){};
+  \node[vtx,label=below:{\small$a'$}] (e1) at (4.2,-.45){}; \node[vtx,label=below:{\small$b'$}] (f1) at (9.2,-.45){};
+  \draw[rounded corners=5pt,gray!70,fill=gray!8] (5.4,-.95) rectangle (8.0,.95);
+  \node[vtx] (g) at (5.75,.45){}; \node[vtx] (h) at (7.65,.45){}; \node[vtx] (g1) at (5.75,-.45){}; \node[vtx] (h1) at (7.65,-.45){};
+  \draw[cut] (g)--(h) (g1)--(h1); \draw[port] (e)--(g) (f)--(h) (e1)--(g1) (f1)--(h1);
+  \node[lab] at (6.7,0){$B_2$};
+  \end{scope}
+\end{tikzpicture}
+\caption{The construction of $\Gamma(M,\Lk)$. An edge that is not linked is replaced by a copy of $B_1$, and a link, drawn as a dotted line, by a copy of $B_2$. Of the vertices of the blocks only those at the ports are shown.}
+\label{fig:replace}
+\end{figure}
+
+\begin{proposition}\label{prop:replace}
+Let $(M,\Lk)$ be a linked multigraph. Then $\Gamma(M,\Lk)$ is a simple $6$-regular graph with $|V(M)|+7\bigl(|E(M)|-|\Lk|\bigr)$ vertices. For every $d\ge1$, it has a quantum perfect matching on $\C^d$ if and only if $(M,\Lk)$ has a balanced solution on $\C^d$.
+\end{proposition}
+
+\begin{proof}
+Every port joins a vertex of $M$ to a vertex of a block, and no vertex of a block is incident with more than one port. So there are no parallel edges, even if $M$ has some. The vertices of the blocks have degree $6$ by construction, and a vertex $v$ of $M$ is incident with exactly one port for every edge $e\ni v$ of $M$, that is, with six ports and no other edges. The number of blocks is $\bigl(|E(M)|-2|\Lk|\bigr)+|\Lk|$, and each of them contributes seven vertices.
+
+Suppose first that $(P_e)$ is a balanced solution. For every edge $e$ of $M$ we put $P_e$ on the two ports that belong to $e$. Then \eqref{eq:qpm} holds at the vertices of $M$. By Lemma~\ref{lem:close} the projections on the ports extend to an assignment on every block, and together these assignments form a quantum perfect matching of $\Gamma(M,\Lk)$.
+
+Conversely, suppose that $\Gamma(M,\Lk)$ has a quantum perfect matching on $\C^d$. Let $h=|V(M)|$, so that $|E(M)|=3h$. We compute the sum of the ranks of the projections on all ports in two ways. Every port has exactly one end in $V(M)$. If we take traces in \eqref{eq:qpm} and add over the vertices of $M$, we see that the sum is equal to $hd$. On the other hand, a block $B_1$ contributes at least $d/3$ by Lemma~\ref{lem:one}, and a block $B_2$ at least $2d/3$ by Lemma~\ref{lem:two}. Since a block $B_1$ replaces one edge of $M$ and a block $B_2$ replaces two, the sum is at least
+\[
+  |E(M)|\cdot\tfrac d3=hd .
+\]
+Hence equality holds in every block. By Lemmas~\ref{lem:one} and~\ref{lem:two}, the two ports that belong to an edge $e$ of $M$ carry the same projection $P_e$. By Lemma~\ref{lem:close} this projection has rank $d/6$, and $P_e\ang P_f$ for every link $\{e,f\}$. Finally, \eqref{eq:qpm} at the vertices of $M$ says that $\sum_{e\ni v}P_e=I$.
+\end{proof}
+
+\section{The reduction from quantum 3-coloring}\label{sec:reduction}
+
+By Proposition~\ref{prop:replace} it is enough to encode quantum $3$-colorings in linked multigraphs. We need two constructions, one that produces many copies of a projection and one that forces two projections to be orthogonal.
+
+\subsection{Lines}
+
+Let $a$ and $b$ be two different vertices, and let $k\ge0$. A \emph{line} with $k$ bundles from $a$ to $b$ consists of new vertices $u_1,w_1,\dots,u_k,w_k$, of the $k+1$ edges
+\[
+  au_1,\ w_1u_2,\ w_2u_3,\ \dots,\ w_kb ,
+\]
+which we call the \emph{segments} of the line, and of five parallel edges between $u_i$ and $w_i$ for each $i$, which form the $i$-th \emph{bundle}; see Figure~\ref{fig:line}. If $k=0$, the line is a single edge $ab$. All new vertices have degree $6$.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=1.02]
+  \foreach \n/\x/\l in {a/0/a,u1/1.5/u_1,w1/2.9/w_1,u2/4.4/u_2,w2/5.8/w_2,u3/7.3/u_3,w3/8.7/w_3,b/10.2/b}
+    {\node[vtx] (\n) at (\x,0){}; \node[lab] at (\x,-.42){$\l$};}
+  \foreach \u/\v in {u1/w1,u2/w2,u3/w3} {\foreach \be in {-48,-25,0,25,48} \draw (\u) to[bend left=\be] (\v);}
+  \foreach \u/\v in {a/u1,w1/u2,w2/u3,w3/b} \draw[line width=1.1pt] (\u)--(\v) node[midway,above,lab]{$P$};
+  \foreach \x in {2.2,5.1,8.0} \node[lab] at (\x,.72){$I-P$};
+\end{tikzpicture}
+\caption{A line with three bundles. In a balanced solution all segments carry the same projection $P$, and the projections in every bundle sum to $I-P$.}
+\label{fig:line}
+\end{figure}
+
+\begin{lemma}\label{lem:line}
+In a balanced solution, all segments of a line carry the same projection $P$, and the projections on the edges of each bundle sum to $I-P$.
+\end{lemma}
+
+\begin{proof}
+Let $R$ be the sum of the projections in the $i$-th bundle. The equations at $u_i$ and at $w_i$ say that the $i$-th and the $(i+1)$-st segment both carry $I-R$.
+\end{proof}
+
+In this situation we say that the line \emph{carries} $P$. A line can carry any projection $P$ of rank $d/6$, provided that $6\mid d$. We only have to decompose $I-P$ into five pairwise orthogonal projections of rank $d/6$, and we can do this independently for each bundle.
+
+\subsection{Testing orthogonality}
+
+Let $\ell$ and $\ell'$ be two different lines. An \emph{orthogonality test} of $\ell$ against $\ell'$ consists of four segments $s_1,\dots,s_4$ of $\ell$, one bundle of $\ell'$ with edges $f_1,\dots,f_5$, and the four links $\{s_i,f_i\}$ for $1\le i\le4$; see Figure~\ref{fig:test}. The edge $f_5$ is not linked.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=1]
+  % upper line l
+  \foreach \i/\x in {1/0.9,2/3.3,3/5.7,4/8.1} {\coordinate (p\i) at (\x-.55,0); \coordinate (q\i) at (\x+.55,0); \draw[line width=1.1pt] (p\i)--(q\i) node[midway,above,lab]{$s_{\i}$};}
+  \foreach \u/\v in {q1/p2,q2/p3,q3/p4} {\foreach \be in {-38,-20,0,20,38} \draw[gray!80] (\u) to[bend left=\be] (\v);}
+  \draw[dotted] (-.35,0)--(p1) (q4)--(9.35,0);
+  \foreach \i in {1,2,3,4} {\node[vtx] at (p\i){}; \node[vtx] at (q\i){};}
+  \node[lab] at (10.0,0){$\ell$};
+  % lower bundle
+  \coordinate (u) at (-.35,-2.15); \coordinate (w) at (9.35,-2.15);
+  \foreach \i/\y in {1/-1.25,2/-1.7,3/-2.15,4/-2.6,5/-3.05} {\draw (u)--(.25,\y)--(8.75,\y)--(w);}
+  \draw[line width=1.1pt] (-1.35,-2.15)--(u) (w)--(10.35,-2.15);
+  \node[vtx] at (u){}; \node[vtx] at (w){};
+  \node[lab] at (10.75,-2.15){$\ell'$};
+  \foreach \i/\x/\y in {1/0.9/-1.25,2/3.3/-1.7,3/5.7/-2.15,4/8.1/-2.6} {\draw[link] (\x,0)--(\x,\y); \fill (\x-.05,\y-.05) rectangle (\x+.05,\y+.05); \fill (\x-.05,-.05) rectangle (\x+.05,.05);
+     \node[lab,fill=white,inner sep=.8pt] at (\x+.38,\y){$f_{\i}$};}
+  \node[lab,fill=white,inner sep=.8pt] at (4.6,-3.05){$f_5$};
+\end{tikzpicture}
+\caption{An orthogonality test of $\ell$ against $\ell'$. Dotted vertical lines are links. If $\ell$ carries $P$ and $\ell'$ carries $P'$, the test forces $PP'=0$.}
+\label{fig:test}
+\end{figure}
+
+\begin{lemma}\label{lem:test}
+\begin{enumerate}[label=\textup{(\alph*)},nosep]
+\item If a balanced solution of a linked multigraph contains an orthogonality test of $\ell$ against $\ell'$, then the projections $P$ and $P'$ carried by $\ell$ and $\ell'$ satisfy $PP'=0$.
+\item Let $P$ and $P'$ be projections of rank $r$ on $\C^{6r}$ with $PP'=0$. Then there are projections $R_1,\dots,R_5$ of rank $r$ such that $P'+R_1+\dots+R_5=I$ and $P\ang R_i$ for $1\le i\le4$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) Let $R_i$ be the projection on $f_i$. By Lemma~\ref{lem:line} the segment $s_i$ carries $P$, so $P\ang R_i$ for $i\le4$, and $P'=I-(R_1+\dots+R_5)$. Hence
+\[
+  PP'P=P-\sum_{i=1}^4PR_iP-PR_5P=P-4\cdot\tfrac14P-PR_5P=-PR_5P .
+\]
+The left-hand side is positive semidefinite and the right-hand side is negative semidefinite, so both are $0$. In particular $(P'P)^*(P'P)=PP'P=0$, and therefore $P'P=0$.
+
+(b) The kernel of $P'$ has dimension $5r$ and contains $\ran P$. We choose a subspace $Y$ of dimension $4r$ with $\ran P\subseteq Y\subseteq\ker P'$, and identify $Y$ with $\C^4\otimes\C^r$ in such a way that $\ran P=\C e_1\otimes\C^r$, where $e_1$ is the first standard basis vector of $\C^4$. Let $h_1,\dots,h_4$ be the columns of the unitary matrix
+\[
+  \frac12\begin{pmatrix}1&1&1&1\\1&-1&1&-1\\1&1&-1&-1\\1&-1&-1&1\end{pmatrix}.
+\]
+For $i\le4$ let $R_i$ be the projection onto $\C h_i\otimes\C^r\subseteq Y$, and let $R_5$ be the projection onto the orthogonal complement of $Y$ in $\ker P'$. All five projections have rank $r$. The sum $R_1+\dots+R_4$ is the projection onto $Y$, so $R_1+\dots+R_5$ is the projection onto $\ker P'$, which is $I-P'$. Since $|\ip{e_1}{h_i}|^2=\frac14$, we have $PR_iP=\frac14P$ and $R_iPR_i=\frac14R_i$ for $i\le4$.
+\end{proof}
+
+A test does not restrict the two lines in any other way, and it leaves the projections they carry unchanged. Different tests can be placed on the same line, as long as they use different segments and different bundles.
+
+\subsection{The multigraph \texorpdfstring{$M(F)$}{M(F)}}
+
+Let $F$ be a finite simple graph. We fix an orientation of $F$, and write $d^+(v)$ and $d^-(v)$ for the number of edges of $F$ that leave and enter $v$. The linked multigraph $(M(F),\Lk(F))$ is constructed as follows.
+\begin{itemize}[nosep]
+\item For every vertex $v$ of $F$ we take two vertices $a_v,b_v$, and six lines $\ell(v,c,i)$ from $a_v$ to $b_v$, where $c\in\{1,2,3\}$ and $i\in\{0,1\}$. Each of these lines has $8d^+(v)+2d^-(v)$ bundles.
+\item For every edge of $F$, oriented from $u$ to $v$, every $c\in\{1,2,3\}$ and all $i,j\in\{0,1\}$, we add an orthogonality test of $\ell(u,c,i)$ against $\ell(v,c,j)$.
+\end{itemize}
+The tests are chosen so that no segment and no bundle is used twice. This is possible: the line $\ell(v,c,i)$ is the first line in $2d^+(v)$ tests, which need $8d^+(v)$ segments, and the second line in $2d^-(v)$ tests, which need $2d^-(v)$ bundles. For example, we can go through the tests in some fixed order, and choose for each of them the first four segments of the first line and the first bundle of the second line that have not been used before. So $(M(F),\Lk(F))$ can be computed from $F$. Every vertex of $M(F)$ has degree $6$. Figure~\ref{fig:MF} shows the part of $M(F)$ that belongs to one edge of $F$.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=1]
+  \coordinate (au) at (0,2.1); \coordinate (bu) at (9,2.1); \coordinate (av) at (0,-.6); \coordinate (bv) at (9,-.6);
+  \foreach \s/\y in {u/2.1,v/-.6} {
+    \foreach \c/\o in {1/.62,2/0,3/-.62} \foreach \e in {.055,-.055}
+      \draw[line width=.6pt] (0,\y) .. controls (.5,\y+\o+\e) and (.9,\y+\o+\e) .. (1.6,\y+\o+\e) -- (7.4,\y+\o+\e) .. controls (8.1,\y+\o+\e) and (8.5,\y+\o+\e) .. (9,\y);}
+  \node[vtx,label=left:{\small$a_u$}] at (au){}; \node[vtx,label=right:{\small$b_u$}] at (bu){};
+  \node[vtx,label=left:{\small$a_v$}] at (av){}; \node[vtx,label=right:{\small$b_v$}] at (bv){};
+  \foreach \c/\o/\x in {1/.62/2.9,2/0/4.5,3/-.62/6.1} {
+    \draw[link,line width=1.2pt] (\x,2.1+\o)--(\x,-.6+\o);
+    \fill (\x-.07,2.03+\o) rectangle (\x+.07,2.17+\o); \fill (\x-.07,-.67+\o) rectangle (\x+.07,-.53+\o);
+    \node[lab,fill=white,inner sep=1pt] at (7.05,2.1+\o){$c=\c$}; \node[lab,fill=white,inner sep=1pt] at (7.05,-.6+\o){$c=\c$};}
+\end{tikzpicture}
+\caption{The part of $M(F)$ that belongs to an edge of $F$ from $u$ to $v$. Every double line stands for the two lines $\ell(\cdot,c,0)$ and $\ell(\cdot,c,1)$, and every dotted connection for the four tests between the lines of the same color.}
+\label{fig:MF}
+\end{figure}
+
+We put $\Gamma(F)=\Gamma(M(F),\Lk(F))$. Let us count its vertices. The six lines at $v$ contain $6(8d^+(v)+2d^-(v))$ bundles, so there are $60|E(F)|$ bundles in total, and $M(F)$ has $2|V(F)|+120|E(F)|$ vertices and three times as many edges. There are $12$ tests for every edge of $F$, and hence $48|E(F)|$ links. By Proposition~\ref{prop:replace},
+\[
+  |V(\Gamma(F))|=44|V(F)|+2304|E(F)| .
+\]
+So the size of $\Gamma(F)$ is linear in the size of $F$, and $\Gamma(F)$ can be computed from $F$ in polynomial time. We have made no attempt to keep the constants small.
+
+\begin{proposition}\label{prop:reduction}
+A finite simple graph $F$ is quantum $3$-colorable if and only if $\Gamma(F)$ has a quantum perfect matching.
+\end{proposition}
+
+\begin{proof}
+Suppose that $\Gamma(F)$ has a quantum perfect matching on $\C^d$. By Proposition~\ref{prop:replace}, $(M(F),\Lk(F))$ has a balanced solution on $\C^d$. Let $Q_{v,c,i}$ be the projection carried by $\ell(v,c,i)$. The equation at $a_v$ says that the six projections $Q_{v,c,i}$ sum to $I$. By Lemma~\ref{lem:orth} they are pairwise orthogonal, so
+\[
+  P_{v,c}=Q_{v,c,0}+Q_{v,c,1}
+\]
+is a projection, and $P_{v,1}+P_{v,2}+P_{v,3}=I$. If $uv$ is an edge of $F$, then $Q_{u,c,i}Q_{v,c,j}=0$ for all $c,i,j$ by Lemma~\ref{lem:test}(a), and therefore $P_{u,c}P_{v,c}=0$. Thus the $P_{v,c}$ form a quantum $3$-coloring of $F$.
+
+Now let $(P_{v,c})$ be a quantum $3$-coloring of $F$ on $\C^s$. We first modify it so that all projections have the same rank. For this purpose we identify the set of colors with $\Z_3$, so that $c+1$ and $c+2$ are again colors, and put
+\[
+  Q_{v,c,i}=\bigl(P_{v,c}\oplus P_{v,c+1}\oplus P_{v,c+2}\bigr)\otimes E_i ,\qquad i\in\{0,1\},
+\]
+where $E_0$ and $E_1$ are the projections onto the two coordinate axes of $\C^2$. These are projections on $\C^{3s}\otimes\C^2=\C^{6s}$. Each of them has rank $\rank P_{v,1}+\rank P_{v,2}+\rank P_{v,3}=s$. For fixed $v$ they sum to $I$, and $Q_{u,c,i}Q_{v,c,j}=0$ for every edge $uv$ of $F$ and all $c,i,j$.
+
+We construct a balanced solution of $(M(F),\Lk(F))$ on $\C^{6s}$ in which $\ell(v,c,i)$ carries $Q_{v,c,i}$. The equations at $a_v$ and $b_v$ hold by what we have just said. Consider a bundle of a line that carries $P'$. If the bundle is not used in a test, we decompose $I-P'$ into five pairwise orthogonal projections of rank $s$ in an arbitrary way and put them on its edges. If it is used in a test of a line that carries $P$ against the given line, then $PP'=0$. In this case we take the projections $R_1,\dots,R_5$ from Lemma~\ref{lem:test}(b) and put $R_i$ on the edge $f_i$. Then the equations hold at both vertices of the bundle, and $P\ang R_i$ for the four links $\{s_i,f_i\}$. Since no bundle belongs to two tests and no edge to two links, all these choices can be made one after the other, without affecting each other. By Proposition~\ref{prop:replace}, $\Gamma(F)$ has a quantum perfect matching on $\C^{6s}$.
+\end{proof}
+
+Together with Theorem~\ref{thm:harris} this shows that quantum perfect matching is $\RE$-hard for simple $6$-regular graphs. In Section~\ref{sec:regular} we extend this to all degrees $k\ge3$.
+
+\subsection{Hypergraphs}
+
+For hypergraphs there is a much shorter argument. A quantum perfect matching of a hypergraph is defined by \eqref{eq:qpm} as well, where $e$ now runs through the hyperedges that contain $v$. The undecidability of this problem was stated in \cite[Theorem~6.9]{CMNR}. The argument given there invokes a line-graph equivalence \cite[Theorem~6.2]{CMNR} whose proof uses the fact that every edge has exactly two endpoints. This equivalence does not extend directly to arbitrary hypergraphs. For a hypergraph $G$ with a single hyperedge on three vertices, for example, $G$ has a perfect matching, but $\alpha_q(2L(G))=2\ne|V(G)|$. We therefore give a direct argument, which is independent of the rest of the paper.
+
+\begin{proposition}\label{prop:hyper}
+The set of finite hypergraphs that have a quantum perfect matching is $\RE$-complete.
+\end{proposition}
+
+\begin{proof}
+Let $F$ be a simple graph. Isolated vertices have no influence on quantum $3$-colorability, so we may delete them. If nothing is left, $F$ is quantum $3$-colorable, and we map it to a fixed hypergraph with a perfect matching. Otherwise let $J(F)$ be the hypergraph with vertex set $V(F)\cup(E(F)\times\{1,2,3\})$ and the hyperedges
+\[
+  \{v\}\cup\{(e,c):e\ni v\}\quad(v\in V(F),\ c\in\{1,2,3\})\qquad\text{and}\qquad \{(e,c)\}\quad(e\in E(F),\ c\in\{1,2,3\}).
+\]
+They are pairwise different, because no vertex of $F$ is isolated. Denote the projections on them by $P_{v,c}$ and $R_{e,c}$. They form a quantum perfect matching if and only if
+\[
+  \sum_{c=1}^3P_{v,c}=I\ \ (v\in V(F))\qquad\text{and}\qquad P_{u,c}+P_{v,c}+R_{e,c}=I\ \ (e=uv\in E(F),\ c\in\{1,2,3\}).
+\]
+By Lemma~\ref{lem:orth} the second equation implies $P_{u,c}P_{v,c}=0$. Conversely, if $P_{u,c}P_{v,c}=0$, then $R_{e,c}=I-P_{u,c}-P_{v,c}$ is a projection. So $J(F)$ has a quantum perfect matching on $\C^d$ if and only if $F$ has a quantum $3$-coloring on $\C^d$, and hardness follows from Theorem~\ref{thm:harris}. The set is recursively enumerable for the same reason as the set of quantum $3$-colorable graphs.
+\end{proof}
+
+\section{The regular-degree dichotomy}\label{sec:regular}
+
+In this section we reduce the problem for arbitrary graphs to the problem for simple $k$-regular graphs, where $k\ge3$ is fixed. The argument only uses algebraic operations, and we formulate it in a generality that will be convenient in Section~\ref{sec:models}. Let $\mathcal A$ be a unital $C^*$-algebra with unit $I\ne0$. A \emph{quantum perfect matching of $G$ in $\mathcal A$} is a family of projections $P_e=P_e^*=P_e^2\in\mathcal A$ that satisfies \eqref{eq:qpm}. For $\mathcal A=\C^{d\times d}$ this is the old definition, and the reader may think of this case only. Lemma~\ref{lem:orth} and its proof remain valid in $\mathcal A$. In particular, the sum of some of the projections at a vertex is always a projection.
+
+\begin{theorem}\label{thm:regular}
+Let $k\ge3$. For every multigraph $G$ one can construct, in time polynomial in $k$ and the size of $G$, a simple $k$-regular graph $G^{(k)}$ such that, for every unital $C^*$-algebra $\mathcal A$, the graph $G^{(k)}$ has a quantum perfect matching in $\mathcal A$ if and only if $G$ has one. If $G$ is connected and has a vertex of degree at least $4$, then $G^{(k)}$ is connected. If $G$ is $6$-regular, then
+\begin{equation}\label{eq:size}
+  |V(G^{(k)})|=2(2k-1)(14k-29)\,|V(G)| .
+\end{equation}
+\end{theorem}
+
+If we take $\mathcal A=\C^{d\times d}$, we see that $G$ and $G^{(k)}$ have quantum perfect matchings in the same dimensions $d$. The construction consists of three steps, which are described in the next three subsections.
+
+\subsection{Reducing the maximum degree}
+
+Let $v$ be a vertex of degree $m\ge4$, and let $e_1,\dots,e_m$ be the edges at $v$. To \emph{split} $v$ means to replace it by a path
+\[
+  p_1,\,w_1,\,p_2,\,w_2,\,\dots,\,w_{m-3},\,p_{m-2}
+\]
+of new vertices, and to attach the edges $e_1,\dots,e_m$ to the vertices $p_i$ instead of $v$: the edges $e_1$ and $e_2$ to $p_1$, the edge $e_{i+1}$ to $p_i$ for $1<i<m-2$, and the edges $e_{m-1}$ and $e_m$ to $p_{m-2}$. Then all $p_i$ have degree $3$, and all $w_i$ have degree $2$. Figure~\ref{fig:split} shows the case $m=6$.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=1]
+  \node[vtx,label={[lab]below:$v$}] (v) at (0,0){};
+  \foreach \i/\an in {1/165,2/135,3/105,4/75,5/45,6/15} {\draw (v)--(\an:1.15); \node[lab] at (\an:1.42){$e_{\i}$};}
+  \draw[->,>=stealth,line width=.6pt] (1.9,.3)--(2.7,.3);
+  \foreach \i/\x in {1/3.9,2/6.1,3/8.3,4/10.5} {\node[vtx] (p\i) at (\x,0){}; \node[lab] at (\x,-.35){$p_{\i}$};}
+  \foreach \i/\x in {1/5.0,2/7.2,3/9.4} {\node[vtx] (w\i) at (\x,0){}; \node[lab] at (\x,-.35){$w_{\i}$};}
+  \draw (p1)--(w1)--(p2)--(w2)--(p3)--(w3)--(p4);
+  \draw (p1)--++(-.45,.95) node[above,lab]{$e_1$}; \draw (p1)--++(.3,.95) node[above,lab]{$e_2$};
+  \draw (p2)--++(0,.95) node[above,lab]{$e_3$}; \draw (p3)--++(0,.95) node[above,lab]{$e_4$};
+  \draw (p4)--++(-.3,.95) node[above,lab]{$e_5$}; \draw (p4)--++(.45,.95) node[above,lab]{$e_6$};
+\end{tikzpicture}
+\caption{Splitting a vertex of degree $6$. The edge $w_ip_{i+1}$ carries $P_{e_1}+\dots+P_{e_{i+1}}$, and the edge $p_iw_i$ carries $I$ minus this sum.}
+\label{fig:split}
+\end{figure}
+
+\begin{lemma}\label{lem:split}
+Let $G_1$ be obtained from $G$ by splitting all vertices of degree at least $4$. Then $G_1$ has maximum degree at most $3$, and it has a quantum perfect matching in $\mathcal A$ if and only if $G$ has one.
+\end{lemma}
+
+\begin{proof}
+It suffices to consider one vertex $v$ of degree $m\ge4$. Let projections $P_1,\dots,P_m$ on $e_1,\dots,e_m$ be given. We show that they can be extended to the edges of the path in such a way that the equations hold at all $p_i$ and $w_i$ if and only if $P_1+\dots+P_m=I$.
+
+Put $S_j=P_1+\dots+P_j$. Suppose that there is an extension. The equation at $p_1$ says that $p_1w_1$ carries $I-S_2$, so by the equation at $w_1$ the edge $w_1p_2$ carries $S_2$. If $w_{i-1}p_i$ carries $S_i$ and $i<m-2$, then the equations at $p_i$ and $w_i$ say that $p_iw_i$ carries $I-S_{i+1}$ and $w_ip_{i+1}$ carries $S_{i+1}$. Hence $w_{m-3}p_{m-2}$ carries $S_{m-2}$, and the equation at $p_{m-2}$ is $S_{m-2}+P_{m-1}+P_m=I$. Conversely, if $P_1+\dots+P_m=I$, then the $P_j$ are pairwise orthogonal, so $S_{i+1}$ and $I-S_{i+1}$ are projections. If we put $I-S_{i+1}$ on $p_iw_i$ and $S_{i+1}$ on $w_ip_{i+1}$ for $1\le i\le m-3$, then all equations hold.
+\end{proof}
+
+\subsection{Forcing zero projections}
+
+Vertices of degree less than $k$ need additional edges, and these must not have any influence on the quantum perfect matchings. We use a gadget that forces its two outer edges to carry $0$.
+
+Let $v'$ and $v''$ be two vertices. A \emph{zero gadget} between $v'$ and $v''$ consists of four new vertices $z,s,t_1,t_2$, the single edges $zv'$, $zv''$, $st_1$ and $st_2$, $k-2$ parallel edges between $z$ and $s$, and $k-1$ parallel edges between $t_1$ and $t_2$; see Figure~\ref{fig:zero}. The four new vertices have degree $k$, and the degrees of $v'$ and $v''$ increase by $1$.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=1.05]
+  \node[vtx,label={[lab]left:$v'$}] (v1) at (0,1.0){}; \node[vtx,label={[lab]left:$v''$}] (v2) at (0,-1.0){};
+  \node[vtx] (z) at (1.9,0){}; \node[lab] at (1.9,-.38){$z$};
+  \node[vtx] (s) at (4.2,0){}; \node[lab] at (4.25,-.42){$s$};
+  \node[vtx,label={[lab]above:$t_1$}] (a) at (6.0,1.0){}; \node[vtx,label={[lab]below:$t_2$}] (b) at (6.0,-1.0){};
+  \draw (v1)--(z) node[midway,above,lab]{$0$}; \draw (v2)--(z) node[midway,below,lab]{$0$};
+  \foreach \be in {-22,0,22} \draw (z) to[bend left=\be] (s);
+  \node[lab] at (3.05,.55){$k-2$ edges};
+  \draw (s)--(a) node[midway,above left=-1pt,lab]{$0$}; \draw (s)--(b) node[midway,below left=-1pt,lab]{$0$};
+  \foreach \be in {-30,-10,10,30} \draw (a) to[bend left=\be] (b);
+  \node[lab,right] at (6.5,0){$k-1$ edges};
+\end{tikzpicture}
+\caption{A zero gadget. In every quantum perfect matching, the edges $zv',zv'',st_1,st_2$ carry $0$, and the projections on each of the two bundles of parallel edges sum to $I$.}
+\label{fig:zero}
+\end{figure}
+
+\begin{lemma}\label{lem:zero}
+If the equations \eqref{eq:qpm} hold at the four vertices $z,s,t_1,t_2$ of a zero gadget, then the edges $zv'$ and $zv''$ carry $0$. Conversely, if we put $0$ on these two edges, we can extend this to the other edges of the gadget so that \eqref{eq:qpm} holds at $z,s,t_1,t_2$.
+\end{lemma}
+
+\begin{proof}
+Let $R$ be the sum of the projections on the edges between $t_1$ and $t_2$. By the equations at $t_1$ and $t_2$, the edges $st_1$ and $st_2$ both carry $T=I-R$. Let $Q$ be the sum of the projections on the edges between $z$ and $s$. The equation at $s$ is $Q+2T=I$. As $Q\ge0$, we have $T\le\frac12I$, and multiplying by $T$ from both sides we get $T=T^3\le\frac12T^2=\frac12T$. Hence $T=0$ and $Q=I$. Now the equation at $z$ says that the projections on $zv'$ and $zv''$ sum to $0$, so both are $0$.
+
+For the converse we put $I$ on one of the edges between $z$ and $s$ and on one of the edges between $t_1$ and $t_2$, and $0$ on all other edges.
+\end{proof}
+
+Let $G_1$ be a multigraph with maximum degree at most $k$. We take two disjoint copies of $G_1$, denote the copies of a vertex $v$ by $v'$ and $v''$, and add $k-\deg(v)$ zero gadgets between $v'$ and $v''$ for every vertex $v$ of $G_1$. The result is a $k$-regular multigraph $G_2$.
+
+\begin{lemma}\label{lem:regularize}
+$G_2$ has a quantum perfect matching in $\mathcal A$ if and only if $G_1$ has one.
+\end{lemma}
+
+\begin{proof}
+In a quantum perfect matching of $G_2$ the edges that join the first copy of $G_1$ to the gadgets carry $0$ by Lemma~\ref{lem:zero}. Hence the projections on the edges of this copy form a quantum perfect matching of $G_1$. Conversely, we put a given quantum perfect matching of $G_1$ on both copies, and extend it by Lemma~\ref{lem:zero}.
+\end{proof}
+
+\subsection{Eliminating parallel edges}
+
+Let $G_2$ be a $k$-regular multigraph. We replace every vertex $v$ by a copy of the complete bipartite graph $K_{k,k-1}$ with the two classes
+\[
+  A_v=\{a_{v,e}:e\ni v\}\qquad\text{and}\qquad B_v,\quad|B_v|=k-1 ,
+\]
+and every edge $e=uv$ by the edge $a_{u,e}a_{v,e}$; see Figure~\ref{fig:kk}. The result is denoted by $G_3$. Every vertex of $A_v$ has $k-1$ neighbors in $B_v$ and one neighbor outside, and the vertices of $B_v$ have degree $k$. So $G_3$ is $k$-regular. It is simple, because no two of the edges $a_{u,e}a_{v,e}$ have a common end.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=1]
+  \node[vtx,label={[lab]below:$v$}] (v) at (0,-.2){};
+  \draw (v)--(-.85,.95) node[above,lab]{$P_1$}; \draw (v)--(0,1.05) node[above,lab]{$P_2$}; \draw (v)--(.85,.95) node[above,lab]{$P_3$};
+  \draw[->,>=stealth,line width=.6pt] (1.7,.3)--(2.5,.3);
+  \foreach \i/\x in {1/4.2,2/6.7,3/9.2} {\node[vtx] (a\i) at (\x,.55){}; \draw (a\i)--(\x,1.45) node[above,lab]{$P_{\i}$};}
+  \node[vtx] (b1) at (5.45,-1.5){}; \node[vtx] (b2) at (7.95,-1.5){};
+  \draw (a1)--(b1) node[pos=.3,left=1pt,lab]{$P_2$}; \draw (a2)--(b1) node[pos=.3,left=1pt,lab]{$P_3$}; \draw (a3)--(b1) node[pos=.17,above=1pt,lab]{$P_1$};
+  \draw (a1)--(b2) node[pos=.17,above=1pt,lab]{$P_3$}; \draw (a2)--(b2) node[pos=.3,right=1pt,lab]{$P_1$}; \draw (a3)--(b2) node[pos=.3,right=1pt,lab]{$P_2$};
+  \node[lab] at (10.1,.55){$A_v$}; \node[lab] at (10.1,-1.5){$B_v$};
+\end{tikzpicture}
+\caption{Replacing a vertex by $K_{k,k-1}$ for $k=3$. If $P_1+P_2+P_3=I$, the projections shown on the right satisfy the equations at all five vertices.}
+\label{fig:kk}
+\end{figure}
+
+\begin{lemma}\label{lem:simple}
+$G_3$ has a quantum perfect matching in $\mathcal A$ if and only if $G_2$ has one.
+\end{lemma}
+
+\begin{proof}
+Let a quantum perfect matching of $G_3$ be given, and let $P_e$ be the projection on the edge $a_{u,e}a_{v,e}$. We add the equations at the $k$ vertices of $A_v$ and subtract those at the $k-1$ vertices of $B_v$. The edges between $A_v$ and $B_v$ cancel, and what remains is $\sum_{e\ni v}P_e=kI-(k-1)I=I$.
+
+Conversely, let $(P_e)$ be a quantum perfect matching of $G_2$. We put $P_e$ on the edge $a_{u,e}a_{v,e}$ for $e=uv$. For a fixed vertex $v$ we denote the edges at $v$ by $e_i$, where $i\in\Z_k$, and the vertices of $B_v$ by $b_1,\dots,b_{k-1}$. We put $P_{e_{i+j}}$ on the edge between $a_{v,e_i}$ and $b_j$. At $a_{v,e_i}$ we then see the projections $P_{e_i},P_{e_{i+1}},\dots,P_{e_{i+k-1}}$, and at $b_j$ the projections $P_{e_{i+j}}$ with $i\in\Z_k$. In both cases these are the projections on all edges at $v$, and their sum is $I$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:regular}]
+Starting from $G$ we construct $G_1$, $G_2$ and $G_3$ as above and put $G^{(k)}=G_3$. The equivalence follows from Lemmas~\ref{lem:split}, \ref{lem:regularize} and~\ref{lem:simple}, and it is clear that the construction takes polynomial time. If $G$ is connected, then so is $G_1$. If in addition $G$ has a vertex of degree at least $4$, then $G_1$ has a vertex of degree $2<k$, so the two copies of $G_1$ in $G_2$ are joined by a zero gadget. Thus $G_2$ and $G_3$ are connected.
+
+Let $G$ be $6$-regular with $n$ vertices. Then $G_1$ has $4n$ vertices of degree $3$ and $3n$ vertices of degree $2$. The number of zero gadgets is $4n(k-3)+3n(k-2)=n(7k-18)$, so $G_2$ has $14n+4n(7k-18)=2n(14k-29)$ vertices, and $G_3$ has $2k-1$ times as many.
+\end{proof}
+
+\subsection{Proofs of Theorem \ref{thm:main} and its corollaries}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Let $k\ge3$. The set of all graphs with a quantum perfect matching is recursively enumerable. Indeed, a quantum perfect matching of $G$ on $\C^d$ is a solution of a finite system of polynomial equations with integer coefficients in the real and imaginary parts of the entries of the matrices $P_e$, and by Tarski's theorem \cite{Tarski} we can decide whether this system has a real solution. As in Section~\ref{sec:prelim}, an algorithm that treats in its $n$-th step the first $n$ simple $k$-regular graphs and all dimensions $d\le n$ reaches every pair $(G,d)$, and therefore lists all simple $k$-regular graphs with a quantum perfect matching.
+
+For hardness we map a graph $F$ to $\Gamma(F)^{(k)}$. This is a simple $k$-regular graph that can be computed from $F$. By Proposition~\ref{prop:reduction} and Theorem~\ref{thm:regular} it has a quantum perfect matching if and only if $F$ is quantum $3$-colorable. So the problem is $\RE$-complete by Theorem~\ref{thm:harris}.
+
+Now let $k\le2$. A $0$-regular graph has no quantum perfect matching, since the sum in \eqref{eq:qpm} is empty, and a $1$-regular graph has a perfect matching. A $2$-regular graph is a disjoint union of cycles. If one edge of a cycle carries $P$, then by \eqref{eq:qpm} the edges carry $P$ and $I-P$ alternately. In a cycle of odd length this implies $P=I-P$, which is impossible for a projection. Cycles of even length have a perfect matching. Hence a $2$-regular graph has a quantum perfect matching if and only if it has a perfect matching, that is, if and only if all its cycles are even.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:dimension}]
+Suppose that some computable function $g$ violates the statement. Then a finite simple $k$-regular graph $G$ has a quantum perfect matching if and only if it has one on $\C^d$ for some $d\le g(|V(G)|)$. As we have just seen, this can be decided by checking finitely many dimensions, which contradicts Theorem~\ref{thm:main}.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:line}]
+For recursive enumerability, we enumerate all triples $(G,t,d)$, where $G$ is a finite simple $k$-regular graph, $t$ is an integer and $d\ge1$. If $t\le0$, the condition $\alpha_q(L(G))\ge t$ always holds, and we list $(L(G),t)$. If $t\ge1$, we test the defining polynomial equations for a quantum independent set of size $t$ in $L(G)$ on $\C^d$, again by Tarski's algorithm, and list $(L(G),t)$ whenever the test succeeds. For hardness, let $G$ be a simple $k$-regular graph, and let $2G$ be the disjoint union of two copies of $G$. Then $2L(G)=L(2G)$ is the line graph of a simple $k$-regular graph. By \cite[Theorem~6.2]{CMNR} and its proof, $\alpha_q(2L(G))\le|V(G)|$, with equality if and only if $G$ has a quantum perfect matching. So $G\mapsto(L(2G),|V(G)|)$ reduces the problem in Theorem~\ref{thm:main} to the present one.
+
+In the line graph of a simple cubic graph every edge $uv$ is adjacent to the two other edges at $u$ and the two other edges at $v$, so the line graph is $4$-regular. Line graphs are claw-free, because among three edges that meet a given edge $uv$, two have the end $u$ or two have the end $v$.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:cubic}]
+By Lemma~\ref{lem:exist}, $K_7$ has a quantum perfect matching on $\C^6$, but it has no perfect matching. We apply Theorem~\ref{thm:regular} with $\mathcal A=\C^{6\times6}$ and with $\mathcal A=\C$. It follows that $K_7^{(k)}$ is a connected simple $k$-regular graph that has a quantum perfect matching on $\C^6$, but no perfect matching. For $k=3$ the number of vertices in \eqref{eq:size} is $2\cdot5\cdot13\cdot7=910$.
+\end{proof}
+
+For the graph $K_7^{(3)}$ the absence of a perfect matching can also be seen directly from Tutte's theorem, which says that a graph $G$ has a perfect matching if and only if, for every set $S$ of vertices, $G-S$ has at most $|S|$ components of odd order. For $K_7$ the graph $G_1$ has $7\cdot7=49$ vertices, of which $21$ have degree $2$. So there are $21$ zero gadgets in $G_2$, one for every vertex of degree $2$. Let $S$ be the union of the sets $A_z$ for the $21$ vertices $z$ of these gadgets. Then $|S|=3\cdot21=63$. If we delete $S$ from $K_7^{(3)}$, we obtain the following components of odd order:
+\begin{itemize}[nosep]
+\item the $2\cdot21=42$ vertices of the sets $B_z$, which become isolated;
+\item for each of the $21$ gadgets, the $15$ vertices that replace $s,t_1,t_2$;
+\item for each of the two copies of $G_1$, the $5\cdot49=245$ vertices that replace it.
+\end{itemize}
+These are $42+21+2=65>63$ components. By Petersen's theorem every cubic graph with a quantum perfect matching but no perfect matching has a bridge. In $K_7^{(3)}$ the edges that correspond to the edges $zs$ of the gadgets are bridges.
+
+\section{Other models of quantum correlations}\label{sec:models}
+
+\subsection{Strategies and tracial algebras}
+
+We recall the definitions, and refer to \cite{PSSTW,KPS} for details. In the perfect matching game of a graph $G$ the players receive vertices $u$ and $v$ and answer with edges $e\ni u$ and $f\ni v$; they win if $e=f$ or $e\cap f=\emptyset$. The questions are chosen from a distribution in which every pair $(u,v)$ has positive probability. A strategy determines the probabilities $p(e,f\,|\,u,v)$ of the answers, and it is \emph{perfect} if losing answers have probability $0$. We consider three types of strategies.
+\begin{itemize}[nosep]
+\item In a \emph{finite-dimensional} strategy $p(e,f\,|\,u,v)=\ip{\psi}{(E_{u,e}\otimes F_{v,f})\psi}$ with a unit vector $\psi$ in a tensor product of two finite-dimensional Hilbert spaces, and measurements $(E_{u,e})_e$ and $(F_{v,f})_f$ on the two factors.
+\item A \emph{quantum approximate} strategy is a limit of the probabilities $p$ that belong to finite-dimensional strategies.
+\item In a \emph{quantum commuting} strategy $p(e,f\,|\,u,v)=\ip{\psi}{E_{u,e}F_{v,f}\psi}$ with a unit vector $\psi$ in some Hilbert space, and measurements on this space such that every $E_{u,e}$ commutes with every $F_{v,f}$.
+\end{itemize}
+The set of quantum approximate correlations is compact by definition. So there is a perfect quantum approximate strategy if and only if the supremum of the winning probabilities of finite-dimensional strategies is $1$. This does not imply that there is a perfect finite-dimensional strategy, and we have to distinguish the two properties. The game for quantum $3$-colorings is treated in the same way.
+
+A \emph{tracial von Neumann algebra} is a pair $(\mathcal N,\tau)$ consisting of a von Neumann algebra $\mathcal N$ and a faithful normal tracial state $\tau$ on $\mathcal N$. Let $\mathcal R$ be the hyperfinite $\mathrm{II}_1$ factor, and let $\mathcal R^{\mathcal U}$ be its tracial ultrapower with respect to a free ultrafilter $\mathcal U$ on $\N$. By a \emph{quantum $3$-coloring in $\mathcal N$} we mean a family of projections in $\mathcal N$ that satisfies \eqref{eq:coloring}.
+
+\begin{theorem}[\cite{PSSTW,KPS}]\label{thm:tracial}
+Let $G$ be a graph. The perfect matching game of $G$ has a perfect
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+\item finite-dimensional strategy if and only if $G$ has a quantum perfect matching on some $\C^d$;
+\item quantum approximate strategy if and only if $G$ has a quantum perfect matching in $\mathcal R^{\mathcal U}$;
+\item quantum commuting strategy if and only if $G$ has a quantum perfect matching in some tracial von Neumann algebra.
+\end{enumerate}
+The same holds for the $3$-coloring game of $G$ and quantum $3$-colorings.
+\end{theorem}
+
+\begin{proof}
+Both games are synchronous. For synchronous games it is proved in \cite[Theorem~5.5]{PSSTW} and \cite[Section~3]{KPS} that perfect strategies of the three types correspond to families of projections in an algebra of the respective type, one projection $p_{v,e}$ for every question $v$ and every answer $e$, such that $\sum_ep_{v,e}=I$ for every $v$, and $p_{u,e}p_{v,f}=0$ whenever the answers $e,f$ lose for the questions $u,v$. In the third case one obtains a $C^*$-algebra with a tracial state, and passes to the von Neumann algebra generated by its image in the GNS representation. For the coloring game these are the relations \eqref{eq:coloring}.
+
+For the perfect matching game we have $p_{v,e}=0$ if $v\notin e$, and $p_{u,e}p_{v,f}=0$ if $e\ne f$ have a common end. If $e=uv$, then $p_{u,e}=p_{u,e}\sum_{f\ni v}p_{v,f}=p_{u,e}p_{v,e}$, and in the same way $p_{v,e}=p_{u,e}p_{v,e}$. So $P_e:=p_{u,e}=p_{v,e}$ depends on $e$ only, and $(P_e)$ is a quantum perfect matching. Conversely, a quantum perfect matching defines such a family by $p_{v,e}=P_e$ for $e\ni v$ and $p_{v,e}=0$ otherwise.
+\end{proof}
+
+By this theorem we have to show that our reductions work in tracial von Neumann algebras. For the constructions of Section~\ref{sec:regular} this has already been done.
+
+\subsection{Projections with prescribed center-valued trace}
+
+Let $\mathcal M$ be a finite von Neumann algebra with center $\mathcal Z$. Two projections $P,P'\in\mathcal M$ are \emph{equivalent} if there is a partial isometry $W\in\mathcal M$ with $W^*W=P$ and $WW^*=P'$. The \emph{center-valued trace} is a linear map $\mathbf T\colon\mathcal M\to\mathcal Z$ with $\mathbf T(I)=I$ and $\mathbf T(VV')=\mathbf T(V'V)$ for all $V,V'\in\mathcal M$, and two projections $P,P'$ are equivalent if and only if $\mathbf T(P)=\mathbf T(P')$ \cite[Section~8.4]{KR}. In the matrix algebra $\C^{d\times d}$ we have $\mathbf T(P)=\frac1d\rank(P)\,I$. For general $\mathcal M$ the condition that $\mathbf T(P)$ is a given multiple of $I$ replaces the condition that $P$ has a given rank. A tracial state alone would not suffice, because in an algebra with a nontrivial center projections with the same trace need not be equivalent.
+
+From now on let $\mathcal M$ be the algebra $\mathbb M_6(\mathcal N)=\C^{6\times6}\otimes\mathcal N$ of $6\times6$ matrices over a tracial von Neumann algebra $(\mathcal N,\tau)$. With the normalized trace it is again a tracial von Neumann algebra, and in particular it is finite. We call a projection $P\in\mathcal M$ a \emph{sixth} if $\mathbf T(P)=\frac16I$. If $p\in\C^{6\times6}$ is a projection of rank $1$, then $p\otimes I$ is a sixth, because $I$ is the sum of six projections that are equivalent to $p\otimes I$.
+
+\begin{lemma}\label{lem:sixth}
+Let $\mathcal M=\mathbb M_6(\mathcal N)$ be as above, and let $e$ and $f$ be disjoint edges of $K_7$.
+\begin{enumerate}[label=\textup{(\alph*)},nosep]
+\item Every projection $R\in\mathcal M$ with $\mathbf T(R)=\frac j6I$, where $j\in\{1,\dots,6\}$, is a sum of $j$ pairwise orthogonal sixths.
+\item For every sixth $P$ there is a quantum perfect matching of $K_7$ in $\mathcal M$ with $P_e=P$.
+\item For all sixths $P,Q$ with $P\ang Q$ there is a quantum perfect matching of $K_7$ in $\mathcal M$ with $P_e=P$ and $P_f=Q$.
+\item If $P,P'$ are sixths with $PP'=0$, there are sixths $R_1,\dots,R_5$ with $P'+R_1+\dots+R_5=I$ and $P\ang R_i$ for $1\le i\le4$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) Let $p_1,\dots,p_6$ be the projections onto the coordinate axes of $\C^6$. The projection $(p_1+\dots+p_j)\otimes I$ has center-valued trace $\frac j6I$, so there is a partial isometry $W$ with $W^*W=(p_1+\dots+p_j)\otimes I$ and $WW^*=R$. The projections $W(p_i\otimes I)W^*$ with $i\le j$ are pairwise orthogonal, their sum is $R$, and each of them is equivalent to $p_i\otimes I$ and hence a sixth.
+
+(b) Let $(p_g)$ be the quantum perfect matching of $K_7$ on $\C^6$ from Lemma~\ref{lem:exist}. All $p_g$ have rank $1$, so the projections $P_g^\circ=p_g\otimes I$ are sixths, and they form a quantum perfect matching of $K_7$ in $\mathcal M$. Since $\mathbf T(P)=\mathbf T(P^\circ_e)$ and $\mathbf T(I-P)=\mathbf T(I-P_e^\circ)$, there are partial isometries $W_1,W_2\in\mathcal M$ with $W_1^*W_1=P_e^\circ$, $W_1W_1^*=P$, $W_2^*W_2=I-P_e^\circ$ and $W_2W_2^*=I-P$. Then $V=W_1+W_2$ is unitary and $VP_e^\circ V^*=P$, and $(VP_g^\circ V^*)$ is the required quantum perfect matching.
+
+(c) Let $P\ang Q$ be sixths, and put
+\[
+  v=2QP,\qquad u=\tfrac2{\sqrt3}\bigl(v-\tfrac12P\bigr).
+\]
+From $PQP=\frac14P$ and $QPQ=\frac14Q$ we get $v^*v=P$, $vv^*=Q$ and $Pv=v^*P=\frac12P$. Hence $u^*u=\frac43\bigl(P-\frac12P+\frac14P\bigr)=P$ and $Pu=0$. So $uu^*$ is a sixth orthogonal to $P$, and $v=\frac12P+\frac{\sqrt3}2u$. Let $v^\circ,u^\circ$ be the elements obtained in the same way from the pair $P_e^\circ\ang P_f^\circ$ in (b), let $W_1$ be a partial isometry with $W_1^*W_1=P_e^\circ$ and $W_1W_1^*=P$, and put $W=W_1+uW_1(u^\circ)^*$. Since $Pu=0$ and $P_e^\circ u^\circ=0$, we have
+\[
+  W^*W=P_e^\circ+u^\circ(u^\circ)^*,\qquad WW^*=P+uu^*,\qquad WP_e^\circ=W_1,\qquad Wu^\circ=uW_1 .
+\]
+The projections $I-W^*W$ and $I-WW^*$ both have center-valued trace $\frac46I$, so $W$ can be extended to a unitary $V\in\mathcal M$ as in (b). Then $VP_e^\circ V^*=W_1W_1^*=P$. Moreover, $Vv^\circ=\frac12W_1+\frac{\sqrt3}2uW_1=vW_1$, and therefore $VP^\circ_fV^*=Vv^\circ(v^\circ)^*V^*=vPv^*=Q$. So $(VP_g^\circ V^*)$ is the required quantum perfect matching.
+
+(d) The projection $I-P'-P$ has center-valued trace $\frac46I$. By (a) it is a sum of pairwise orthogonal sixths $G_2,G_3,G_4,R_5$. We put $G_1=P$, and choose partial isometries $g_j$ with $g_j^*g_j=P$ and $g_jg_j^*=G_j$ for $j\le4$, where $g_1=P$. Let $(h_{ji})$ be the unitary $4\times4$ matrix in the proof of Lemma~\ref{lem:test}(b), and for $i\le4$ let
+\[
+  y_i=\sum_{j=1}^4h_{ji}g_j,\qquad R_i=y_iy_i^* .
+\]
+Because $g_j^*g_l=0$ for $j\ne l$, we have $y_i^*y_l=P$ if $i=l$, and $y_i^*y_l=0$ otherwise. So $R_1,\dots,R_4$ are pairwise orthogonal sixths. Since the matrix $(h_{ji})$ is real and unitary, their sum is $G_1+\dots+G_4=I-P'-R_5$. Finally, $Py_i=h_{1i}P=\frac12P$, which gives $PR_iP=\frac14P$ and $R_iPR_i=y_i(y_i^*P)(Py_i)y_i^*=\frac14R_i$.
+\end{proof}
+
+\subsection{The reduction in tracial algebras}
+
+\begin{proposition}\label{prop:tracial}
+Let $F$ be a simple graph and $(\mathcal N,\tau)$ a tracial von Neumann algebra.
+\begin{enumerate}[label=\textup{(\alph*)},nosep]
+\item If $\Gamma(F)$ has a quantum perfect matching in $\mathcal N$, then $F$ has a quantum $3$-coloring in $\mathcal N$.
+\item If $F$ has a quantum $3$-coloring in $\mathcal N$, then $\Gamma(F)$ has a quantum perfect matching in $\mathbb M_6(\mathcal N)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) We go through the proofs of Lemmas~\ref{lem:rigid}, \ref{lem:five}, \ref{lem:one}, \ref{lem:two}, \ref{lem:line} and~\ref{lem:test}(a), the first part of Lemma~\ref{lem:close}, and the proof that a quantum perfect matching of $\Gamma(M,\Lk)$ yields a balanced solution in Proposition~\ref{prop:replace}. Besides algebraic identities they only use that the trace is linear, that $\tr(VV')=\tr(V'V)$ and $\tr(V^*)=\overline{\tr(V)}$, and that $\tr(V^*V)\ge0$ with equality only for $V=0$. The tracial state $\tau$ has these properties; the last one says that $\tau$ is faithful. If we replace $\tr$ by $\tau$, the rank of a projection $P$ by $\tau(P)$, and $d=\tr I$ by $\tau(I)=1$, all these proofs remain valid in $\mathcal N$. A balanced solution is now a family of projections with $\tau(P_e)=\frac16$ that satisfies the two conditions in the definition. The first half of the proof of Proposition~\ref{prop:reduction} yields a quantum $3$-coloring of $F$ in $\mathcal N$.
+
+(b) Let $(P_{v,c})$ be a quantum $3$-coloring of $F$ in $\mathcal N$. We write $\mathbb M_6(\mathcal N)=\C^{3\times3}\otimes\C^{2\times2}\otimes\mathcal N$, and denote by $E_{jl}$ the matrix units of $\C^{3\times3}$ and by $E_0,E_1$ the projections onto the coordinate axes of $\C^2$. As in the proof of Proposition~\ref{prop:reduction} we put
+\[
+  Q_{v,c,i}=\sum_{j=1}^3E_{jj}\otimes E_i\otimes P_{v,c+j-1},
+\]
+where the colors are read modulo $3$. These are projections. For fixed $v$ they sum to $I$, and $Q_{u,c,i}Q_{v,c,j}=0$ for every edge $uv$ of $F$ and all $c,i,j$. We claim that every $Q_{v,c,i}$ is a sixth. For $W=\sum_{j=1}^3E_{j1}\otimes E_i\otimes P_{v,c+j-1}$ the orthogonality of $P_{v,1},P_{v,2},P_{v,3}$ gives
+\[
+  WW^*=Q_{v,c,i}\qquad\text{and}\qquad W^*W=E_{11}\otimes E_i\otimes\sum_{j=1}^3P_{v,c+j-1}=E_{11}\otimes E_i\otimes I ,
+\]
+and the last projection is a sixth.
+
+Now we construct projections on the edges of $M(F)$ as in the second half of the proof of Proposition~\ref{prop:reduction}. All segments of the line $\ell(v,c,i)$ carry $Q_{v,c,i}$. On a bundle that is not used in a test, and whose line carries $P'$, we put five pairwise orthogonal sixths with sum $I-P'$, which exist by Lemma~\ref{lem:sixth}(a). On the bundles that are used in tests we put the projections from Lemma~\ref{lem:sixth}(d). Finally, we put $P_e$ on both ports that belong to an edge $e$ of $M(F)$, and extend this to the blocks by means of Lemma~\ref{lem:sixth}(b) and (c), as in the proof of Lemma~\ref{lem:close}. The result is a quantum perfect matching of $\Gamma(F)$ in $\mathbb M_6(\mathcal N)$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:models}]
+Let $k\ge3$. For a simple graph $F$ we consider the simple $k$-regular graph $\Gamma(F)^{(k)}$, and claim that the $3$-coloring game of $F$ and the perfect matching game of $\Gamma(F)^{(k)}$ have perfect strategies of the same types. For finite-dimensional strategies this follows from Proposition~\ref{prop:reduction} and Theorem~\ref{thm:regular}. For quantum commuting strategies it follows from Proposition~\ref{prop:tracial}, Theorem~\ref{thm:regular} and Theorem~\ref{thm:tracial}(iii), since $\mathbb M_6(\mathcal N)$ is a tracial von Neumann algebra if $\mathcal N$ is one.
+
+For quantum approximate strategies we use Theorem~\ref{thm:tracial}(ii) and apply Proposition~\ref{prop:tracial} with $\mathcal N=\mathcal R^{\mathcal U}$. We need that $\mathbb M_6(\mathcal R^{\mathcal U})\cong\mathcal R^{\mathcal U}$. An element of $\mathcal R^{\mathcal U}$ is represented by a bounded sequence in $\mathcal R$, and two sequences represent the same element if the $2$-norm of their difference tends to $0$ along $\mathcal U$. A $6\times6$ matrix of bounded sequences is the same as a bounded sequence of $6\times6$ matrices, and its $2$-norm tends to $0$ if and only if this is true for all entries. Hence $\mathbb M_6(\mathcal R^{\mathcal U})\cong\mathbb M_6(\mathcal R)^{\mathcal U}$. Moreover, $\mathbb M_6(\mathcal R)$ is again a hyperfinite $\mathrm{II}_1$ factor, so it is isomorphic to $\mathcal R$ by the uniqueness theorem of Murray and von Neumann. As the tracial states of $\mathcal R$ and $\mathbb M_6(\mathcal R)$ are unique, the isomorphism respects them and passes to the ultrapowers. This proves the claim.
+
+By \cite[Corollary~4.13]{Harris} it is undecidable whether the $3$-coloring game of a graph has a perfect quantum approximate strategy, and the same is true for quantum commuting strategies. This proves (a).
+
+For (b) and (c) we use synchronous games. There is a synchronous game that has a perfect quantum approximate strategy, but no perfect finite-dimensional strategy. This is due to Slofstra \cite{SlofstraClosed}, and in the synchronous form to Kim, Paulsen and Schafhauser \cite{KPS}. As a consequence of $\MIP^*=\RE$ there is also a synchronous game that has a perfect quantum commuting strategy, but no perfect quantum approximate strategy; see \cite{MIPRE} and \cite[Corollary~5.6]{Harris}. By \cite[Corollary~4.7]{Harris}, applied to these two games, there are graphs $F$ whose $3$-coloring games have the same properties. The graphs $\Gamma(F)^{(k)}$ satisfy (b) and (c).
+\end{proof}
+
+\section{A combinatorial characterization}\label{sec:criterion}
+
+In this section we characterize the graphs with a quantum perfect matching by a condition that involves only integers and finite graphs. For a function $r$ that assigns a nonnegative integer to every edge of $G$, let $G_r$ be the multigraph obtained from $G$ by replacing each edge $e$ with $r(e)$ parallel edges. If $G_r$ is $d$-regular for some $d\ge1$, then $r/d$ is a fractional perfect matching of $G$, and every rational fractional perfect matching arises in this way. If, moreover, the line graph $L(G_r)$ has a homomorphism to $K_d$, that is, if the edges of $G_r$ can be properly colored with $d$ colors, then every color class is a perfect matching of $G$. Quantum perfect matchings lie between these two extremes, and we obtain them by replacing $K_d$ with a larger graph.
+
+Let $d$, $m$, $b$ be positive integers, and let $f\in\Z[t]$ be a polynomial with $f(0)f(1)<0$. The graph $H(d,m,b,f)$ is defined as follows. Its vertices are the $d$-tuples $(a_1,\dots,a_d)$ of polynomials in $\Z[t]$ of degree less than $\deg f$, with all coefficients between $-b$ and $b$, for which
+\[
+  a_1^2+\dots+a_d^2\equiv m^2 \pmod f .
+\]
+Two vertices $(a_1,\dots,a_d)$ and $(a_1',\dots,a_d')$ are adjacent if $a_1a_1'+\dots+a_da_d'\equiv0\pmod f$. Both congruences are meant in $\Q[t]$. This is a finite graph, and it can be written down explicitly when $d$, $m$, $b$ and $f$ are given. If $\deg f=1$, the polynomials are integers and the congruences are equations, so $H(d,m,b,f)$ is the orthogonality graph of the integer vectors of length $m$ with entries between $-b$ and $b$.
+
+\begin{theorem}\label{thm:criterion}
+A finite graph $G$ has a quantum perfect matching if and only if there are $d,m,b,f$ as above and a function $r\colon E(G)\to\{0,1,2,\dots\}$ such that $G_r$ is $d$-regular and $L(G_r)$ has a homomorphism to $H(d,m,b,f)$.
+\end{theorem}
+
+Here two parallel edges of $G_r$ are adjacent in $L(G_r)$. The theorem is an explicit description of finite witnesses, whose size is not bounded in advance. It is related to a notion studied by Silva and Ibiapina \cite{SI}. They call a map that assigns to every edge of a graph a vector in $\R^d$, such that edges with a common end receive orthogonal vectors, an orthogonal vector edge coloring. By the proof below, $G$ has a quantum perfect matching if and only if, for some $d$, some $d$-regular multigraph $G_r$ has an orthogonal vector edge coloring with nonzero vectors in $\R^d$. The graphs $H(d,m,b,f)$ make the condition finite, because they use only algebraic vectors with bounded coefficients.
+
+The graph $H(d,m,b,f)$ has no loops, because $f$ is not constant and therefore does not divide the nonzero constant $m^2$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:criterion}]
+Suppose that $d,m,b,f$ and $r$ are given, that $G_r$ is $d$-regular, and that $g\mapsto a^g=(a_1^g,\dots,a_d^g)$ is a homomorphism from $L(G_r)$ to $H(d,m,b,f)$. Since $f(0)$ and $f(1)$ have opposite signs, $f$ has a zero $\theta$ in the interval $(0,1)$. For every edge $g$ of $G_r$ we define a vector
+\[
+  x_g=\tfrac1m\bigl(a_1^g(\theta),\dots,a_d^g(\theta)\bigr)\in\R^d .
+\]
+A polynomial that is divisible by $f$ vanishes at $\theta$. By the definition of $H(d,m,b,f)$ every $x_g$ is therefore a unit vector, and $x_g\perp x_{g'}$ if $g$ and $g'$ are distinct edges of $G_r$ with a common end. For every edge $e$ of $G$ let $P_e$ be the projection onto the subspace of $\C^d$ spanned by the vectors $x_g$ of the $r(e)$ edges $g$ of $G_r$ that replace $e$; if $r(e)=0$, then $P_e=0$. At each vertex $v$ of $G$ there are $d$ edges of $G_r$, and their vectors form an orthonormal basis of $\C^d$. Hence $\sum_{e\ni v}P_e=I$, and $(P_e)$ is a quantum perfect matching.
+
+Now let $(P_e)$ be a quantum perfect matching of $G$ on $\C^{d'}$. We regard $\C^{d'}$ as a real vector space of dimension $d=2d'$ with the inner product $\Re\ip\cdot\cdot$. Orthogonal complex subspaces remain orthogonal, so the ranges of the $P_e$ become subspaces $Y_e$ of $\R^d$ such that, for every vertex $v$, the space $\R^d$ is the orthogonal direct sum of the $Y_e$ with $e\ni v$. We put $r(e)=\dim Y_e$ and choose an orthonormal basis of every $Y_e$. The graph $G_r$ is $d$-regular, and if we distribute the vectors of the chosen basis of $Y_e$ among the $r(e)$ edges of $G_r$ that replace $e$, we obtain vectors $x_g\in\R^d$, $g\in E(G_r)$, with
+\begin{equation}\label{eq:system}
+  \ip{x_g}{x_g}=1,\qquad \ip{x_g}{x_{g'}}=0\ \text{ if $g\ne g'$ have a common end.}
+\end{equation}
+This is a finite system of polynomial equations with integer coefficients in the coordinates of the vectors $x_g$. It has a real solution. By the transfer principle for real closed fields \cite[Chapter~2]{BPR} it also has a solution in which all coordinates are real algebraic numbers, and from now on $(x_g)$ denotes such a solution.
+
+By the primitive element theorem there is a real algebraic number $\vartheta$ such that all coordinates lie in $\Q(\vartheta)$. We choose rational numbers $l<\vartheta<u$ such that the minimal polynomial of $\vartheta$ over $\Q$ has no zero in the interval $[l,u]$ except $\vartheta$, and put $\theta=(\vartheta-l)/(u-l)$. Then $\Q(\theta)=\Q(\vartheta)$, $0<\theta<1$, and $\theta$ is the only zero in $[0,1]$ of its minimal polynomial. Let $f\in\Z[t]$ be an integer multiple of this minimal polynomial. The zero $\theta$ of $f$ is simple, so $f$ changes its sign at $\theta$ and nowhere else in $[0,1]$, and $f(0)f(1)<0$.
+
+Every element of $\Q(\theta)$ is a polynomial in $\theta$ with rational coefficients and of degree less than $\deg f$. If $m$ is a common denominator of all coefficients that occur, we can write $x_g=\frac1m\bigl(a_1^g(\theta),\dots,a_d^g(\theta)\bigr)$ with polynomials $a_i^g\in\Z[t]$ of degree less than $\deg f$. Let $b\ge1$ be an integer that is at least as large as the absolute value of every coefficient of these polynomials. By \eqref{eq:system} the polynomial $\sum_i(a_i^g)^2-m^2$ vanishes at $\theta$. Hence it is divisible by the minimal polynomial of $\theta$, and so by $f$, in $\Q[t]$. The same is true for $\sum_ia_i^ga_i^{g'}$ if $g$ and $g'$ are distinct and have a common end. This means that $g\mapsto(a_1^g,\dots,a_d^g)$ is a homomorphism from $L(G_r)$ to $H(d,m,b,f)$.
+\end{proof}
+
+For given $d,m,b,f$ and $r$ the condition in Theorem~\ref{thm:criterion} can be checked in finite time. If some computable function of $G$ bounded the parameters and the coefficients of $f$ in at least one solution whenever there is one, we could decide whether $G$ has a quantum perfect matching. By Theorem~\ref{thm:main} such a function does not exist, not even for cubic graphs. More generally, a condition that can be verified by a computably bounded number of finite tests, as Tutte's condition can, never characterizes the graphs with a quantum perfect matching.
+
+\section{Further directions}\label{sec:further}
+
+\paragraph{Edge colorings.} Cui et al.\ also asked about the chromatic number of line graphs in the quantum setting \cite[Section~1.2]{CMNR}. Suppose that a $k$-regular graph has a quantum edge coloring with $k$ colors, that is, projections $P_{e,1},\dots,P_{e,k}$ with sum $I$ for every edge $e$, such that $P_{e,c}P_{e',c}=0$ for every color $c$ if $e$ and $e'$ are distinct and have a common end. By counting ranks at every vertex one sees that the projections $P_{e,c}$ with a fixed color $c$ form a quantum perfect matching. A quantum edge coloring with $k$ colors is therefore the same as a family of $k$ quantum perfect matchings on one space that sum to $I$ on every edge. Our construction gives no information about such families. The corresponding classical problem is NP-complete for $k=3$ by a theorem of Holyer \cite{Holyer}.
+
+\begin{problem}
+Is it decidable whether a $k$-regular graph has a quantum edge coloring with $k$ colors?
+\end{problem}
+
+\paragraph{Restricted classes of graphs.} For parity constraints with two occurrences, quantum solutions that are not classical do not exist on planar graphs \cite{Arkhipov}. Our construction gives no information about planar graphs, because the blocks are not planar, and we have no bound on the treewidth of the graphs that it produces.
+
+\begin{problem}
+Is it decidable whether a planar graph has a quantum perfect matching? Is there a planar graph that has a quantum perfect matching, but no perfect matching?
+\end{problem}
+
+\begin{problem}
+What is the complexity of quantum perfect matching on graphs whose treewidth is bounded by a constant?
+\end{problem}
+
+\paragraph{Small examples.} The graph in Corollary~\ref{cor:cubic} was obtained from a general construction, and we have not tried to make it small.
+
+\begin{problem}
+What is the smallest number of vertices of a cubic graph that has a quantum perfect matching, but no perfect matching?
+\end{problem}
+
+\paragraph{A constant gap.} As explained in the introduction, Theorem~\ref{thm:main} is about perfect strategies. One can ask for a robust version, in which the perfect matching game is played with a suitable distribution of the questions, for instance a random vertex or a random pair of adjacent vertices.
+
+\begin{problem}
+Is there a constant $\varepsilon>0$ such that it is $\RE$-hard to distinguish the graphs with a quantum perfect matching from those for which every finite-dimensional strategy loses the perfect matching game with probability at least $\varepsilon$?
+\end{problem}
+
+\paragraph{Rational coordinates.} The quantum perfect matching of $K_7$ in Lemma~\ref{lem:exist} has coordinates in $\Q(\omega)$. If we could always choose rational vectors, the polynomials in Theorem~\ref{thm:criterion} could be replaced by integers.
+
+\begin{problem}
+Is it true that every graph $G$ with a quantum perfect matching satisfies the condition of Theorem~\ref{thm:criterion} with a polynomial $f$ of degree $1$?
+\end{problem}
+
+\appendix
+
+\section{The sum of squares: structure and discovery}\label{app:sos}
+
+The proof of Lemma~\ref{lem:two} is complete as it stands, and no part of it relies on a computation by machine. In this appendix we describe the structure of the certificate \eqref{eq:sos}, which gives a second way to check it by hand, and explain how it was found.
+
+\subsection{The certificate}
+
+The formula \eqref{eq:excess} combines the two global relations \eqref{eq:U} and \eqref{eq:N} with the relations at the four vertices $x_0,x_1,y_0,y_1$. In terms of these relations it can be written as the identity
+\[
+  \Phi=4\tr(A_x+A_y)-2\tr\bigl((A_x-A_y)^2\bigr)-\Re\tr\bigl((A_x+A_y)U^2\bigr),
+\]
+which holds for all projections that satisfy the orthogonality relations at the four vertices. With $U^2=I$ and $\tr((A_x-A_y)^2)=d$ it becomes $\Phi=3\tr(A_x+A_y)-2d$.
+
+The relations (i)--(viii) are linear in the inner products of $\delta,\alpha,\beta,\gamma,\lambda$ and of $S,T,Z$. Let us write each of them as an equation with right-hand side $0$. Then \eqref{eq:sos} says that $42\,\Phi$, plus the linear combination of the left-hand sides with the multipliers in Table~\ref{tab:mult}, is equal to the sum of squares on the right-hand side of \eqref{eq:sos}. This is an identity between formal quadratic expressions, in which the inner products are treated as independent variables. It can be verified by comparing the coefficients of the $19$ inner products that occur.
+
+\begin{table}[ht]
+\centering\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}clr@{\qquad}clr@{}}
+\hline
+& Relation & Multiplier & & Relation & Multiplier\\
+\hline
+(i) & $\ip\delta\alpha$ & $-24$ & (v) & $\ip\alpha\lambda-\ip\delta\lambda+\ip ST$ & $12$\\
+(i) & $\norm\alpha^2-\norm\delta^2-2\norm S^2+\norm Z^2$ & $6$ & (vi) & $\ip\beta\lambda-2\ip\delta\lambda+\ip ST$ & $84$\\
+(ii) & $\norm\beta^2-2\ip\delta\beta+2\norm S^2$ & $63$ & (vii) & $\norm T^2-2\ip\delta\gamma+\norm\gamma^2+\ip\gamma\lambda$ & $12$\\
+(iii) & $\norm\lambda^2-\norm\gamma^2$ & $24$ & (viii) & $\norm{-\delta+\alpha+\beta+2\gamma}^2-\norm\delta^2$ & $12$\\
+(iv) & $\ip\beta\gamma+\ip ST$ & $-24$ & & & \\
+\hline
+\end{tabular}
+\caption{The multipliers in the proof of \eqref{eq:sos}.}
+\label{tab:mult}
+\end{table}
+
+\subsection{How it was found}
+
+For given multipliers, $\Phi$ plus the linear combination of the relations is a quadratic expression in $\delta,\alpha,\beta,\gamma,\lambda$ and in $S,T,Z$. If its Gram matrices are positive semidefinite, it is a sum of squares, and Lemma~\ref{lem:two} follows. To find multipliers with this property is a semidefinite program. We solved it numerically and found that it has solutions, and even solutions with a positive coefficient of $\norm Z^2$, which is needed for the case of equality.
+
+The numerical solution is not unique, and this freedom was used to replace it by an exact one. We looked for a representation of the Gram matrices as a combination with nonnegative coefficients of matrices $cc^{\mathsf T}$, where $c$ is a vector with small integer entries. When the vectors $c$ are chosen from a finite list, the conditions on the coefficients are linear equations and inequalities with rational data, so rational solutions can be found by linear and integer linear programming. Among them we chose one with few squares and small denominators. The factor $42$ clears the denominators.
+
+\section*{Declaration of generative AI use}
+The author developed much of the mathematical argument through conversations with ChatGPT (OpenAI). In particular, ChatGPT developed the following three arguments with limited input from the author. The first is the rank inequality for $K_7$ with two disjoint edges cut open, in which equality forces the projections at the two ends of each cut edge to agree (Lemma~\ref{lem:two}); its original proof was a computer-checked trace identity. The second is the orthogonality test, which uses four blocks to force two projections to be orthogonal and leaves both of them unchanged (Lemma~\ref{lem:test}). The third is the outline of the reduction from $6$-regular graphs to simple $k$-regular graphs for every $k\ge3$, by splitting vertices, forcing zero projections and eliminating parallel edges (Theorem~\ref{thm:regular}).
+
+ChatGPT also assisted in checking and developing other mathematical arguments. Claude (Anthropic) was used to check the arguments and to write and improve the exposition. The author directed the research, reviewed and verified the mathematical arguments, and takes full responsibility for the manuscript.
+
+\begin{thebibliography}{99}
+
+\bibitem{Arkhipov}
+A.~Arkhipov, Extending and characterizing quantum magic games, preprint, arXiv:1209.3819, 2012.
+
+\bibitem{AKS}
+A.~Atserias, P.~G. Kolaitis and S.~Severini, Generalized satisfiability problems via operator assignments, \emph{J. Comput. System Sci.} \textbf{105} (2019), 171--198.
+
+\bibitem{AMRSSV}
+A.~Atserias, L.~Man\v{c}inska, D.~E. Roberson, R.~\v{S}\'amal, S.~Severini and A.~Varvitsiotis, Quantum and non-signalling graph isomorphisms, \emph{J. Combin. Theory Ser. B} \textbf{136} (2019), 289--328.
+
+\bibitem{BPR}
+S.~Basu, R.~Pollack and M.-F.~Roy, \emph{Algorithms in Real Algebraic Geometry}, 2nd ed., Algorithms and Computation in Mathematics, vol.~10, Springer, Berlin, 2006.
+
+\bibitem{BWX}
+D.-Z. Bu, F.-L. Wu and Z.-P. Xu, Complete proof of the Peres conjecture for contextuality, preprint, arXiv:2612.27917, 2026.
+
+\bibitem{CMNSW}
+P.~J. Cameron, A.~Montanaro, M.~W. Newman, S.~Severini and A.~Winter, On the quantum chromatic number of a graph, \emph{Electron. J. Combin.} \textbf{14} (2007), \#R81.
+
+\bibitem{CHJKM}
+L.~Ciardo, I.~Hebbeker, G.~Joubert, J.~Krei{\ss} and A.~Mottet, Schrijver--Delsarte rigidity in association schemes and undecidability of quantum graph homomorphism, preprint, arXiv:2609.20678, 2026.
+
+\bibitem{CJM}
+L.~Ciardo, G.~Joubert and A.~Mottet, Quantum polymorphisms and the complexity of quantum constraint satisfaction, preprint, arXiv:2511.23445, 2025.
+
+\bibitem{CHTW}
+R.~Cleve, P.~H{\o}yer, B.~Toner and J.~Watrous, Consequences and limits of nonlocal strategies, in: \emph{Proc. 19th IEEE Annual Conference on Computational Complexity (CCC 2004)}, IEEE, 2004, pp.~236--249.
+
+\bibitem{CM}
+R.~Cleve and R.~Mittal, Characterization of binary constraint system games, in: \emph{Automata, Languages, and Programming (ICALP 2014)}, Lecture Notes in Comput. Sci., vol.~8572, Springer, 2014, pp.~320--331.
+
+\bibitem{CMNR}
+D.~Cui, L.~Man\v{c}inska, S.~S. Nezhadi and D.~E. Roberson, Quantum perfect matchings, \emph{Ann. Henri Poincar\'e} \textbf{27} (2026), 4069--4094.
+
+\bibitem{Culf}
+E.~Culf, The complexity of entangled graph colouring via polymorphisms, preprint, arXiv:2610.02565, 2026.
+
+\bibitem{CulfMastel}
+E.~Culf and K.~Mastel, $\mathsf{RE}$-completeness of entangled constraint satisfaction problems, in: \emph{Proc. 66th IEEE Annual Symposium on Foundations of Computer Science (FOCS 2025)}, IEEE, 2025, pp.~2194--2230.
+
+\bibitem{Edmonds}
+J.~Edmonds, Paths, trees, and flowers, \emph{Canad. J. Math.} \textbf{17} (1965), 449--467.
+
+\bibitem{Fritz}
+T.~Fritz, Curious properties of free hypergraph $C^*$-algebras, \emph{J. Operator Theory} \textbf{83} (2020), 423--445.
+
+\bibitem{GW}
+V.~Galliard and S.~Wolf, Pseudo-telepathy, entanglement, and graph colorings, in: \emph{Proc. IEEE International Symposium on Information Theory (ISIT 2002)}, IEEE, 2002, p.~101.
+
+\bibitem{Harris}
+S.~J. Harris, Universality of graph homomorphism games and the quantum coloring problem, \emph{Ann. Henri Poincar\'e} \textbf{25} (2024), 4321--4356; arXiv:2305.18116 (numbering of results cited from the arXiv version).
+
+\bibitem{Holyer}
+I.~Holyer, The NP-completeness of edge-coloring, \emph{SIAM J. Comput.} \textbf{10} (1981), 718--720.
+
+\bibitem{Ji}
+Z.~Ji, Binary constraint system games and locally commutative reductions, preprint, arXiv:1310.3794, 2013.
+
+\bibitem{MIPRE}
+Z.~Ji, A.~Natarajan, T.~Vidick, J.~Wright and H.~Yuen, $\mathsf{MIP}^*=\mathsf{RE}$, \emph{Ann. of Math.}, to appear; arXiv:2001.04383v4 (numbering of results cited from the arXiv version).
+
+\bibitem{KR}
+R.~V. Kadison and J.~R. Ringrose, \emph{Fundamentals of the Theory of Operator Algebras, Vol.~II: Advanced Theory}, Graduate Studies in Mathematics, vol.~16, American Mathematical Society, Providence, RI, 1997.
+
+\bibitem{Karp}
+R.~M. Karp, Reducibility among combinatorial problems, in: \emph{Complexity of Computer Computations}, Plenum Press, New York, 1972, pp.~85--103.
+
+\bibitem{KFN}
+C.~B. Kidmose-Frederiksen and A.~L. Nielsen, Quantum $n$-coloring is undecidable for every $n\ge3$, preprint, arXiv:2610.05280, 2026.
+
+\bibitem{KPS}
+S.-J. Kim, V.~Paulsen and C.~Schafhauser, A synchronous game for binary constraint systems, \emph{J. Math. Phys.} \textbf{59} (2018), 032201.
+
+\bibitem{KS}
+S.~Kochen and E.~P. Specker, The problem of hidden variables in quantum mechanics, \emph{J. Math. Mech.} \textbf{17} (1967), 59--87.
+
+\bibitem{LS}
+P.~W.~H. Lemmens and J.~J. Seidel, Equi-isoclinic subspaces of Euclidean spaces, \emph{Indag. Math.} \textbf{35} (1973), 98--107.
+
+\bibitem{LBPC}
+P.~Lison\v{e}k, P.~Badzi\k{a}g, J.~R. Portillo and A.~Cabello, Kochen--Specker set with seven contexts, \emph{Phys. Rev. A} \textbf{89} (2014), 042101.
+
+\bibitem{LP}
+L.~Lov\'asz and M.~D. Plummer, \emph{Matching Theory}, AMS Chelsea Publishing, Providence, RI, 2009.
+
+\bibitem{MR}
+L.~Man\v{c}inska and D.~E. Roberson, Quantum homomorphisms, \emph{J. Combin. Theory Ser. B} \textbf{118} (2016), 228--267.
+
+\bibitem{MSS}
+L.~Man\v{c}inska, P.~Spaas and T.~Spirig, Gap-preserving reductions and $\mathsf{RE}$-completeness of independent set games, preprint, arXiv:2505.05253, 2025.
+
+\bibitem{Mermin}
+N.~D. Mermin, Simple unified form for the major no-hidden-variables theorems, \emph{Phys. Rev. Lett.} \textbf{65} (1990), 3373--3376.
+
+\bibitem{PRSS}
+C.~Paddock, V.~Russo, T.~Silverthorne and W.~Slofstra, Arkhipov's theorem, graph minors, and linear system nonlocal games, \emph{Algebr. Comb.} \textbf{6} (2023), 1119--1162.
+
+\bibitem{PSSTW}
+V.~I. Paulsen, S.~Severini, D.~Stahlke, I.~G. Todorov and A.~Winter, Estimating quantum chromatic numbers, \emph{J. Funct. Anal.} \textbf{270} (2016), 2188--2222.
+
+\bibitem{Peres}
+A.~Peres, Incompatible results of quantum measurements, \emph{Phys. Lett. A} \textbf{151} (1990), 107--108.
+
+\bibitem{Petersen}
+J.~Petersen, Die Theorie der regul\"aren graphs, \emph{Acta Math.} \textbf{15} (1891), 193--220.
+
+\bibitem{SI}
+A.~Silva and A.~Ibiapina, On orthogonal vector edge coloring, preprint, arXiv:1909.01918, 2019.
+
+\bibitem{SlofstraClosed}
+W.~Slofstra, The set of quantum correlations is not closed, \emph{Forum Math. Pi} \textbf{7} (2019), e1.
+
+\bibitem{SlofstraEmbedding}
+W.~Slofstra, Tsirelson's problem and an embedding theorem for groups arising from non-local games, \emph{J. Amer. Math. Soc.} \textbf{33} (2020), 1--56.
+
+\bibitem{Tarski}
+A.~Tarski, \emph{A Decision Method for Elementary Algebra and Geometry}, 2nd ed., University of California Press, Berkeley, 1951.
+
+\bibitem{Tutte}
+W.~T. Tutte, The factorization of linear graphs, \emph{J. London Math. Soc.} \textbf{22} (1947), 107--111.
+
+\end{thebibliography}
+
+\end{document}

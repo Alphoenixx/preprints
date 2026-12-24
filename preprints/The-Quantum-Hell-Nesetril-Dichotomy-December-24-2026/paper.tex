@@ -1,0 +1,1337 @@
+\documentclass[11pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=20mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!35!black,urlcolor=blue!50!black]{hyperref}
+
+\hypersetup{pdftitle={The quantum Hell-Nesetril dichotomy},pdfauthor={}}
+
+\numberwithin{equation}{section}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{problem}[theorem]{Problem}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\RE}{\mathsf{RE}}
+\newcommand{\MIP}{\mathsf{MIP}}
+\newcommand{\G}{\mathcal{G}}
+\newcommand{\T}{\mathcal{T}}
+\newcommand{\tp}{\mathsf{T}}
+\newcommand{\qto}{\mathrel{\to_q}}
+\DeclareMathOperator{\Tr}{Tr}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\diag}{diag}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+
+\setlist[enumerate,1]{label=\textup{(\alph*)},nosep,topsep=3pt}
+
+\tikzset{
+  vtx/.style={circle,fill=black,inner sep=1.4pt},
+  glue/.style={densely dashed,gray!80!black,line width=.5pt},
+  lab/.style={font=\small},
+  slab/.style={font=\footnotesize}
+}
+
+\title{The quantum Hell--Ne\v{s}et\v{r}il dichotomy}
+\author{(author: see paper.pdf)\\[3pt]
+{\small Department of Computer Science and Engineering}\\
+{\small Government College of Engineering and Ceramic Technology, Kolkata, India}}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+Hell and Ne\v{s}et\v{r}il proved in 1990 that deciding whether a graph has a homomorphism to a fixed graph $H$ is possible in polynomial time if $H$ is bipartite, and NP-complete otherwise. We prove the corresponding theorem for quantum homomorphisms, which assign to every vertex of the graph a projective measurement on a common finite-dimensional space. The problem remains polynomial for bipartite $H$, but for every other graph $H$ it is complete for the class $\RE$ of recursively enumerable problems, and hence undecidable. This confirms a conjecture of Kidmose-Frederiksen and Nielsen, and it holds with or without the requirement that measurements at adjacent vertices commute. For non-bipartite $H$ we also study the nonlocal game whose two questions are drawn uniformly from all ordered pairs of equal or adjacent vertices. Even for graphs of bounded degree it is undecidable whether this game can be won with certainty or every finite-dimensional strategy loses with probability at least $\varepsilon$, where $\varepsilon>0$ depends only on $H$. The existence of a perfect commuting-operator strategy is $\mathsf{coRE}$-complete, that is, its complement is $\RE$-complete. Our main tool is a decoding theorem. Every quantum homomorphism on $\C^d$ from a power $H^I$ to a non-bipartite graph $H$ determines a measurement with outcomes in $I$ whose operators have total rank at most $|V(H)|\,d$, and these measurements are compatible with all maps between the index sets. The proof combines an optimal vector coloring of $H$ with the spectrum of a random walk, without using commutativity gadgets.
+
+\medskip\noindent
+\textbf{2020 Mathematics Subject Classification.} 05C60, 05C15, 05C50, 03D35, 68Q17, 81P40.
+
+\noindent
+\textbf{Keywords.} Graph homomorphism, $H$-coloring, quantum homomorphism, nonlocal games, undecidability, vector coloring, quantum constraint satisfaction.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+
+Let $H$ be a graph. An \emph{$H$-coloring} of a graph $G$ is a homomorphism from $G$ to $H$, that is, a map from $V(G)$ to $V(H)$ that sends adjacent vertices to adjacent vertices. For the complete graph $H=K_n$ these are the proper colorings of $G$ with $n$ colors. The \emph{$H$-coloring problem} asks, for a fixed graph $H$, whether a given graph $G$ has an $H$-coloring. In this paper we determine, for every graph $H$, the complexity of the same problem for quantum homomorphisms.
+
+\paragraph{The classical theorem.} The chromatic number is one of the problems on Karp's list from 1972 \cite{Karp}, and by 1976 it was known that already $3$-colorability is NP-complete, even for planar graphs without vertices of degree greater than four \cite{GJS}. In 1981 Maurer, Sudborough and Welzl \cite{MSW} turned to other target graphs. They conjectured that the $H$-coloring problem is NP-complete whenever $H$ is not bipartite. Several families of graphs had been treated by the time Hell and Ne\v{s}et\v{r}il proved the conjecture in 1990.
+
+\begin{theorem}[Hell and Ne\v{s}et\v{r}il \cite{HN}]\label{thm:hn}
+If $H$ is bipartite, then the $H$-coloring problem can be solved in polynomial time. If $H$ is not bipartite, then it is NP-complete.
+\end{theorem}
+
+One half of the theorem is easy. If $H$ is bipartite and has an edge, then a graph has an $H$-coloring if and only if it is bipartite itself. The other half has been proved again several times, and with very different methods. Bulatov \cite{Bul05} gave an algebraic proof in 2005, which Siggers \cite{Siggers} simplified in 2010. Kun and Szegedy \cite{KunSzegedy} published an analytic proof in 2016, and Meyer and Opr\v{s}al \cite{MO} found a topological one in 2025. Theorem~\ref{thm:hn} also became a model for the theory of constraint satisfaction. In the 1990s Feder and Vardi \cite{FV} conjectured that every constraint satisfaction problem with a fixed finite template is solvable in polynomial time or NP-complete, and in 2017 Bulatov \cite{Bul17} and Zhuk \cite{Zhuk} proved that this is true.
+
+\paragraph{Quantum homomorphisms.} The $H$-coloring problem can be turned into a game. Two players, Alice and Bob, claim that $G$ has an $H$-coloring. To test them, a referee sends a vertex of $G$ to each player, and each player answers with a vertex of $H$ without knowing what the other one was asked. Equal vertices must receive equal answers, and adjacent vertices must receive adjacent answers. Players who share nothing but classical information can win this \emph{homomorphism game} with certainty only if $G$ has an $H$-coloring. Players who share an entangled quantum state can sometimes win with certainty even though there is none. Galliard and Wolf \cite{GW} described this phenomenon for colorings in 2002. Two years later Cleve, H{\o}yer, Toner and Watrous \cite{CHTW} developed a general theory of such games, and in 2007 Cameron, Montanaro, Newman, Severini and Winter \cite{CMNSW} studied the quantum chromatic number, which is the smallest number of colors for which the players have a perfect strategy. Man\v{c}inska and Roberson \cite{MR} extended the theory to arbitrary target graphs, in a paper that was first circulated in 2012 and appeared in 2016. By \cite[Corollary~2.2]{MR}, the players have a perfect quantum strategy if and only if there is a quantum homomorphism from $G$ to $H$ in the following sense. We write $x\sim y$ if two vertices $x$ and $y$ are adjacent. As our graphs have no loops, $h\not\sim k$ includes the case $h=k$.
+
+\begin{definition}\label{def:qhom}
+Let $G$ and $H$ be graphs and let $d\ge1$. A \emph{quantum homomorphism} from $G$ to $H$ on $\C^d$ is a family $E=(E_{x,h})$ of orthogonal projections on $\C^d$, one for every $x\in V(G)$ and every $h\in V(H)$, such that
+\begin{gather}
+  \sum_{h\in V(H)}E_{x,h}=\one\quad\text{for every $x\in V(G)$},\label{eq:complete}\\
+  E_{x,h}E_{y,k}=0\quad\text{whenever $x\sim y$ in $G$ and $h\not\sim k$ in $H$}.\label{eq:edge}
+\end{gather}
+We write $G\qto H$ if there is a quantum homomorphism from $G$ to $H$ on $\C^d$ for some $d\ge1$. A quantum homomorphism is \emph{commuting} if $E_{x,h}E_{y,k}=E_{y,k}E_{x,h}$ whenever $x\sim y$ in $G$ and $h,k\in V(H)$.
+\end{definition}
+
+On $\C^1$ all projections are $0$ or $1$, and a quantum homomorphism is the same as an $H$-coloring. Commuting quantum homomorphisms belong to a version of the game in which one player is asked for the images of both ends of an edge \cite{ABSZ}. Much of the recent literature is about this more restrictive notion, which is called \emph{oracular} in \cite{CDVZ,CHJKM}.
+
+The first open question in \cite[Section~7.1]{MR} is whether one can decide if $G\qto H$. For a given dimension $d$ this is possible, because \eqref{eq:complete} and \eqref{eq:edge} amount to finitely many polynomial equations. But it was not clear how large $d$ has to be, and the question remained open for some years. It was answered step by step. In 2013 Ji \cite{Ji} showed how classical reductions between constraint satisfaction problems can be adapted to quantum strategies, and he reduced a quantum version of $3$-SAT to quantum $3$-coloring. In 2019 Slofstra \cite{Slofstra} proved that it is undecidable whether a game given by a system of linear equations has a perfect quantum strategy. The theorem $\MIP^*=\RE$ of Ji, Natarajan, Vidick, Wright and Yuen \cite{MIPRE}, announced in 2020, goes further. It shows that no algorithm can distinguish the games that can be won with certainty from those that can only be won with probability at most $\frac12$. With these results at hand, Harris \cite{Harris} proved in 2024 that quantum $3$-colorability is undecidable, and in 2025 Culf and Mastel \cite{CulfMastel} proved that it is complete for the class $\RE$ of recursively enumerable problems, even in a version with a constant gap.
+
+\paragraph{Fixed target graphs.} Let us now fix the graph $H$. If $H$ is bipartite, nothing changes, since in this case $G\qto H$ holds if and only if $G$ has an $H$-coloring. This follows from \cite[Theorem~4.12]{MR}. If $H$ is not bipartite, the two notions are different. Ciardo \cite{Ciardo} proved in 2024 that for every such $H$ there is a graph $G$ which satisfies $G\qto H$ but has no $H$-coloring. This made it plausible that the quantum problem is undecidable for every non-bipartite graph $H$, but a proof was available only in special cases. In 2025 Culf, van Dobben de Bruyn, Vernooij and Zeman \cite{CDVZ} settled the complete graphs $K_n$ with $n\ge4$ for commuting quantum homomorphisms, and Ciardo, Joubert and Mottet \cite{CJM} settled the odd cycles. In September 2026 Ciardo, Hebbeker, Joubert, Krei{\ss} and Mottet \cite{CHJKM} added the Kneser graphs and several other families that arise from association schemes, again in the commuting case. A few weeks later Culf \cite{Culf} and, independently, Kidmose-Frederiksen and Nielsen \cite{KFN} proved for all $n\ge4$ that quantum $n$-colorability in the sense of Definition~\ref{def:qhom} is undecidable. Both papers also mention an unpublished proof by Man\v{c}inska. Kidmose-Frederiksen and Nielsen conjectured that the same is true for every non-bipartite graph $H$ \cite[Conjecture~4.1]{KFN}, and Ciardo et al.\ also asked for a quantum counterpart of Theorem~\ref{thm:hn} \cite[Section~2.6]{CHJKM}. This is what we prove here.
+
+\begin{theorem}\label{thm:main}
+Let $H$ be a finite simple graph.
+\begin{enumerate}
+\item If $H$ is bipartite, then it can be decided in polynomial time whether a given graph $G$ satisfies $G\qto H$.
+\item If $H$ is not bipartite, then the set of all graphs $G$ with $G\qto H$ is $\RE$-complete. In particular, it is undecidable whether a given graph $G$ satisfies $G\qto H$.
+\end{enumerate}
+Both statements remain true if only commuting quantum homomorphisms are admitted.
+\end{theorem}
+
+Here a set is $\RE$-complete if it is recursively enumerable and if every recursively enumerable set can be reduced to it by a computable function. The line between the two cases is the same as in Theorem~\ref{thm:hn}, but on the far side of it an NP-complete problem has become an undecidable one. Since the existence of a quantum homomorphism on $\C^d$ is decidable for fixed $d$, the theorem has the following consequence for the dimension.
+
+\begin{corollary}\label{cor:dim}
+Let $H$ be a graph that is not bipartite. For every computable function $g\colon\N\to\N$ there is a graph $G$ that has a commuting quantum homomorphism to $H$, although there is no quantum homomorphism from $G$ to $H$ on $\C^d$, commuting or not, for any $d\le g(|V(G)|)$.
+\end{corollary}
+
+\paragraph{Imperfect and infinite-dimensional strategies.} Theorem~\ref{thm:main} is about strategies that win with certainty. For the complete graphs $K_n$ with $n\ge3$ Culf \cite[Corollary~5.2]{Culf} proved more. The problem remains undecidable if it is known that the players either have a perfect strategy or lose with probability at least some positive constant. We show that the same is true for every non-bipartite graph, and that one can restrict the problem to graphs of bounded degree and to the simplest distribution of the questions. In the \emph{uniform homomorphism game} of $G$ and $H$ the referee draws the two questions uniformly from the set of all pairs $(x,x')$ of vertices of $G$ with $x=x'$ or $x\sim x'$.
+
+\begin{theorem}\label{thm:gap}
+Let $H$ be a graph that is not bipartite. There are constants $\varepsilon>0$ and $\Delta$ and an algorithm that computes from a Turing machine $\T$ a graph $G$ of maximum degree at most $\Delta$ such that the following holds.
+\begin{enumerate}
+\item If $\T$ halts on the empty input, then $G$ has a commuting quantum homomorphism to $H$.
+\item If $\T$ does not halt on the empty input, then every strategy for the uniform homomorphism game of $G$ and $H$ loses with probability at least $\varepsilon$.
+\end{enumerate}
+\end{theorem}
+
+In particular, part~(b) of Theorem~\ref{thm:main} remains true if only graphs $G$ of maximum degree at most $\Delta$ are considered. For ordinary homomorphisms this restriction was studied by Galluccio, Hell and Ne\v{s}et\v{r}il \cite{GHN}. In Section~\ref{sec:remarks} we determine the smallest bound on the maximum degree for which it is undecidable whether $G\qto H$ for $H=K_3$ and $H=K_4$. It is $4$ and $5$, respectively. This concerns the exact decision problem, and we do not determine such bounds for the version with a constant gap.
+
+In the \emph{commuting-operator model} Alice and Bob act on a common Hilbert space, which may have infinite dimension, and the only requirement is that Alice's operators commute with Bob's. Lin \cite{Lin} proved in 2025 that $\MIP^{co}=\mathsf{coRE}$. Thus the approximate computation of the value of a game is undecidable in this model as well, but now it is complete for the class $\mathsf{coRE}$ of all problems whose complement is recursively enumerable. The homomorphism game behaves in the same way.
+
+\begin{theorem}\label{thm:co}
+Let $H$ be a graph that is not bipartite. Then the set of all graphs $G$ for which the homomorphism game of $G$ and $H$ has a perfect commuting-operator strategy is $\mathsf{coRE}$-complete.
+\end{theorem}
+
+For complete graphs it was known that this problem is undecidable \cite{Harris,Culf,KFN}. For bipartite graphs $H$ there is no difference between the two models, because the proof of Proposition~\ref{prop:bipartite} below works in infinite dimension as well. For all other graphs Theorem~\ref{thm:gap} yields the following separation.
+
+\begin{corollary}\label{cor:separation}
+Let $H$ be a graph that is not bipartite, and let $\varepsilon$ and $\Delta$ be the constants of Theorem~\ref{thm:gap}. There is a graph $G$ of maximum degree at most $\Delta$ such that the uniform homomorphism game of $G$ and $H$ has a perfect commuting-operator strategy, although every strategy in finite dimension loses with probability at least $\varepsilon$.
+\end{corollary}
+
+This corollary does not depend on Lin's theorem. Its proof uses only Theorem~\ref{thm:gap} and the fact that the value of a game in the commuting-operator model can be approximated from above by an algorithm \cite{NPA}.
+
+\paragraph{Commutativity gadgets.} The results in \cite{Harris,CulfMastel,CDVZ,CJM,CHJKM} all depend on an idea from \cite{Ji}. When a constraint of a classical problem is replaced by a small graph, the measurements that belong to this constraint need not commute any more, and then the reduction breaks down for quantum strategies. Ji repaired this with a \emph{commutativity gadget}. This is a graph with two distinguished vertices whose measurements commute in every quantum homomorphism to $H$, although the two vertices can be sent to any two vertices of $H$. Ciardo, Joubert and Mottet \cite{CJM} proved that $H$ has a commutativity gadget if and only if all measurements commute in every quantum homomorphism from a power of $H$ to $H$. Many graphs violate this condition. One of them is $K_4$ with one edge deleted \cite[Example~6.12]{CDVZ}. This graph can be replaced by $K_3$ in our problem, because there are homomorphisms in both directions. But the Moser spindle violates the condition as well \cite[Section~2.6]{CHJKM}, and it has no homomorphism to a smaller graph that it contains. So one cannot rely on commutativity gadgets for $H$ itself if $H$ is an arbitrary non-bipartite graph. This does not exclude indirect reductions, in which one passes from $H$ to another structure that has a commutativity gadget and is definable from $H$ in a suitable sense. We do not know whether every non-bipartite graph can be treated in this way, and our proof takes a different route.
+
+\paragraph{The decoding theorem.} We do not try to understand all quantum homomorphisms from powers of $H$ to $H$. We only extract a single measurement from each of them. For a finite non-empty set $I$ let $H^I$ be the graph with vertex set $V(H)^I$ in which $x=(x_i)_{i\in I}$ and $y=(y_i)_{i\in I}$ are adjacent if $x_i\sim y_i$ for every $i\in I$. A \emph{POVM} on $\C^d$ with outcomes in $I$ is a family $(D_i)_{i\in I}$ of positive semidefinite operators on $\C^d$ with $\sum_{i\in I}D_i=\one$. If all $D_i$ are projections, it is called a \emph{projective measurement}. Every projective measurement $(P_i)_{i\in I}$ on $\C^d$ gives rise to a commuting quantum homomorphism from $H^I$ to $H$, namely
+\begin{equation}\label{eq:encode}
+  E_{x,h}=\sum_{i\in I:\,x_i=h}P_i\qquad(x\in V(H)^I,\ h\in V(H)).
+\end{equation}
+For $d=1$ these are the coordinate maps $x\mapsto x_i$. The following theorem goes in the opposite direction. If $\pi\colon I\to J$ is a map between finite non-empty sets and $E$ is a quantum homomorphism from $H^I$ to $H$, then
+\begin{equation}\label{eq:minor}
+  E^\pi_{y,h}=E_{y\circ\pi,h}\qquad(y\in V(H)^J,\ h\in V(H))
+\end{equation}
+defines a quantum homomorphism $E^\pi$ from $H^J$ to $H$, where $y\circ\pi$ is the tuple with the entries $y_{\pi(i)}$, $i\in I$.
+
+\begin{theorem}\label{thm:decoding}
+Let $H$ be a non-bipartite graph with $n$ vertices. One can assign to every quantum homomorphism $E$ from a power $H^I$ to $H$ on a space $\C^d$ a POVM $(D_i(E))_{i\in I}$ on $\C^d$ such that
+\begin{enumerate}
+\item $\sum_{i\in I}\rank D_i(E)\le nd$, and
+\item $D_j(E^\pi)=\sum_{i\in\pi^{-1}(j)}D_i(E)$ for every map $\pi\colon I\to J$ between finite non-empty sets and every $j\in J$.
+\end{enumerate}
+\end{theorem}
+
+Note that the bound in (a) does not depend on the size of $I$. Part~(b) says that the decoding respects the identification of coordinates. If $E^\pi$ arises from $E$ by identifying all coordinates in $\pi^{-1}(j)$ for every $j\in J$, then its POVM is obtained by adding the corresponding operators. In the terminology of \cite{CJM}, the quantum homomorphisms from powers of $H$ to $H$ are the quantum polymorphisms of $H$, the operation \eqref{eq:minor} is the formation of minors, and (b) says that $D$ is a minion homomorphism.
+
+\paragraph{How the theorem is used.} We reduce the halting problem to the question whether $G\qto H$. By $\MIP^*=\RE$ and a parallel repetition theorem of Yuen \cite{Yuen}, every Turing machine gives rise to a game in which a referee sends a question $r$ to Alice and a question $s$ to Bob and accepts certain pairs $(a,b)$ of answers. If the machine halts, then the players have a perfect strategy in which the measurements for $r$ and $s$ commute whenever $r$ and $s$ can be asked together. If it does not halt, they win with probability less than $1/n$. We translate the game into a graph $G$ in the way that is common in the theory of probabilistically checkable proofs and in the algebraic theory of constraint satisfaction \cite{BGS,BBKO,CJM,Culf}. Every question is represented by a copy of a power $H^I$, where $I$ is the set of possible answers. There is also a copy for every pair $e=(r,s)$ of questions that can be asked together, and here $I$ is the set of accepted pairs $(a,b)$. The copies are glued together along the maps $(a,b)\mapsto a$ and $(a,b)\mapsto b$.
+
+Suppose now that $G\qto H$. Theorem~\ref{thm:decoding} provides a POVM for every copy, and by (b) the POVMs $(D^r_a)$ and $(D^s_b)$ of two questions are the marginals of the POVM $(D^e_{(a,b)})$ of the pair $e=(r,s)$. When the players measure them on a maximally entangled state, they win with probability
+\[
+  \frac1d\sum_{(a,b)}\Tr\bigl(D^r_aD^s_b\bigr)\ge\frac1d\sum_{(a,b)}\Tr\bigl((D^e_{(a,b)})^2\bigr),
+\]
+where the sums run over all accepted pairs. For a projective measurement the right-hand side is $1$, but for an arbitrary POVM it can be as small as the reciprocal of the number of outcomes. This is where the rank enters. By the Cauchy--Schwarz inequality, (a) implies that the players win with probability at least $1/n$, and we conclude that the machine halts. In this way the gap in $\MIP^*=\RE$ makes up for the information that is lost in the decoding.
+
+The proof of Theorem~\ref{thm:co} is almost the same. We only have to replace the trace on $\C^d$ by a tracial state on an algebra of infinite dimension, and we will prove the decoding theorem in this generality. For Theorem~\ref{thm:gap} we have to decode strategies that are not perfect. We start from a version of $\MIP^*=\RE$ with a bounded number of answers, which is due to Dong, Fu, Natarajan, Qin, Xu and Yao \cite{DFNQXY}. Then only finitely many powers of $H$ occur in the construction, and a compactness argument shows that the decoding is stable under small errors. In order to keep the degrees bounded, we use many copies of a power of $H$ for the same question and join them by edges along an expander graph. The eigenvalue equation for $F$, which is explained in the next paragraph, implies that two copies that are joined in this way must lead to the same POVM.
+
+\paragraph{The idea of the proof.} Choose unit vectors $p_h\in\R^n$, one for each vertex $h$ of $H$, such that the largest inner product $\ip{p_h}{p_k}$ over all $h\sim k$ is as small as possible, and let $-t$ be this smallest value. This is an optimal vector coloring in the sense of Karger, Motwani and Sudan \cite{KMS}. We combine the projections at a vertex $x$ of $H^I$ into the operator
+\[
+  F(x)=\sum_{h\in V(H)}p_h\otimes E_{x,h}\colon\ \C^d\to\C^n\otimes\C^d ,
+\]
+which is an isometry. A computation of Man\v{c}inska and Roberson \cite[Section~3]{MR} shows that $\Tr F(x)^*F(y)\le-td$ whenever $x\sim y$. On the other hand, semidefinite programming duality provides a random walk on a connected subgraph $C$ of $H$ all of whose eigenvalues are at least $-t$. Because $0<t<1$, the same bound holds for the product random walk on $C^I$, and it implies that the average of $\Tr F(x)^*F(y)$ over the steps of this random walk is at least $-td$. The two bounds meet, so there is equality everywhere. This has two consequences. First, $F$ is an eigenfunction for the eigenvalue $-t$, and we will see that such functions are sums of functions of one coordinate,
+\[
+  F(x)=\sum_{i\in I}A_i(x_i)\qquad(x\in V(C)^I).
+\]
+Second, the operator $F(x)^*F(y)$ itself is equal to $-t\one$ for every edge $xy$ of $C^I$. By comparing four edges we deduce that the ranges of $A_i(a)$ and $A_j(b)$ are orthogonal for $i\ne j$. We fix a vertex $z$ of $C$ and put $D_i(E)=A_i(z)^*A_i(z)$. These operators add up to $\one$ because $F(x)$ is an isometry for the constant tuple $x=(z,\dots,z)$, and their ranks add up to at most $nd$ because the ranges of the $A_i(z)$ are orthogonal subspaces of $\C^n\otimes\C^d$.
+
+\paragraph{Homomorphisms of powers.} For $d=1$ Theorem~\ref{thm:decoding} is a statement about ordinary homomorphisms from $H^I$ to $H$. It assigns to each of them a probability distribution on $I$ that is concentrated on at most $n$ elements. Results of this type go back to Greenwell and Lov\'asz \cite{GL}, who proved in 1974 that for $n\ge3$ every homomorphism from $K_n^I$ to $K_n$ depends on one coordinate only. Alon, Dinur, Friedgut and Sudakov \cite{ADFS} gave a spectral proof of this fact in 2004 and generalized it to other regular graphs. In 2008 Dinur, Friedgut and Regev \cite{DFR} showed for all connected non-bipartite graphs $H$ that every independent set in $H^I$ is contained, up to a small error, in a set that depends on a bounded number of coordinates and spans few edges. The analytic proof of Theorem~\ref{thm:hn} in \cite{KunSzegedy} is based on this result. Our argument belongs to the same circle of ideas. Since it works with vectors instead of independent sets, it requires no regularity of $H$ and involves no error terms. In Section~\ref{sec:remarks} we explain how it leads to one more proof of Theorem~\ref{thm:hn}.
+
+\paragraph{Organization.} Section~\ref{sec:prelim} contains definitions and the easy parts of Theorem~\ref{thm:main}. In Section~\ref{sec:reduction} we derive the theorem from Theorem~\ref{thm:decoding} and from a proposition about games. The proof of Theorem~\ref{thm:decoding} occupies Sections~\ref{sec:walk} and~\ref{sec:decoding}, and the proposition about games is proved in Section~\ref{sec:games}. The theorem $\MIP^*=\RE$ and the parallel repetition theorem that we quote there are the only results from the recent literature on which the proof of Theorem~\ref{thm:main} depends. Theorems~\ref{thm:gap} and~\ref{thm:co} are proved in Sections~\ref{sec:gap} and~\ref{sec:co}. The last section contains some remarks and open problems.
+
+\section{Preliminaries}\label{sec:prelim}
+
+\subsection{Graphs, operators and traces}
+
+All graphs are finite, undirected and simple, and have at least one vertex. Loops occur only in Section~\ref{sec:reduction}, where they will be mentioned explicitly. We regard the vertices of a power $H^I$ as functions from $I$ to $V(H)$. If $\pi\colon I\to J$ is a map, then $y\mapsto y\circ\pi$ is a homomorphism from $H^J$ to $H^I$, because $y\sim y'$ implies $y_{\pi(i)}\sim y'_{\pi(i)}$ for every $i\in I$.
+
+We write $\one$ for the identity operator, $\Tr$ for the trace, and $A\ge0$ if the operator $A$ is positive semidefinite. All projections are orthogonal projections. If $P_1,\dots,P_m$ are projections with $P_1+\dots+P_m=\one$, then $P_iP_j=0$ for $i\ne j$. This follows if we multiply the equation by $P_i$ from both sides, because all operators $P_iP_jP_i$ are positive semidefinite.
+
+Most of our arguments do not need a space of finite dimension, but only a trace. Let $\mathcal N$ be a unital $C^*$-algebra, for instance the algebra of all operators on $\C^d$. A \emph{tracial state} on $\mathcal N$ is a linear map $\tau\colon\mathcal N\to\C$ with $\tau(\one)=1$ such that $\tau(X^*X)\ge0$ and $\tau(XY)=\tau(YX)$ for all $X,Y\in\mathcal N$. It is \emph{faithful} if $\tau(X^*X)=0$ holds only for $X=0$. An element of $\mathcal N$ is positive if it has the form $X^*X$, and we write $A\ge B$ if $A-B$ is positive. The operators on $\C^d$ have the faithful tracial state $\tau=\frac1d\Tr$. Readers who are only interested in Theorem~\ref{thm:main} may think of this example throughout the paper.
+
+Let $\tau$ be a faithful tracial state. If $P$ and $Q$ are projections, then
+\begin{equation}\label{eq:hs}
+  \tau(PQ)=\tau\bigl((PQ)^*(PQ)\bigr)\ge0,\qquad\text{with equality only if $PQ=0$}.
+\end{equation}
+If $X$ and $Y$ are positive, then $\tau(XY)=\tau(X^{1/2}YX^{1/2})\ge0$. In particular, $\tau(XY)\ge\tau(Z^2)$ whenever $X\ge Z\ge0$ and $Y\ge Z$.
+
+\subsection{Quantum homomorphisms}
+
+The following lemma is immediate from Definition~\ref{def:qhom}. For the homomorphism $y\mapsto y\circ\pi$ it shows that \eqref{eq:minor} defines a quantum homomorphism.
+
+\begin{lemma}\label{lem:pullback}
+Let $f\colon G'\to G$ be a homomorphism of graphs, and let $E$ be a quantum homomorphism from $G$ to $H$ on $\C^d$. Then the projections $E_{f(x),h}$, where $x\in V(G')$ and $h\in V(H)$, form a quantum homomorphism from $G'$ to $H$ on $\C^d$. If $E$ is commuting, then so is the new quantum homomorphism.
+\end{lemma}
+
+We can replace the operators on $\C^d$ in Definition~\ref{def:qhom} by elements of an arbitrary unital $C^*$-algebra $\mathcal N$. A family of projections $E_{x,h}\in\mathcal N$ with \eqref{eq:complete} and \eqref{eq:edge} will be called a quantum homomorphism from $G$ to $H$ \emph{in $\mathcal N$}. Lemma~\ref{lem:pullback} and the definition \eqref{eq:minor} carry over to this case.
+
+Bipartite target graphs are easy to deal with.
+
+\begin{proposition}[A consequence of {\cite[Theorem~4.12]{MR}}]\label{prop:bipartite}
+Let $H$ be a bipartite graph with at least one edge. Then $G\qto H$ if and only if $G$ is bipartite.
+\end{proposition}
+
+\begin{proof}
+If $G$ is bipartite, it can be mapped to an edge of $H$. Conversely, let $E$ be a quantum homomorphism from $G$ to $H$ on $\C^d$, and let $V(H)=B_1\cup B_2$ be a partition into two independent sets. For $x\in V(G)$ let $P_x=\sum_{h\in B_1}E_{x,h}$. This is a projection, and $\one-P_x=\sum_{h\in B_2}E_{x,h}$. If $x\sim y$, then \eqref{eq:edge} gives $P_xP_y=0$ and $(\one-P_x)(\one-P_y)=0$, and hence $P_x+P_y=\one$. If $G$ contained an odd cycle, we could go around it and obtain $P_x=\one-P_x$ for a vertex $x$ on the cycle. But $\frac12\one$ is not a projection.
+\end{proof}
+
+If $H$ has no edges, then $G\qto H$ holds if and only if $G$ has no edges either. Indeed, for $x\sim y$ all products $E_{x,h}E_{y,k}$ would have to vanish, but their sum over $h$ and $k$ is $\one$. So for bipartite $H$ one only has to test whether $G$ is bipartite or whether $G$ has an edge. Whenever the answer is positive, there is a homomorphism in the usual sense, which is a commuting quantum homomorphism on $\C^1$. This proves part~(a) of Theorem~\ref{thm:main}.
+
+\begin{proposition}\label{prop:re}
+For every graph $H$ the set of all graphs $G$ with $G\qto H$ is recursively enumerable. The same holds for the set of all graphs with a commuting quantum homomorphism to $H$.
+\end{proposition}
+
+\begin{proof}
+Let $G$ and $d$ be given. The families $(E_{x,h})$ of projections on $\C^d$ that satisfy \eqref{eq:complete} and \eqref{eq:edge} are the solutions of a finite system of polynomial equations with integer coefficients, whose variables are the real and imaginary parts of the matrix entries. By Tarski's theorem \cite{Tarski} one can decide whether such a system has a real solution. This remains true if the commutation relations are added. We go through all pairs $(G,d)$ and list $G$ whenever a solution exists.
+\end{proof}
+
+\subsection{Games}\label{subsec:games}
+
+A \emph{game} $\G$ consists of finite sets $\mathcal R$ and $\mathcal S$ of \emph{questions}, finite sets $\mathcal A$ and $\mathcal B$ of \emph{answers}, a probability distribution $\nu$ on $\mathcal R\times\mathcal S$, and a set $\Lambda_e\subseteq\mathcal A\times\mathcal B$ for every pair $e\in\mathcal R\times\mathcal S$. A referee draws a pair $e=(r,s)$ at random according to $\nu$ and sends $r$ to Alice and $s$ to Bob. They answer with $a\in\mathcal A$ and $b\in\mathcal B$, and they win if $(a,b)\in\Lambda_e$. They know the game in advance, but they cannot communicate once they have received their questions. A pair $e$ with $\nu(e)>0$ is called a \emph{question pair}, and we write $\mathcal E$ for the set of all question pairs. We may assume that every question occurs in a question pair. We regard $\mathcal R$, $\mathcal S$ and $\mathcal E$ as pairwise disjoint sets. If necessary, this can be achieved by attaching a label to every element that tells to which of the three sets it belongs.
+
+A \emph{strategy} for $\G$ consists of a unit vector $\psi\in\C^{d_1}\otimes\C^{d_2}$ for some $d_1,d_2\ge1$, a POVM $(X^r_a)_{a\in\mathcal A}$ on $\C^{d_1}$ for every $r\in\mathcal R$, and a POVM $(Y^s_b)_{b\in\mathcal B}$ on $\C^{d_2}$ for every $s\in\mathcal S$. The players win with probability
+\[
+  \sum_{e=(r,s)\in\mathcal E}\nu(e)\sum_{(a,b)\in\Lambda_e}\bigl\langle\psi,(X^r_a\otimes Y^s_b)\psi\bigr\rangle ,
+\]
+and the \emph{value} $\omega^*(\G)$ is the supremum of this probability over all strategies. When a game is the output of an algorithm, all its data are listed explicitly, and the probabilities are rational numbers.
+
+In the \emph{homomorphism game} of two graphs $G$ and $H$ the questions are vertices of $G$ and the answers are vertices of $H$. If the two questions are equal, then the answers must be equal, and if the questions are adjacent, then the answers must be adjacent. For all other pairs of questions the players win automatically. For a graph $G$ we denote by $\mathcal Q(G)$ the set of all pairs $(x,x')\in V(G)\times V(G)$ with $x=x'$ or $x\sim x'$. In the \emph{uniform} homomorphism game the two questions are drawn uniformly from $\mathcal Q(G)$. For perfect strategies the distribution is irrelevant as long as all pairs in $\mathcal Q(G)$ have positive probability.
+
+\section{From games to graphs}\label{sec:reduction}
+
+In this section we prove part~(b) of Theorem~\ref{thm:main}, using Theorem~\ref{thm:decoding} and the following proposition, which will be proved in Section~\ref{sec:games}.
+
+\begin{proposition}\label{prop:games}
+For every rational number $\delta>0$ there is an algorithm that computes from a Turing machine $\T$ a game $\G$ with $\Lambda_e\ne\emptyset$ for all $e\in\mathcal E$ and with the following properties.
+\begin{enumerate}
+\item If $\T$ halts on the empty input, then there are $d\ge1$ and projective measurements $(P^r_a)_{a\in\mathcal A}$ and $(P^s_b)_{b\in\mathcal B}$ on $\C^d$ for all $r\in\mathcal R$ and $s\in\mathcal S$ such that for every question pair $e=(r,s)$
+\begin{equation}\label{eq:perfect}
+  P^r_aP^s_b=P^s_bP^r_a\quad\text{for all $(a,b)\in\mathcal A\times\mathcal B$}\qquad\text{and}\qquad P^r_aP^s_b=0\quad\text{for all $(a,b)\notin\Lambda_e$}.
+\end{equation}
+\item If $\T$ does not halt on the empty input, then $\omega^*(\G)<\delta$.
+\end{enumerate}
+Moreover, the algorithm can be chosen in such a way that the sets $\mathcal A$ and $\mathcal B$ depend only on $\delta$ and not on $\T$.
+\end{proposition}
+
+The last statement will be used only in Section~\ref{sec:gap}. Results of the same kind are known for games in which the answer of one player determines the only correct answer of the other. They are called projection games or Label Cover, and they are treated in \cite[Theorem~16]{MousaviSpirig} and \cite[Section~5]{TallerVidick}. We do not need this additional property.
+
+Let $\G$ be a game with $\Lambda_e\ne\emptyset$ for all $e\in\mathcal E$, and let $H$ be a graph. For every question pair $e$ let $\alpha_e\colon\Lambda_e\to\mathcal A$ and $\beta_e\colon\Lambda_e\to\mathcal B$ be the maps with $\alpha_e(a,b)=a$ and $\beta_e(a,b)=b$. We take a copy of $H^{\mathcal A}$ for every $r\in\mathcal R$, a copy of $H^{\mathcal B}$ for every $s\in\mathcal S$, and a copy of $H^{\Lambda_e}$ for every $e\in\mathcal E$. We write $(q,x)$ for the vertex $x$ of the copy that belongs to $q\in\mathcal R\cup\mathcal S\cup\mathcal E$. For every question pair $e=(r,s)$ we identify
+\begin{equation}\label{eq:glue}
+\begin{aligned}
+  &(r,y)\ \text{with}\ (e,y\circ\alpha_e) &&\text{for all $y\in V(H)^{\mathcal A}$, and}\\
+  &(s,y)\ \text{with}\ (e,y\circ\beta_e) &&\text{for all $y\in V(H)^{\mathcal B}$}.
+\end{aligned}
+\end{equation}
+We denote the resulting graph by $\Gamma(\G,H)$. Thus its vertices are the classes of the equivalence relation that is generated by the identifications, and two classes are adjacent if they contain adjacent vertices of the same copy; see Figure~\ref{fig:gluing}. It can happen that a class contains two adjacent vertices of the same copy. In this case we say that $\Gamma(\G,H)$ has a loop.
+
+This construction is not new. In the theory of constraint satisfaction one takes a power of the template for every variable and for every constraint of an instance and glues these powers together along the coordinate projections \cite[Section~3.3]{BBKO}. The idea goes back to the long codes of Bellare, Goldreich and Sudan \cite{BGS}. Ciardo, Joubert and Mottet \cite{CJM} used it for quantum strategies, and Culf \cite[Theorems~3.1 and~4.4]{Culf} used it for reductions that preserve a gap. In our case the questions play the role of the variables, and the question pairs play the role of the constraints.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=.98]
+  % middle copy
+  \draw[rounded corners=9pt] (-3.15,-1.55) rectangle (3.15,2.0);
+  \node[lab] at (0,2.33) {copy of $H^{\Lambda_e}$};
+  \fill[gray!14] (-1.05,-.35) ellipse (1.82 and .92);
+  \fill[gray!14] (1.05,-.35) ellipse (1.82 and .92);
+  \begin{scope}\clip (-1.05,-.35) ellipse (1.82 and .92);\fill[gray!30] (1.05,-.35) ellipse (1.82 and .92);\end{scope}
+  \draw[gray!65] (-1.05,-.35) ellipse (1.82 and .92);
+  \draw[gray!65] (1.05,-.35) ellipse (1.82 and .92);
+  \node[vtx,label={[slab]above:{$(h,k,l)$}}] at (0,1.2) {};
+  \node[vtx,label={[slab]above:{$(h,h,k)$}}] (L) at (-1.72,-.3) {};
+  \node[vtx,label={[slab]above:{$(h,k,k)$}}] (R) at (1.72,-.3) {};
+  \node[vtx,label={[slab]above:{$(h,h,h)$}}] (M) at (0,-.62) {};
+  % left copy
+  \draw[rounded corners=9pt] (-6.55,-1.35) rectangle (-4.45,1.15);
+  \node[lab] at (-5.5,1.48) {copy of $H^{\mathcal A}$};
+  \node[vtx,label={[slab]above:{$(h,k)$}}] (L1) at (-5.5,.1) {};
+  \node[vtx,label={[slab]above:{$(h,h)$}}] (L2) at (-5.5,-.95) {};
+  % right copy
+  \draw[rounded corners=9pt] (4.45,-1.35) rectangle (6.55,1.15);
+  \node[lab] at (5.5,1.48) {copy of $H^{\mathcal B}$};
+  \node[vtx,label={[slab]above:{$(h,k)$}}] (R1) at (5.5,.1) {};
+  \node[vtx,label={[slab]above:{$(h,h)$}}] (R2) at (5.5,-.95) {};
+  \draw[glue] (L1)--(L);
+  \draw[glue] (R1)--(R);
+  \draw[glue] (L2) to[out=-14,in=197] (M);
+  \draw[glue] (R2) to[out=194,in=-17] (M);
+\end{tikzpicture}
+\caption{The part of $\Gamma(\G,H)$ that belongs to a question pair $e=(r,s)$. Here $\mathcal A=\mathcal B=\{1,2\}$, and $\Lambda_e$ consists of the pairs $(1,1)$, $(1,2)$ and $(2,2)$, in this order. Dashed lines join vertices that are identified. The vertices $(h,h)$ on both sides are identified with $(h,h,h)$, so they represent the same vertex of $\Gamma(\G,H)$.}
+\label{fig:gluing}
+\end{figure}
+
+\begin{lemma}\label{lem:completeness}
+Let $\G$ be a game with $\Lambda_e\ne\emptyset$ for all $e\in\mathcal E$, and suppose that there are projective measurements on $\C^d$ with the property \eqref{eq:perfect}. Then $\Gamma(\G,H)$ has no loops, and there is a commuting quantum homomorphism from $\Gamma(\G,H)$ to $H$ on $\C^d$.
+\end{lemma}
+
+\begin{proof}
+Let $e=(r,s)$ be a question pair. For $(a,b)\in\Lambda_e$ we put $P^e_{(a,b)}=P^r_aP^s_b$. By \eqref{eq:perfect} these operators are projections, and since the products $P^r_aP^s_b$ with $(a,b)\notin\Lambda_e$ are $0$, we have
+\begin{equation}\label{eq:marginals}
+  \sum_{b:\,(a,b)\in\Lambda_e}P^e_{(a,b)}=P^r_a\sum_{b\in\mathcal B}P^s_b=P^r_a\qquad\text{and}\qquad\sum_{a:\,(a,b)\in\Lambda_e}P^e_{(a,b)}=P^s_b .
+\end{equation}
+In particular, $(P^e_i)_{i\in\Lambda_e}$ is a projective measurement.
+
+For every $q\in\mathcal R\cup\mathcal S\cup\mathcal E$ let $E^q$ be the quantum homomorphism to $H$ that is defined by the measurement $P^q$ as in \eqref{eq:encode}. If $e=(r,s)$ is a question pair and $y\in V(H)^{\mathcal A}$, then \eqref{eq:marginals} yields
+\[
+  E^r_{y,h}=\sum_{a:\,y_a=h}P^r_a=\sum_{(a,b)\in\Lambda_e:\,y_a=h}P^e_{(a,b)}=E^e_{y\circ\alpha_e,h}
+\]
+for every $h\in V(H)$, and similarly $E^s_{y,h}=E^e_{y\circ\beta_e,h}$ for $y\in V(H)^{\mathcal B}$. So vertices that are identified carry the same measurement, and we can assign this measurement to their class. If two classes are adjacent, then they contain adjacent vertices $x$ and $x'$ of the same copy, which belongs to some $q$. For all $h,k\in V(H)$ the projections $E^q_{x,h}$ and $E^q_{x',k}$ commute, since both are sums of projections from the same measurement, and
+\[
+  E^q_{x,h}E^q_{x',k}=\sum_{i:\,x_i=h,\ x'_i=k}P^q_i .
+\]
+This is $0$ if $h\not\sim k$, because $x_i\sim x'_i$ for all $i$. Therefore the measurements of the classes satisfy the conditions in Definition~\ref{def:qhom}. If a class were adjacent to itself, then its measurement $(E_h)_{h\in V(H)}$ would satisfy $E_h=E_hE_h=0$ for every $h$, which contradicts $\sum_hE_h=\one$.
+\end{proof}
+
+\begin{lemma}\label{lem:soundness}
+Let $H$ be a non-bipartite graph with $n$ vertices, and let $\G$ be a game with $\Lambda_e\ne\emptyset$ for all $e\in\mathcal E$ such that $\Gamma(\G,H)$ has no loops. If $\Gamma(\G,H)\qto H$, then $\omega^*(\G)\ge1/n$.
+\end{lemma}
+
+\begin{proof}
+Let $E$ be a quantum homomorphism from $\Gamma(\G,H)$ to $H$ on $\C^d$. For every $q\in\mathcal R\cup\mathcal S\cup\mathcal E$ the map that sends a vertex of the copy that belongs to $q$ to its class is a homomorphism to $\Gamma(\G,H)$. By Lemma~\ref{lem:pullback} we obtain a quantum homomorphism $E^q$ from this copy to $H$ on $\C^d$. If $e=(r,s)$ is a question pair, then the vertices $(r,y)$ and $(e,y\circ\alpha_e)$ are in the same class for every $y\in V(H)^{\mathcal A}$, which means that $E^r=(E^e)^{\alpha_e}$. In the same way $E^s=(E^e)^{\beta_e}$. We apply Theorem~\ref{thm:decoding} and put $D^q_i=D_i(E^q)$. By part~(b) of that theorem,
+\begin{equation}\label{eq:fit}
+  D^r_a=\sum_{b:\,(a,b)\in\Lambda_e}D^e_{(a,b)}\quad(a\in\mathcal A)\qquad\text{and}\qquad D^s_b=\sum_{a:\,(a,b)\in\Lambda_e}D^e_{(a,b)}\quad(b\in\mathcal B).
+\end{equation}
+
+Now let Alice and Bob share the vector $\Phi=d^{-1/2}\sum_{k=1}^d\xi_k\otimes\xi_k$ in $\C^d\otimes\C^d$, where $\xi_1,\dots,\xi_d$ is the standard basis. When Alice receives $r$, she measures the transposed POVM $((D^r_a)^\tp)_{a\in\mathcal A}$, and when Bob receives $s$, he measures $(D^s_b)_{b\in\mathcal B}$. For all operators $X$ and $Y$ on $\C^d$ we have $\ip{\Phi}{(X^\tp\otimes Y)\Phi}=\frac1d\Tr(XY)$. So if the question pair is $e=(r,s)$, then the players win with probability
+\begin{equation}\label{eq:win}
+  \frac1d\sum_{(a,b)\in\Lambda_e}\Tr\bigl(D^r_aD^s_b\bigr)\ge\frac1d\sum_{i\in\Lambda_e}\Tr\bigl((D^e_i)^2\bigr).
+\end{equation}
+The inequality holds because $D^r_a\ge D^e_{(a,b)}$ and $D^s_b\ge D^e_{(a,b)}$ by \eqref{eq:fit}.
+
+A positive semidefinite operator $D$ satisfies $(\Tr D)^2\le\rank(D)\Tr(D^2)$, by the Cauchy--Schwarz inequality for its non-zero eigenvalues. Applying the Cauchy--Schwarz inequality a second time, we get
+\[
+  d=\sum_{i\in\Lambda_e}\Tr D^e_i\le\Bigl(\,\sum_{i\in\Lambda_e}\rank D^e_i\Bigr)^{1/2}\Bigl(\,\sum_{i\in\Lambda_e}\Tr\bigl((D^e_i)^2\bigr)\Bigr)^{1/2}
+  \le(nd)^{1/2}\Bigl(\,\sum_{i\in\Lambda_e}\Tr\bigl((D^e_i)^2\bigr)\Bigr)^{1/2},
+\]
+where the last step is part~(a) of Theorem~\ref{thm:decoding}. Hence $\frac1d\sum_i\Tr((D^e_i)^2)\ge\frac1n$. The players win with probability at least $1/n$ for every question pair, and so $\omega^*(\G)\ge1/n$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}\textup{(b)}]
+Let $H$ be a non-bipartite graph with $n$ vertices. By Proposition~\ref{prop:re} it remains to reduce an $\RE$-complete set to the set of all graphs $G$ with $G\qto H$. We take the set of all Turing machines that halt on the empty input.
+
+Given a Turing machine $\T$, we compute the game $\G$ of Proposition~\ref{prop:games} for $\delta=1/n$, and then the finite graph $\Gamma(\G,H)$. If it has no loops, we put $G_\T=\Gamma(\G,H)$. Otherwise we put $G_\T=K_{n+1}$.
+
+If $\T$ halts on the empty input, then Lemma~\ref{lem:completeness} shows that $G_\T=\Gamma(\G,H)$, and that $G_\T$ has a commuting quantum homomorphism to $H$. If $\T$ does not halt on the empty input, then $\omega^*(\G)<1/n$. We claim that there is no quantum homomorphism from $G_\T$ to $H$ at all. For $G_\T=\Gamma(\G,H)$ this follows from Lemma~\ref{lem:soundness}. For $G_\T=K_{n+1}$ we note that a quantum homomorphism from $K_{n+1}$ to $H$ would also be a quantum homomorphism to the complete graph on $V(H)$, but $K_{n+1}\qto K_n$ is false \cite[Lemma~2.6]{MR}. To see this directly, observe that for fixed $h$ the projections $E_{x,h}$ at the $n+1$ vertices $x$ of $K_{n+1}$ are pairwise orthogonal by \eqref{eq:edge}, so that their sum is at most $\one$. Summing over all $h$, we would get $(n+1)\one\le n\one$.
+
+Thus $\T\mapsto G_\T$ is a reduction for both versions of the problem.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:dim}]
+Suppose that $g$ is a computable function for which the statement is false. Then every graph $G$ with a commuting quantum homomorphism to $H$ has a quantum homomorphism to $H$ on $\C^d$ for some $d\le g(|V(G)|)$. We apply this to the graphs $G_\T$ in the proof of Theorem~\ref{thm:main}(b). If $\T$ halts on the empty input, then $G_\T$ has a commuting quantum homomorphism to $H$, and hence a quantum homomorphism on $\C^d$ for some $d\le g(|V(G_\T)|)$. If $\T$ does not halt, then there is no quantum homomorphism from $G_\T$ to $H$ at all. As we have seen in the proof of Proposition~\ref{prop:re}, one can decide for each of these finitely many dimensions whether a quantum homomorphism exists. So one could decide whether $\T$ halts, which is impossible.
+\end{proof}
+
+The reduction $\T\mapsto G_\T$ is computable, but it is not efficient. The explicit description of $\G$ may be exponentially long in the size of $\T$, and a copy of $H^I$ has $n^{|I|}$ vertices.
+
+\section{A vector coloring and a random walk}\label{sec:walk}
+
+In this section $H$ is a non-bipartite graph with $n$ vertices. We prepare the proof of Theorem~\ref{thm:decoding} by two facts that do not involve quantum homomorphisms. The first one connects optimal vector colorings of $H$ with a random walk whose smallest eigenvalue is known (Lemma~\ref{lem:walk}). The second one describes the eigenfunctions for this eigenvalue on the powers of the graph (Lemma~\ref{lem:power}).
+
+Consider all families of unit vectors $q_h\in\R^n$, $h\in V(H)$, and let $t$ be the largest real number for which there is such a family with $\ip{q_h}{q_k}\le-t$ for all $h\sim k$. It exists by compactness. In the terminology of Karger, Motwani and Sudan \cite{KMS}, the number $1+1/t$ is the \emph{vector chromatic number} of $H$, and a family that attains $t$ is an optimal vector coloring. We fix such a family $(p_h)_{h\in V(H)}$ once and for all.
+
+We claim that
+\begin{equation}\label{eq:trange}
+  0<t<1 .
+\end{equation}
+The first inequality holds because the vertices of a regular simplex with center $0$ are $n$ unit vectors with pairwise inner products $-1/(n-1)$. Clearly $t\le1$. If $t$ were equal to $1$, then $p_k=-p_h$ for all $h\sim k$, and this is impossible along an odd cycle. The inequality $t<1$ is the only consequence of the assumption that $H$ is not bipartite which we will use.
+
+A \emph{random walk} on a connected graph $C$ is a matrix $M=(M_{ab})_{a,b\in V(C)}$ with row sums $1$ such that $M_{ab}>0$ if $a\sim b$ in $C$ and $M_{ab}=0$ otherwise. We will only consider random walks that are \emph{reversible}. This means that there is a probability distribution $\mu$ on $V(C)$ with $\mu(a)M_{ab}=\mu(b)M_{ba}$ for all $a$ and $b$. Then $\mu(a)>0$ for all $a$, since $C$ is connected, and the operator
+\[
+  (Mf)(a)=\sum_{b\in V(C)}M_{ab}f(b)
+\]
+on the functions $f\colon V(C)\to\C$ is self-adjoint for the inner product $\ip fg_\mu=\sum_a\mu(a)\overline{f(a)}g(a)$. All its eigenvalues are real and have absolute value at most $1$. The eigenvalue $1$ has multiplicity one, and its eigenfunctions are the constant functions.
+
+\begin{lemma}\label{lem:walk}
+There are a connected non-bipartite subgraph $C$ of $H$ and a reversible random walk $M$ on $C$ such that all eigenvalues of $M$ are at least $-t$.
+\end{lemma}
+
+This is the dual description of the vector chromatic number. Closely related statements can be found in \cite{Lovasz,Schrijver,Galtman,Bilu}. We give the short proof because we need the result in this particular form.
+
+\begin{proof}
+Let $X=(\ip{p_h}{p_k})_{h,k\in V(H)}$ be the Gram matrix of our vector coloring. The pair $(X,t)$ is an optimal solution of the semidefinite program
+\[
+\begin{aligned}
+  &\text{maximize}   && s\\
+  &\text{subject to} && X\ge0,\qquad X_{hh}=1\ \ (h\in V(H)),\qquad X_{hk}\le-s\ \ (h\sim k),
+\end{aligned}
+\]
+and $X=\one$, $s=-1$ is a strictly feasible solution. By semidefinite programming duality (Slater's condition), the dual program
+\[
+\begin{aligned}
+  &\text{minimize}   && \textstyle\sum_h\lambda_h\\
+  &\text{subject to} && \diag(\lambda)+W\ge0,\qquad W=W^\tp,\qquad \textstyle\sum_{h,k}W_{hk}=1,\\
+  &                  && W_{hk}\ge0\ \ (h\sim k),\qquad W_{hk}=0\ \ (h\not\sim k)
+\end{aligned}
+\]
+has an optimal solution, and its optimal value is $t$. Let $(\lambda,W)$ be an optimal solution, and let $Z=\diag(\lambda)+W$. As $Z$ and $X$ are positive semidefinite, we have
+\[
+  0\le\Tr(ZX)=\sum_h\lambda_h+\sum_{h,k}W_{hk}X_{hk}\le t-t\sum_{h,k}W_{hk}=0 .
+\]
+Therefore $\Tr(ZX)=0$, which implies $ZX=0$. Moreover, $X_{hk}=-t$ whenever $W_{hk}>0$. Let $w_h=\sum_kW_{hk}$. The diagonal entry of $ZX=0$ at $h$ is $\lambda_h+\sum_kW_{hk}X_{kh}=0$, so
+\begin{equation}\label{eq:lambda}
+  \lambda_h=t\,w_h\qquad\text{for every $h\in V(H)$}.
+\end{equation}
+
+The pairs $hk$ with $W_{hk}>0$ are the edges of a non-empty subgraph of $H$. Let $C$ be a connected component of this subgraph with at least one edge. For $a,b\in V(C)$ we put
+\[
+  M_{ab}=\frac{W_{ab}}{w_a}\qquad\text{and}\qquad\mu(a)=\frac{w_a}{\sum_{c\in V(C)}w_c}.
+\]
+This is a reversible random walk on $C$. By \eqref{eq:lambda}, the principal submatrix of $Z$ that belongs to $V(C)$ is $tT+W_C$, where $T$ is the diagonal matrix with the entries $w_a$ and $W_C$ is the restriction of $W$. It is positive semidefinite, and hence all eigenvalues of $T^{-1/2}W_CT^{-1/2}$ are at least $-t$. This matrix is similar to $M=T^{-1}W_C$, so the eigenvalues of $M$ have the same property.
+
+If $C$ were bipartite with classes $B_1$ and $B_2$, then the function that is $1$ on $B_1$ and $-1$ on $B_2$ would be an eigenfunction of $M$ for the eigenvalue $-1$. This is impossible, because $-1<-t$.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=1.55]
+  % wheel
+  \begin{scope}[shift={(-2.7,-.05)}]
+    \node[vtx,label={[slab,label distance=-1pt]54:{$h_0$}}] (h) at (0,0) {};
+    \foreach \j in {1,...,5}
+      \node[vtx,label={[slab]{90+72*(\j-1)}:{$h_\j$}}] (r\j) at ({90+72*(\j-1)}:1) {};
+    \foreach \j in {1,...,5} \draw (h)--(r\j);
+    \draw (r1)--(r2)--(r3)--(r4)--(r5)--(r1);
+  \end{scope}
+  % vectors: t=1/sqrt5, adjacent rim vectors at horizontal angle 144 degrees, seen from slightly above
+  \begin{scope}[shift={(1.9,.05)},>=latex]
+    \draw[gray!60,densely dotted] (0,-.4203) ellipse (.8944 and .3059);
+    \draw[->,gray!75!black] (0,0)--(.5257,-.1728) node[slab,right,black]{$p_{h_2}$};
+    \draw[->,gray!75!black] (0,0)--(-.5257,-.1728) node[slab,left,black]{$p_{h_5}$};
+    \draw[->] (0,0)--(0,.9397) node[slab,above]{$p_{h_0}$};
+    \draw[->] (0,0)--(0,-.7262) node[slab,below]{$p_{h_1}$};
+    \draw[->] (0,0)--(-.8507,-.5148) node[slab,left]{$p_{h_3}$};
+    \draw[->] (0,0)--(.8507,-.5148) node[slab,right]{$p_{h_4}$};
+    \fill (0,0) circle (.022);
+  \end{scope}
+\end{tikzpicture}
+\caption{The wheel $W_5$ and an optimal vector coloring in $\R^3$, with $t=1/\sqrt5$. Adjacent vertices of the rim are mapped to vectors whose horizontal parts form an angle of $144^\circ$.}
+\label{fig:wheel}
+\end{figure}
+
+\begin{example}\label{ex:wheel}
+For the complete graph $K_n$ we have $t=1/(n-1)$, and for an odd cycle of length $m$ we have $t=\cos(\pi/m)$. In both cases we can take $C=H$ and the simple random walk, which moves to every neighbor with the same probability. In general one has to choose the probabilities more carefully. Let $H$ be the wheel $W_5$, which consists of a cycle $h_1\dots h_5$, the rim, and a vertex $h_0$ that is adjacent to all others; see Figure~\ref{fig:wheel}. Here $t=1/\sqrt5$, with $p_{h_0}=(0,0,1)$ and
+\[
+  p_{h_j}=\Bigl(\tfrac{2}{\sqrt5}\cos\tfrac{4\pi j}5,\ \tfrac{2}{\sqrt5}\sin\tfrac{4\pi j}5,\ -\tfrac1{\sqrt5}\Bigr)\qquad(j=1,\dots,5).
+\]
+The simple random walk on $W_5$ has the eigenvalue $\frac23\cos\frac{4\pi}5\approx-0.54$, which is smaller than $-t\approx-0.45$. The random walk of Lemma~\ref{lem:walk} visits the center more often. From $h_0$ it moves to every vertex of the rim with probability $\frac15$. From a vertex of the rim it moves to $h_0$ with probability $t$, and to each of the two neighbors on the rim with probability $\frac{1-t}2$.
+
+It may also be necessary to pass to a proper subgraph $C$ of $H$. We will see in Section~\ref{subsec:extras} that $\sum_{b}M_{ab}p_b=-t\,p_a$ for every $a\in V(C)$. If $a$ had only one neighbor $b$ in $C$, this would give $p_b=-t\,p_a$, which is impossible for unit vectors because $t<1$. In particular, $C$ never contains a vertex that has degree one in $H$.
+\end{example}
+
+We now pass to powers. Let $M$ be a random walk as in Lemma~\ref{lem:walk}, with distribution $\mu$, and let $I$ be a finite non-empty set. We obtain a reversible random walk $M^I$ on $C^I$ if we perform independent steps of $M$ in all coordinates. It has the matrix entries and the distribution
+\[
+  M^I_{xy}=\prod_{i\in I}M_{x_iy_i},\qquad\mu^I(x)=\prod_{i\in I}\mu(x_i)\qquad(x,y\in V(C)^I).
+\]
+Thus $M^I_{xy}>0$ if and only if $x\sim y$ in $C^I$.
+
+\begin{lemma}\label{lem:power}
+All eigenvalues of $M^I$ are at least $-t$. If $f\colon V(C)^I\to\C$ satisfies $M^If=-tf$, then there are functions $f_i\colon V(C)\to\C$, $i\in I$, with $Mf_i=-tf_i$ and
+\begin{equation}\label{eq:sumf}
+  f(x)=\sum_{i\in I}f_i(x_i)\qquad\text{for all $x\in V(C)^I$}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Let $g_1,\dots,g_m$ be a basis of the space of functions on $V(C)$ that consists of eigenfunctions of $M$, where $g_1$ is the constant function $1$ and $m=|V(C)|$. The functions
+\[
+  x\mapsto\prod_{i\in I}g_{\ell(i)}(x_i),\qquad\ell\colon I\to\{1,\dots,m\},
+\]
+form a basis of the space of functions on $V(C)^I$. They are eigenfunctions of $M^I$, and the eigenvalue is the product of the eigenvalues of the factors. All factors lie in the interval $[-t,1]$. If such a product is negative, then at least one factor is negative and has absolute value at most $t$, while the others have absolute value at most $1$. So the product is at least $-t$. Because $t<1$, it is equal to $-t$ only if one factor is $-t$ and all others are $1$. The eigenvalue $1$ of $M$ belongs to $g_1$ alone. Therefore the eigenspace of $M^I$ for $-t$ is spanned by the functions $x\mapsto g_\ell(x_i)$, where $i\in I$ and $Mg_\ell=-tg_\ell$, and every element of this eigenspace has the form \eqref{eq:sumf}.
+\end{proof}
+
+For a bipartite graph with at least one edge we would have $t=1$, and the lemma would be false. If $g$ is an eigenfunction for the eigenvalue $-1$, then so is every function $x\mapsto\prod_{i\in S}g(x_i)$ for which $S\subseteq I$ has an odd number of elements. This is the point at which the difference between the two parts of Theorem~\ref{thm:main} shows up in our proof.
+
+\section{Decoding quantum homomorphisms}\label{sec:decoding}
+
+We keep the notation of Section~\ref{sec:walk}. The vectors $p_h$, the number $t$, the graph $C$, the random walk $M$ and its distribution $\mu$ depend only on $H$. We also fix a vertex $z$ of $C$. In this section we prove Theorem~\ref{thm:decoding} in the following more general form.
+
+\begin{theorem}\label{thm:tracial}
+Let $H$ be a non-bipartite graph with $n$ vertices. Let $\mathcal N$ be a $C^*$-algebra with a faithful tracial state $\tau$. One can assign to every quantum homomorphism $E$ from a power $H^I$ to $H$ in $\mathcal N$ positive elements $D_i(E)$ of $\mathcal N$, $i\in I$, with $\sum_{i\in I}D_i(E)=\one$ such that
+\begin{enumerate}
+\item $\sum_{i\in I}\tau\bigl(D_i(E)^2\bigr)\ge\frac1n$, and
+\item $D_j(E^\pi)=\sum_{i\in\pi^{-1}(j)}D_i(E)$ for every map $\pi\colon I\to J$ between finite non-empty sets and every $j\in J$.
+\end{enumerate}
+If $\mathcal N$ is the algebra of all operators on $\C^d$, then $\sum_{i\in I}\rank D_i(E)\le nd$.
+\end{theorem}
+
+\subsection{Equality on every edge}
+
+Let $E$ be a quantum homomorphism from $H^I$ to $H$ in $\mathcal N$. We write $\mathcal N^n$ for the set of all columns with $n$ entries in $\mathcal N$. If $p$ is a vector in $\R^n$ and $X\in\mathcal N$, then $p\otimes X\in\mathcal N^n$ is the column whose entries are the products of the coordinates of $p$ with $X$. For $A,B\in\mathcal N^n$ with entries $A_c$ and $B_c$ we put $A^*B=\sum_cA_c^*B_c\in\mathcal N$. In the case of operators on $\C^d$ the elements of $\mathcal N^n$ are the linear maps from $\C^d$ to $\C^n\otimes\C^d$, and $A^*B$ has the usual meaning. We define
+\[
+  F(x)=\sum_{h\in V(H)}p_h\otimes E_{x,h}\qquad(x\in V(H)^I).
+\]
+For all $x,y\in V(H)^I$ we have
+\begin{equation}\label{eq:FF}
+  F(x)^*F(y)=\sum_{h,k\in V(H)}\ip{p_h}{p_k}\,E_{x,h}E_{y,k}.
+\end{equation}
+For $x=y$ only the terms with $h=k$ remain, so $F(x)^*F(x)=\sum_hE_{x,h}=\one$. Now let $x\sim y$. By \eqref{eq:hs} the numbers $\tau(E_{x,h}E_{y,k})$ are non-negative. They vanish for $h\not\sim k$, and their sum over all $h$ and $k$ is $\tau(\one)=1$. Since $\ip{p_h}{p_k}\le-t$ for $h\sim k$, we obtain
+\begin{equation}\label{eq:trace}
+  \tau\bigl(F(x)^*F(y)\bigr)\le-t\qquad\text{whenever $x\sim y$ in $H^I$}.
+\end{equation}
+Man\v{c}inska and Roberson used this inequality in \cite[Section~3]{MR} to prove that a quantum homomorphism cannot decrease the vector chromatic number. In our situation the two vector chromatic numbers are equal, and this leaves no room for a strict inequality on the edges of $C^I$.
+
+\begin{lemma}\label{lem:rigid}
+\begin{enumerate}
+\item For every edge $xy$ of $C^I$ we have $F(x)^*F(y)=-t\one$.
+\item There are unique functions $A_i\colon V(C)\to\mathcal N^n$, $i\in I$, such that
+\begin{gather}
+  F(x)=\sum_{i\in I}A_i(x_i)\qquad\text{for all $x\in V(C)^I$},\label{eq:sumA}\\
+  \sum_{a\in V(C)}\mu(a)A_i(a)=0\qquad\text{for all $i\in I$}.\label{eq:center}
+\end{gather}
+They satisfy $\sum_{b}M_{ab}A_i(b)=-tA_i(a)$ for all $i\in I$ and $a\in V(C)$, and they are given by
+\begin{equation}\label{eq:average}
+  A_i(a)=\frac1{\mu(a)}\sum_{x\in V(C)^I:\,x_i=a}\mu^I(x)F(x).
+\end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Let $f_1,\dots,f_m$ be a basis of the space of functions on $V(C)^I$ that consists of eigenfunctions of $M^I$ and is orthonormal with respect to the inner product given by $\mu^I$. Let $\lambda_1,\dots,\lambda_m$ be the eigenvalues. There are unique elements $Y_1,\dots,Y_m$ of $\mathcal N^n$ with
+\[
+  F(x)=\sum_{\ell=1}^mf_\ell(x)Y_\ell\qquad\text{for all $x\in V(C)^I$}.
+\]
+Because the $f_\ell$ are orthonormal and $F(x)^*F(x)=\one$, we have
+\[
+  1=\sum_{x}\mu^I(x)\,\tau\bigl(F(x)^*F(x)\bigr)=\sum_{\ell=1}^m\tau(Y_\ell^*Y_\ell).
+\]
+In the same way we compute the average of $\tau(F(x)^*F(y))$ over the steps of the random walk. Since $\lambda_\ell\ge-t$ for all $\ell$ by Lemma~\ref{lem:power}, we get
+\[
+  \sum_{x,y}\mu^I(x)M^I_{xy}\,\tau\bigl(F(x)^*F(y)\bigr)=\sum_{\ell=1}^m\lambda_\ell\,\tau(Y_\ell^*Y_\ell)\ge-t\sum_{\ell=1}^m\tau(Y_\ell^*Y_\ell)=-t .
+\]
+On the other hand, the left-hand side is at most $-t$ by \eqref{eq:trace}, because the weights $\mu^I(x)M^I_{xy}$ add up to $1$, and they are positive exactly for the pairs with $x\sim y$ in $C^I$. So there is equality everywhere. Hence \eqref{eq:trace} is an equality for every edge $xy$ of $C^I$, and $\tau(Y_\ell^*Y_\ell)=0$ whenever $\lambda_\ell\ne-t$. As $\tau$ is faithful, this means that $Y_\ell=0$ for these $\ell$.
+
+To prove (a), let $xy$ be an edge of $C^I$. Equality in \eqref{eq:trace} means that $\tau(E_{x,h}E_{y,k})=0$ for all $h\sim k$ with $\ip{p_h}{p_k}<-t$. By \eqref{eq:hs} we then have $E_{x,h}E_{y,k}=0$ for these pairs. The products with $h\not\sim k$ vanish as well. Thus all non-zero terms in \eqref{eq:FF} have the coefficient $-t$, and
+\[
+  F(x)^*F(y)=-t\sum_{h,k\in V(H)}E_{x,h}E_{y,k}=-t\one .
+\]
+
+For (b) we use that $F$ is a sum of functions $f_\ell(x)Y_\ell$ with $M^If_\ell=-tf_\ell$. We apply Lemma~\ref{lem:power} to each of these $f_\ell$. This gives functions $A_i$ with $F(x)=\sum_iA_i(x_i)$ and $\sum_bM_{ab}A_i(b)=-tA_i(a)$. If we multiply the last equation by $\mu(a)$ and take the sum over all $a$, then the left-hand side becomes $\sum_b\mu(b)A_i(b)$, because $M$ is reversible with distribution $\mu$. As $-t\ne1$, this implies \eqref{eq:center}. Finally, let $A_i$ be any functions with \eqref{eq:sumA} and \eqref{eq:center}. The right-hand side of \eqref{eq:average} is the average of $F(x)$ over all $x$ with $x_i=a$, where the other coordinates are chosen independently with distribution $\mu$. By \eqref{eq:sumA} and \eqref{eq:center} it is equal to $A_i(a)$, and so the functions $A_i$ are unique.
+\end{proof}
+
+\subsection{Orthogonality}
+
+The next lemma is the main step of the proof. It says that different coordinates contribute to $F$ in orthogonal directions. In the case of operators on $\C^d$ it means that the ranges of $A_i(a)$ and $A_j(b)$ are orthogonal subspaces of $\C^n\otimes\C^d$.
+
+\begin{lemma}\label{lem:orth}
+If $i$ and $j$ are different elements of $I$, then $A_i(a)^*A_j(b)=0$ for all $a,b\in V(C)$.
+\end{lemma}
+
+\begin{proof}
+We first show that
+\begin{equation}\label{eq:diff}
+  \bigl(A_i(a)-A_i(a')\bigr)^*\bigl(A_j(b)-A_j(b')\bigr)=0
+\end{equation}
+if $a$ and $a'$ have a common neighbor $c$ in $C$, and $b$ and $b'$ have a common neighbor $c'$ in $C$. For every $\ell\in I\setminus\{i,j\}$ we choose two adjacent vertices $s_\ell$ and $t_\ell$ of $C$. Now we define four elements $x,x',y,y'$ of $V(C)^I$ as follows; see Figure~\ref{fig:four}. The tuples $x$ and $x'$ have the entries $a$ and $a'$ in the coordinate $i$, and both have the entries $c'$ in the coordinate $j$ and $s_\ell$ in the other coordinates. The tuples $y$ and $y'$ have the entries $b$ and $b'$ in the coordinate $j$, and both have the entries $c$ in the coordinate $i$ and $t_\ell$ in the other coordinates. Then each of $x$ and $x'$ is adjacent to each of $y$ and $y'$ in $C^I$. By Lemma~\ref{lem:rigid}(a) the four products $F(x)^*F(y)$, $F(x)^*F(y')$, $F(x')^*F(y)$ and $F(x')^*F(y')$ are all equal to $-t\one$, and so
+\[
+  \bigl(F(x)-F(x')\bigr)^*\bigl(F(y)-F(y')\bigr)=0 .
+\]
+Since $x$ and $x'$ differ only in the coordinate $i$, we have $F(x)-F(x')=A_i(a)-A_i(a')$ by \eqref{eq:sumA}. In the same way $F(y)-F(y')=A_j(b)-A_j(b')$. This proves \eqref{eq:diff} in the special case.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[
+  cell/.style={draw,minimum width=9mm,minimum height=6.2mm,inner sep=0pt,font=\small},
+  dots/.style={draw,minimum width=9mm,minimum height=6.2mm,inner sep=0pt,font=\small,text=gray!80!black}]
+  \foreach \nm/\px/\py/\ea/\eb/\ec in {x/0/1.35/a/c'/s_\ell, X/0/-.35/a'/c'/s_\ell, y/7.2/1.35/c/b/t_\ell, Y/7.2/-.35/c/b'/t_\ell}{
+    \node[cell] (\nm1) at (\px,\py) {$\ea$};
+    \node[cell,anchor=west] (\nm2) at ([xshift=-.4pt]\nm1.east) {$\eb$};
+    \node[dots,anchor=west] (\nm3) at ([xshift=-.4pt]\nm2.east) {$\ec$};
+  }
+  \node[lab,anchor=east] at ([xshift=-3pt]x1.west) {$x=$};
+  \node[lab,anchor=east] at ([xshift=-3pt]X1.west) {$x'=$};
+  \node[lab,anchor=west] at ([xshift=3pt]y3.east) {$=y$};
+  \node[lab,anchor=west] at ([xshift=3pt]Y3.east) {$=y'$};
+  \foreach \q/\s in {1/i,2/j,3/\ell} {\node[slab,gray!80!black] at ([yshift=9pt]x\q.north) {$\s$}; \node[slab,gray!80!black] at ([yshift=9pt]y\q.north) {$\s$};}
+  \draw ([xshift=3pt]x3.east) -- ([xshift=-3pt]y1.west);
+  \draw ([xshift=3pt]x3.east) -- ([xshift=-3pt]Y1.west);
+  \draw ([xshift=3pt]X3.east) -- ([xshift=-3pt]y1.west);
+  \draw ([xshift=3pt]X3.east) -- ([xshift=-3pt]Y1.west);
+\end{tikzpicture}
+\caption{The four edges of $C^I$ in the proof of Lemma~\ref{lem:orth}. The third column stands for all coordinates $\ell$ other than $i$ and $j$.}
+\label{fig:four}
+\end{figure}
+
+Next let $a,a',b,b'$ be arbitrary vertices of $C$. As $C$ is connected and not bipartite, any two of its vertices are joined by a walk of even length. Let $a=a_0,a_1,\dots,a_{2m}=a'$ be such a walk. Then
+\[
+  A_i(a)-A_i(a')=\sum_{r=1}^m\bigl(A_i(a_{2r-2})-A_i(a_{2r})\bigr),
+\]
+and $a_{2r-2}$ and $a_{2r}$ have the common neighbor $a_{2r-1}$ for every $r$. We write $A_j(b)-A_j(b')$ as a sum in the same way. If we multiply the two sums, every term vanishes by the special case. So \eqref{eq:diff} holds for all $a,a',b,b'\in V(C)$.
+
+We now multiply \eqref{eq:diff} by $\mu(a')\mu(b')$ and take the sum over all $a',b'\in V(C)$. The result is
+\[
+  \Bigl(A_i(a)-\sum_{a'\in V(C)}\mu(a')A_i(a')\Bigr)^{\!*}\Bigl(A_j(b)-\sum_{b'\in V(C)}\mu(b')A_j(b')\Bigr)=0 .
+\]
+By \eqref{eq:center} both sums are $0$, and hence $A_i(a)^*A_j(b)=0$.
+\end{proof}
+
+\subsection{Proof of Theorem \ref{thm:tracial}}
+
+For a quantum homomorphism $E$ from $H^I$ to $H$ in $\mathcal N$ let $A_i$, $i\in I$, be the functions from Lemma~\ref{lem:rigid}(b), and let
+\begin{equation}\label{eq:D}
+  D_i(E)=A_i(z)^*A_i(z)\qquad(i\in I).
+\end{equation}
+These are positive elements of $\mathcal N$. Let $\bar z\in V(C)^I$ be the tuple with all entries equal to $z$. By Lemma~\ref{lem:orth},
+\[
+  \sum_{i\in I}D_i(E)=\Bigl(\,\sum_{i\in I}A_i(z)\Bigr)^{\!*}\Bigl(\,\sum_{j\in I}A_j(z)\Bigr)=F(\bar z)^*F(\bar z)=\one .
+\]
+
+(a) For operators on $\C^d$ this follows from the bound for the ranks, as we have seen in the proof of Lemma~\ref{lem:soundness}. In general there is no rank, and we use the trace instead. For $A,B\in\mathcal N^n$ let $AB^*$ be the $n\times n$ matrix with the entries $A_cB_{c'}^*$ in $\mathcal N$. For an $n\times n$ matrix $R$ over $\mathcal N$ we put $\Theta(R)=\sum_c\tau(R_{cc})$. Then $\Theta(AB^*)=\tau(B^*A)$, the form $(R,S)\mapsto\Theta(R^*S)$ is positive semidefinite, and $\Theta(\one)=n$ for the identity matrix. Now let
+\[
+  R=\sum_{i\in I}A_i(z)A_i(z)^* .
+\]
+We have $R^*=R$ and $\Theta(R)=\sum_i\tau(D_i(E))=1$. If we multiply out $R^2$, then the terms with different indices vanish by Lemma~\ref{lem:orth}, and we get
+\[
+  \Theta(R^2)=\sum_{i\in I}\Theta\bigl(A_i(z)A_i(z)^*A_i(z)A_i(z)^*\bigr)=\sum_{i\in I}\tau\bigl(D_i(E)^2\bigr).
+\]
+The Cauchy--Schwarz inequality yields $1=\Theta(R)^2\le\Theta(\one)\Theta(R^2)=n\sum_i\tau(D_i(E)^2)$.
+
+(b) Let $\pi\colon I\to J$ be a map. The column that belongs to the quantum homomorphism $E^\pi$ and to $y\in V(C)^J$ is
+\[
+  F^\pi(y)=\sum_{h\in V(H)}p_h\otimes E_{y\circ\pi,h}=F(y\circ\pi)=\sum_{i\in I}A_i(y_{\pi(i)})=\sum_{j\in J}B_j(y_j),
+\]
+where $B_j(a)=\sum_{i\in\pi^{-1}(j)}A_i(a)$ for $a\in V(C)$. We have $\sum_a\mu(a)B_j(a)=0$, also if $\pi^{-1}(j)$ is empty and $B_j=0$. By the uniqueness in Lemma~\ref{lem:rigid}(b), the functions $B_j$ are those that belong to $E^\pi$. Therefore
+\[
+  D_j(E^\pi)=B_j(z)^*B_j(z)=\sum_{i,i'\in\pi^{-1}(j)}A_i(z)^*A_{i'}(z)=\sum_{i\in\pi^{-1}(j)}D_i(E),
+\]
+where the last step follows once more from Lemma~\ref{lem:orth}.
+
+Finally, let $\mathcal N$ be the algebra of all operators on $\C^d$. The operators $A_i(z)\colon\C^d\to\C^n\otimes\C^d$ and $D_i(E)=A_i(z)^*A_i(z)$ have the same rank. For $i\ne j$ and all $\xi,\eta\in\C^d$ we have $\ip{A_i(z)\xi}{A_j(z)\eta}=\ip{\xi}{A_i(z)^*A_j(z)\eta}=0$ by Lemma~\ref{lem:orth}. So the ranges of the operators $A_i(z)$, $i\in I$, are pairwise orthogonal subspaces of $\C^n\otimes\C^d$, and the sum of their dimensions is at most $nd$.\qed
+
+\subsection{Remarks and an example}\label{subsec:extras}
+
+This part is not needed for the proofs of our theorems, but it may help to understand the operators $D_i(E)$.
+
+\begin{remark}\label{rem:identity}
+We can apply Lemma~\ref{lem:rigid} to the identity map of $H$, which is a quantum homomorphism from $H^I$ to $H$ on $\C^1$ for a set $I$ with one element. In this case $F(a)=p_a$, and we obtain
+\[
+  \sum_{b\in V(C)}M_{ab}p_b=-t\,p_a\quad(a\in V(C))\qquad\text{and}\qquad\sum_{a\in V(C)}\mu(a)p_a=0 .
+\]
+Now let $E$ be the quantum homomorphism that is constructed from a projective measurement $(P_i)_{i\in I}$ in \eqref{eq:encode}. Then $F(x)=\sum_ip_{x_i}\otimes P_i$, and hence $A_i(a)=p_a\otimes P_i$ and $D_i(E)=P_i$. So the decoding recovers the measurement from which $E$ was built.
+\end{remark}
+
+\begin{remark}\label{rem:rank}
+Let $n'$ be the rank of the Gram matrix $(\ip{p_h}{p_k})_{h,k\in V(H)}$ of our vector coloring. Then we can choose the vectors $p_h$ in $\R^{n'}$, and all arguments remain valid with $\R^{n'}$ in the place of $\R^n$. So the number $n$ can be replaced by $n'$ in Theorem~\ref{thm:tracial}, and the bound in Theorem~\ref{thm:decoding}(a) becomes $n'd$. For the complete graph $K_n$ we have $n'=n-1$.
+\end{remark}
+
+\begin{remark}\label{rem:z}
+The choice of the vertex $z$ is irrelevant, because $A_i(a)^*A_i(a)$ is the same operator for all $a\in V(C)$. To see this, fix $i\in I$ and consider edges $xy$ of $C^I$ for which the entries in the other coordinates remain fixed, while $x_iy_i$ runs through all pairs $(a,b)$ with $a\sim b$ in $C$. By Lemma~\ref{lem:rigid}(a) and Lemma~\ref{lem:orth},
+\[
+  \sum_{j\in I}A_j(x_j)^*A_j(y_j)=F(x)^*F(y)=-t\one .
+\]
+It follows that $A_i(a)^*A_i(b)$ is the same operator $N_i$ for all these pairs $(a,b)$. If we multiply the equation $\sum_bM_{ab}A_i(b)=-tA_i(a)$ from the left by $A_i(a)^*$, we get $N_i=-tA_i(a)^*A_i(a)$, and hence $D_i(E)=-\frac1tN_i$.
+
+For $d=1$ this means that the Gram matrix of the vectors $F(x)$, $x\in V(C)^I$, is a convex combination of Gram matrices of vector colorings of $C$, one for each coordinate, and that the numbers $D_i(E)$ are the coefficients. Godsil, Roberson, Rooney, \v{S}\'amal and Varvitsiotis \cite{GRRSV} obtained descriptions of this kind for the optimal vector colorings of the product of two graphs, under suitable assumptions on the factors.
+\end{remark}
+
+\begin{example}\label{ex:product}
+The operators $D_i(E)$ need not be projections, not even for $d=1$. Let $H$ be the graph with vertex set $\{1,2,3\}^2$ in which $(a,b)$ and $(a',b')$ are adjacent if $a\ne a'$ and $b\ne b'$. Let $u_1,u_2,u_3\in\R^2$ be unit vectors with pairwise inner products $-\frac12$. The unit vectors $p_{(a,b)}=\frac1{\sqrt2}(u_a,u_b)$ in $\R^4\subset\R^9$ satisfy $\ip{p_h}{p_k}=-\frac12$ for all $h\sim k$. This is optimal because $H$ contains a triangle. In Lemma~\ref{lem:walk} we can take $C=H$ and the simple random walk, which has the eigenvalues $1$, $\frac14$ and $-\frac12$. Now consider the homomorphism $f\colon H^2\to H$ with
+\[
+  f\bigl((a,b),(a',b')\bigr)=(a,b').
+\]
+It takes the first entry of its value from the first coordinate and the second entry from the second coordinate. Here $F(x)=p_{f(x)}=\frac1{\sqrt2}(u_a,0)+\frac1{\sqrt2}(0,u_{b'})$, and therefore $D_1(f)=D_2(f)=\frac12$.
+\end{example}
+
+\section{Games of small value}\label{sec:games}
+
+In this section we prove Proposition~\ref{prop:games}. We start from the theorem $\MIP^*=\RE$ and repeat the game that it provides several times in parallel.
+
+\begin{theorem}[Ji, Natarajan, Vidick, Wright and Yuen \cite{MIPRE}; Dong et al.\ \cite{DFNQXY}]\label{thm:mipre}
+There are a constant $\sigma<1$ and an algorithm that computes from a Turing machine $\T$ a game $\G_0$ with the following properties.
+\begin{enumerate}
+\item If $\T$ halts on the empty input, then there are a finite-dimensional Hilbert space $L$, a unit vector $\psi\in L\otimes L$, and projective measurements $(U^r_a)_{a\in\mathcal A}$ and $(V^s_b)_{b\in\mathcal B}$ on $L$ for all $r\in\mathcal R$ and $s\in\mathcal S$, such that
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item $(U^r_a\otimes V^s_b)\psi=0$ whenever $e=(r,s)$ is a question pair and $(a,b)\notin\Lambda_e$,
+\item $(Q\otimes\one)\psi=(\one\otimes Q)\psi$ for each of the projections $Q=U^r_a$ and $Q=V^s_b$, and
+\item $U^r_aV^s_b=V^s_bU^r_a$ whenever $(r,s)$ is a question pair.
+\end{enumerate}
+\item If $\T$ does not halt on the empty input, then $\omega^*(\G_0)\le\sigma$.
+\end{enumerate}
+Moreover, the algorithm can be chosen in such a way that the sets $\mathcal A$ and $\mathcal B$ do not depend on $\T$.
+\end{theorem}
+
+Without the last sentence this is \cite[Theorem~12.6]{MIPRE}, with $\sigma=\frac12$, and this version suffices for the proof of Theorem~\ref{thm:main}. Condition (i) says that the players win with certainty. Strategies with the properties (ii) and (iii) are called consistent and commuting there; see \cite[Definitions~5.8--5.11]{MIPRE}. Dong et al.\ \cite[Theorem~6.10]{DFNQXY} showed that answers of constant length are sufficient. That the strategies in case (a) can still be chosen as above was pointed out by Culf and Mastel in the proof of \cite[Corollary~6.4]{CulfMastel}; see also \cite[Corollary~5.1]{TallerVidick}.
+
+In these papers a game is not given by a table, but by two Turing machines with explicit bounds on their running times. One of them computes the questions from a uniformly random string of a given length, and the other one decides whether the players win. If we run the first machine on all strings of this length, we obtain the set $\mathcal E$ and the exact values of $\nu$, which are integer multiples of a power of $\frac12$. Running the second machine on all possible questions and answers, we obtain the sets $\Lambda_e$. So the game $\G_0$ can be listed explicitly.
+
+Let $\G$ be a game and let $k\ge1$. In the \emph{$k$-fold repetition} $\G^k$ the referee draws $k$ question pairs of $\G$ independently and sends all $k$ questions to each player at once. The players answer all of them, and they win if they win each of the $k$ rounds. For classical players Raz \cite{Raz} proved in 1998 that the value of $\G^k$ tends to $0$ exponentially in $k$, provided that the value of $\G$ is less than $1$. For players who share entanglement we use the following theorem of Yuen, in which the bound decreases only polynomially in $k$. This is sufficient for our purpose.
+
+\begin{theorem}[Yuen {\cite[Theorem~1]{Yuen}}]\label{thm:yuen}
+There is a constant $c>0$ such that every game $\G$ with $\omega^*(\G)\le1-\varepsilon<1$ whose answers are strings of $\ell$ bits satisfies
+\[
+  \omega^*(\G^k)\le\frac{c\,\ell\log k}{\varepsilon^{17}k^{1/4}}\qquad\text{for all $k\ge2$}.
+\]
+\end{theorem}
+
+\begin{proof}[Proof of Proposition~\ref{prop:games}]
+Given a Turing machine $\T$, we compute the game $\G_0$ of Theorem~\ref{thm:mipre}. If there is a question pair $e$ with $\Lambda_e=\emptyset$, then no strategy wins with certainty, and so $\T$ does not halt on the empty input. In this case we let $\G$ be the following game, where $k_0$ is an integer with $k_0>1/\delta$. Alice receives a random element $u$ of $\{1,\dots,k_0\}$, each with the same probability, and has only one possible answer. Bob always receives the same question, and he has to answer with $u$. The distribution of Bob's answer does not depend on $u$, so $\omega^*(\G)=1/k_0<\delta$.
+
+In all other cases let $\G=\G_0^k$, where $k$ is so large that the bound in Theorem~\ref{thm:yuen} for $\varepsilon=1-\sigma$ is less than $\delta$. If $\T$ does not halt on the empty input, then $\omega^*(\G)<\delta$. If the answer sets of $\G_0$ do not depend on $\T$, then neither does $k$, and the answer sets of $\G$ depend only on $\delta$. We can also add answers that always lose, and so we may use the same sets in the first case.
+
+Suppose now that $\T$ halts on the empty input. Let $L$, $\psi$, $U$ and $V$ be as in Theorem~\ref{thm:mipre}(a). We write $\psi=\sum_{l=1}^m\lambda_l\,\xi_l\otimes\eta_l$ with orthonormal systems $\xi_1,\dots,\xi_m$ and $\eta_1,\dots,\eta_m$ in $L$ and $\lambda_l>0$. Let $L'$ be the span of $\xi_1,\dots,\xi_m$, and let $Q$ be one of the projections in (ii). If we apply $\one\otimes\ip{\eta_l}{\cdot\,}$ to both sides of (ii), we get
+\[
+  \lambda_l\,Q\xi_l=\sum_{j=1}^m\lambda_j\,\ip{\eta_l}{Q\eta_j}\,\xi_j .
+\]
+So $Q$ maps $L'$ to itself, and the restrictions of the measurements $U^r$ and $V^s$ to $L'$ are again projective measurements. Let $e=(r,s)$ be a question pair, and let $(a,b)\notin\Lambda_e$. By (i) and (ii),
+\[
+  0=(U^r_a\otimes V^s_b)\psi=(U^r_a\otimes\one)(\one\otimes V^s_b)\psi=(U^r_aV^s_b\otimes\one)\psi=\sum_{l=1}^m\lambda_l\,U^r_aV^s_b\xi_l\otimes\eta_l .
+\]
+Since the $\eta_l$ are linearly independent, $U^r_aV^s_b$ vanishes on $L'$. Together with (iii) this shows that the restrictions $P^r_a$ of $U^r_a$ and $P^s_b$ of $V^s_b$ to $L'$ satisfy \eqref{eq:perfect} for the game $\G_0$. For questions $(r_1,\dots,r_k)$ and answers $(a_1,\dots,a_k)$ of $\G=\G_0^k$ we now take the projections
+\[
+  P^{r_1}_{a_1}\otimes\dots\otimes P^{r_k}_{a_k}
+\]
+on $(L')^{\otimes k}$, and we do the same for Bob. These are projective measurements. They inherit \eqref{eq:perfect} from the factors, because the players lose $\G$ only if they lose at least one of the $k$ rounds.
+\end{proof}
+
+A more common way to obtain games of small value is to pass first to a projection game, in which one player receives both questions of a pair \cite{IKM}, \cite[Lemmas~2.6 and~2.7]{TallerVidick}, and to apply the parallel repetition theorem of Dinur, Steurer and Vidick \cite{DSV}. Then the value decreases exponentially in $k$. For us the rate does not matter, and the player who receives both questions is already present in the graph $\Gamma(\G,H)$, in the form of the copies of the powers $H^{\Lambda_e}$.
+
+\section{A constant gap}\label{sec:gap}
+
+In this section we prove Theorem~\ref{thm:gap}. We start again from a game $\G$ of small value, but two points are different from Section~\ref{sec:reduction}.
+
+The first point is the decoding. A strategy that wins the homomorphism game only with high probability may violate the conditions \eqref{eq:edge}, and Alice and Bob may use different measurements. So Theorem~\ref{thm:tracial} cannot be applied to it. In Section~\ref{subsec:arbitrary} we describe a decoding that is defined for arbitrary measurements and agrees with the old one for quantum homomorphisms. A compactness argument in Sections~\ref{subsec:perfect} and~\ref{subsec:compact} shows that its main properties remain approximately true if the players lose with small probability. Here it is important that only finitely many powers of $H$ occur, and this is the reason for the last statement in Proposition~\ref{prop:games}.
+
+The second point is the degree. If a question belongs to many question pairs, then the identifications in Section~\ref{sec:reduction} produce vertices of large degree. We now join the copies of the powers of $H$ by edges instead of identifying their vertices. In Section~\ref{subsec:linked} we show that two copies that are joined in this way must still lead to the same decoded measurement.
+
+\subsection{Decoding arbitrary measurements}\label{subsec:arbitrary}
+
+Let $H$ be a non-bipartite graph with $n$ vertices. We keep the notation of Sections~\ref{sec:walk} and~\ref{sec:decoding}. Let
+\[
+  \kappa=\frac1{\mu(z)}-1 .
+\]
+This is a positive number that depends only on $H$. Let $I$ be a finite non-empty set, and let $E=(E_{x,h})$ be any family of projections in a unital $C^*$-algebra, indexed by $x\in V(H)^I$ and $h\in V(H)$, with $\sum_hE_{x,h}=\one$ for all $x$. As before, we put $F(x)=\sum_hp_h\otimes E_{x,h}$, and for $i\in I$ we define
+\begin{equation}\label{eq:Bdef}
+  A_i=\sum_{x\in V(C)^I}\mu^I(x)\,g_i(x)\,F(x)\qquad\text{and}\qquad B_i(E)=A_i^*A_i,
+\end{equation}
+where $g_i(x)=\frac1{\mu(z)}-1$ if $x_i=z$ and $g_i(x)=-1$ otherwise. In other words, $A_i$ is the average of $F(x)$ over all $x$ with $x_i=z$ minus the average of $F(x)$ over all $x$, where the coordinates are chosen independently with distribution $\mu$. If $E$ is a quantum homomorphism from $H^I$ to $H$ in a $C^*$-algebra with a faithful tracial state, then
+\begin{equation}\label{eq:BD}
+  B_i(E)=D_i(E)\qquad\text{for all $i\in I$}.
+\end{equation}
+Indeed, the second average is $0$ by \eqref{eq:sumA} and \eqref{eq:center}, and the first one is $A_i(z)$ by \eqref{eq:average}. For arbitrary measurements the operators $B_i(E)$ need not add up to $\one$, but there is a bound for their sum.
+
+\begin{lemma}\label{lem:bessel}
+For every family $E$ as above we have $\sum_{i\in I}B_i(E)\le\kappa\one$.
+\end{lemma}
+
+\begin{proof}
+We may assume that the projections $E_{x,h}$ are operators on a Hilbert space $\mathcal H$. Let $\xi\in\mathcal H$ be a unit vector. We consider the function $f(x)=F(x)\xi$ on $V(C)^I$ with values in $\C^n\otimes\mathcal H$. Since the projections $E_{x,h}$, $h\in V(H)$, are pairwise orthogonal, we have $\norm{f(x)}^2=\ip\xi{F(x)^*F(x)\xi}=\sum_h\norm{E_{x,h}\xi}^2=1$ for every $x$. If the entries of $x$ are chosen independently with distribution $\mu$, then the functions $g_i$ are independent random variables with expectation $0$ and variance
+\[
+  \mu(z)\Bigl(\frac1{\mu(z)}-1\Bigr)^2+(1-\mu(z))=\frac1{\mu(z)}-1=\kappa .
+\]
+So the functions $\kappa^{-1/2}g_i$, $i\in I$, are orthonormal, and Bessel's inequality gives
+\[
+  \frac1\kappa\sum_{i\in I}\ip\xi{B_i(E)\xi}=\sum_{i\in I}\Bigl\lVert\sum_{x\in V(C)^I}\mu^I(x)\,\kappa^{-1/2}g_i(x)f(x)\Bigr\rVert^2\le\sum_{x\in V(C)^I}\mu^I(x)\norm{f(x)}^2=1 .\qedhere
+\]
+\end{proof}
+
+By the lemma the operators $\frac1\kappa B_i(E)$ can be completed to a POVM if we add the positive semidefinite operator $\one-\frac1\kappa\sum_iB_i(E)$ to one of them. It is important that $\kappa$ does not depend on $I$. We also note that every $B_i(E)$ is a sum of squares of self-adjoint elements. If $p_{h,1},\dots,p_{h,n}$ are the coordinates of $p_h$, then
+\begin{equation}\label{eq:squares}
+  B_i(E)=\sum_{c=1}^nA_{i,c}^2\qquad\text{with}\qquad A_{i,c}=\sum_{x\in V(C)^I}\sum_{h\in V(H)}\mu^I(x)g_i(x)p_{h,c}E_{x,h},
+\end{equation}
+and the $A_{i,c}$ are real linear combinations of the projections $E_{x,h}$.
+
+\subsection{Linked quantum homomorphisms}\label{subsec:linked}
+
+The following lemma will be used to compare the measurements that belong to different copies of a power of $H$. Two quantum homomorphisms $E$ and $E'$ from $H^I$ to $H$ in the same algebra are called \emph{linked} if
+\begin{equation}\label{eq:linked}
+  E_{y,h}E'_{y',k}=0\qquad\text{whenever $y\sim y'$ in $H^I$ and $h\not\sim k$ in $H$}.
+\end{equation}
+
+\begin{lemma}\label{lem:linked}
+Let $E$ and $E'$ be linked quantum homomorphisms from $H^I$ to $H$ in a $C^*$-algebra with a faithful tracial state, and let $F$ and $F'$ be the functions that belong to them. Then $F(y)=F'(y)$ for all $y\in V(C)^I$. In particular, $B_i(E)=B_i(E')$ for all $i\in I$.
+\end{lemma}
+
+\begin{proof}
+Fix $y_0\in V(C)^I$. We replace the projections $E_{y_0,h}$, $h\in V(H)$, by the projections $E'_{y_0,h}$ and leave all other projections of $E$ unchanged. By \eqref{eq:linked} the result is again a quantum homomorphism from $H^I$ to $H$. Let $F''$ be the function that belongs to it. Then $F''(y_0)=F'(y_0)$ and $F''(y)=F(y)$ for all $y\ne y_0$. By Lemma~\ref{lem:rigid}(b) both $F$ and $F''$ are eigenfunctions of $M^I$ for the eigenvalue $-t$. Since $M^I_{y_0y_0}=0$, we get
+\[
+  -tF(y_0)=\sum_{y\ne y_0}M^I_{y_0y}F(y)=\sum_{y\ne y_0}M^I_{y_0y}F''(y)=-tF''(y_0)=-tF'(y_0),
+\]
+and hence $F(y_0)=F'(y_0)$, because $t>0$. The last statement follows, because by \eqref{eq:Bdef} the elements $B_i(E)$ are determined by the values of $F$ on $V(C)^I$.
+\end{proof}
+
+So the value of $F$ at a vertex $y_0$ is determined by its values at the neighbors of $y_0$, and this is why the edges between $E$ and $E'$ are sufficient. Note that the quantum homomorphisms $E$ and $E'$ themselves need not be equal. If $H$ has two vertices with the same neighbors, for example, then these can be exchanged. But the lemma shows that the decoding does not notice the difference.
+
+\subsection{Strategies that never lose}\label{subsec:perfect}
+
+For the compactness argument it is convenient to describe strategies by states. Recall that a \emph{state} on a unital $C^*$-algebra is a linear functional $\varphi$ with $\varphi(\one)=1$ and $\varphi(X^*X)\ge0$ for all $X$. Let $K$ be a finite graph, and let $\mathfrak A_K$ be the universal unital $C^*$-algebra that is generated by projections $E_{x,h}$, for $x\in V(K)$ and $h\in V(H)$, with the relations $\sum_hE_{x,h}=\one$. This means that every family of projections on a Hilbert space with these relations is the image of $E$ under a unique representation of $\mathfrak A_K$.
+
+Suppose that Alice and Bob play the homomorphism game of $K$ and $H$ with projective measurements and share the vector $\psi$. Then there are representations $\sigma_1$ and $\sigma_2$ of $\mathfrak A_K$ that map $E_{x,h}$ to Alice's and Bob's projection for the question $x$ and the answer $h$. They define a state $\varphi$ on the maximal tensor product $\mathfrak A_K\otimes_{\max}\mathfrak A_K$ with
+\[
+  \varphi(X\otimes Y)=\bigl\langle\psi,\bigl(\sigma_1(X)\otimes\sigma_2(Y)\bigr)\psi\bigr\rangle .
+\]
+In particular, $\varphi(E_{x,h}\otimes E_{x',k})$ is the probability that the players answer the questions $x$ and $x'$ with $h$ and $k$. The state contains all information about the strategy that we need, and it has the advantage that the set of all states is compact. For an arbitrary state $\varphi$ on $\mathfrak A_K\otimes_{\max}\mathfrak A_K$ let
+\[
+  \lambda(\varphi)=\frac1{|\mathcal Q(K)|}\sum_{(x,x')\in\mathcal Q(K)}\ \sum_{(h,k)}\varphi(E_{x,h}\otimes E_{x',k}),
+\]
+where the inner sum runs over all wrong answers, that is, over all $(h,k)$ with $h\ne k$ if $x=x'$, and over all $(h,k)$ with $h\not\sim k$ if $x\sim x'$. So $\lambda(\varphi)$ is the probability that the players lose the uniform homomorphism game of $K$ and $H$. The following lemma shows that a state with $\lambda(\varphi)=0$ comes from a quantum homomorphism.
+
+Let $\mathfrak S_K$ be the set of all real linear combinations of elements of the form $A^2$, where $A$ is a real linear combination of the projections $E_{x,h}$.
+
+\begin{lemma}\label{lem:perfect}
+Let $\varphi$ be a state on $\mathfrak A_K\otimes_{\max}\mathfrak A_K$ with $\lambda(\varphi)=0$. Then there are a $C^*$-algebra $\mathcal N$ with a faithful tracial state $\tau$ and a homomorphism $X\mapsto\bar X$ from $\mathfrak A_K$ to $\mathcal N$ such that the projections $\bar E_{x,h}$ form a quantum homomorphism from $K$ to $H$ in $\mathcal N$, and
+\begin{equation}\label{eq:move}
+  \varphi(X\otimes Y)=\tau(\bar X\bar Y)\qquad\text{and}\qquad\varphi(\one\otimes Y^2)=\tau(\bar Y^2)
+\end{equation}
+for all $X\in\mathfrak A_K$ and $Y\in\mathfrak S_K$.
+\end{lemma}
+
+\begin{proof}
+By the GNS construction there are a Hilbert space with a unit vector $\Omega$ and two commuting representations $\rho_1$ and $\rho_2$ of $\mathfrak A_K$ on this space with $\varphi(X\otimes Y)=\ip\Omega{\rho_1(X)\rho_2(Y)\Omega}$ for all $X,Y\in\mathfrak A_K$. We show first that
+\begin{equation}\label{eq:sync}
+  \rho_1(E_{x,h})\Omega=\rho_2(E_{x,h})\Omega\qquad\text{for all $x\in V(K)$ and $h\in V(H)$}.
+\end{equation}
+For $h\ne k$ we have $\norm{\rho_1(E_{x,h})\rho_2(E_{x,k})\Omega}^2=\varphi(E_{x,h}\otimes E_{x,k})=0$, because $(x,x)\in\mathcal Q(K)$ and $\lambda(\varphi)=0$. Since $\sum_kE_{x,k}=\one$, it follows that $\rho_1(E_{x,h})\Omega=\rho_1(E_{x,h})\rho_2(E_{x,h})\Omega$, and for the same reason this is equal to $\rho_2(E_{x,h})\Omega$.
+
+Let $\tau(X)=\varphi(X\otimes\one)=\ip\Omega{\rho_1(X)\Omega}$ for $X\in\mathfrak A_K$. This is a tracial state. Indeed, if $X\in\mathfrak A_K$ and $P$ is one of the projections $E_{x,h}$, then \eqref{eq:sync} yields
+\[
+  \tau(XP)=\ip\Omega{\rho_1(X)\rho_2(P)\Omega}=\ip{\rho_2(P)\Omega}{\rho_1(X)\Omega}=\ip{\rho_1(P)\Omega}{\rho_1(X)\Omega}=\tau(PX).
+\]
+By induction $\tau(XY)=\tau(YX)$ holds for every product $Y$ of such projections, and hence for all $Y\in\mathfrak A_K$. Moreover, for $x\sim x'$ and $h\not\sim k$ we have
+\begin{equation}\label{eq:tauedge}
+  \tau(E_{x,h}E_{x',k})=\ip\Omega{\rho_1(E_{x,h})\rho_2(E_{x',k})\Omega}=\varphi(E_{x,h}\otimes E_{x',k})=0 .
+\end{equation}
+
+The set $\{X\in\mathfrak A_K:\tau(X^*X)=0\}$ is a closed two-sided ideal, because $\tau$ is a trace. Let $\mathcal N$ be the quotient of $\mathfrak A_K$ by this ideal, and let $X\mapsto\bar X$ be the quotient map. Then $\tau$ defines a faithful tracial state on $\mathcal N$, which we denote by $\tau$ as well. By \eqref{eq:tauedge} and \eqref{eq:hs} the projections $\bar E_{x,h}$ form a quantum homomorphism from $K$ to $H$.
+
+If $A$ is a real linear combination of the projections $E_{x,h}$, then \eqref{eq:sync} implies $\rho_1(A)\Omega=\rho_2(A)\Omega$, and therefore
+\[
+  \rho_2(A^2)\Omega=\rho_2(A)\rho_1(A)\Omega=\rho_1(A)\rho_2(A)\Omega=\rho_1(A^2)\Omega .
+\]
+Thus $\rho_2(Y)\Omega=\rho_1(Y)\Omega$ for all $Y\in\mathfrak S_K$. This gives $\varphi(X\otimes Y)=\ip\Omega{\rho_1(X)\rho_1(Y)\Omega}=\tau(\bar X\bar Y)$ and $\varphi(\one\otimes Y^2)=\norm{\rho_2(Y)\Omega}^2=\norm{\rho_1(Y)\Omega}^2=\tau(\bar Y^2)$.
+\end{proof}
+
+\subsection{Strategies that rarely lose}\label{subsec:compact}
+
+Let $\mathcal A$ and $\mathcal B$ be finite sets. For a non-empty subset $\Lambda$ of $\mathcal A\times\mathcal B$ let $\alpha\colon\Lambda\to\mathcal A$ and $\beta\colon\Lambda\to\mathcal B$ be the maps with $\alpha(a,b)=a$ and $\beta(a,b)=b$. If $E$ is a family of projections that is indexed by the vertices of $H^\Lambda$, then \eqref{eq:minor} defines families $E^\alpha$ and $E^\beta$ that are indexed by the vertices of $H^{\mathcal A}$ and $H^{\mathcal B}$. We apply the previous subsection to two kinds of graphs.
+
+\emph{One copy.} Let $K=H^\Lambda$. For a state $\varphi$ on $\mathfrak A_K\otimes_{\max}\mathfrak A_K$ we put
+\[
+  w(\varphi)=\sum_{(a,b)\in\Lambda}\varphi\bigl(B_a(E^\alpha)\otimes B_b(E^\beta)\bigr).
+\]
+If Alice and Bob complete the operators $\frac1\kappa B_a(E^\alpha)$ and $\frac1\kappa B_b(E^\beta)$ to POVMs as in Section~\ref{subsec:arbitrary} and measure them, then they obtain a pair in $\Lambda$ with probability at least $\kappa^{-2}w(\varphi)$. So $w(\varphi)$ should not be too small.
+
+\emph{Two copies.} Let $\Lambda'$ be a second non-empty subset of $\mathcal A\times\mathcal B$, with the maps $\alpha'$ and $\beta'$. The graph $K_{\mathcal A}(\Lambda,\Lambda')$ consists of disjoint copies of $H^\Lambda$ and $H^{\Lambda'}$ and of all edges between $y\circ\alpha$ in the first copy and $y'\circ\alpha'$ in the second copy with $y\sim y'$ in $H^{\mathcal A}$. We write $E$ and $E'$ for the generators of $\mathfrak A_K$ that belong to the two copies. Alice can use either of them to compute operators for the answers $a\in\mathcal A$, and
+\[
+  d(\varphi)=\sum_{a\in\mathcal A}\varphi\Bigl(\bigl(B_a(E^\alpha)-B_a(E'^{\alpha'})\bigr)^2\otimes\one\Bigr)
+\]
+measures the difference between the results. The graph $K_{\mathcal B}(\Lambda,\Lambda')$ is defined in the same way with $\mathcal B$, $\beta$ and $\beta'$ in the place of $\mathcal A$, $\alpha$ and $\alpha'$. For this graph we compare Bob's operators and put
+\[
+  d(\varphi)=\sum_{b\in\mathcal B}\varphi\Bigl(\one\otimes\bigl(B_b(E^\beta)-B_b(E'^{\beta'})\bigr)^2\Bigr).
+\]
+
+\begin{lemma}\label{lem:local}
+For every $\eta>0$ there is a number $\theta>0$, which depends only on $H$, $\mathcal A$, $\mathcal B$ and $\eta$, such that the following holds for all non-empty subsets $\Lambda$ and $\Lambda'$ of $\mathcal A\times\mathcal B$.
+\begin{enumerate}
+\item If $K=H^\Lambda$, then every state $\varphi$ with $\lambda(\varphi)<\theta$ satisfies $w(\varphi)>1/(2n)$.
+\item If $K=K_{\mathcal A}(\Lambda,\Lambda')$ or $K=K_{\mathcal B}(\Lambda,\Lambda')$, then every state $\varphi$ with $\lambda(\varphi)<\theta$ satisfies $d(\varphi)<\eta$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+We first consider states with $\lambda(\varphi)=0$. Let $\mathcal N$, $\tau$ and $\bar E$ be as in Lemma~\ref{lem:perfect}. By \eqref{eq:squares} the elements $B_a(E^\alpha)$ and $B_b(E^\beta)$ belong to $\mathfrak S_K$. If $K=H^\Lambda$, then \eqref{eq:move} and \eqref{eq:BD} give
+\[
+  w(\varphi)=\sum_{(a,b)\in\Lambda}\tau\bigl(D_a(\bar E^\alpha)D_b(\bar E^\beta)\bigr)\ge\sum_{i\in\Lambda}\tau\bigl(D_i(\bar E)^2\bigr)\ge\frac1n .
+\]
+The first inequality follows from Theorem~\ref{thm:tracial}(b) in the same way as \eqref{eq:win}, and the second one is Theorem~\ref{thm:tracial}(a). If $K=K_{\mathcal A}(\Lambda,\Lambda')$, then $\bar E^\alpha$ and $\bar E'^{\alpha'}$ are quantum homomorphisms from $H^{\mathcal A}$ to $H$ in $\mathcal N$. They are linked, because $K$ contains an edge between $y\circ\alpha$ in the first copy and $y'\circ\alpha'$ in the second copy whenever $y\sim y'$. So $B_a(\bar E^\alpha)=B_a(\bar E'^{\alpha'})$ for all $a\in\mathcal A$ by Lemma~\ref{lem:linked}, and $d(\varphi)=0$ by \eqref{eq:move}. In the same way we get $d(\varphi)=0$ for $K=K_{\mathcal B}(\Lambda,\Lambda')$, using the second equation in \eqref{eq:move}.
+
+For each of the finitely many graphs $K$ the states on $\mathfrak A_K\otimes_{\max}\mathfrak A_K$ form a compact set in the weak$^*$ topology, and $\lambda$, $w$ and $d$ are continuous functions on this set. The states with $w(\varphi)\le1/(2n)$ form a closed subset, and so do the states with $d(\varphi)\ge\eta$. We have just seen that $\lambda$ has no zero on these subsets, so it is bounded from below by a positive constant on each of them. We take the minimum of these constants for all graphs $K$ under consideration.
+\end{proof}
+
+\subsection{A graph of bounded degree}
+
+Let $\G$ be a game as in Proposition~\ref{prop:games}. We now construct a graph $G$ that takes the place of the graph $\Gamma(\G,H)$ of Section~\ref{sec:reduction}. It contains a copy of $H^{\Lambda_e}$ for every question pair $e$, and in fact several copies if $e$ is more likely than others. Two copies whose question pairs contain the same question are no longer connected by the identifications \eqref{eq:glue}, but some of them are joined by edges. In order to keep the degrees bounded we use expander graphs, which is a well-known method for constraint satisfaction problems; see Figure~\ref{fig:expander}.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=.92,
+  cp/.style={draw,rounded corners=5pt,minimum width=15mm,minimum height=9.5mm,fill=white},
+  sh/.style={draw=gray!65,fill=gray!25,ellipse,minimum width=9.5mm,minimum height=5mm,inner sep=0pt}]
+  \begin{scope}[shift={(-4.2,0)}]
+    \node[sh,minimum width=13mm,minimum height=7mm,fill=gray!25] (c) at (0,0) {\footnotesize $H^{\mathcal A}$};
+    \foreach \j in {1,...,5}{\node[cp] (b\j) at ({90+72*(\j-1)}:2.25) {}; \node[sh] (s\j) at ({90+72*(\j-1)}:2.25) {};}
+    \foreach \j in {1,...,5} \draw[glue] (c)--(s\j);
+  \end{scope}
+  \begin{scope}[shift={(4.2,0)}]
+    \foreach \j in {1,...,5}{\node[cp] (B\j) at ({90+72*(\j-1)}:2.25) {}; \node[sh] (S\j) at ({90+72*(\j-1)}:2.25) {};}
+    \foreach \a/\b in {1/2,2/3,3/4,4/5,5/1}{\draw[line width=.5pt,double distance=1.6pt] (S\a)--(S\b);}
+  \end{scope}
+\end{tikzpicture}
+\caption{Five copies that belong to question pairs with the same question $r$. On the left, the shaded vertices $y\circ\alpha_e$ of every copy are identified with the vertices $y$ of one copy of $H^{\mathcal A}$, as in Section~\ref{sec:reduction}. On the right, the copies are joined along the edges of a graph with the property \eqref{eq:poincare}, here a cycle. Every double line stands for all edges between $y\circ\alpha_v$ and $y'\circ\alpha_w$ with $y\sim y'$.}
+\label{fig:expander}
+\end{figure}
+
+We need the following fact. There are an integer $q$ and a rational number $\gamma>0$ such that for every $m\ge1$ there is a graph with $m$ vertices and maximum degree at most $q$ whose edge set $J$ satisfies
+\begin{equation}\label{eq:poincare}
+  \sum_{vw\in J}\norm{u_v-u_w}^2\ge\gamma\sum_v\norm{u_v-\bar u}^2,\qquad\text{where $\bar u=\frac1m\sum_vu_v$,}
+\end{equation}
+for all families of vectors $u_v$ in a Hilbert space that are indexed by the vertices. This means that all eigenvalues of the Laplacian matrix except one are at least $\gamma$. For large $m$ almost all $4$-regular graphs have this property for a suitable $\gamma$ by a theorem of Friedman \cite{Friedman}, and for small $m$ one can take complete graphs; see also the survey \cite{HLW}. For a given $m$ such a graph can be found by an exhaustive search.
+
+Let $N$ be a common denominator of the probabilities $\nu(e)$. We take a list $e_1,\dots,e_N$ of question pairs in which every $e\in\mathcal E$ occurs exactly $N\nu(e)$ times. So if $v$ is drawn uniformly from $\{1,\dots,N\}$, then $e_v$ has the distribution $\nu$. Let $e_v=(r_v,s_v)$, and let $\Lambda_v$, $\alpha_v$ and $\beta_v$ be the set and the maps that belong to $e_v$. For every $r\in\mathcal R$ we choose a graph with \eqref{eq:poincare} on the set of all $v$ with $r_v=r$, and we denote the union of the edge sets of these graphs by $J_{\mathcal R}$. In the same way we choose a graph on the set of all $v$ with $s_v=s$ for every $s\in\mathcal S$, and we denote the union of their edge sets by $J_{\mathcal S}$.
+
+The graph $G$ consists of disjoint copies of the powers $H^{\Lambda_v}$, $v=1,\dots,N$, and of additional edges between them. We write $(v,x)$ for the vertex $x$ of the $v$-th copy. The additional edges join
+\begin{equation}\label{eq:link}
+\begin{aligned}
+  &(v,y\circ\alpha_v)\ \text{to}\ (w,y'\circ\alpha_w) &&\text{for all $vw\in J_{\mathcal R}$ and $y\sim y'$ in $H^{\mathcal A}$, and}\\
+  &(v,y\circ\beta_v)\ \text{to}\ (w,y'\circ\beta_w) &&\text{for all $vw\in J_{\mathcal S}$ and $y\sim y'$ in $H^{\mathcal B}$}.
+\end{aligned}
+\end{equation}
+So the copies $v$ and $w$ induce a graph that contains $K_{\mathcal A}(\Lambda_v,\Lambda_w)$ if $vw\in J_{\mathcal R}$, and $K_{\mathcal B}(\Lambda_v,\Lambda_w)$ if $vw\in J_{\mathcal S}$. The graph $G$ has no loops, because the additional edges join different copies. Every copy has at most $n^{|\mathcal A||\mathcal B|}$ vertices, and it is joined to at most $2q$ other copies. Hence the maximum degree of $G$ is less than
+\[
+  \Delta=(2q+1)\,n^{|\mathcal A||\mathcal B|}.
+\]
+
+\begin{lemma}\label{lem:gapcomplete}
+If there are projective measurements on $\C^d$ that satisfy \eqref{eq:perfect}, then $G$ has a commuting quantum homomorphism to $H$ on $\C^d$.
+\end{lemma}
+
+\begin{proof}
+Let $P^e$ be the measurements that are defined in the proof of Lemma~\ref{lem:completeness}. For the $v$-th copy we use the commuting quantum homomorphism $E^{e_v}$ that is defined by the measurement $P^{e_v}$ as in \eqref{eq:encode}. As we have seen in that proof, the measurement at the vertex $(v,y\circ\alpha_v)$ consists of the projections $\sum_{a:\,y_a=h}P^{r_v}_a$, $h\in V(H)$. It depends only on $r_v$ and $y$. So if $vw\in J_{\mathcal R}$ and $y\sim y'$, then the measurements at the two ends of the corresponding edge in \eqref{eq:link} are the same as at the adjacent vertices $y$ and $y'$ of $H^{\mathcal A}$ in the quantum homomorphism that is defined by $P^{r_v}$. Hence they satisfy \eqref{eq:edge} and commute. The same argument applies to the edges that come from $J_{\mathcal S}$.
+\end{proof}
+
+\subsection{Proof of Theorem \ref{thm:gap}}
+
+\emph{The constants.} Let $\delta$ be a positive rational number with $\delta\le1/(4n\kappa^2)$, and let $\mathcal A$ and $\mathcal B$ be the answer sets that belong to $\delta$ by Proposition~\ref{prop:games}. We choose $\eta>0$ such that
+\begin{equation}\label{eq:eta}
+  2\kappa\,|\mathcal A||\mathcal B|\,\sqrt{\frac{(q+1)\eta}\gamma}\le\frac1{8n},
+\end{equation}
+and we let $\theta$ be the number that belongs to $\eta$ by Lemma~\ref{lem:local}. Finally, we put
+\begin{equation}\label{eq:epsdef}
+  c=(2q+1)\Delta^2\qquad\text{and}\qquad\varepsilon=\frac\theta c\min\Bigl\{\frac14,\,\frac\eta{4\kappa^2}\Bigr\}.
+\end{equation}
+All these numbers depend only on $H$.
+
+Given a Turing machine $\T$, we compute the game $\G$ of Proposition~\ref{prop:games} and the graph $G$ of the previous subsection. If $\T$ halts on the empty input, then $G$ has a commuting quantum homomorphism to $H$ by Lemma~\ref{lem:gapcomplete}. Suppose that $\T$ does not halt on the empty input, and that there is a strategy for the uniform homomorphism game of $G$ and $H$ that loses with probability at most $\varepsilon$. We will construct a strategy for $\G$ that wins with probability at least $\delta$. This contradicts Proposition~\ref{prop:games}(b), and so it proves the theorem.
+
+By Naimark's theorem we may assume that the measurements for the homomorphism game are projective. Let $\psi\in\C^{d_1}\otimes\C^{d_2}$ be the vector that the players share.
+
+\emph{Step 1. In most parts of $G$ the players rarely lose.} If we restrict the strategy to the $v$-th copy, we obtain a state $\varphi_v$ for the graph $H^{\Lambda_v}$ as in Section~\ref{subsec:perfect}. For $vw\in J_{\mathcal R}$ we obtain a state $\varphi^{\mathcal R}_{vw}$ for the graph $K_{\mathcal A}(\Lambda_v,\Lambda_w)$, and for $vw\in J_{\mathcal S}$ we obtain a state $\varphi^{\mathcal S}_{vw}$ for the graph $K_{\mathcal B}(\Lambda_v,\Lambda_w)$. If $vw$ belongs to both sets, we count the two states separately, even if they coincide. For each of these states $\lambda$ is the average of the losing probability over some pairs in $\mathcal Q(G)$, and every pair in $\mathcal Q(G)$ occurs in at most $2q+1$ of these averages. The sum of the losing probabilities over all pairs is at most $\varepsilon|\mathcal Q(G)|$, and $|\mathcal Q(G)|\le\Delta|V(G)|\le\Delta^2N$. Therefore
+\[
+  \sum_{v}\lambda(\varphi_v)+\sum_{vw\in J_{\mathcal R}}\lambda(\varphi^{\mathcal R}_{vw})+\sum_{vw\in J_{\mathcal S}}\lambda(\varphi^{\mathcal S}_{vw})\le(2q+1)\,\varepsilon\,\Delta^2N=c\,\varepsilon N .
+\]
+By \eqref{eq:epsdef} the number of states with $\lambda\ge\theta$ is at most
+\begin{equation}\label{eq:badstates}
+  \frac{c\,\varepsilon N}\theta=N\min\Bigl\{\frac14,\,\frac\eta{4\kappa^2}\Bigr\}.
+\end{equation}
+
+\emph{Step 2. Copies with the same question lead to similar operators.} For every $v$ let $B^v_a$, $a\in\mathcal A$, be the operators on $\C^{d_1}$ that are obtained by \eqref{eq:Bdef} from Alice's measurements at the vertices $(v,y\circ\alpha_v)$, $y\in V(H)^{\mathcal A}$. Let $C^v_b$, $b\in\mathcal B$, be the operators on $\C^{d_2}$ that are obtained in the same way from Bob's measurements at the vertices $(v,y\circ\beta_v)$, $y\in V(H)^{\mathcal B}$. By Lemma~\ref{lem:bessel},
+\begin{equation}\label{eq:Bbound}
+  \sum_{a\in\mathcal A}B^v_a\le\kappa\one\qquad\text{and}\qquad\sum_{b\in\mathcal B}C^v_b\le\kappa\one .
+\end{equation}
+For $vw\in J_{\mathcal R}$ we have
+\[
+  d(\varphi^{\mathcal R}_{vw})=\sum_{a\in\mathcal A}\norm{((B^v_a-B^w_a)\otimes\one)\psi}^2 .
+\]
+If $\lambda(\varphi^{\mathcal R}_{vw})<\theta$, then this is less than $\eta$ by Lemma~\ref{lem:local}(b). In all other cases it is at most $4\kappa^2$, because \eqref{eq:Bbound} implies $\sum_a\norm{(B^v_a\otimes\one)\psi}^2\le\kappa\sum_a\ip\psi{(B^v_a\otimes\one)\psi}\le\kappa^2$. The set $J_{\mathcal R}$ has at most $qN$ elements, and by \eqref{eq:badstates} the second case occurs at most $\eta N/(4\kappa^2)$ times. Hence
+\[
+  \sum_{vw\in J_{\mathcal R}}d(\varphi^{\mathcal R}_{vw})\le qN\cdot\eta+\frac{\eta N}{4\kappa^2}\cdot4\kappa^2=(q+1)\,\eta N .
+\]
+For $r\in\mathcal R$ let $\bar B^r_a$ be the average of the operators $B^v_a$ over all $v$ with $r_v=r$. We apply \eqref{eq:poincare} to the vectors $(B^v_a\otimes\one)\psi$ and take the sum over all $r\in\mathcal R$ and $a\in\mathcal A$. The result is
+\begin{equation}\label{eq:variance}
+  \frac1N\sum_{v=1}^N\sum_{a\in\mathcal A}\norm{((B^v_a-\bar B^{r_v}_a)\otimes\one)\psi}^2\le\frac{(q+1)\eta}\gamma .
+\end{equation}
+For $s\in\mathcal S$ we define $\bar C^s_b$ in the same way, and by the same argument \eqref{eq:variance} holds for the vectors $(\one\otimes(C^v_b-\bar C^{s_v}_b))\psi$, $b\in\mathcal B$.
+
+\emph{Step 3. A strategy for $\G$.} The operators $\bar B^r_a$ and $\bar C^s_b$ depend only on the questions $r$ and $s$, and by \eqref{eq:Bbound} the operators $\frac1\kappa\bar B^r_a$, $a\in\mathcal A$, and $\frac1\kappa\bar C^s_b$, $b\in\mathcal B$, can be completed to POVMs. Let Alice and Bob share $\psi$ and use these POVMs. Since $e_v$ has the distribution $\nu$ if $v$ is drawn uniformly from $\{1,\dots,N\}$, they win $\G$ with probability at least
+\[
+  \frac1{\kappa^2N}\sum_{v=1}^N\bar w_v,\qquad\text{where}\quad\bar w_v=\sum_{(a,b)\in\Lambda_v}\ip\psi{(\bar B^{r_v}_a\otimes\bar C^{s_v}_b)\psi} .
+\]
+We compare $\bar w_v$ with the number
+\[
+  w(\varphi_v)=\sum_{(a,b)\in\Lambda_v}\ip\psi{(B^v_a\otimes C^v_b)\psi}
+\]
+from Section~\ref{subsec:compact}. All operators have norm at most $\kappa$, and so
+\[
+  |w(\varphi_v)-\bar w_v|\le\kappa\sum_{(a,b)\in\Lambda_v}\Bigl(\norm{((B^v_a-\bar B^{r_v}_a)\otimes\one)\psi}+\norm{(\one\otimes(C^v_b-\bar C^{s_v}_b))\psi}\Bigr).
+\]
+By the Cauchy--Schwarz inequality and \eqref{eq:variance}, the average of the right-hand side over all $v$ is at most the left-hand side of \eqref{eq:eta}, and hence at most $1/(8n)$. By \eqref{eq:badstates} we have $\lambda(\varphi_v)<\theta$ for at least $\frac34N$ of the indices $v$, and for these $v$ Lemma~\ref{lem:local}(a) gives $w(\varphi_v)>1/(2n)$. The other numbers $w(\varphi_v)$ are non-negative. Altogether the players win $\G$ with probability at least
+\[
+  \frac1{\kappa^2}\Bigl(\frac34\cdot\frac1{2n}-\frac1{8n}\Bigr)=\frac1{4n\kappa^2}\ge\delta .
+\]
+This is the strategy that we wanted to construct.\qed
+
+\begin{remark}\label{rem:oracular}
+Theorem~\ref{thm:gap} also holds for the version of the game that belongs to commuting quantum homomorphisms. In this version Alice receives a pair $(x,x')$ from $\mathcal Q(G)$ and answers with a pair of equal or adjacent vertices, respectively, and Bob receives $x$ or $x'$ and has to agree with her. In case (a) the players still win with certainty. For (b) one has to modify Lemma~\ref{lem:perfect}. If the players never lose, then \eqref{eq:sync} holds if we replace $\rho_1(E_{x,h})$ by Alice's projection for the answer $h$ to $x$, for every pair that contains $x$. So the state $Y\mapsto\varphi(\one\otimes Y)$ is a trace on Bob's algebra, and \eqref{eq:tauedge} holds because Alice obtains her answers for $x$ and $x'$ from the same measurement. The rest of the proof remains the same if the operators $B^v_a$ are defined by Alice's measurements for the pairs $(x,x)$.
+\end{remark}
+
+\section{Commuting-operator strategies}\label{sec:co}
+
+\subsection{The commuting-operator model}
+
+A \emph{commuting-operator strategy} for a game $\G$ consists of a Hilbert space $\mathcal H$, which may have infinite dimension, a unit vector $\psi\in\mathcal H$, and POVMs $(X^r_a)_{a\in\mathcal A}$ and $(Y^s_b)_{b\in\mathcal B}$ on $\mathcal H$ for all $r\in\mathcal R$ and $s\in\mathcal S$, such that every $X^r_a$ commutes with every $Y^s_b$. The players win with probability
+\[
+  \sum_{e=(r,s)\in\mathcal E}\nu(e)\sum_{(a,b)\in\Lambda_e}\ip\psi{X^r_aY^s_b\psi},
+\]
+and the supremum over all commuting-operator strategies is denoted by $\omega^{co}(\G)$. A compactness argument shows that it is a maximum. By a theorem of Paulsen, Severini, Stahlke, Todorov and Winter \cite[Section~5]{PSSTW}, the homomorphism game of $G$ and $H$ has a perfect commuting-operator strategy if and only if there is a quantum homomorphism from $G$ to $H$ in a $C^*$-algebra with a faithful tracial state. One direction can be seen as in the proof of Lemma~\ref{lem:perfect}. For the other direction one takes the Hilbert space that is the completion of $\mathcal N$ with respect to the inner product $\tau(X^*Y)$, the vector $\one$, and the multiplication by $E_{x,h}$ from the left for Alice and from the right for Bob.
+
+A sequence of semidefinite programs that was found by Navascu\'es, Pironio and Ac\'in \cite{NPA} provides a computable sequence of upper bounds that converges to $\omega^{co}(\G)$ for every game $\G$. Hence there is an algorithm that halts for a given game $\G$ if and only if $\omega^{co}(\G)<1$. Together with Theorem~\ref{thm:gap} this implies the separation of the two models.
+
+\begin{proof}[Proof of Corollary~\ref{cor:separation}]
+Suppose that there is no such graph. Let $\T$ be a Turing machine, and let $G$ be the graph that Theorem~\ref{thm:gap} assigns to $\T$. If $\T$ does not halt on the empty input, then every strategy in finite dimension for the uniform homomorphism game $\G$ of $G$ and $H$ loses with probability at least $\varepsilon$. By our assumption there is no perfect commuting-operator strategy, and since $\omega^{co}(\G)$ is attained, we have $\omega^{co}(\G)<1$. If $\T$ halts, then $\omega^{co}(\G)=1$ by Theorem~\ref{thm:gap}(a). So we could decide whether $\T$ halts by running $\T$ and the algorithm for $\omega^{co}(\G)<1$ at the same time, because exactly one of them halts. This is impossible.
+\end{proof}
+
+\subsection{Proof of Theorem \ref{thm:co}}
+
+The following two theorems take the places of Theorems~\ref{thm:mipre} and~\ref{thm:yuen}. Note that halting and non-halting Turing machines have exchanged their roles.
+
+\begin{theorem}[A consequence of Lin's compression theorem \cite{Lin}]\label{thm:lin}
+There is an algorithm that computes from a Turing machine $\T$ a game $\G_0$ with the following properties.
+\begin{enumerate}
+\item If $\T$ does not halt on the empty input, then there are a $C^*$-algebra $\mathcal N$ with a faithful tracial state and projective measurements $(P^r_a)_{a\in\mathcal A}$ and $(P^s_b)_{b\in\mathcal B}$ in $\mathcal N$ that satisfy \eqref{eq:perfect}.
+\item If $\T$ halts on the empty input, then $\omega^{co}(\G_0)\le\frac12$.
+\end{enumerate}
+\end{theorem}
+
+The equation $\MIP^{co}=\mathsf{coRE}$ in \cite{Lin} is a slightly weaker statement, in which (a) is replaced by $\omega^{co}(\G_0)=1$. We need projective measurements that commute for every question pair, and we will explain in Section~\ref{subsec:lin} how they can be obtained from the results of \cite{Lin}.
+
+For the repetition we use games of a special form. For a game $\G$ let $\G_\perp$ be the following game. The referee draws a question pair $(r,s)$ of $\G$ and then replaces each of the two questions by an additional symbol $\perp$ with probability $\frac12$, independently of each other. A player who receives $\perp$ has to answer with $\perp$. If neither question has been replaced, the answers must satisfy the condition of $\G$ as well. This construction is called \emph{anchoring}, and it is due to Bavarian, Vidick and Yuen \cite{BVY}, who proved a parallel repetition theorem for anchored games and strategies in finite dimension. Lin extended it to the commuting-operator model.
+
+\begin{theorem}[Lin {\cite[Theorem~A.1]{Lin}}]\label{thm:anchor}
+There is a constant $c>0$ such that every game $\G$ with $\omega^{co}(\G)\le1-\varepsilon<1$ whose answers belong to a set with $m$ elements satisfies
+\[
+  \omega^{co}\bigl((\G_\perp)^k\bigr)\le\frac{16}\varepsilon\exp\Bigl(-\frac{c\,\varepsilon^{17}k}{\log(m+1)}\Bigr)\qquad\text{for all $k\ge1$}.
+\]
+\end{theorem}
+
+\begin{proof}[Proof of Theorem~\ref{thm:co}]
+Let $H$ be a non-bipartite graph with $n$ vertices. As we have seen, the set of all games $\G$ with $\omega^{co}(\G)<1$ is recursively enumerable. We apply this to the uniform homomorphism games of all graphs $G$ with $H$. It follows that the set in the theorem has a recursively enumerable complement.
+
+It remains to reduce the set of all Turing machines that do not halt on the empty input to this set. Given a Turing machine $\T$, we compute the game $\G_0$ of Theorem~\ref{thm:lin}. If $\Lambda_e=\emptyset$ for some question pair $e$, then \eqref{eq:perfect} cannot be satisfied, so $\T$ halts, and we put $G_\T=K_{n+1}$. Otherwise we choose $k$ so large that the bound in Theorem~\ref{thm:anchor} for $\varepsilon=\frac12$ is less than $1/n$. We compute the game $\G=((\G_0)_\perp)^k$ and the graph $\Gamma(\G,H)$, and we put $G_\T=\Gamma(\G,H)$ if this graph has no loops and $G_\T=K_{n+1}$ if it has loops.
+
+Suppose that $\T$ does not halt. We extend the measurements in Theorem~\ref{thm:lin}(a) to the game $(\G_0)_\perp$ by the trivial measurement with $P^\perp_\perp=\one$. Then we take tensor products as in the proof of Proposition~\ref{prop:games}, and we obtain projective measurements for $\G$ that satisfy \eqref{eq:perfect}. They belong to the spatial tensor product of $k$ copies of $\mathcal N$, which has a faithful tracial state as well. The proof of Lemma~\ref{lem:completeness} uses only algebraic identities and remains valid in this algebra. Hence $\Gamma(\G,H)$ has no loops, and there is a quantum homomorphism from $G_\T$ to $H$ in an algebra with a faithful tracial state. So the homomorphism game of $G_\T$ and $H$ has a perfect commuting-operator strategy.
+
+Suppose that $\T$ halts. If the homomorphism game of $G_\T$ and $H$ had a perfect commuting-operator strategy, there would be a quantum homomorphism $E$ from $G_\T$ to $H$ in some algebra $\mathcal N$ with a faithful tracial state $\tau$. This is impossible for $G_\T=K_{n+1}$, as we have seen before. For $G_\T=\Gamma(\G,H)$ we proceed as in the proof of Lemma~\ref{lem:soundness}, using Theorem~\ref{thm:tracial} in the place of Theorem~\ref{thm:decoding}. We obtain POVMs $(D^r_a)_{a\in\mathcal A}$, $(D^s_b)_{b\in\mathcal B}$ and $(D^e_i)_{i\in\Lambda_e}$ in $\mathcal N$ that satisfy \eqref{eq:fit}. On the completion of $\mathcal N$ with respect to the inner product $\tau(X^*Y)$, the multiplications by $D^r_a$ from the left commute with the multiplications by $D^s_b$ from the right. If Alice and Bob use these POVMs and the vector $\one$, they win on every question pair $e=(r,s)$ with probability
+\[
+  \sum_{(a,b)\in\Lambda_e}\tau\bigl(D^r_aD^s_b\bigr)\ge\sum_{i\in\Lambda_e}\tau\bigl((D^e_i)^2\bigr)\ge\frac1n .
+\]
+Thus $\omega^{co}(\G)\ge1/n$, in contradiction to Theorem~\ref{thm:anchor} and the choice of $k$.
+\end{proof}
+
+\subsection{Proof of Theorem \ref{thm:lin}}\label{subsec:lin}
+
+We consider the class $\mathcal W$ of all games that are called synchronous and samplable by conditionally linear functions of level seven in \cite{Lin}. In these games both players have the same questions and the same answers, and they have to give equal answers to equal questions. The questions are computed from a uniformly random string by linear maps in seven stages, where the map of each stage may depend on the results of the previous stages. Let $\mathcal Y$ be the set of all games in $\mathcal W$ for which there is a single family of projective measurements $(P^r_a)_a$ in a $C^*$-algebra with a faithful tracial state, one for every question $r$, that satisfies \eqref{eq:perfect} if both Alice and Bob use it. Let $\mathcal Z$ be the set of all games $\G$ in $\mathcal W$ with $\omega^{co}(\G)\le\frac12$.
+
+\emph{Step 1. There is an algorithm that halts for a given game $\G\in\mathcal W$ if and only if $\G\notin\mathcal Y$.} We consider the letters $P^r_a$ for all questions $r$ and all answers $a$. For a word $u$ in these letters let $u^*$ be the word that is obtained from $u$ by reversing the order of the letters. If there are measurements as in the definition of $\mathcal Y$, then the values $m_u=\tau(u)$ of the tracial state on the products of the projections have the following properties, for all words $u$ and $u'$ and all letters.
+\begin{itemize}[nosep,topsep=3pt]
+\item $m_\emptyset=1$ for the empty word, $|m_u|\le1$, and $m_{uu'}=m_{u'u}$.
+\item The matrix $(m_{u^*u'})$, whose rows and columns are indexed by words, is positive semidefinite.
+\item $m_{uP^r_aP^r_au'}=m_{uP^r_au'}$ and $\sum_am_{uP^r_au'}=m_{uu'}$.
+\item If $(r,s)$ is a question pair, then $m_{uP^r_aP^s_bu'}=m_{uP^s_bP^r_au'}$ for all $a$ and $b$, and $m_{uP^r_aP^s_bu'}=0$ for all $(a,b)\notin\Lambda_{(r,s)}$.
+\end{itemize}
+For $j\ge1$ let $\Sigma_j$ be the finite system that consists of all these conditions for words of length at most $2j$, where the rows and columns of the matrix are indexed by the words of length at most $j$. By Tarski's theorem \cite{Tarski} one can decide whether $\Sigma_j$ has a solution. The algorithm does this for $j=1,2,\dots$ and halts if it finds a system without a solution.
+
+If $\G\in\mathcal Y$, then all $\Sigma_j$ have a solution, and the algorithm does not halt. Conversely, suppose that every $\Sigma_j$ has a solution. As $|m_u|\le1$, we can choose a subsequence of these solutions that converges for every word, and the limits $m_u$ satisfy all conditions without a bound on the length. The matrix $(m_{u^*u'})$ defines a positive semidefinite form on the linear combinations of words. Let $\mathcal H$ be the corresponding Hilbert space. The letter $P=P^r_a$ acts on it by multiplication from the left. This is a symmetric operator with $P^2=P$, so for every $\xi$ in its domain we have $\norm{P\xi}^2=\ip\xi{P\xi}\le\norm\xi\norm{P\xi}$. Hence $P$ extends to a projection on $\mathcal H$, and by the third and fourth condition the projections form projective measurements that satisfy \eqref{eq:perfect}. By the first condition the vector that belongs to the empty word defines a tracial state on the $C^*$-algebra that they generate. As in the proof of Lemma~\ref{lem:perfect}, we pass to the quotient by the ideal of all $X$ with $\tau(X^*X)=0$, and we see that $\G\in\mathcal Y$.
+
+\emph{Step 2. Compression.} Consider a sequence $(\G_j)_{j\ge1}$ of games in $\mathcal W$ that is described by a pair of Turing machines in the sense of \cite[Definition~6.4]{Lin}. The first machine performs the operations that are needed for the choice of the questions. On input $j$ it returns the parameters of the conditionally linear functions of $\G_j$, it decomposes a random string into the parts that belong to the seven levels, and it evaluates the linear function of a given level. The second machine decides whether the players win $\G_j$. Suppose that the running time of both machines is at most $j^\alpha$ for all sufficiently large $j$. For every $\alpha$ Lin \cite[Theorem~6.5]{Lin} describes an algorithm that computes from such a pair the description of another sequence $(\G_j')_{j\ge1}$ of games in $\mathcal W$, such that the running time is bounded by a polynomial in $\log j$, and
+\begin{equation}\label{eq:compress}
+  \G_j\in\mathcal Y\ \Rightarrow\ \G_j'\in\mathcal Y\qquad\text{and}\qquad\G_j\in\mathcal Z\ \Rightarrow\ \G_j'\in\mathcal Z
+\end{equation}
+for all sufficiently large $j$. In the theorem there is a parameter $k$, and the level of the given games has to be less than $k$. The level of the new games is seven in all cases, and so we can apply the theorem with $k=8$. The second implication is contained in the theorem.
+
+The first implication requires an explanation. It is formulated in \cite{Lin} for games with a perfect oracularizable strategy, and in such a strategy Alice and Bob may use two different families of measurements \cite[Definition~3.15]{Lin}. If every pair $(r,r)$ of equal questions has positive probability, then one can pass to a perfect strategy with a single family \cite[Theorem~3.13 and Lemma~3.10]{Lin}, but the games in $\mathcal W$ need not satisfy this condition. For $\G_j\in\mathcal Y$, however, a single family is given from the beginning, and we now check that every part of the compression leads to a single family again. Let $(P^r_a)_a$ be measurements for $\G_j$ in an algebra $\mathcal N$ as in the definition of $\mathcal Y$. The compression consists of the following three parts, which are applied one after the other.
+\begin{itemize}[nosep,topsep=3pt]
+\item \emph{Question reduction} \cite[Proposition~6.16]{Lin}. In the proof of \cite[Theorem~7.3]{Lin} a measurement in the tensor product of a matrix algebra with $\mathcal N$ is defined for every new question. It is composed of Pauli measurements on the first factor and, if the new question asks for an answer to a question $r$ of the old game, of the measurement $(P^r_a)_a$ on the second factor. Afterwards the questions are encoded in a different way, and some questions are added for which the answer is always the same \cite[Lemma~5.11]{Lin}. For these one takes the trivial measurement.
+\item \emph{Answer reduction} \cite[Proposition~6.17]{Lin}. The new questions are derived from the questions $r$ and from the question pairs $(r,s)$ of the old game. For $r$ one uses the measurement $(P^r_a)_a$, and for $(r,s)$ one uses the products $P^r_aP^s_b$, which are projections because the factors commute \cite[Lemma~8.1]{Lin}. Then a function that depends only on the new question is applied to the outcome. This means that some of the projections of a measurement are added.
+\item \emph{Repetition} \cite[Proposition~6.18]{Lin}. One adds the question $\perp$ with the trivial measurement and takes tensor products, as in the proof of Theorem~\ref{thm:co}.
+\end{itemize}
+In all three parts the measurement is determined by the question alone and does not depend on the player who receives it. So Alice and Bob use a single family, which belongs to an algebra with a faithful tracial state. It is shown in the proofs that we have cited that the measurements commute for every question pair of the new game and that wrong answers have probability $0$. If the wrong answers $a$ and $b$ to the question pair $(r,s)$ have probability $\tau(P^r_aP^s_b)=0$, then $P^r_aP^s_b=0$ by \eqref{eq:hs}. Hence the new family satisfies \eqref{eq:perfect}, and $\G_j'\in\mathcal Y$.
+
+\emph{Step 3. A sequence that refers to itself.} We now proceed as in the proof of \cite[Theorem~4.5]{Lin}, with the algorithm of Step~1 in the place of the search for an upper bound for the value that is less than $1$. We first explain the idea. For a Turing machine $\T$ we want to define a sequence of games in which every game is the compressed version of the next one as long as $\T$ is running. When $\T$ halts, the games become equal to a fixed game in $\mathcal Z$, and \eqref{eq:compress} carries the property of belonging to $\mathcal Z$ back to the first game. If $\T$ never halts, there is no last game from which we could start in this way. Therefore we let the algorithm of Step~1 search at the same time for a proof that the first game does not belong to $\mathcal Y$. If it found such a proof, we would switch to a fixed game in $\mathcal Y$. But then \eqref{eq:compress} would carry the property of belonging to $\mathcal Y$ back to the first game, which is a contradiction. So no proof is ever found, and this means that the first game belongs to $\mathcal Y$.
+
+The details require some care, because \eqref{eq:compress} is only true for sufficiently large $j$. We define a single sequence for all Turing machines, so that this condition refers to an absolute constant.
+
+Let $\T_1,\T_2,\dots$ be an enumeration of all Turing machines in which every machine occurs infinitely often, such that $\T_c$ can be computed from $c$ in polynomial time. Every integer $j\ge1$ can be written in a unique way as $j=2^c(2i+1)$ with integers $c,i\ge0$, and we put $j(c,i)=2^c(2i+1)$. For $c\ge1$ the games $\G_j$ with $j=j(c,0),j(c,1),j(c,2),\dots$ will be called the \emph{chain} of $c$. Note that
+\begin{equation}\label{eq:chain}
+  2^c=j(c,0)<j(c,1)<j(c,2)<\cdots\qquad\text{and}\qquad j(c,i+1)\le3\,j(c,i).
+\end{equation}
+We also need two fixed games $\G^{\mathrm{acc}}\in\mathcal Y$ and $\G^{\mathrm{rej}}\in\mathcal Z$. In both games the referee draws $x=(x_1,\dots,x_7)$ uniformly from $\mathbb F_2^7$ and sends $x$ to Alice and $x'=(0,x_2,\dots,x_7)$ to Bob, and the answers are elements of $\{0,1\}$. In $\G^{\mathrm{acc}}$ the players win if their answers are equal, and in $\G^{\mathrm{rej}}$ they win if their answers are equal and $x=x'$. Both $x\mapsto x$ and $x\mapsto x'$ are linear and act on each coordinate separately, so they are conditionally linear functions of level seven in the sense of \cite[Definition~5.1]{Lin}, with one level for every coordinate. Equal questions require equal answers in both games, and hence they belong to $\mathcal W$. We have $\G^{\mathrm{acc}}\in\mathcal Y$, because the players can always answer with $0$. Since $x=x'$ holds with probability $\frac12$, we have $\omega^{co}(\G^{\mathrm{rej}})=\frac12$, and so $\G^{\mathrm{rej}}\in\mathcal Z$.
+
+For odd $j$ let $\G_j=\G^{\mathrm{rej}}$. For $j=j(c,i)$ with $c\ge1$ we define $\G_j$ by the first of the following rules that applies.
+\begin{enumerate}[label=\textup{(\arabic*)}]
+\item If $\T_c$ halts on the empty input after at most $i$ steps, then $\G_j=\G^{\mathrm{rej}}$.
+\item If the computation of the first game $\G_{j(c,0)}$ of the chain, followed by the algorithm of Step~1 for this game, halts after at most $i$ steps, then $\G_j=\G^{\mathrm{acc}}$.
+\item Otherwise $\G_j=\G'_{j(c,i+1)}$, where $(\G_j')$ is obtained from the sequence $(\G_j)$ by compression.
+\end{enumerate}
+
+We have to describe this sequence by two Turing machines as in Step~2. Given $j$ and one of the operations that are listed there, the first machine determines which rule applies to $j$, and then it performs the same operation for the game $\G^{\mathrm{acc}}$, for the game $\G^{\mathrm{rej}}$, or for the game with the number $j(c,i+1)$ in the compressed sequence. In the last case it uses the machine that is provided by the compression algorithm. The second machine works in the same way. Both machines use their own description in the rules (2) and (3), and this is possible by Kleene's recursion theorem. There is no circularity in rule (3). By parts~2 and~3 of \cite[Theorem~6.5]{Lin} the compression algorithm produces, for every pair of Turing machines, a pair that describes a sequence of games in $\mathcal W$ and whose running time is bounded by a polynomial in $\log j$. So the games $\G'_j$ are well defined before we know anything about the running time of the machines that describe $(\G_j)$, and all $\G_j$ belong to $\mathcal W$. A bound for this running time is needed only for the implications \eqref{eq:compress}, and we prove it next.
+
+We choose the number $\alpha$ for the compression as follows. The rules (1) and (2) require the simulation of at most $i\le j$ steps of a computation, and $c\le\log_2j$. So the time that is needed to find the rule for $j$ is at most $j^b$ for all sufficiently large $j$, where $b$ does not depend on $\alpha$. In rule (3) the time for the compressed game is bounded by a polynomial in $\log j$, by \eqref{eq:chain}. The degree of this polynomial depends on $\alpha$, but for sufficiently large $j$ its value is less than $j$. Therefore we can choose $\alpha>b+1$, and the running time is at most $j^\alpha$ for all sufficiently large $j$. By Step~2 there is a number $j_0$ such that \eqref{eq:compress} holds for all $j\ge j_0$. Since our sequence is fixed, $j_0$ is an absolute constant, which does not depend on a Turing machine.
+
+Now let $\T$ be a Turing machine. We search for a number $c\ge1$ with $\T_c=\T$ and $2^c\ge j_0$. It exists, because $\T$ occurs infinitely often in the enumeration. We put $\G_0=\G_{j(c,0)}$. This game can be computed from $\T$, and all games of the chain of $c$ have numbers $j\ge j_0$.
+
+We first show that rule (2) is never applied in this chain. Otherwise let $i$ be the smallest number for which it is applied to $j(c,i)$. We have $i\ge1$, because no computation halts after $0$ steps. Since $\T$ does not halt within $i$ steps, rule (3) is applied to $j(c,0),\dots,j(c,i-1)$. As $\G_{j(c,i)}=\G^{\mathrm{acc}}\in\mathcal Y$, we conclude from \eqref{eq:compress} that $\G_{j(c,i-1)},\dots,\G_{j(c,0)}$ belong to $\mathcal Y$. But the algorithm of Step~1 has halted for $\G_{j(c,0)}$, so $\G_{j(c,0)}\notin\mathcal Y$, a contradiction.
+
+If $\T$ does not halt, then the algorithm of Step~1 does not halt for $\G_{j(c,0)}$, because otherwise rule (2) would be applied for some $i$. Hence $\G_0\in\mathcal Y$, and this is (a). If $\T$ halts after exactly $i$ steps, then $\G_{j(c,i)}=\G^{\mathrm{rej}}\in\mathcal Z$, and rule (3) is applied to $j(c,0),\dots,j(c,i-1)$. By \eqref{eq:compress} we get $\G_0\in\mathcal Z$. This proves (b).\qed
+
+\section{Concluding remarks}\label{sec:remarks}
+
+\paragraph{Another proof of the classical theorem.} A quantum homomorphism from $H^I$ to $H$ on $\C^1$ is a homomorphism $f$ in the usual sense, and $D(f)$ is a probability distribution on $I$. By Theorem~\ref{thm:decoding}, the set $S(f)$ of all $i\in I$ with $D_i(f)>0$ has at most $n$ elements, and the homomorphism $f^\pi(y)=f(y\circ\pi)$ satisfies $S(f^\pi)=\pi(S(f))$ for every map $\pi\colon I\to J$. Barto, Bul\'in, Krokhin and Opr\v{s}al \cite[Corollary~5.13]{BBKO} proved that the $H$-coloring problem is NP-hard whenever sets of bounded size can be assigned to the homomorphisms $H^I\to H$ in this way. This gives another proof of Theorem~\ref{thm:hn}. The result from \cite{BBKO} is based on the PCP theorem \cite{ALMSS,AS} and on Raz's theorem \cite{Raz}, which correspond to Theorems~\ref{thm:mipre} and~\ref{thm:yuen}.
+
+\paragraph{The size of the gap.} The constant $\varepsilon$ in Theorem~\ref{thm:gap} comes from a compactness argument, and we have no explicit lower bound for it. The proof of Lemma~\ref{lem:power} indicates how such a bound might be found. It shows that the distance between $-t$ and the other eigenvalues of $M^I$ is at least a positive number that does not depend on $I$. So if \eqref{eq:trace} is almost an equality on average over the steps of this random walk, then $F$ is close to a sum of functions of one coordinate, and the error does not depend on $I$ either. What is missing is a similar estimate for the relation between $E$ and $E^\pi$, because the tuples $y\circ\pi$ may be very unlikely for the random walk on $C^I$.
+
+\paragraph{Graphs of small degree.} For a non-bipartite graph $H$ let $\Delta_q(H)$ be the smallest number $\Delta$ such that it is undecidable whether a given graph $G$ of maximum degree at most $\Delta$ satisfies $G\qto H$. This number exists by Theorem~\ref{thm:gap}, but the bound that follows from the proof is very large, since it depends on the number of answers in the games of Dong et al.\ \cite{DFNQXY}. For complete graphs we can do much better. Emden-Weinert, Hougardy and Kreuter \cite{EHK} proved that $k$-colorability is NP-complete for graphs of maximum degree at most $k+\lceil\sqrt k\,\rceil-1$, and Molloy and Reed \cite{MolloyReed} showed that this bound is best possible for all large $k$, unless $\mathrm P=\mathrm{NP}$. The construction in \cite{EHK} is compatible with quantum homomorphisms.
+
+\begin{proposition}\label{prop:degree}
+For every $k\ge3$ we have
+\[
+  k+1\le\Delta_q(K_k)\le k+\lceil\sqrt k\,\rceil-1 .
+\]
+In particular, $\Delta_q(K_3)=4$ and $\Delta_q(K_4)=5$. The same is true if only commuting quantum homomorphisms are admitted, and if one asks for perfect commuting-operator strategies.
+\end{proposition}
+
+\begin{proof}
+By Brooks' theorem \cite{Brooks} a graph of maximum degree at most $k$ is $k$-colorable if and only if it has no component $K_{k+1}$. If there is such a component, then $G\qto K_k$ is false, as we have seen in the proof of Theorem~\ref{thm:main}. So for these graphs the quantum problem is the same as the classical one, and it is decidable. This proves the lower bound.
+
+For the upper bound let $s=\lceil\sqrt k\,\rceil$ and $\Delta=k+s-1$. Let $G$ be a graph with a vertex $v$ of degree greater than $\Delta$. We add new vertices $r_1,\dots,r_s$ and a new complete graph $C$ with $k-1$ vertices, and we join every vertex of $C$ to $v$ and to $r_1,\dots,r_s$. Then we choose $k$ edges $vu$ of $G$. We remove them and join each of the $k$ vertices $u$ to one of the vertices $r_1,\dots,r_s$ instead, in such a way that every $r_i$ is used at most $\lceil k/s\rceil\le s$ times. Let $G'$ be the resulting graph. The vertices of $C$ have degree $(k-2)+(s+1)=\Delta$, the vertices $r_i$ have degree at most $(k-1)+s=\Delta$, the degree of $v$ has decreased by one, and all other degrees are unchanged. So we obtain a graph of maximum degree at most $\Delta$ if we repeat this step sufficiently often. It remains to show that $G\qto K_k$ if and only if $G'\qto K_k$.
+
+Let $E$ be a quantum homomorphism from $G'$ to $K_k$. If $Q$ is the vertex set of a complete subgraph with $k$ vertices, then for every color $a$ the projections $E_{x,a}$, $x\in Q$, are pairwise orthogonal, and so $\sum_{x\in Q}E_{x,a}\le\one$. The sum of the left-hand sides over all $k$ colors is $k\one$, and therefore all these inequalities are equalities. We apply this to $C\cup\{v\}$ and to $C\cup\{r_i\}$ and get
+\[
+  E_{v,a}=\one-\sum_{x\in C}E_{x,a}=E_{r_i,a}\qquad\text{for all $a$ and $i$}.
+\]
+Hence the edges that have been moved from $v$ to $r_i$ give the same conditions as before, and the restriction of $E$ to $V(G)$ is a quantum homomorphism from $G$ to $K_k$. Conversely, let $E$ be a quantum homomorphism from $G$ to $K_k$, and let the colors be the elements of $\mathbb Z/k$. We put $E_{r_i,a}=E_{v,a}$ for all $i$, and if $x_1,\dots,x_{k-1}$ are the vertices of $C$, we put $E_{x_j,a}=E_{v,a+j}$. For different vertices of $C\cup\{v\}$ and the same color these are projections of the measurement at $v$ that belong to different colors, so their product is $0$. Therefore we have a quantum homomorphism from $G'$ to $K_k$. In both directions a commuting quantum homomorphism leads to a commuting one, and the arguments are valid in every $C^*$-algebra. So the upper bounds follow from Theorems~\ref{thm:main} and~\ref{thm:co}.
+\end{proof}
+
+\begin{problem}
+Determine $\Delta_q(H)$ for other non-bipartite graphs $H$. Is $\Delta_q(K_5)$ equal to $6$ or to $7$?
+\end{problem}
+
+\paragraph{Other constraint satisfaction problems.} Commuting quantum homomorphisms can be defined for arbitrary finite relational structures \cite{ABSZ}, and one can ask which structures $\mathbf A$ have an undecidable quantum constraint satisfaction problem. For structures with two elements the answer is known \cite[Corollary~12]{CJM}. In general the problem can be undecidable although its classical counterpart is solvable in polynomial time, as Slofstra's theorem \cite{Slofstra} on linear equations modulo $2$ shows. According to the theorem of Bulatov \cite{Bul17} and Zhuk \cite{Zhuk}, the classical problem is solvable in polynomial time if $\mathbf A$ has a weak near-unanimity polymorphism, that is, a homomorphism $f\colon\mathbf A^m\to\mathbf A$ for some $m\ge2$ with
+\[
+  f(y,x,\dots,x)=f(x,y,x,\dots,x)=\dots=f(x,\dots,x,y)\qquad\text{for all $x$ and $y$},
+\]
+and it is NP-complete if $\mathbf A$ has no such polymorphism.
+
+\begin{problem}
+Let $\mathbf A$ be a finite relational structure without a weak near-unanimity polymorphism. Is the quantum constraint satisfaction problem of $\mathbf A$ undecidable?
+\end{problem}
+
+The construction in Section~\ref{sec:reduction} works for relational structures as well. It shows that the answer is positive for every structure $\mathbf A$ that admits a decoding as in Theorem~\ref{thm:decoding}, with the number $n$ in (a) replaced by any constant that depends only on $\mathbf A$.
+
+\section*{Declaration of generative AI use}
+The author developed much of the mathematical argument through conversations with ChatGPT (OpenAI). In particular, ChatGPT developed the following two arguments with limited input from the author. The first is the orthogonality argument for quantum homomorphisms from $H^I$ to $H$, in which an optimal vector coloring and a random walk force equality on every edge, and the comparison of four edges then shows that different coordinates contribute in orthogonal directions (Lemmas~\ref{lem:rigid} and~\ref{lem:orth}). The second is the comparison of linked quantum homomorphisms, which must have the same decoding even if they are different, and which makes it possible to replace the identification of vertices by the edges of expander graphs (Lemma~\ref{lem:linked}). ChatGPT also assisted in checking and developing other mathematical arguments. Claude (Anthropic) was used to check the arguments and to improve the exposition. The author directed the research, reviewed and verified the mathematical arguments, and takes full responsibility for the manuscript.
+
+\begin{thebibliography}{99}
+
+\bibitem{ABSZ}
+S.~Abramsky, R.~S. Barbosa, N.~de~Silva and O.~Zapata, The quantum monad on relational structures, in: \emph{42nd International Symposium on Mathematical Foundations of Computer Science (MFCS 2017)}, LIPIcs, vol.~83, Schloss Dagstuhl, 2017, 35:1--35:19.
+
+\bibitem{ADFS}
+N.~Alon, I.~Dinur, E.~Friedgut and B.~Sudakov, Graph products, Fourier analysis and spectral techniques, \emph{Geom. Funct. Anal.} \textbf{14} (2004), 913--940.
+
+\bibitem{ALMSS}
+S.~Arora, C.~Lund, R.~Motwani, M.~Sudan and M.~Szegedy, Proof verification and the hardness of approximation problems, \emph{J. ACM} \textbf{45} (1998), 501--555.
+
+\bibitem{AS}
+S.~Arora and S.~Safra, Probabilistic checking of proofs: a new characterization of NP, \emph{J. ACM} \textbf{45} (1998), 70--122.
+
+\bibitem{BBKO}
+L.~Barto, J.~Bul\'in, A.~Krokhin and J.~Opr\v{s}al, Algebraic approach to promise constraint satisfaction, \emph{J. ACM} \textbf{68} (2021), Art.~28; arXiv:1811.00970 (numbering of results cited from the arXiv version).
+
+\bibitem{BVY}
+M.~Bavarian, T.~Vidick and H.~Yuen, Anchored parallel repetition for nonlocal games, \emph{SIAM J. Comput.} \textbf{51} (2022), 214--253.
+
+\bibitem{BGS}
+M.~Bellare, O.~Goldreich and M.~Sudan, Free bits, PCPs, and nonapproximability---towards tight results, \emph{SIAM J. Comput.} \textbf{27} (1998), 804--915.
+
+\bibitem{Bilu}
+Y.~Bilu, Tales of Hoffman: three extensions of Hoffman's bound on the graph chromatic number, \emph{J. Combin. Theory Ser. B} \textbf{96} (2006), 608--613.
+
+\bibitem{Brooks}
+R.~L. Brooks, On colouring the nodes of a network, \emph{Proc. Cambridge Philos. Soc.} \textbf{37} (1941), 194--197.
+
+\bibitem{Bul05}
+A.~A. Bulatov, $H$-coloring dichotomy revisited, \emph{Theoret. Comput. Sci.} \textbf{349} (2005), 31--39.
+
+\bibitem{Bul17}
+A.~A. Bulatov, A dichotomy theorem for nonuniform CSPs, in: \emph{Proc. 58th IEEE Annual Symposium on Foundations of Computer Science (FOCS 2017)}, IEEE, 2017, pp.~319--330.
+
+\bibitem{CMNSW}
+P.~J. Cameron, A.~Montanaro, M.~W. Newman, S.~Severini and A.~Winter, On the quantum chromatic number of a graph, \emph{Electron. J. Combin.} \textbf{14} (2007), \#R81.
+
+\bibitem{Ciardo}
+L.~Ciardo, Quantum advantage and CSP complexity, \emph{J. Combin. Theory Ser. B} \textbf{176} (2026), 404--439; preliminary version in: \emph{Proc. 39th ACM/IEEE Symposium on Logic in Computer Science (LICS 2024)}.
+
+\bibitem{CHJKM}
+L.~Ciardo, I.~Hebbeker, G.~Joubert, J.~Krei{\ss} and A.~Mottet, Schrijver--Delsarte rigidity in association schemes and undecidability of quantum graph homomorphism, preprint, arXiv:2609.20678, 2026.
+
+\bibitem{CJM}
+L.~Ciardo, G.~Joubert and A.~Mottet, Quantum polymorphisms and the complexity of quantum constraint satisfaction, preprint, arXiv:2511.23445v2, 2026.
+
+\bibitem{CHTW}
+R.~Cleve, P.~H{\o}yer, B.~Toner and J.~Watrous, Consequences and limits of nonlocal strategies, in: \emph{Proc. 19th IEEE Annual Conference on Computational Complexity (CCC 2004)}, IEEE, 2004, pp.~236--249.
+
+\bibitem{Culf}
+E.~Culf, The complexity of entangled graph colouring via polymorphisms, preprint, arXiv:2610.02565, 2026.
+
+\bibitem{CDVZ}
+E.~Culf, J.~van Dobben de Bruyn, M.~Vernooij and P.~Zeman, Existence and nonexistence of commutativity gadgets for entangled CSPs, preprint, arXiv:2509.07835v2, 2026.
+
+\bibitem{CulfMastel}
+E.~Culf and K.~Mastel, $\mathsf{RE}$-completeness of entangled constraint satisfaction problems, in: \emph{Proc. 66th IEEE Annual Symposium on Foundations of Computer Science (FOCS 2025)}, IEEE, 2025, pp.~2194--2230; arXiv:2410.21223v2 (numbering of results cited from the arXiv version).
+
+\bibitem{DFR}
+I.~Dinur, E.~Friedgut and O.~Regev, Independent sets in graph powers are almost contained in juntas, \emph{Geom. Funct. Anal.} \textbf{18} (2008), 77--97.
+
+\bibitem{DSV}
+I.~Dinur, D.~Steurer and T.~Vidick, A parallel repetition theorem for entangled projection games, \emph{Comput. Complexity} \textbf{24} (2015), 201--254.
+
+\bibitem{DFNQXY}
+Y.~Dong, H.~Fu, A.~Natarajan, M.~Qin, H.~Xu and P.~Yao, The computational advantage of $\mathsf{MIP}^*$ vanishes in the presence of noise, \emph{J. ACM} \textbf{72} (2025), no.~6; arXiv:2312.04360v3 (numbering of results cited from the arXiv version).
+
+\bibitem{EHK}
+T.~Emden-Weinert, S.~Hougardy and B.~Kreuter, Uniquely colourable graphs and the hardness of colouring graphs of large girth, \emph{Combin. Probab. Comput.} \textbf{7} (1998), 375--386.
+
+\bibitem{FV}
+T.~Feder and M.~Y. Vardi, The computational structure of monotone monadic SNP and constraint satisfaction: a study through Datalog and group theory, \emph{SIAM J. Comput.} \textbf{28} (1998), 57--104.
+
+\bibitem{Friedman}
+J.~Friedman, A proof of Alon's second eigenvalue conjecture and related problems, \emph{Mem. Amer. Math. Soc.} \textbf{195} (2008), no.~910.
+
+\bibitem{GW}
+V.~Galliard and S.~Wolf, Pseudo-telepathy, entanglement, and graph colorings, in: \emph{Proc. IEEE International Symposium on Information Theory (ISIT 2002)}, IEEE, 2002, p.~101.
+
+\bibitem{GHN}
+A.~Galluccio, P.~Hell and J.~Ne\v{s}et\v{r}il, The complexity of $H$-colouring of bounded degree graphs, \emph{Discrete Math.} \textbf{222} (2000), 101--109.
+
+\bibitem{Galtman}
+A.~Galtman, Spectral characterizations of the Lov\'asz number and the Delsarte number of a graph, \emph{J. Algebraic Combin.} \textbf{12} (2000), 131--143.
+
+\bibitem{GJS}
+M.~R. Garey, D.~S. Johnson and L.~Stockmeyer, Some simplified NP-complete graph problems, \emph{Theoret. Comput. Sci.} \textbf{1} (1976), 237--267.
+
+\bibitem{GRRSV}
+C.~Godsil, D.~E. Roberson, B.~Rooney, R.~\v{S}\'amal and A.~Varvitsiotis, Vector coloring the categorical product of graphs, \emph{Math. Program.} \textbf{182} (2020), 275--314.
+
+\bibitem{GL}
+D.~Greenwell and L.~Lov\'asz, Applications of product colouring, \emph{Acta Math. Acad. Sci. Hungar.} \textbf{25} (1974), 335--340.
+
+\bibitem{Harris}
+S.~J. Harris, Universality of graph homomorphism games and the quantum coloring problem, \emph{Ann. Henri Poincar\'e} \textbf{25} (2024), 4321--4356.
+
+\bibitem{HN}
+P.~Hell and J.~Ne\v{s}et\v{r}il, On the complexity of $H$-coloring, \emph{J. Combin. Theory Ser. B} \textbf{48} (1990), 92--110.
+
+\bibitem{HLW}
+S.~Hoory, N.~Linial and A.~Wigderson, Expander graphs and their applications, \emph{Bull. Amer. Math. Soc. (N.S.)} \textbf{43} (2006), 439--561.
+
+\bibitem{IKM}
+T.~Ito, H.~Kobayashi and K.~Matsumoto, Oracularization and two-prover one-round interactive proofs against nonlocal strategies, in: \emph{Proc. 24th IEEE Annual Conference on Computational Complexity (CCC 2009)}, IEEE, 2009, pp.~217--228.
+
+\bibitem{Ji}
+Z.~Ji, Binary constraint system games and locally commutative reductions, preprint, arXiv:1310.3794, 2013.
+
+\bibitem{MIPRE}
+Z.~Ji, A.~Natarajan, T.~Vidick, J.~Wright and H.~Yuen, $\mathsf{MIP}^*=\mathsf{RE}$, \emph{Ann. of Math.}, to appear; arXiv:2001.04383v4 (numbering of results cited from the arXiv version).
+
+\bibitem{KMS}
+D.~Karger, R.~Motwani and M.~Sudan, Approximate graph coloring by semidefinite programming, \emph{J. ACM} \textbf{45} (1998), 246--265.
+
+\bibitem{Karp}
+R.~M. Karp, Reducibility among combinatorial problems, in: \emph{Complexity of Computer Computations}, Plenum Press, New York, 1972, pp.~85--103.
+
+\bibitem{KFN}
+C.~B. Kidmose-Frederiksen and A.~L. Nielsen, Quantum $n$-coloring is undecidable for every $n\ge3$, preprint, arXiv:2610.05280, 2026.
+
+\bibitem{KunSzegedy}
+G.~Kun and M.~Szegedy, A new line of attack on the dichotomy conjecture, \emph{European J. Combin.} \textbf{52} (2016), 338--367.
+
+\bibitem{Lin}
+J.~Lin, $\mathsf{MIP}^{co}=\mathsf{coRE}$, in: \emph{Proc. 58th Annual ACM Symposium on Theory of Computing (STOC 2026)}, ACM, 2026, pp.~314--322; arXiv:2510.07162v1 (numbering of results cited from the arXiv version).
+
+\bibitem{Lovasz}
+L.~Lov\'asz, On the Shannon capacity of a graph, \emph{IEEE Trans. Inform. Theory} \textbf{25} (1979), 1--7.
+
+\bibitem{MR}
+L.~Man\v{c}inska and D.~E. Roberson, Quantum homomorphisms, \emph{J. Combin. Theory Ser. B} \textbf{118} (2016), 228--267; arXiv:1212.1724 (numbering of results cited from the arXiv version).
+
+\bibitem{MSW}
+H.~A. Maurer, J.~H. Sudborough and E.~Welzl, On the complexity of the general coloring problem, \emph{Inform. and Control} \textbf{51} (1981), 128--145.
+
+\bibitem{MO}
+S.~Meyer and J.~Opr\v{s}al, A topological proof of the Hell--Ne\v{s}et\v{r}il dichotomy, in: \emph{Proc. 2025 Annual ACM-SIAM Symposium on Discrete Algorithms (SODA 2025)}, SIAM, 2025, pp.~4507--4519.
+
+\bibitem{MolloyReed}
+M.~Molloy and B.~Reed, Colouring graphs when the number of colours is almost the maximum degree, \emph{J. Combin. Theory Ser. B} \textbf{109} (2014), 134--195.
+
+\bibitem{MousaviSpirig}
+H.~Mousavi and T.~Spirig, A quantum unique games conjecture, preprint, arXiv:2409.20028, 2024.
+
+\bibitem{NPA}
+M.~Navascu\'es, S.~Pironio and A.~Ac\'in, A convergent hierarchy of semidefinite programs characterizing the set of quantum correlations, \emph{New J. Phys.} \textbf{10} (2008), 073013.
+
+\bibitem{PSSTW}
+V.~I. Paulsen, S.~Severini, D.~Stahlke, I.~G. Todorov and A.~Winter, Estimating quantum chromatic numbers, \emph{J. Funct. Anal.} \textbf{270} (2016), 2188--2222.
+
+\bibitem{Raz}
+R.~Raz, A parallel repetition theorem, \emph{SIAM J. Comput.} \textbf{27} (1998), 763--803.
+
+\bibitem{Schrijver}
+A.~Schrijver, A comparison of the Delsarte and Lov\'asz bounds, \emph{IEEE Trans. Inform. Theory} \textbf{25} (1979), 425--429.
+
+\bibitem{Siggers}
+M.~H. Siggers, A new proof of the $H$-coloring dichotomy, \emph{SIAM J. Discrete Math.} \textbf{23} (2010), 2204--2210.
+
+\bibitem{Slofstra}
+W.~Slofstra, The set of quantum correlations is not closed, \emph{Forum Math. Pi} \textbf{7} (2019), e1.
+
+\bibitem{TallerVidick}
+A.~Taller and T.~Vidick, Approximating the quantum value of an LCS game is RE-hard, \emph{ACM Trans. Quantum Comput.} (2026), doi:10.1145/3859247; arXiv:2507.22444v2 (numbering of results cited from the arXiv version).
+
+\bibitem{Tarski}
+A.~Tarski, \emph{A Decision Method for Elementary Algebra and Geometry}, 2nd ed., University of California Press, Berkeley, 1951.
+
+\bibitem{Yuen}
+H.~Yuen, A parallel repetition theorem for all entangled games, in: \emph{43rd International Colloquium on Automata, Languages, and Programming (ICALP 2016)}, LIPIcs, vol.~55, Schloss Dagstuhl, 2016, 77:1--77:13; arXiv:1604.04340 (numbering of results cited from the arXiv version).
+
+\bibitem{Zhuk}
+D.~Zhuk, A proof of the CSP dichotomy conjecture, \emph{J. ACM} \textbf{67} (2020), Art.~30.
+
+\end{thebibliography}
+
+\end{document}

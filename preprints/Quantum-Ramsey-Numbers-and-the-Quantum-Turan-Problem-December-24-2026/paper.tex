@@ -1,0 +1,1212 @@
+\documentclass[11pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=25mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage{needspace}
+\usepackage{tikz}
+\usetikzlibrary{decorations.pathreplacing}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!35!black,urlcolor=blue!50!black]{hyperref}
+
+\hypersetup{pdftitle={Quantum Ramsey numbers and the quantum Tur\'an problem},pdfauthor={}}
+
+\numberwithin{equation}{section}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{problem}[theorem]{Problem}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Hq}{\mathbb{H}}
+\newcommand{\Sph}{\mathbb{S}}
+\newcommand{\V}{\mathcal{V}}
+\newcommand{\Vh}{\mathcal{V}_{\mathrm h}}
+\newcommand{\QR}{\mathit{QR}}
+\newcommand{\Td}{T^{\downarrow}}
+\newcommand{\Tu}{T^{\uparrow}}
+\newcommand{\ii}{\mathrm{i}}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\DeclareMathOperator{\Herm}{Herm}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\tl}{tl}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\ran}{ran}
+\DeclareMathOperator{\spn}{span}
+\renewcommand{\Re}{\operatorname{Re}}
+
+\setlist[enumerate,1]{label=\textup{(\alph*)},nosep,topsep=3pt}
+
+\title{Quantum Ramsey numbers and the quantum Tur\'an problem}
+\author{(author: see paper.pdf)\\[3pt]
+{\small Department of Computer Science and Engineering}\\
+{\small Government College of Engineering and Ceramic Technology, Kolkata, India}}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+An operator system is a self-adjoint linear subspace of $M_n(\C)$ that contains the identity. Weaver proved that for all positive integers $j$ and $k$, every operator system in $M_n(\C)$ has a quantum $j$-clique or a quantum $k$-anticlique if $n$ is large enough. The least $n$ with this property is the quantum Ramsey number $\QR(j,k)$. We prove that for all $j,k\ge2$ it is equal to the least $n$ for which every operator system of dimension at most $j^2-1$ in $M_n(\C)$ has a quantum $k$-anticlique. The proof is based on a structure theorem. If an operator system has no quantum $j$-clique, then for some $b<j$ its compression to a subspace of codimension $2b$ has dimension less than $(j-b)^2$, and the codimension $2b$ is best possible. As consequences we obtain $\QR(j,2)=j^2$ and
+\[
+  (j^2-1)(k-1)+1\ \le\ \QR(j,k)\ \le\ (j^2-1)k-j+1\qquad(j,k\ge3).
+\]
+In particular $\QR(k,k)\sim k^3$, whereas Weaver's upper bound for $\QR(k,k)$ was $8k^{11}$. For fixed $k$ we show that $\QR(j,k)/j^2$ converges for $j\to\infty$. The limit is $k-1$ if and only if Weaver's conjecture on lower quantum Tur\'an numbers holds for quantum $k$-anticliques. So the asymptotic form of this conjecture implies the exact one. We also improve the general bounds for the existence of simultaneous scalar compressions of Hermitian matrices, and we determine the dimension of the extremal operator systems for $\QR(j,k)$. Finally, we give an explicit arithmetic formula for $\QR(j,k)$ that does not depend on the conjecture.
+
+\medskip\noindent
+\textbf{2020 Mathematics Subject Classification.} 46L07, 47A12, 15A60, 05C55, 05D10, 81P73, 14P10.
+
+\noindent
+\textbf{Keywords.} Operator system, quantum Ramsey number, quantum clique, quantum anticlique, quantum Tur\'an number, higher-rank numerical range, quantum error correction.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+
+In 1930 Ramsey \cite{Ramsey} proved that for all positive integers $j$ and $k$ every sufficiently large graph has a $j$-clique or a $k$-anticlique, that is, $j$ vertices any two of which are adjacent or $k$ vertices no two of which are adjacent. The least number of vertices for which this is true is the Ramsey number $R(j,k)$. By the results of Erd\H{o}s and Szekeres \cite{ES} from 1935 and of Erd\H{o}s \cite{Erdos} from 1947, $R(k,k)$ grows exponentially with $k$. The base of this growth is still unknown; see \cite{CGMS} for the recent progress.
+
+This paper is about Ramsey numbers for spaces of matrices. We write $M_n$ for the algebra of complex $n\times n$ matrices and $I_n$ for its identity element. An \emph{operator system} in $M_n$ is a linear subspace $\V\subset M_n$ that contains $I_n$ and is closed under taking adjoints, so that $A^*\in\V$ for every $A\in\V$.
+
+\paragraph{Operator systems as graphs.} That such a space can be treated like a graph is an idea from information theory. In 1956 Shannon \cite{Shannon} described a noisy channel by the graph whose vertices are the input symbols, two of them being adjacent if they can be confused at the other end. A set of symbols can be used for communication without error if and only if it is an anticlique of this graph. The quantum counterpart of this condition was found by Knill and Laflamme \cite{KL} in 1997. If a quantum channel from $M_n$ to $M_q$ has the Kraus operators $E_1,\dots,E_s\in\C^{q\times n}$, then the range of an orthogonal projection $P\in M_n$ is a code from which all errors can be removed if and only if $PE_a^*E_bP$ is a scalar multiple of $P$ for all $a$ and $b$. This condition depends only on the linear span of the products $E_a^*E_b$, which is an operator system because $\sum_aE_a^*E_a=I_n$. In 2010 Duan, Severini and Winter \cite{DSW}, in a paper that was published in 2013, studied Shannon's problem for quantum channels. They interpreted the operator system of a channel as its noncommutative confusability graph and defined a quantum version of Lov\'asz's theta number \cite{Lovasz} for it. Around the same time Weaver \cite{WeaverRel} developed a general theory of quantum relations on von Neumann algebras, in which the operator systems in $M_n$ appear as the quantum graphs on this algebra.
+
+Severini then asked whether Ramsey's theorem, too, has a version for operator systems. Weaver \cite{WeaverRamsey} answered this question in a paper that appeared in 2017. His notions of clique and anticlique are the following.
+
+\begin{definition}[Weaver]\label{def:clique}
+Let $\V\subset M_n$ be an operator system, let $P\in M_n$ be an orthogonal projection of rank $k$, and let $P\V P=\{PAP:A\in\V\}$. Then $P$ is a \emph{quantum $k$-clique} of $\V$ if $\dim P\V P=k^2$, and it is a \emph{quantum $k$-anticlique} of $\V$ if $\dim P\V P=1$.
+\end{definition}
+
+In the first case $P\V P$ is as large as possible, namely equal to $PM_nP$. In the second case $P\V P=\C P$, so the quantum anticliques are precisely the projections that satisfy the condition of Knill and Laflamme.
+
+\begin{theorem}[{Weaver \cite[Theorem~4.5]{WeaverRamsey}}]\label{thm:weaver}
+For all positive integers $j$ and $k$ there is an $n$ such that every operator system in $M_n$ has a quantum $j$-clique or a quantum $k$-anticlique.
+\end{theorem}
+
+Weaver states this for $j=k$, with the explicit condition $n\ge8k^{11}$. The general case follows if we replace $j$ and $k$ by their maximum and then pass to a projection of smaller rank, because a projection $Q\le P$ is again a quantum clique or anticlique if $P$ is one. We follow Allen and Kornell \cite{AK} and write $\QR(j,k)$ for the least $n$ in the theorem. Thus $\QR(k,k)\le8k^{11}$, a polynomial bound in contrast to the exponential growth of $R(k,k)$. Weaver remarked that the problem of finding optimal bounds is very likely ``open-ended, just as in the classical case'' \cite[Section~4]{WeaverRamsey}. We will see that the quantum Ramsey numbers can be described much more precisely than the classical ones.
+
+\paragraph{Tur\'an numbers and the first exact values.} In 2019 Weaver \cite{WeaverTuran} published a sequel about analogues of Tur\'an's theorem \cite{Turan} from 1941. The \emph{lower quantum Tur\'an number} $\Td(n,r)$ is the smallest dimension of an operator system in $M_n$ that has no quantum $(r+1)$-anticlique, and the \emph{upper quantum Tur\'an number} $\Tu(n,r)$ is the largest dimension of an operator system in $M_n$ that has no quantum $(r+1)$-clique. For graphs the two corresponding questions are equivalent, since one can pass to the complement, but operator systems do not have this symmetry. Suppose that $I_n$ is written as a sum of $\lceil n/r\rceil$ projections of rank at most $r$. Then the span of these projections has no quantum $(r+1)$-anticlique \cite[Proposition~2.1]{WeaverTuran}, and so $\Td(n,r)\le\lceil n/r\rceil$. Weaver conjectured that equality holds,
+\begin{equation}\label{eq:conj}
+  \Td(n,r)=\lceil n/r\rceil\qquad\text{for all }n,r\ge1 .
+\end{equation}
+Other papers continued \cite{WeaverRamsey} in different directions. Kennedy, Kolomatski and Spivak \cite{KKS} proved a version of Theorem~\ref{thm:weaver} for infinite-dimensional Hilbert spaces in 2020, and Mijares \cite{Mijares} generalized it in 2026. Bousba and Russell \cite{BR} showed in 2021 that the analogous statement for Pauli channels fails if only stabilizer codes are admitted as cliques and anticliques. Qiao \cite{Qiao}, who partly follows Weaver's proof, obtained a Ramsey theorem for spaces of alternating bilinear forms in 2023. Let $s,t\ge2$. If $U$ is a vector space of dimension at least $st^4$ over an arbitrary field, then every linear space of alternating forms on $U$ vanishes on some $s$-dimensional subspace, or it restricts to the space of all alternating forms on some $t$-dimensional subspace.
+
+The first quantum Ramsey numbers were determined in 2025. Since a projection of rank one is always both a quantum clique and a quantum anticlique, we have $\QR(j,1)=\QR(1,k)=1$. Allen and Kornell \cite{AK} proved that
+\begin{equation}\label{eq:AK}
+  \QR(2,k)=3k-2\qquad(k\ge1).
+\end{equation}
+Their proof distinguishes operator systems by their dimension. If $\dim\V\ge4$, then $\V$ has a quantum $2$-clique by \cite[Theorem~3.3]{WeaverRamsey}. If $\dim\V\le3$ and $n\ge3k-2$, then $\V$ has a quantum $k$-anticlique. This follows from a theorem of Li, Poon and Sze \cite{LPS} from 2009 on the higher-rank numerical range of a matrix, a concept that Choi, Kribs and \.Zyczkowski \cite{CKZ} had introduced in 2006. For $j\ge3$ one cannot argue in this way. Weaver \cite[Proposition~2.3]{WeaverRamsey} gave an example of an operator system in $M_n$ that has dimension $2n$ and no quantum $3$-clique. In 2025 he returned to such operator systems, which he calls triangle-free \cite{WeaverTriangle}. He showed that the algebra of diagonal $n\times n$ matrices has a quantum $j$-clique as soon as $n\ge j^2$, which is best possible, and he determined all operator systems with the stronger property that every projection of rank $3$ dominates a quantum $2$-anticlique. In December 2026 Sahmoud \cite{Sahmoud} determined all upper quantum Tur\'an numbers,
+\begin{equation}\label{eq:sahmoud}
+  \Tu(n,r)=2(r-1)n-(r-1)^2+3\qquad(1\le r\le n-1).
+\end{equation}
+Hence for $j\ge3$ an operator system without quantum $j$-cliques can have arbitrarily large dimension. Allen and Kornell left open the numbers $\QR(j,2)$, and to our knowledge no value of $\QR(j,k)$ with $j\ge3$ and $k\ge2$ has been known.
+
+\paragraph{Cliques can be eliminated.} For positive integers $d$ and $k$ let $\tau(d,k)$ be the least $n$ such that every operator system of dimension at most $d$ in $M_n$ has a quantum $k$-anticlique. In the terminology of joint higher-rank numerical ranges this is, for $d\ge2$, the number $n(k,d-1)$ of Cao, Kribs, Li, Nelson, Poon and Zeng \cite[Remarks~2.5(i)]{CKLNPZ}. Our main result expresses the quantum Ramsey numbers by this function, in whose definition cliques do not occur.
+
+\begin{theorem}\label{thm:main}
+For all $j,k\ge2$ we have $\QR(j,k)=\tau(j^2-1,k)$.
+\end{theorem}
+
+An operator system of dimension less than $j^2$ cannot have a quantum $j$-clique, and therefore $\QR(j,k)\ge\tau(j^2-1,k)$. The content of the theorem is the opposite inequality. By \eqref{eq:sahmoud} there are also operator systems of very large dimension without quantum $j$-cliques. Sahmoud's formula tells us how large they can be, but for the Ramsey problem one has to know something about their compressions. The theorem shows that, as far as anticliques are concerned, none of them is worse than the operator systems of dimension at most $j^2-1$. One can also express the theorem by Tur\'an numbers. It says that
+\begin{equation}\label{eq:turan}
+  \QR(j,k)=\min\{n\ge1:\Td(n,k-1)\ge j^2\}\qquad(j,k\ge2),
+\end{equation}
+so the lower quantum Tur\'an numbers determine all quantum Ramsey numbers.
+
+The proof is given in Section~\ref{sec:cliques}. Its main step is a structure theorem for operator systems $\V\subset M_n$ without quantum $j$-cliques (Theorem~\ref{thm:structure}). It provides an integer $b<j$ and a subspace $K\subset\C^n$ of codimension $2b$ such that the compression of $\V$ to $K$ has dimension less than $(j-b)^2$, a bound that does not depend on $n$. On the orthogonal complement of $K$ we then replace $\V$ by the algebra of diagonal matrices. The result is an operator system in $M_n$ of dimension at most $j^2-1$, and each of its quantum $k$-anticliques is also a quantum $k$-anticlique of $\V$. We also show that the codimension $2b$ in the structure theorem cannot be lowered for any $j\ge3$ (Proposition~\ref{prop:sharp}).
+
+\paragraph{Operator systems of small dimension.} It remains to study the function $\tau$. The projections mentioned before \eqref{eq:conj} show that
+\begin{equation}\label{eq:lower}
+  \tau(d,k)\ge d(k-1)+1 ,
+\end{equation}
+and Weaver's conjecture \eqref{eq:conj} is equivalent to equality for all $d$ and $k$. Upper bounds for $\tau$ have a longer history than quantum Ramsey numbers, because this function has a meaning for quantum error correction. Every operator system in $M_n$ is spanned by the products $E_a^*E_b$ for some quantum channel from $M_n$ to $M_q$, where $q$ may have to be larger than $n$; see \cite[Section~II]{DSW} and \cite[Propositions~IV.1 and~IV.12]{LPT}. Hence $\tau(d,k)$ is the least input dimension that guarantees a $k$-dimensional code from which all errors can be removed, for every quantum channel, with arbitrary output dimension, whose products $E_a^*E_b$ span a space of dimension at most $d$. The first general bound was proved by Knill, Laflamme and Viola \cite{KLV} in 2000. Table~\ref{tab:tau} gives an overview. The general bounds were at least quadratic in $d$ until Zhang \cite{Zhang} proved a linear one in November 2026 by a variational argument. A few weeks later Soga \cite{Soga} and Liu \cite{Liu} settled the case $k=2$, and Abylkairov \cite{Abylkairov} improved Zhang's bound for all $k\ge3$ and $d\ge4$. We prove the following.
+
+\begin{table}[ht]
+\centering\small
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}l@{\quad}l@{\quad}l@{\quad}l@{}}
+\hline
+Year & Authors & Upper bound for $\tau(d,k)$, $k\ge2$ & Range\\
+\hline
+2000 & Knill, Laflamme, Viola \cite{KLV} & $d(d+1)(k-1)+1$ & all $d$\\
+2009 & Li, Poon, Sze \cite{LPS} & $3k-2$ & $d=3$ (sharp)\\
+2011 & Li, Poon \cite{LP} & $d^2(k-1)$ & $d\ge2$\\
+2019 & Weaver \cite{WeaverTuran} & $d(d-1)(k-1)+1$ & $d\ge2$\\
+2025 & Allen, Kornell \cite{AK} & $3^l(k-1)+1$ and $2\cdot3^l(k-1)+1$ & $d=2l+1$ and $d=2l+2$\\
+2026 & Zhang \cite{Zhang} & $dk-1$ & $d\ge2$\\
+2026 & Soga \cite{Soga}, Liu \cite{Liu} & $d+1$ & $k=2$ (sharp)\\
+2026 & Abylkairov \cite{Abylkairov} & $dk-\max\{2,\min\{k,\lfloor\sqrt{d-1}\rfloor\}\}$ & $d\ge4$\\
+ & Theorem~\ref{thm:tau} & $dk-h(d,k)$ & $d\ge2$\\
+\hline
+\end{tabular}
+\caption{Upper bounds for $\tau(d,k)$. The conjectured value is $d(k-1)+1$.}
+\label{tab:tau}
+\end{table}
+
+\begin{theorem}\label{thm:tau}
+Let $d,k\ge2$, and let
+\begin{equation}\label{eq:h}
+  h(d,k)=\begin{cases}
+    \bigl\lfloor\sqrt{d-1}\bigr\rfloor & \text{if }d\le k^2+1,\\[4pt]
+    \Bigl\lfloor\dfrac{d-1+k^2}{2k}\Bigr\rfloor & \text{if }d>k^2+1 .
+  \end{cases}
+\end{equation}
+Then $\tau(d,k)\le dk-h(d,k)$.
+\end{theorem}
+
+For $k\ge3$ and $5\le d<(k+1)^2$ this is Abylkairov's bound, and for $d\ge(k+1)^2$ it is stronger. If $k\ge3$ is fixed, we get
+\begin{equation}\label{eq:coefficient}
+  \tau(d,k)\le\Bigl(k-\frac1{2k}\Bigr)d+O_k(1)\qquad(d\to\infty),
+\end{equation}
+whereas the best previous bounds had the leading coefficient $k$ and the one in \eqref{eq:lower} is $k-1$. In Corollary~\ref{cor:turan} we deduce a new lower bound for the numbers $\Td(n,k-1)$. For $d=3$ and $d=4$ the bounds of Li, Poon and Sze and of Abylkairov are better than Theorem~\ref{thm:tau} by one, and for $k=2$ the exact value is that of Soga and Liu.
+
+\paragraph{Values and bounds for quantum Ramsey numbers.} We now combine these results with Theorem~\ref{thm:main}.
+
+\Needspace{9\baselineskip}
+\begin{theorem}\label{thm:values}\leavevmode
+\begin{enumerate}
+\item For all $j\ge2$ we have $\QR(j,2)=j^2$.
+\item For all $j,k\ge3$ we have
+\begin{equation}\label{eq:bounds}
+  (j^2-1)(k-1)+1\ \le\ \QR(j,k)\ \le\ (j^2-1)k-j+1 .
+\end{equation}
+If $j>k$, the upper bound can be replaced by $(j^2-1)k-\bigl\lfloor\frac{j^2+k^2-2}{2k}\bigr\rfloor$.
+\end{enumerate}
+\end{theorem}
+
+The improved bound for $j>k$ is equal to the one in \eqref{eq:bounds} if $j=k+1$, and it is strictly smaller if $j\ge k+2$. This can be seen from the identity
+\begin{equation}\label{eq:identity}
+  \frac{j^2+k^2-2}{2k}=j+\frac{(j-k)^2-2}{2k} .
+\end{equation}
+In the language of error correction, part~(a) says the following. If the input dimension $n$ of a quantum channel is at least $j^2$, then there is a two-dimensional code from which all errors can be removed, or there is a $j$-dimensional subspace of $\C^n$ to which the confusability graph of the channel compresses as the full matrix algebra.
+
+The two bounds in \eqref{eq:bounds} differ by $j^2-j-1$. In particular they determine the asymptotic behaviour of the quantum Ramsey numbers.
+
+\begin{corollary}\label{cor:asymptotics}
+For every fixed $j\ge2$ we have $\QR(j,k)=(j^2-1)k+O_j(1)$ as $k\to\infty$. Moreover,
+\[
+  \QR(j,k)\sim j^2k\qquad\text{as }\min\{j,k\}\to\infty,
+\]
+and in particular
+\[
+  \lim_{k\to\infty}\frac{\QR(k,k)}{k^3}=1 .
+\]
+\end{corollary}
+
+\begin{proof}
+The first assertion follows from \eqref{eq:AK} for $j=2$ and from \eqref{eq:bounds} for $j\ge3$. If we divide the bounds in \eqref{eq:bounds} by $j^2k$, both of them tend to $1$ as $\min\{j,k\}\to\infty$. For $j=k$ this is the last assertion.
+\end{proof}
+
+So $\QR(k,k)\sim k^3$. More precisely, Theorem~\ref{thm:values} gives
+\[
+  k^3-k^2-k+2\ \le\ \QR(k,k)\ \le\ k^3-2k+1\qquad(k\ge3),
+\]
+where the lower bound is already in \cite[Section~1]{WeaverTuran}. Table~\ref{tab:values} contains the values and bounds for small $j$ and $k$. For $j=2$ and for $k=2$ the lower bound in \eqref{eq:bounds} is the exact value, by \eqref{eq:AK} and part~(a).
+
+\begin{table}[ht]
+\centering\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}c@{\qquad}ccccc@{}}
+\hline
+ & $k=2$ & $k=3$ & $k=4$ & $k=5$ & $k=6$\\
+\hline
+$j=2$ & $4$ & $7$ & $10$ & $13$ & $16$\\
+$j=3$ & $9$ & $17$--$22$ & $25$--$30$ & $33$--$38$ & $41$--$46$\\
+$j=4$ & $16$ & $31$--$42$ & $46$--$57$ & $61$--$72$ & $76$--$87$\\
+$j=5$ & $25$ & $49$--$67$ & $73$--$92$ & $97$--$116$ & $121$--$140$\\
+$j=6$ & $36$ & $71$--$98$ & $106$--$134$ & $141$--$170$ & $176$--$205$\\
+\hline
+\end{tabular}
+\caption{The quantum Ramsey numbers $\QR(j,k)$ for small $j$ and $k$. The first row is due to Allen and Kornell \cite{AK}.}
+\label{tab:values}
+\end{table}
+
+\paragraph{Fixed $k$ and Weaver's conjecture.} If $k\ge3$ is fixed and $j$ tends to infinity, the two bounds in Theorem~\ref{thm:values} have different leading terms. We do not know the leading coefficient of $\QR(j,k)$ in this case, but we can show that it exists.
+
+\begin{theorem}\label{thm:limit}
+For every $k\ge2$ the limit
+\[
+  c_k=\lim_{d\to\infty}\frac{\tau(d,k)-1}d
+\]
+exists, and it is equal to the supremum of the numbers $(\tau(d,k)-1)/d$ with $d\ge1$. Moreover,
+\[
+  \lim_{j\to\infty}\frac{\QR(j,k)}{j^2}=c_k\qquad\text{and}\qquad\lim_{n\to\infty}\frac{\Td(n,k-1)}n=\frac1{c_k}.
+\]
+We have $c_2=1$, and $k-1\le c_k\le k-\frac1{2k}$ for $k\ge3$.
+\end{theorem}
+
+The reason is that a direct sum of operator systems without quantum $k$-anticliques has no quantum $k$-anticlique either. So $\tau(d,k)-1$ is a superadditive function of $d$. The description of $c_k$ as a supremum has the following consequence.
+
+\begin{theorem}\label{thm:equiv}
+For every $k\ge2$ the following statements are equivalent.
+\begin{enumerate}
+\item $\QR(j,k)=(j^2-1)(k-1)+1$ for all $j\ge2$.
+\item $\tau(d,k)=d(k-1)+1$ for all $d\ge1$.
+\item $\Td(n,k-1)=\lceil n/(k-1)\rceil$ for all $n\ge1$.
+\item $\lim_{j\to\infty}\QR(j,k)/j^2=k-1$.
+\item $\lim_{n\to\infty}\Td(n,k-1)/n=1/(k-1)$.
+\item $\tau(d,k)=(k-1)d+o(d)$ for $d\to\infty$.
+\end{enumerate}
+\end{theorem}
+
+Statement~(c) is Weaver's conjecture for quantum $k$-anticliques, and (e) is its asymptotic form. So the asymptotic form implies the exact one. A single counterexample to Weaver's conjecture for quantum $k$-anticliques would imply $c_k>k-1$. In this case the ratio of $\QR(j,k)$ to the lower bound in \eqref{eq:bounds} would converge to $c_k/(k-1)>1$ for $j\to\infty$.
+
+Our method also gives information about the extremal operator systems. If $\Td(n,k-1)=j^2-1$, then every operator system in $M_n$ that has neither a quantum $j$-clique nor a quantum $k$-anticlique has dimension $j^2-1$ (Theorem~\ref{thm:extremal}). In particular this is true for $\QR(j,k)-k+1\le n<\QR(j,k)$.
+
+\paragraph{A formula.} For $k\ge3$ Weaver's conjecture is open, and so are the exact values of $\QR(j,k)$ with $j,k\ge3$. They can nevertheless be expressed by an explicit formula. Put
+\begin{equation}\label{eq:n0n1}
+  n_0=(j^2-1)(k-1)+1\qquad\text{and}\qquad n_1=(j^2-1)k-h(j^2-1,k),
+\end{equation}
+so that $n_0\le\QR(j,k)\le n_1$ by Theorem~\ref{thm:main}, \eqref{eq:lower} and Theorem~\ref{thm:tau}. In Appendix~\ref{sec:formula} we define for every integer $n$ with $n_0\le n<n_1$ a positive integer $t_n$ and a rational number $R_n\in[0,1]$. The number $t_n$ is given by an explicit expression in $j$, $k$, $n$ and the coefficients of a certain polynomial, and $R_n$ is the mean value of another polynomial over a sphere, which can be computed from its coefficients by rational arithmetic.
+
+\begin{theorem}\label{thm:formula}
+Let $j,k\ge3$, and let $t_n$ and $R_n$ be the numbers defined in \eqref{eq:tR}. Then
+\begin{equation}\label{eq:formula}
+  \QR(j,k)=n_0+\sum_{n=n_0}^{n_1-1}\left\lfloor\frac{2t_nR_n}{1+t_nR_n}\right\rfloor .
+\end{equation}
+\end{theorem}
+
+\medskip
+Section~\ref{sec:prelim} contains preliminaries and treats operator systems of commuting matrices as a model case. The structure theorem and Theorem~\ref{thm:main} are proved in Section~\ref{sec:cliques}. Section~\ref{sec:extremal} is about direct sums. It contains the proofs of Theorems~\ref{thm:limit} and~\ref{thm:equiv} and the result on extremal operator systems. Theorem~\ref{thm:tau} is proved in Section~\ref{sec:anticliques}. In Section~\ref{sec:applications} we prove Theorem~\ref{thm:values} and give applications to Tur\'an numbers and to error correction. Section~\ref{sec:questions} contains open questions, and Theorem~\ref{thm:formula} is proved in Appendix~\ref{sec:formula}.
+
+\section{Preliminaries}\label{sec:prelim}
+
+\subsection{Compressions}
+
+All projections in this paper are orthogonal projections. The space $\C^n$ carries the inner product $\langle x,y\rangle=x^*y$. For a finite-dimensional Hilbert space $K$ let $\Herm(K)$ be the real vector space of Hermitian operators on $K$. Its dimension is $(\dim K)^2$. We write $\Herm(r)$ for $\Herm(\C^r)$ and identify its elements with Hermitian $r\times r$ matrices.
+
+Let $K$ be a subspace of $\C^n$ and let $P_K$ be the projection onto $K$. The \emph{compression} of $A\in M_n$ to $K$ is the operator $A|_K$ on $K$ that maps $x$ to $P_KAx$. For $\V\subset M_n$ we put $\V|_K=\{A|_K:A\in\V\}$. If $K'\subset K$, then compressing first to $K$ and then to $K'$ is the same as compressing to $K'$ directly. If $\V$ is an operator system, then so is $\V|_K$, as a space of operators on $K$. By definition, a projection $P$ of rank $k$ with range $K$ is a quantum $k$-clique of $\V$ if and only if $\dim\V|_K=k^2$, and a quantum $k$-anticlique if and only if $\V|_K=\C I_K$. It follows that quantum cliques and anticliques of a compression $\V|_K$ are also quantum cliques and anticliques of $\V$.
+
+For an operator system $\V$ let $\Vh$ be the real vector space of its Hermitian elements. Since $\V=\Vh\oplus\ii\Vh$, the complex dimension of $\V$ is equal to the real dimension of $\Vh$. The same applies to compressions, that is, $\dim_\C\V|_K=\dim_\R\Vh|_K$. In what follows we mostly work with $\Vh$ and with real dimensions.
+
+It is often convenient to describe a subspace by a matrix that need not be an isometry. Let $F\in\C^{n\times j}$ have rank $j$ and range $K$. Then $F=EG$, where the columns of $E$ are an orthonormal basis of $K$ and $G\in M_j$ is invertible. Since $F^*AF=G^*(E^*AE)G$ for all $A\in M_n$, we have
+\begin{equation}\label{eq:frame}
+  \dim F^*\V F=\dim E^*\V E=\dim\V|_K .
+\end{equation}
+In particular, the range of $F$ belongs to a quantum $j$-clique of $\V$ if and only if $F^*\V F=M_j$.
+
+Finally, the properties by which $\QR(j,k)$ and $\tau(d,k)$ are defined pass from $n$ to $n+1$, because an operator system in $M_{n+1}$ can be compressed to a subspace of dimension $n$. Hence
+\begin{equation}\label{eq:mono}
+\begin{aligned}
+  n\ge\QR(j,k)&\iff\text{every operator system in $M_n$ has a quantum $j$-clique or}\\[-2pt]
+   &\phantom{{}\iff{}}\text{a quantum $k$-anticlique},\\
+  n\ge\tau(d,k)&\iff\text{every operator system of dimension at most $d$ in $M_n$ has}\\[-2pt]
+   &\phantom{{}\iff{}}\text{a quantum $k$-anticlique}.
+\end{aligned}
+\end{equation}
+
+\subsection{Projections of small rank}
+
+The following observation will be used several times.
+
+\begin{lemma}\label{lem:small}
+Let $\V\subset M_n$ be an operator system and let $E\in\V$ be a projection of rank less than $k$. If $P$ is a quantum $k$-anticlique of $\V$, then the range of $P$ is orthogonal to the range of $E$.
+\end{lemma}
+
+\begin{proof}
+We have $PEP=\lambda P$ for some $\lambda\in\C$. The rank of $PEP$ is less than $k$, while $P$ has rank $k$. So $\lambda=0$. Then $(EP)^*(EP)=PEP=0$, and hence $EP=0$.
+\end{proof}
+
+\begin{lemma}[{Weaver \cite[Proposition~2.1]{WeaverTuran}}]\label{lem:blocks}
+Let $d\ge1$ and $k\ge2$, and let $P_1,\dots,P_d$ be projections of rank $k-1$ in $M_{d(k-1)}$ whose sum is the identity. Then the operator system $\spn\{P_1,\dots,P_d\}$ has dimension $d$ and no quantum $k$-anticlique. Consequently $\tau(d,k)\ge d(k-1)+1$.
+\end{lemma}
+
+\begin{proof}
+Projections whose sum is the identity are pairwise orthogonal, so $P_1,\dots,P_d$ are linearly independent, and their span has dimension $d$. By Lemma~\ref{lem:small} the range of a quantum $k$-anticlique would be orthogonal to the ranges of $P_1,\dots,P_d$. These span the whole space.
+\end{proof}
+
+\subsection{Commuting matrices}
+
+If the elements of an operator system commute with each other, then the Ramsey problem has a complete solution. It shows what one can expect in general.
+
+\begin{proposition}[{cf.\ Weaver \cite[Theorem~2.7 and Corollary~2.9]{WeaverTriangle}}]\label{prop:commuting}
+Let $j,k\ge2$, and let $\V\subset M_n$ be an operator system whose elements commute with each other.
+\begin{enumerate}
+\item $\V$ has a quantum $j$-clique if and only if $\dim\V\ge j^2$.
+\item If $n\ge(j^2-1)(k-1)+1$, then $\V$ has a quantum $j$-clique or a quantum $k$-anticlique. This bound on $n$ is best possible.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) The condition is necessary, because $\dim P\V P=j^2$ for every quantum $j$-clique $P$. Now let $\dim\V\ge j^2$. The elements of $\V$ are normal and commute, so after a unitary change of basis we may assume that they are diagonal. A linear space of dimension at least $j^2$ of diagonal matrices has $j^2$ positions on the diagonal that are linearly independent as linear functionals on this space. We may assume that these are the first $j^2$ positions. Thus every choice of the first $j^2$ diagonal entries occurs in $\V$. Choose vectors $v_1,\dots,v_{j^2}\in\C^j$ such that the matrices $v_iv_i^*$ form a basis of $M_j$. This is possible since the matrices $vv^*$ span $M_j$. Let $F\in\C^{n\times j}$ be the matrix with the rows $v_1^*,\dots,v_{j^2}^*,0,\dots,0$. If $A\in\V$ has the diagonal entries $a_1,\dots,a_n$, then $F^*AF=\sum_{i\le j^2}a_iv_iv_i^*$. Hence $F^*\V F=M_j$, and $\V$ has a quantum $j$-clique by \eqref{eq:frame}.
+
+(b) If $\V$ has no quantum $j$-clique, then $\dim\V\le j^2-1$ by~(a). An operator system of dimension $d$ that consists of diagonal $n\times n$ matrices has a quantum $k$-anticlique if $n\ge d(k-1)+1$. This was proved by Weaver \cite[Lemma~2.9]{WeaverTuran} with the help of Tverberg's theorem \cite{Tverberg}. For $n=(j^2-1)(k-1)$ the operator system in Lemma~\ref{lem:blocks} with $d=j^2-1$ has neither a quantum $j$-clique nor a quantum $k$-anticlique, and its elements commute.
+\end{proof}
+
+For the algebra of all diagonal $j^2\times j^2$ matrices, part~(a) is a theorem of Weaver \cite[Theorem~2.7]{WeaverTriangle}, which was proved independently by Omladi\v{c}, Radjavi, \v{S}ivic and Zalar \cite{ORSZ}. It improves the condition $n\ge j^2+j-1$ in \cite[Proposition~2.2]{WeaverRamsey}. Weaver also stated part~(a) for $j=3$ \cite[Corollary~2.9]{WeaverTriangle}, and his argument applies to all $j$. Part~(b) combines this with the known bound for anticliques. For operator systems that are not commutative, (a) is wrong as soon as $j\ge3$, because of \eqref{eq:sahmoud}. The purpose of the next section is to find a substitute.
+
+\section{Operator systems without quantum cliques}\label{sec:cliques}
+
+\subsection{A structure theorem}
+
+\begin{theorem}\label{thm:structure}
+Let $n\ge j\ge2$, and let $\V\subset M_n$ be an operator system that has no quantum $j$-clique. Let $\ell\le j^2-1$ be the largest dimension of a compression of $\V$ to a $j$-dimensional subspace of $\C^n$. Then there are an integer $b$ with $0\le b<j$ and a Hermitian matrix $A\in\V$ with exactly $b$ positive and $b$ negative eigenvalues, counted with multiplicity, such that the kernel $K$ of $A$ satisfies
+\begin{equation}\label{eq:structure}
+  \dim\V|_K\ \le\ (j-b)^2-(j^2-\ell)\ \le\ (j-b)^2-1 .
+\end{equation}
+If $\dim\V>\ell$, then $b$ can be chosen positive.
+\end{theorem}
+
+If $b=0$, then $A=0$ and $K=\C^n$, and \eqref{eq:structure} says that $\dim\V\le\ell<j^2$. This is the trivial reason why $\V$ may have no quantum $j$-clique. According to the theorem, something similar happens in general, but only after we have passed to a subspace of codimension $2b$ and have replaced $j$ by $j-b$. For $j=2$ we recover the result of Weaver that was used in the proof of \eqref{eq:AK}, namely $\dim\V\le3$. Indeed, if $b=1$, then \eqref{eq:structure} is possible only for $K=0$. In this case $n=2$, and $\dim\V\le3$ since $\V\ne M_2$.
+
+\begin{example}\label{ex:weaver}
+Let $n\ge4$, and let $\V$ be the span of $I_n$ and of all matrix units $E_{1i}$ and $E_{i1}$ with $1\le i\le n$. This is the operator system of dimension $2n$ from \cite[Proposition~2.3]{WeaverRamsey}, which has no quantum $3$-clique. Let $x\in\C^n$ be a nonzero vector orthogonal to the first unit vector $e_1$. The matrix $A=e_1x^*+xe_1^*$ belongs to $\V$ and has one positive and one negative eigenvalue. Its kernel $K$ is the orthogonal complement of $\spn\{e_1,x\}$, and every element of $\V$ compresses to a scalar on $K$. The compression of $\V$ to a $3$-dimensional subspace that is not orthogonal to $e_1$ is an operator system of the same form and has dimension $6$. So \eqref{eq:structure} holds with $j=3$, $\ell=6$ and $b=1$, and there is equality in the first estimate, since $(3-1)^2-(9-6)=1$.
+\end{example}
+
+There is a related sufficient condition, in which the codimension $2b$ is replaced by $b$. If $0\le b<j$ and $K$ is a subspace of codimension $b$ with $\dim\V|_K\le(j-b)^2-1$, then $\V$ has no quantum $j$-clique. To see this, note that the range of a projection of rank $j$ intersects $K$ in a subspace $K'$ of dimension at least $j-b$. If the projection were a quantum clique, then $\V|_{K'}$ would contain all operators on $K'$, and this contradicts $\dim\V|_{K'}\le\dim\V|_K<(j-b)^2$.
+
+This raises the question whether the codimension $2b$ in Theorem~\ref{thm:structure} can be lowered. The following result shows that this is not possible, for any $j\ge3$. The operator systems in it are modelled on an example of Weaver \cite[Example~2.3]{WeaverTriangle}, who considers extensions of $M_2\oplus M_2$ in $M_4$ by one dimension.
+
+\begin{proposition}\label{prop:sharp}
+Let $j\ge3$ and $n\ge2j-1$. The operator system
+\[
+  \V=M_{j-1}\oplus M_{j-1}\oplus\C I_{n-2j+2}\ \subset\ M_n
+\]
+has no quantum $j$-clique, and $\dim\V\ge j^2$. If $1\le b<j$ and $K$ is a subspace of $\C^n$ of codimension less than $2b$, then $\dim\V|_K\ge(j-b)^2$.
+\end{proposition}
+
+So \eqref{eq:structure} does not hold for $b=0$, and for $b\ge1$ it does not hold for any subspace of codimension less than $2b$. In particular $\V$ does not satisfy the sufficient condition above.
+
+\begin{proof}
+We have $\dim\V=2(j-1)^2+1=j^2+(j-1)(j-3)\ge j^2$. Let $F\in\C^{n\times j}$ have rank $j$, and let $F_1$, $F_2$ and $F_3$ be the blocks of rows of $F$ that correspond to the three summands. Then
+\[
+  F^*\V F=F_1^*M_{j-1}F_1+F_2^*M_{j-1}F_2+\C F_3^*F_3 .
+\]
+For $i=1,2$ the matrix $F_i$ has only $j-1$ rows. So there is a hyperplane $H_i\subset\C^j$ that contains the range of $F_i^*$. For a subspace $H\subset\C^j$ let $M(H)$ be the space of all $X\in M_j$ that map $\C^j$ into $H$ and vanish on $H^\perp$. Its dimension is $(\dim H)^2$. The first two spaces on the right side are contained in $M(H_1)$ and $M(H_2)$. Since $M(H_1)\cap M(H_2)=M(H_1\cap H_2)$ and $\dim(H_1\cap H_2)\ge j-2$, we get
+\[
+  \dim F^*\V F\le2(j-1)^2-(j-2)^2+1=j^2-1 .
+\]
+By \eqref{eq:frame} there is no quantum $j$-clique.
+
+Now let $K$ be a subspace of codimension $c<2b$, and let $r_1$ and $r_2$ be the dimensions of its images under the coordinate projections onto the first two summands $\C^{j-1}$. The intersection of the kernels of the two projections has dimension $n-2(j-1)$. Hence
+\[
+  r_1+r_2\ge\dim K-(n-2j+2)=2(j-1)-c\ge2(j-b)-1 ,
+\]
+and $r_i\ge j-b$ for some $i\in\{1,2\}$. The compression of the $i$-th summand $M_{j-1}$ to $K$ has dimension $r_i^2$, and so $\dim\V|_K\ge(j-b)^2$.
+\end{proof}
+
+For this operator system the largest dimension $\ell$ of a compression to a $j$-dimensional subspace is equal to $j^2-1$. By the proof it is at most $j^2-1$. To see that this value is attained, let $e_1,\dots,e_j$ be the standard basis of $\C^j$. Let $F_1$ have the rows $e_1^*,\dots,e_{j-1}^*$, let $F_2$ have the rows $e_2^*,\dots,e_j^*$, and let the first row of $F_3$ be $(e_1+e_j)^*$ and all other rows of $F_3$ be zero. Then $F$ has rank $j$. The space $F_1^*M_{j-1}F_1+F_2^*M_{j-1}F_2$ consists of all matrices in $M_j$ whose entries in the positions $(1,j)$ and $(j,1)$ are zero. It has dimension $j^2-2$ and does not contain $F_3^*F_3$. Hence $\dim F^*\V F=j^2-1$.
+
+We can now verify that \eqref{eq:structure} holds with $b=j-2$. Choose a line in each of the first two summands, and let $K$ be the sum of these lines and of the last summand. Then $K$ has codimension $2(j-2)$ and is the kernel of $P_1\oplus(-P_2)\oplus0\in\V$, where $P_i\in M_{j-1}$ is the projection onto the orthogonal complement of the $i$-th line. Moreover $\dim\V|_K=3$, and both bounds in \eqref{eq:structure} are equal to $(j-b)^2-1=3$.
+
+\medskip
+We now explain the idea of the proof of Theorem~\ref{thm:structure}. Let us say that a Hermitian matrix \emph{vanishes} on a subspace if its compression to this subspace is zero. Let $\V$ have no quantum $j$-clique, and let $E$ be a subspace of $\C^n$ of dimension $j$. The compression map $\Vh\to\Herm(E)$ is not onto. So if $\dim\V\ge j^2$, there are nonzero elements of $\Vh$ that vanish on $E$. Among all pairs $(E,A)$, where $E$ is in general position and $A\in\Vh$ vanishes on $E$, we choose one for which the rank of $A$ is as large as possible. Then we perturb this pair in two ways. We can keep $E$ fixed and add to $A$ a small multiple of another matrix that vanishes on $E$, or we can move $E$ a little and let $A$ follow. In both cases the rank of $A$ cannot increase. By Lemma~\ref{lem:rankcurve} below this means that the change of $A$ vanishes on the kernel $K$ of $A$, up to terms of second order. In this way we find so many elements of $\Vh$ which vanish on $K$ that little is left of $\V$ on this subspace.
+
+\begin{lemma}\label{lem:rankcurve}
+Let $A(s)\in\Herm(n)$ be a differentiable function of $s\in(-\delta,\delta)$ with $\rank A(s)\le\rank A(0)$ for all $s$, and let $K$ be the kernel of $A(0)$. Then $A'(0)|_K=0$.
+\end{lemma}
+
+\begin{proof}
+With respect to the decomposition $\C^n=K^\perp\oplus K$ we write
+\[
+  A(s)=\begin{pmatrix}A_{11}(s)&A_{21}(s)^*\\A_{21}(s)&A_{22}(s)\end{pmatrix}.
+\]
+For $s=0$ the block $A_{11}$ is invertible, and the other blocks are zero. If $\abs s$ is small, then $A_{11}(s)$ is still invertible, and block elimination yields
+\[
+  \rank A(s)=\rank A(0)+\rank\bigl(A_{22}(s)-A_{21}(s)A_{11}(s)^{-1}A_{21}(s)^*\bigr).
+\]
+By assumption the last matrix is zero, so $A_{22}(s)=A_{21}(s)A_{11}(s)^{-1}A_{21}(s)^*$. Since $A_{21}(s)=O(s)$, we get $A_{22}(s)=O(s^2)$. Hence $A_{22}'(0)=0$, which is the assertion.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:structure}}
+
+For $F\in\C^{n\times j}$ of rank $j$ we consider the real-linear map
+\[
+  C_F\colon\Vh\to\Herm(j),\qquad C_F(A)=F^*AF .
+\]
+By \eqref{eq:frame} its rank is $\dim\V|_{\ran F}$, and this is at most $j^2-1$ because $\V$ has no quantum $j$-clique. The largest rank that occurs is $\ell$. We call $F$ \emph{generic} if $C_F$ has rank $\ell$. This means that some minor of size $\ell$ of the map $C_F$ is not zero. These minors are polynomials in the real and imaginary parts of the entries of $F$, and not all of them are the zero polynomial. So the generic matrices form an open and dense subset of $\C^{n\times j}$.
+
+If $\dim\V=\ell$, then \eqref{eq:structure} holds with $b=0$ and $A=0$. So let $\dim\V>\ell$. Then $\ker C_F\ne0$ for every $F$. We consider all pairs $(F,A)$ in which $F$ is generic and $A\in\ker C_F$, and we choose a pair $(E,A)$ among them for which the integer $\rank A\le n$ is as large as possible. In particular $A\ne0$. If we replace $E$ by $E(E^*E)^{-1/2}$, then neither the rank of $C_E$ nor its kernel changes. Therefore we may assume that $E^*E=I_j$, and after a unitary change of basis of $\C^n$ the matrix $E$ consists of the first $j$ columns of $I_n$. Since $E^*AE=0$, we can write
+\begin{equation}\label{eq:EA}
+  E=\begin{pmatrix}I_j\\0\end{pmatrix},\qquad
+  A=\begin{pmatrix}0&B^*\\B&C\end{pmatrix}
+\end{equation}
+with $B\in\C^{(n-j)\times j}$ and $C\in\Herm(n-j)$. Let $b$ be the rank of $B$ and let $K$ be the kernel of $A$. We will move $E$ along the lines
+\[
+  F_s=\begin{pmatrix}I_j\\sX\end{pmatrix}\qquad(s\in\R)
+\]
+for various matrices $X\in\C^{(n-j)\times j}$. Clearly $F_0=E$, and $F_s$ is generic if $\abs s$ is small enough.
+
+\smallskip
+\emph{Step 1. The rank of $A$ is $2b$.} We first show that
+\begin{equation}\label{eq:Czero}
+  x^*Cx=0\qquad\text{for all }x\in\ker B^* .
+\end{equation}
+Let $x\in\ker B^*$ and $v\in\C^j$, and take $X=xv^*$. Because of $B^*x=0$ the terms of first order cancel, and we get
+\[
+  C_{F_s}(A)=s(X^*B+B^*X)+s^2X^*CX=s^2(x^*Cx)\,vv^* .
+\]
+So for small $s\ne0$ the matrix $(x^*Cx)\,vv^*$ belongs to the image of $C_{F_s}$. All these images have dimension $\ell$, and they depend continuously on $s$. To be precise, if $C_E(A_1),\dots,C_E(A_\ell)$ is a basis of the image of $C_E$, then $C_{F_s}(A_1),\dots,C_{F_s}(A_\ell)$ is a basis of the image of $C_{F_s}$ for small $\abs s$. Hence the orthogonal projection of $\Herm(j)$ onto the image of $C_{F_s}$ is a continuous function of $s$, and a matrix that belongs to the image of $C_{F_s}$ for all small $s\ne0$ also belongs to the image of $C_E$. So the image of $C_E$ contains $(x^*Cx)\,vv^*$. This is true for every $v\in\C^j$. If $x^*Cx$ were not zero, the image of $C_E$ would contain all matrices $vv^*$. But these span $\Herm(j)$, whereas $\ell<j^2$. This proves \eqref{eq:Czero}.
+
+It follows from \eqref{eq:Czero} by polarization that $y^*Cx=0$ for all $x,y\in\ker B^*$. In other words, $C$ maps $\ker B^*$ into $(\ker B^*)^\perp=\ran B$. Now a vector $(u,x)\in\C^j\oplus\C^{n-j}$ is in the kernel of $A$ if and only if
+\[
+  B^*x=0\qquad\text{and}\qquad Bu=-Cx .
+\]
+For every $x\in\ker B^*$ the second equation has a solution $u$, and $u$ is unique up to elements of $\ker B$. Hence $\dim K=\dim\ker B^*+\dim\ker B=(n-j-b)+(j-b)=n-2b$.
+
+\smallskip
+\emph{Step 2. Elements of $\Vh$ that vanish on $K$.} Let $\mathcal Z=\{Z\in\Vh:Z|_K=0\}$. We claim that
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item $\ker C_E\subset\mathcal Z$, and
+\item for every $X\in\C^{(n-j)\times j}$ there is a $Z\in\mathcal Z$ with $C_E(Z)=B^*X+X^*B$.
+\end{enumerate}
+For (i), let $Z\in\ker C_E$. Then $A+sZ\in\ker C_E$ for all $s\in\R$, and $\rank(A+sZ)\le\rank A$ by the choice of $(E,A)$. Lemma~\ref{lem:rankcurve} shows that $Z|_K=0$.
+
+For (ii) we move $E$ along $F_s$ and look for matrices $A(s)\in\ker C_{F_s}$ with $A(0)=A$ that depend differentiably on $s$. Choose a linear subspace $\mathcal N\subset\Vh$ such that $\Vh=\ker C_E\oplus\mathcal N$. The map $C_E$ is injective on $\mathcal N$. For small $\abs s$ this is also true for $C_{F_s}$, and since $\dim\mathcal N=\ell$ is the rank of $C_{F_s}$, the image of $\mathcal N$ under $C_{F_s}$ is the full image of $C_{F_s}$. So there is exactly one $N(s)\in\mathcal N$ with $C_{F_s}(N(s))=C_{F_s}(A)$. To see that it is a differentiable function of $s$, choose $\ell$ coordinates of $\Herm(j)$ for which the corresponding minor of $C_E$ on $\mathcal N$ is not zero. For small $\abs s$ the same minor of $C_{F_s}$ is not zero, and $N(s)$ is given by Cramer's rule applied to these $\ell$ coordinates. Moreover $N(0)=0$ because $C_E(A)=0$. The matrices $A(s)=A-N(s)$ satisfy $A(0)=A$ and
+\begin{equation}\label{eq:follow}
+  F_s^*A(s)F_s=0 .
+\end{equation}
+Hence $(F_s,A(s))$ is one of the pairs from which we have chosen $(E,A)$, and $\rank A(s)\le\rank A$. By Lemma~\ref{lem:rankcurve} the derivative $A'(0)$ belongs to $\mathcal Z$. Differentiating \eqref{eq:follow} at $s=0$ gives
+\[
+  X^*B+B^*X+C_E(A'(0))=0 .
+\]
+So $Z=-A'(0)$ has the desired properties.
+
+\smallskip
+\emph{Step 3. Counting dimensions.} We determine the space of all matrices $B^*X+X^*B$ with $X\in\C^{(n-j)\times j}$. If $X$ varies, then $B^*X$ runs through all $j\times j$ matrices whose range is contained in $\ran B^*=(\ker B)^\perp$. With respect to the decomposition $\C^j=(\ker B)^\perp\oplus\ker B$ this means that
+\[
+  B^*X=\begin{pmatrix}Y_1&Y_2\\0&0\end{pmatrix}\qquad\text{and}\qquad
+  B^*X+X^*B=\begin{pmatrix}Y_1+Y_1^*&Y_2\\Y_2^*&0\end{pmatrix}
+\]
+with arbitrary $Y_1$ and $Y_2$. We obtain precisely those Hermitian matrices which vanish on $\ker B$. They form a real vector space of dimension $j^2-(j-b)^2$. By (ii) this space is contained in $C_E(\mathcal Z)$, and by (i) the kernel of $C_E$ is contained in $\mathcal Z$. Therefore
+\[
+  \dim\mathcal Z\ge\dim\ker C_E+j^2-(j-b)^2=\dim\V-\ell+j^2-(j-b)^2 .
+\]
+Since $\mathcal Z$ is the kernel of the map $\Vh\to\Vh|_K$, it follows that
+\[
+  \dim\V|_K=\dim\V-\dim\mathcal Z\le(j-b)^2-(j^2-\ell)\le(j-b)^2-1 .
+\]
+In particular the right side is not negative. As $b\le j$, this implies $b<j$. We also have $b>0$, because $A\ne0$.
+
+It remains to determine the signs of the eigenvalues of $A$. Let $p$ and $q$ be the numbers of positive and of negative eigenvalues, so that $p+q=2b$. The Hermitian form $x^*Ax$ is zero on the range of $E$, whose intersection with $K$ corresponds to $\ker B$ and has dimension $j-b$. So the range of $E$ has a $b$-dimensional image in $\C^n/K$, on which the nondegenerate form induced by $A$ is zero. Such a subspace has dimension at most $\min\{p,q\}$. Hence $p=q=b$.\qed
+
+\begin{remark}
+Sahmoud's proof of \eqref{eq:sahmoud} is related, but it uses the orthogonal complement $\V^\perp$ of $\V$ with respect to the inner product $\tr(X^*Y)$. If $\V$ has no quantum $j$-clique, then for every $j$-dimensional subspace $E$ there is a nonzero Hermitian matrix in $\V^\perp$ whose range is contained in $E$. Sahmoud varies $E$ and obtains a lower bound for the dimension of $\V^\perp$. For Theorem~\ref{thm:main} a bound for $\dim\V$ is not enough. We need a subspace on which $\V$ becomes small. Therefore we follow a Hermitian element of $\V$ whose rank is maximal among those that vanish on a generic $j$-dimensional subspace.
+\end{remark}
+
+\subsection{Proof of Theorem~\ref{thm:main}}
+
+Let $j,k\ge2$ and $d=j^2-1$. An operator system of dimension at most $d$ has no quantum $j$-clique. Hence, if every operator system in $M_n$ has a quantum $j$-clique or a quantum $k$-anticlique, then all operator systems of dimension at most $d$ in $M_n$ have quantum $k$-anticliques. This proves $\QR(j,k)\ge\tau(d,k)$.
+
+For the converse let $n\ge\tau(d,k)$, and let $\V\subset M_n$ be an operator system without quantum $j$-cliques. We have to find a quantum $k$-anticlique of $\V$. Lemma~\ref{lem:blocks} gives $n\ge d(k-1)+1\ge j^2>j$, so that Theorem~\ref{thm:structure} is applicable. Let $K$ be the subspace of codimension $2b$ that it provides, and let $f_1,\dots,f_{2b}$ be an orthonormal basis of $K^\perp$. With respect to the decomposition $\C^n=K\oplus K^\perp$ and this basis we define
+\[
+  \V'=\left\{\begin{pmatrix}A|_K&0\\0&\operatorname{diag}(c_1,\dots,c_{2b})\end{pmatrix}:
+  A\in\V,\ c_1,\dots,c_{2b}\in\C\right\}\subset M_n ;
+\]
+see Figure~\ref{fig:replace}. This is an operator system, and
+\[
+  \dim\V'=\dim\V|_K+2b\le(j-b)^2-1+2b=j^2-1-b(2j-b-2)\le j^2-1 ,
+\]
+where the last inequality holds because of $b\le j-1$ and $j\ge2$. By the choice of $n$ the operator system $\V'$ has a quantum $k$-anticlique $P$.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=.8,font=\small]
+  \begin{scope}
+    \fill[gray!25] (0,1) rectangle (3,4);
+    \draw (0,0) rectangle (4,4);
+    \draw (3,0)--(3,4) (0,1)--(4,1);
+    \node at (1.5,2.5) {$\V|_K$};
+    \node at (3.5,2.5) {$*$};
+    \node at (1.5,.5) {$*$};
+    \node at (3.5,.5) {$*$};
+    \draw[decorate,decoration={brace,amplitude=4pt}] (0,4.12)--(2.95,4.12) node[midway,above=4pt] {$K$};
+    \draw[decorate,decoration={brace,amplitude=4pt}] (3.05,4.12)--(4,4.12) node[midway,above=4pt] {$K^\perp$};
+    \node at (2,-.55) {$\V$};
+  \end{scope}
+  \draw[->,line width=.6pt] (5,2)--(6.4,2);
+  \begin{scope}[xshift=7.4cm]
+    \fill[gray!25] (0,1) rectangle (3,4);
+    \draw (0,0) rectangle (4,4);
+    \draw (3,0)--(3,4) (0,1)--(4,1);
+    \node at (1.5,2.5) {$\V|_K$};
+    \node at (3.5,2.5) {$0$};
+    \node at (1.5,.5) {$0$};
+    \foreach \x in {.2,.4,.6,.8} \fill (3+\x,1-\x) circle[radius=1.3pt];
+    \draw[decorate,decoration={brace,amplitude=4pt}] (0,4.12)--(2.95,4.12) node[midway,above=4pt] {$n-2b$};
+    \draw[decorate,decoration={brace,amplitude=4pt}] (3.05,4.12)--(4,4.12) node[midway,above=4pt] {$2b$};
+    \node at (2,-.55) {$\V'$};
+  \end{scope}
+\end{tikzpicture}
+\caption{The operator systems $\V$ and $\V'$. The blocks marked by an asterisk are not restricted by \eqref{eq:structure}. The dots stand for arbitrary diagonal entries, and they force the range of every quantum $k$-anticlique of $\V'$ to lie in $K$.}
+\label{fig:replace}
+\end{figure}
+
+The projections $f_if_i^*$ belong to $\V'$, and they have rank $1<k$. By Lemma~\ref{lem:small} the range of $P$ is orthogonal to $f_1,\dots,f_{2b}$, so it is contained in $K$. On $K$ the two operator systems coincide. Hence $PAP$ is a scalar multiple of $P$ for every $A\in\V$, and $P$ is a quantum $k$-anticlique of $\V$. This proves $\QR(j,k)\le\tau(d,k)$.\qed
+
+By \eqref{eq:mono} we have $\Td(n,k-1)\ge j^2$ if and only if $n\ge\tau(j^2-1,k)$. So \eqref{eq:turan} is only another way to write Theorem~\ref{thm:main}.
+
+\section{Direct sums and extremal operator systems}\label{sec:extremal}
+
+\subsection{Direct sums}
+
+For operator systems $\V_1\subset M_{n_1}$ and $\V_2\subset M_{n_2}$ let $\V_1\oplus\V_2\subset M_{n_1+n_2}$ be the operator system of all block diagonal matrices $A_1\oplus A_2$ with $A_1\in\V_1$ and $A_2\in\V_2$.
+
+\begin{lemma}\label{lem:sum}
+The operator system $\V_1\oplus\V_2$ has a quantum $k$-anticlique if and only if $\V_1$ or $\V_2$ has one.
+\end{lemma}
+
+\begin{proof}
+A quantum $k$-anticlique of one of the summands is also a quantum $k$-anticlique of the direct sum. Conversely, let $QQ^*$ be a quantum $k$-anticlique of $\V_1\oplus\V_2$, where $Q^*Q=I_k$, and let $Q_1$ and $Q_2$ be the two blocks of rows of $Q$. The projections $I_{n_1}\oplus0$ and $0\oplus I_{n_2}$ belong to $\V_1\oplus\V_2$. Hence $Q_i^*Q_i=\lambda_iI_k$ with numbers $\lambda_i\ge0$, and $\lambda_1+\lambda_2=1$. Choose $i$ with $\lambda_i>0$. Then the columns of $U=\lambda_i^{-1/2}Q_i$ are orthonormal. For every $A\in\V_i$ the matrix $Q_i^*AQ_i$ is a scalar multiple of $I_k$, and so is $U^*AU$. Therefore $UU^*$ is a quantum $k$-anticlique of $\V_i$.
+\end{proof}
+
+\begin{lemma}\label{lem:super}
+Let $k\ge2$ and $a_d=\tau(d,k)-1$. Then $a_{d+e}\ge a_d+a_e$ for all $d,e\ge1$. In particular $\tau(d+1,k)\ge\tau(d,k)+k-1$.
+\end{lemma}
+
+\begin{proof}
+By the definition of $\tau$ there are operator systems of dimension at most $d$ in $M_{a_d}$ and of dimension at most $e$ in $M_{a_e}$ that have no quantum $k$-anticliques. By Lemma~\ref{lem:sum} their direct sum, which has dimension at most $d+e$, has none either. Hence $\tau(d+e,k)>a_d+a_e$. For the second assertion note that $\tau(1,k)=k$, and so $a_1=k-1$.
+\end{proof}
+
+\subsection{\texorpdfstring{Fixed $k$ and Weaver's conjecture}{Fixed k and Weaver's conjecture}}
+
+The following two proofs use the bound $\tau(d,k)\le dk-h(d,k)$ and the equation $\tau(d,2)=d+1$, which will be proved in Section~\ref{sec:anticliques} independently of this section.
+
+\begin{proof}[Proof of Theorem~\ref{thm:limit}]
+Let $a_d=\tau(d,k)-1$ as in Lemma~\ref{lem:super}. By Fekete's lemma on superadditive sequences \cite{Fekete} the numbers $a_d/d$ converge to their supremum, which is finite because $a_d\le dk$. This is the first assertion. By \eqref{eq:lower} we have $a_d/d\ge k-1$ for all $d$, and so $c_k\ge k-1$. If $k\ge3$, then \eqref{eq:coefficient} gives $c_k\le k-\frac1{2k}$. If $k=2$, then $a_d=d$ by Theorem~\ref{thm:two}, and $c_2=1$. Theorem~\ref{thm:main} shows that $\QR(j,k)=a_{j^2-1}+1$, and therefore $\QR(j,k)/j^2\to c_k$ for $j\to\infty$.
+
+It remains to consider $\Td(n,k-1)$. For $n\ge k$ let $d=\Td(n,k-1)$. Then $d\ge2$. All operator systems of dimension at most $d-1$ in $M_n$ have quantum $k$-anticliques, but some operator system of dimension $d$ has none. This means that
+\[
+  \tau(d-1,k)\le n<\tau(d,k).
+\]
+In particular $d$ tends to infinity with $n$. If we divide by $d$, we see that $n/d\to c_k$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:equiv}]
+Theorem~\ref{thm:main} shows that (b) implies (a). To see that (b) implies (c), recall that $\Td(n,k-1)\le\lceil n/(k-1)\rceil$, and let $\V\subset M_n$ be an operator system of dimension $d$ without quantum $k$-anticliques. By (b) we have $n<\tau(d,k)=d(k-1)+1$, and so $d\ge n/(k-1)$. This gives (c).
+
+Clearly (a) implies (d), (c) implies (e), and (b) implies (f). By Theorem~\ref{thm:limit} each of the statements (d), (e) and (f) means that $c_k=k-1$. Suppose that this is the case. Since $c_k$ is the supremum of the numbers $(\tau(d,k)-1)/d$, we have $\tau(d,k)\le d(k-1)+1$ for all $d\ge1$, and \eqref{eq:lower} gives equality. So (b) holds, and all six statements are equivalent.
+\end{proof}
+
+\subsection{The dimension of extremal operator systems}
+
+If $n<\QR(j,k)$, then there are operator systems in $M_n$ that have neither a quantum $j$-clique nor a quantum $k$-anticlique. If $n$ is close to $\QR(j,k)$, the proof of Theorem~\ref{thm:main} determines their dimension.
+
+\begin{theorem}\label{thm:extremal}
+Let $j,k\ge2$ and $d=j^2-1$, and suppose that
+\begin{equation}\label{eq:range}
+  \tau(d-1,k)\ \le\ n\ <\ \tau(d,k).
+\end{equation}
+If an operator system $\V\subset M_n$ has neither a quantum $j$-clique nor a quantum $k$-anticlique, then $\dim\V=j^2-1$, and there is a $j$-dimensional subspace $E\subset\C^n$ for which the compression map $\V\to\V|_E$ is injective.
+
+If $n<\tau(d-1,k)$, then there is also an operator system of dimension less than $j^2-1$ in $M_n$ that has neither a quantum $j$-clique nor a quantum $k$-anticlique.
+\end{theorem}
+
+Condition \eqref{eq:range} says that $\Td(n,k-1)=j^2-1$. By Theorem~\ref{thm:main} the right side of \eqref{eq:range} is $\QR(j,k)$, and by Lemma~\ref{lem:super} the left side is at most $\QR(j,k)-k+1$. So the first part of the theorem applies to all $n$ with
+\[
+  \QR(j,k)-k+1\ \le\ n\ <\ \QR(j,k).
+\]
+It says that the compression to $E$ identifies $\V$ with a linear space of codimension $1$ in the space of all operators on $E$.
+
+\begin{proof}
+Let $n$ satisfy \eqref{eq:range}, and let $\V\subset M_n$ have neither a quantum $j$-clique nor a quantum $k$-anticlique. Since $n\ge\tau(d-1,k)$, every operator system of dimension at most $d-1$ in $M_n$ has a quantum $k$-anticlique. Hence $\dim\V\ge d$. Moreover, \eqref{eq:lower} gives $n\ge(d-1)(k-1)+1\ge j$.
+
+Let $\ell$ be the largest dimension of a compression of $\V$ to a $j$-dimensional subspace. Then $\ell\le d$. Suppose that $\dim\V>\ell$. Theorem~\ref{thm:structure} provides an integer $b$ with $1\le b\le j-1$ and a subspace $K$ of codimension $2b$ with $\dim\V|_K\le(j-b)^2-1$. Let $\V'\subset M_n$ be the operator system constructed from $\V$ and $K$ in the proof of Theorem~\ref{thm:main}. Then
+\[
+  \dim\V'\le d-b(2j-b-2)\le d-1 ,
+\]
+because $2j-b-2\ge j-1\ge1$. So $\V'$ has a quantum $k$-anticlique, and this is also a quantum $k$-anticlique of $\V$, a contradiction. Hence $d\le\dim\V=\ell\le d$, and the first part is proved.
+
+If $n<\tau(d-1,k)$, then there is an operator system of dimension at most $d-1$ in $M_n$ without quantum $k$-anticliques. It has no quantum $j$-clique, since its dimension is less than $j^2$.
+\end{proof}
+
+\section{Simultaneous scalar compressions}\label{sec:anticliques}
+
+In this section we prove Theorem~\ref{thm:tau}. We use the variational method of Zhang \cite{Zhang}. The deviation of the compressions from scalar matrices is measured by a nonnegative function on the set of all $k$-dimensional subspaces, and one has to show that this function does not have a positive minimum.
+
+\subsection{The first and second variation}
+
+Let $\norm X=(\tr X^*X)^{1/2}$ for a complex matrix $X$. For $X\in M_k$ let $\tl(X)=X-\frac1k(\tr X)I_k$ be the traceless part of $X$.
+
+Let $d,k\ge2$ and $n\ge k$, let $\V\subset M_n$ be an operator system of dimension at most $d$, and put $m=d-1$. We choose Hermitian matrices $A_1,\dots,A_m$ that span $\V$ together with $I_n$. If $\dim\V<d$, some of them are superfluous and can be taken to be zero. For $Q\in\C^{n\times k}$ with $Q^*Q=I_k$ let
+\begin{equation}\label{eq:Phi}
+  \Phi(Q)=\sum_{i=1}^m\norm{\tl(Q^*A_iQ)}^2 .
+\end{equation}
+Then $\Phi(Q)=0$ if and only if $QQ^*$ is a quantum $k$-anticlique of $\V$. By compactness $\Phi$ attains its minimum. We fix a matrix $Q$ for which this happens. After a unitary change of basis it consists of the first $k$ columns of $I_n$. We can also add real multiples of $I_n$ to the matrices $A_i$, since this does not affect $\Phi$. Hence we may assume that
+\begin{equation}\label{eq:Ai}
+  A_i=\begin{pmatrix}H_i&B_i^*\\B_i&C_i\end{pmatrix}\qquad\text{with}\quad H_i\in\Herm(k),\ \tr H_i=0,\ B_i\in\C^{p\times k},\ C_i\in\Herm(p),
+\end{equation}
+where $p=n-k$. We put $D=\sum_iH_i^2$. This matrix is positive semidefinite, and $\tr D=\Phi(Q)$. So we have to show that $D=0$ if $n$ is large enough.
+
+\begin{lemma}\label{lem:variation}
+In this situation
+\begin{equation}\label{eq:first}
+  \sum_{i=1}^mB_iH_i=0 ,
+\end{equation}
+and for every $Y\in\C^{p\times k}$ we have
+\begin{equation}\label{eq:second}
+  \sum_{i=1}^m\norm{\tl(B_i^*Y+Y^*B_i)}^2+2\sum_{i=1}^m\tr(H_iY^*C_iY)\ \ge\ 2\tr(DY^*Y) .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+For $s\in\R$ the columns of
+\[
+  Q_s=\begin{pmatrix}I_k\\sY\end{pmatrix}(I_k+s^2Y^*Y)^{-1/2}
+\]
+are orthonormal, and $Q_0=Q$. Since $(I_k+s^2Y^*Y)^{-1/2}=I_k-\frac12s^2Y^*Y+O(s^4)$, we have
+\[
+  Q_s^*A_iQ_s=H_i+s(B_i^*Y+Y^*B_i)+s^2\bigl(Y^*C_iY-\tfrac12(Y^*YH_i+H_iY^*Y)\bigr)+O(s^3).
+\]
+The matrix $H_i$ is traceless, and so $\tr(H_i\tl(X))=\tr(H_iX)$ for all $X\in M_k$. We insert the expansion into \eqref{eq:Phi} and get $\Phi(Q_s)=\Phi(Q)+\varphi_1s+\varphi_2s^2+O(s^3)$ with
+\begin{align*}
+  \varphi_1&=2\sum_i\tr\bigl(H_i(B_i^*Y+Y^*B_i)\bigr)=4\Re\tr\Bigl(Y^*\sum_iB_iH_i\Bigr),\\
+  \varphi_2&=\sum_i\norm{\tl(B_i^*Y+Y^*B_i)}^2+2\sum_i\tr(H_iY^*C_iY)-2\tr(DY^*Y).
+\end{align*}
+As $\Phi(Q)$ is the minimum, $\varphi_1=0$ and $\varphi_2\ge0$ for every $Y$. The choice $Y=\sum_iB_iH_i$ in the first equation gives \eqref{eq:first}.
+\end{proof}
+
+The next lemma contains Zhang's argument. We consider the linear map
+\[
+  \mathbf B\colon(\C^k)^m\to\C^p,\qquad\mathbf B(x_1,\dots,x_m)=B_1x_1+\dots+B_mx_m .
+\]
+
+\begin{lemma}\label{lem:onto}
+If $D\ne0$, then $\mathbf B$ is onto, and hence $\dim\ker\mathbf B=mk-p=dk-n$.
+\end{lemma}
+
+\begin{proof}
+If $\mathbf B$ is not onto, there is a vector $z\ne0$ in $\C^p$ with $B_i^*z=0$ for all $i$. Let $e_1,\dots,e_k$ be the standard basis of $\C^k$, and use \eqref{eq:second} for $Y=ze_a^*$. The first sum vanishes, and we obtain
+\[
+  \sum_{i=1}^m(z^*C_iz)\,e_a^*H_ie_a\ \ge\ \norm z^2\,e_a^*De_a\qquad(1\le a\le k).
+\]
+We add these $k$ inequalities. On the left side we get $\sum_i(z^*C_iz)\tr H_i=0$, and on the right side $\norm z^2\tr D>0$, a contradiction.
+\end{proof}
+
+Zhang's bound $\tau(d,k)\le dk-1$ is an immediate consequence. By \eqref{eq:first} the kernel of $\mathbf B$ contains all vectors $(H_1x,\dots,H_mx)$ with $x\in\C^k$. Some $H_i$ is not zero if $D\ne0$, and since it is Hermitian and traceless, its rank is at least $2$. So $dk-n=\dim\ker\mathbf B\ge2$ whenever $D\ne0$. To do better, we need more elaborate perturbations $Y$ than those in the proof of Lemma~\ref{lem:onto}. As there, we will take the sum of \eqref{eq:second} over several matrices $Y$ in such a way that the terms with $C_i$ cancel. This is what the next lemma is for.
+
+\begin{lemma}\label{lem:average}
+Let $G_1,\dots,G_{r^2}$ be an orthonormal basis of $M_r$ with respect to the inner product $\tr(X^*Y)$. Then $\sum_aG_aXG_a^*=(\tr X)I_r$ for all $X\in M_r$.
+\end{lemma}
+
+\begin{proof}
+If we pass to another orthonormal basis, the coefficients form a unitary matrix, and the sum does not change. For the basis of matrix units it is equal to $\sum_{s,t}E_{st}XE_{ts}=\sum_{s,t}X_{tt}E_{ss}=(\tr X)I_r$.
+\end{proof}
+
+\subsection{Quantum 2-anticliques}
+
+For $k=2$ the exact value of $\tau$ is known. For the reader's convenience we include a proof, which is Liu's argument \cite{Liu} in our notation. Soga's proof \cite{Soga} is different and uses topological methods.
+
+\begin{theorem}[Soga, Liu]\label{thm:two}
+For all $d\ge1$ we have $\tau(d,2)=d+1$.
+\end{theorem}
+
+\begin{proof}
+The lower bound is Lemma~\ref{lem:blocks}. The case $d=1$ is trivial. Let $d\ge2$ and $n=d+1$, and suppose that some operator system of dimension at most $d$ in $M_n$ has no quantum $2$-anticlique. In the notation introduced above we have $k=2$, $p=n-2=m$ and $D\ne0$.
+
+Let $\Hq$ be the set of all matrices $\bigl(\begin{smallmatrix}\alpha&\beta\\-\bar\beta&\bar\alpha\end{smallmatrix}\bigr)$ with $\alpha,\beta\in\C$. It is a real algebra isomorphic to the quaternions, it is closed under adjoints, and it contains $\ii H$ for every traceless $H\in\Herm(2)$. The space $\C^{m\times2}$ is a right vector space over the skew field $\Hq$. Its dimension over $\Hq$ is $m$, since its real dimension is $4m$. We write \eqref{eq:first} in the form
+\[
+  \sum_{i=1}^m(-\ii B_i)(\ii H_i)=0 .
+\]
+Because $H_i\ne0$ for some $i$, this is a nontrivial linear relation over $\Hq$ between the $m$ vectors $-\ii B_1,\dots,-\ii B_m$. So they span a proper $\Hq$-subspace $\mathcal U$ of $\C^{m\times2}$, and there is a matrix $Y\ne0$ that is orthogonal to $\mathcal U$ with respect to the real inner product $\Re\tr(X^*Y)$. For $U\in\Hq$ the matrix $YU$ is orthogonal to $\mathcal U$ as well, since $\Re\tr(X^*YU)=\Re\tr((XU^*)^*Y)$ and $XU^*\in\mathcal U$ for all $X\in\mathcal U$.
+
+If $H\in\Herm(2)$ is traceless, then $B_iH=(-\ii B_i)(\ii H)\in\mathcal U$, and therefore
+\[
+  \tr\bigl(H(B_i^*YU+(YU)^*B_i)\bigr)=2\Re\tr\bigl((B_iH)^*YU\bigr)=0 .
+\]
+This means that $\tl(B_i^*YU+(YU)^*B_i)=0$. Thus \eqref{eq:second}, applied to $YU$, becomes
+\[
+  \sum_{i=1}^m\tr(UH_iU^*\,Y^*C_iY)\ \ge\ \tr(UDU^*\,Y^*Y)\qquad(U\in\Hq).
+\]
+Now let $U$ run through the matrices $\bigl(\begin{smallmatrix}1&0\\0&1\end{smallmatrix}\bigr)$, $\bigl(\begin{smallmatrix}\ii&0\\0&-\ii\end{smallmatrix}\bigr)$, $\bigl(\begin{smallmatrix}0&1\\-1&0\end{smallmatrix}\bigr)$ and $\bigl(\begin{smallmatrix}0&\ii\\\ii&0\end{smallmatrix}\bigr)$. After division by $\sqrt2$ they form an orthonormal basis of $M_2$. By Lemma~\ref{lem:average} the sum of the four left sides is $2\sum_i(\tr H_i)\tr(Y^*C_iY)=0$, whereas the sum of the four right sides is $2(\tr D)\norm Y^2>0$. This is a contradiction.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:tau}}
+
+Let $h=h(d,k)$ and $n=dk-h$. It follows from \eqref{eq:h} that $h\le d-1=m$, and so $n\ge k$. By \eqref{eq:mono} it suffices to show that every operator system of dimension at most $d$ in $M_n$ has a quantum $k$-anticlique. Suppose that this is false for some operator system. We use the notation from the beginning of this section. Then $D\ne0$, and Lemma~\ref{lem:onto} gives
+\begin{equation}\label{eq:kernel}
+  \dim\ker\mathbf B=dk-n=h .
+\end{equation}
+
+We need matrices $Y$ for which the first sum in \eqref{eq:second} vanishes. This is certainly the case if $B_i^*Y$ is skew-Hermitian for all $i$. We will find a linear map $L$ from a certain subspace $S\subset\C^k$ to $\C^p$ and real numbers $c_i$ such that $B_i^*Lx=c_ix$ for all $x\in S$ and all $i$. Then $Y=\ii LG$ has the required property for every Hermitian operator $G$ on $S$. This gives us $(\dim S)^2$ perturbations at once, enough to make the terms with $C_i$ cancel.
+
+The new ingredient is the choice of $S$ and of the numbers $c_i$. We take for $S$ the range of $D$, and we require that $(c_1x,\dots,c_mx)$ is orthogonal to the whole kernel of $\mathbf B$ for every $x\in S$. This makes the method applicable when $\ker\mathbf B$ contains more than the vectors $(H_1x,\dots,H_mx)$ that come from \eqref{eq:first}.
+
+\smallskip
+\emph{Step 1. The support of $D$.} Let $S$ be the range of $D$ and let $r$ be its dimension. As $D=\sum_iH_i^2$, the kernel of $D$ is the common kernel of $H_1,\dots,H_m$. So every $H_i$ maps $S$ to itself and vanishes on $S^\perp$. By \eqref{eq:first} the vectors $(H_1x,\dots,H_mx)$ with $x\in S$ belong to $\ker\mathbf B$. They form a space of dimension $r$, because $H_ix=0$ for all $i$ is possible only for $x=0$. Hence $r\le h$, and of course $r\le k$. We choose vectors $z^{(a)}=(z^{(a)}_1,\dots,z^{(a)}_m)\in(\C^k)^m$ for $1\le a\le h-r$ such that
+\begin{equation}\label{eq:kerbasis}
+  \ker\mathbf B=\{(H_1x,\dots,H_mx):x\in S\}\oplus\spn\{z^{(1)},\dots,z^{(h-r)}\} .
+\end{equation}
+
+\smallskip
+\emph{Step 2. A real relation.} Let $P_S$ be the projection of $\C^k$ onto $S$. We claim that there are real numbers $c_1,\dots,c_m$, not all of them zero, with
+\begin{equation}\label{eq:c}
+  \sum_{i=1}^mc_iH_i=0\qquad\text{and}\qquad\sum_{i=1}^mc_iP_Sz^{(a)}_i=0\quad(1\le a\le h-r).
+\end{equation}
+This is a system of homogeneous linear equations for $c_1,\dots,c_m$, and we only have to count them. Although $\ker\mathbf B$ and $S$ are complex vector spaces, we have to count over $\R$, because the $c_i$ must be real for $\ii c_iG$ to be skew-Hermitian. The $H_i$ are traceless Hermitian operators on $S$, so the first condition consists of at most $r^2-1$ real equations. Each of the other conditions is an equation between vectors in $S$ and consists of $2r$ real equations. Altogether there are at most
+\[
+  r^2-1+2r(h-r)=r(2h-r)-1
+\]
+equations. The function $r\mapsto r(2h-r)$ is increasing for $r\le h$. With $u=\min\{k,h\}$ we therefore have $r(2h-r)\le u(2h-u)$. If $d\le k^2+1$, then $h\le\sqrt m\le k$ by \eqref{eq:h}, and $u(2h-u)=h^2\le m$. If $d>k^2+1$, then $h\ge k$, and $u(2h-u)=k(2h-k)\le m$, again by \eqref{eq:h}. In both cases the number of equations is at most
+\[
+  r(2h-r)-1\ \le\ u(2h-u)-1\ \le\ m-1 ,
+\]
+and a nontrivial solution exists.
+
+\smallskip
+\emph{Step 3. The perturbations.} Let $c_1,\dots,c_m$ be as in Step~2. For all $x,y\in S$ we have
+\[
+  \sum_i\langle c_ix,H_iy\rangle=\Bigl\langle x,\sum_ic_iH_iy\Bigr\rangle=0\qquad\text{and}\qquad
+  \sum_i\langle c_ix,z^{(a)}_i\rangle=\Bigl\langle x,\sum_ic_iP_Sz^{(a)}_i\Bigr\rangle=0 ,
+\]
+since the $c_i$ are real. By \eqref{eq:kerbasis} the vector $(c_1x,\dots,c_mx)$ is orthogonal to $\ker\mathbf B$. So it belongs to the range of $\mathbf B^*$, that is, there is a vector $Lx\in\C^p$ with
+\begin{equation}\label{eq:L}
+  B_i^*Lx=c_ix\qquad(1\le i\le m).
+\end{equation}
+Since $\mathbf B$ is onto, $\mathbf B^*$ is injective, and $Lx$ is uniquely determined. Hence $L\colon S\to\C^p$ is linear. It is injective because some $c_i$ is not zero.
+
+Let $G$ be a Hermitian operator on $S$, which we extend to $\C^k$ by zero on $S^\perp$, and let $Y_G=\ii LG$. By \eqref{eq:L} we have $B_i^*Y_G=\ii c_iG$. This matrix is skew-Hermitian, so $B_i^*Y_G+Y_G^*B_i=0$. In geometric terms, the compressions of all $A_i$ remain constant to first order if we perturb $Q$ in the direction $Y_G$. Now \eqref{eq:second} yields
+\begin{equation}\label{eq:YG}
+  \sum_{i=1}^m\tr(C_i\,Y_GH_iY_G^*)\ \ge\ \tr(Y_GDY_G^*).
+\end{equation}
+Finally we let $G$ run through an orthonormal basis of the real vector space $\Herm(S)$ with the inner product $\tr(GG')$. This is also an orthonormal basis of the complex space of all operators on $S$, since every operator can be written in a unique way as $G+\ii G'$ with Hermitian $G$ and $G'$. By Lemma~\ref{lem:average}
+\[
+  \sum_GY_GH_iY_G^*=L\Bigl(\sum_GGH_iG\Bigr)L^*=(\tr H_i)LL^*=0
+\]
+for every $i$, and in the same way $\sum_GY_GDY_G^*=(\tr D)LL^*$. If we add the inequalities \eqref{eq:YG} for all $G$, the left side is $0$ and the right side is $(\tr D)\tr(LL^*)>0$. This contradiction completes the proof.\qed
+
+\begin{remark}
+For $d\ge5$ Abylkairov \cite{Abylkairov} obtains his bound from two separate arguments, one for $\lfloor\sqrt{d-1}\rfloor<k$ and one for $d\ge k^2+1$. The second one shows that $\tau(d,k)\le k(d-1)$ and uses a similar average over the Hermitian matrices in the case where $S=\C^k$. For $n=k(d-1)$ the kernel of $\mathbf B$ then consists only of the vectors $(H_1x,\dots,H_mx)$. The proof above admits the additional vectors $z^{(a)}$ in \eqref{eq:kerbasis}, at the cost of the second condition in \eqref{eq:c}, and this leads to a smaller $n$ if $d\ge(k+1)^2$. A third argument of Abylkairov, which extends the proof of Theorem~\ref{thm:two}, gives $\tau(4,k)\le4k-2$ for $k\ge3$.
+\end{remark}
+
+\section{Applications}\label{sec:applications}
+
+\subsection{Bounds for quantum Ramsey numbers}
+
+We combine Theorem~\ref{thm:main} with the results of the previous section.
+
+\begin{proof}[Proof of Theorem~\ref{thm:values}]
+
+By Theorems~\ref{thm:main} and~\ref{thm:two} we have $\QR(j,2)=\tau(j^2-1,2)=j^2$. This is part~(a).
+
+For part~(b) we use $\QR(j,k)=\tau(j^2-1,k)$. The lower bound is \eqref{eq:lower}, and Theorem~\ref{thm:tau} gives the upper bound $(j^2-1)k-h$ with $h=h(j^2-1,k)$. If $j\le k$, then $j^2-1\le k^2+1$ and $h=\lfloor\sqrt{j^2-2}\rfloor=j-1$, because $(j-1)^2\le j^2-2<j^2$. If $j>k$, then $j^2-1\ge k^2+2k>k^2+1$, and so $h=\bigl\lfloor\frac{j^2+k^2-2}{2k}\bigr\rfloor$. By \eqref{eq:identity} this number is $j-1$ for $j=k+1$ and at least $j$ for $j\ge k+2$.
+\end{proof}
+
+\subsection{Lower quantum Tur\'an numbers}
+
+Theorem~\ref{thm:tau} can also be read as a lower bound for $\Td(n,k-1)$. For $k=2$ the exact value $\Td(n,1)=n$ follows from Theorem~\ref{thm:two}.
+
+\begin{corollary}\label{cor:turan}
+Let $k\ge3$ and $n\ge1$, and let
+\[
+  d=\Bigl\lfloor\frac{2kn+k^2-1}{2k^2-1}\Bigr\rfloor .
+\]
+If $d>k^2+1$, then $\Td(n,k-1)\ge d+1$.
+\end{corollary}
+
+\begin{proof}
+By Theorem~\ref{thm:tau} we have
+\[
+  \tau(d,k)\ \le\ dk-\Bigl\lfloor\frac{d-1+k^2}{2k}\Bigr\rfloor=\Bigl\lceil\frac{(2k^2-1)d-k^2+1}{2k}\Bigr\rceil .
+\]
+By the definition of $d$ the number on the right side is at most $n$. So every operator system of dimension at most $d$ in $M_n$ has a quantum $k$-anticlique, and this means that $\Td(n,k-1)\ge d+1$.
+\end{proof}
+
+Thus $\Td(n,k-1)\ge\frac{2k}{2k^2-1}\,n-O_k(1)$ for $n\to\infty$, in accordance with the bound for $c_k$ in Theorem~\ref{thm:limit}. The bounds of Zhang and Abylkairov give the constant $\frac1k$ instead, and the conjectured value is $\frac1{k-1}$.
+
+\subsection{Quantum error correction}
+
+For $e,k\ge1$ let $N(e,k)$ be the least input dimension that guarantees a $k$-dimensional code from which all errors can be removed, for every quantum channel with at most $e$ Kraus operators and with arbitrary output dimension. This number can be expressed by $\tau$ as well.
+
+\begin{corollary}\label{cor:channels}
+For all $e,k\ge1$ we have $N(e,k)=\tau(e^2,k)$. In particular $N(e,2)=e^2+1$, and
+\[
+  e^2(k-1)+1\ \le\ N(e,k)\ \le\ e^2k-h(e^2,k)\qquad(e,k\ge2).
+\]
+For fixed $k\ge2$ we have $N(e,k)/e^2\to c_k$ as $e\to\infty$.
+\end{corollary}
+
+\begin{proof}
+The products $E_a^*E_b$ of at most $e$ Kraus operators span an operator system of dimension at most $e^2$. Conversely, Shirokov and Shulman \cite[Proposition~2]{ShSh} proved that every operator system of dimension at most $e^2$ is spanned by the products $E_a^*E_b$ for some quantum channel with at most $e$ Kraus operators. They assume that the input dimension is at least $2$. For input dimension $1$ the only operator system is $M_1$, which belongs to the identity channel. So the first assertion follows from the condition of Knill and Laflamme. The others follow from Theorem~\ref{thm:two}, \eqref{eq:lower}, Theorem~\ref{thm:tau} and Theorem~\ref{thm:limit}.
+\end{proof}
+
+For $e=1$ and for $k=1$ we have $N(1,k)=k$ and $N(e,1)=1$. In the rest of this section let $e,k\ge2$. The bound $N(e,k)\le e^2k-1$ follows from Zhang's theorem on scalar compressions \cite{Zhang}, and the value $N(2,2)=5$ is due to Liu \cite{Liu}. For $e\le k$ we have $h(e^2,k)=e-1$, so that $N(e,k)\le e^2k-e+1$. For $3\le e\le k$ this also follows from Abylkairov's bound. For $e>k$ we get
+\[
+  N(e,k)\ \le\ e^2k-\Bigl\lfloor\frac{e^2+k^2-1}{2k}\Bigr\rfloor .
+\]
+The proof of Theorem~\ref{thm:equiv} applies to the numbers $N(e,k)$ in the same way as to $\QR(j,k)$. Thus Weaver's conjecture for quantum $k$-anticliques holds if and only if $N(e,k)=e^2(k-1)+1$ for all $e\ge2$, and also if and only if $N(e,k)\sim(k-1)e^2$ for $e\to\infty$.
+
+\section{Open questions}\label{sec:questions}
+
+The first quantum Ramsey number that we do not know is $\QR(3,3)=\tau(8,3)$. By Theorem~\ref{thm:values} it lies between $17$ and $22$.
+
+\begin{problem}
+Determine $\QR(3,3)$. In other words, what is the least $n$ such that for any seven Hermitian $n\times n$ matrices $A_1,\dots,A_7$ there is a projection $P$ of rank $3$ for which all matrices $PA_iP$ are scalar multiples of $P$?
+\end{problem}
+
+The first unknown value of $\tau$ itself is $\tau(4,3)$. It is equal to $9$ or $10$ by Lemma~\ref{lem:blocks} and \cite{Abylkairov}.
+
+\begin{problem}
+Is $\tau(4,3)=9$? Equivalently, is $\Td(9,2)=5$?
+\end{problem}
+
+Suppose that the answer is negative, so that $\tau(4,3)=10$. Then Lemma~\ref{lem:super} shows that $\tau(4q+r,3)-1\ge9q+2r$ for $0\le r\le3$ and $4q+r\ge1$, and with $4q+r=j^2-1$ we obtain
+\[
+  \QR(j,3)\ \ge\ 2j^2-1+\Bigl\lfloor\frac{j^2-1}4\Bigr\rfloor\qquad(j\ge2).
+\]
+In this case $c_3\ge\frac94$, and Weaver's conjecture is false. For $j=3$ the inequality says that $\QR(3,3)\ge19$. So a proof of $\QR(3,3)\le18$ would imply $\tau(4,3)=9$.
+
+A positive answer cannot be derived from the necessary conditions of first and second order at a local minimum of the function $\Phi$ in \eqref{eq:Phi} alone. Abylkairov \cite[Section~7]{Abylkairov} constructed three Hermitian $9\times9$ matrices for which $\Phi$ with $k=3$ has a strict local minimum with a positive value on the set of all $3$-dimensional subspaces. A review of his solution \cite{BarrierReview} contains an exact proof that the same matrices have a common scalar compression to another $3$-dimensional subspace. Thus the necessary conditions of first and second order at a single local minimum are not sufficient to prove the conjecture in this case. One needs additional information about the subspaces at which $\Phi$ is minimal, or a different argument.
+
+The next question is suggested by Theorem~\ref{thm:extremal}, which determines the dimension of the following operator systems.
+
+\begin{problem}
+Classify, up to unitary equivalence, the operator systems in $M_n$ with $n=\QR(j,k)-1$ that have neither a quantum $j$-clique nor a quantum $k$-anticlique.
+\end{problem}
+
+For $j=k=2$ we have $n=3$, and the operator systems in question are those of dimension $3$ without a quantum $2$-anticlique. Almost all operator systems of dimension $3$ in $M_3$ have this property. Indeed, such an operator system is determined by the traceless matrices in its Hermitian part. These form a two-dimensional subspace $\mathcal T$ of the real vector space of all traceless Hermitian $3\times3$ matrices, which has dimension $8$. So the operator systems of dimension $3$ are parametrized by a Grassmannian of real dimension $12$. A two-dimensional subspace $E\subset\C^3$ is the range of a quantum $2$-anticlique if and only if $\mathcal T$ is contained in the kernel of the map that sends $H$ to the traceless part of $H|_E$. This map has rank $3$, and its kernel has dimension $5$. So for fixed $E$ there is a family of dimension $6$. The subspaces $E$ themselves form a manifold of real dimension $4$. Hence the operator systems with a quantum $2$-anticlique form a set of dimension at most $10$, which has measure zero.
+
+In general the operator systems in Lemma~\ref{lem:blocks} with $d=j^2-1$ are of the required kind if the lower bound in \eqref{eq:bounds} is the exact value, but the case $j=k=2$ shows that they need not be the only ones.
+
+Finally we return to operator systems without quantum cliques. By Theorem~\ref{thm:structure} such an operator system $\V$ has a subspace $K$ of codimension $2b$ with $\dim\V|_K<(j-b)^2$ for some $b<j$. The existence of a subspace of codimension $b$ with this property is sufficient to exclude quantum $j$-cliques, as we have seen after Example~\ref{ex:weaver}, but by Proposition~\ref{prop:sharp} it is not necessary. For codimension $2b$ the existence of $K$ is not sufficient. Indeed, let $K\subset\C^n$ have codimension $2$, where $n\ge3$, and let
+\[
+  \V=\{A\in M_n:A|_K\in\C I_K\}.
+\]
+Then $\dim\V|_K=1<4$, so $K$ has the required property with $j=3$ and $b=1$. On the other hand, if $L$ is a line in $K$, then every operator on the $3$-dimensional space $K^\perp\oplus L$ is the compression of an element of $\V$. Hence $\V$ has a quantum $3$-clique.
+
+\begin{problem}
+Find a condition of this type that is both necessary and sufficient for an operator system to have no quantum $j$-clique. We do not know such a condition even for $j=3$.
+\end{problem}
+
+\appendix
+\section{An explicit arithmetic formula}\label{sec:formula}
+
+In this appendix we prove Theorem~\ref{thm:formula}. The sum in \eqref{eq:formula} has at most $j^2-j-1$ terms. We will see that the term with index $n$ is $1$ if $n<\QR(j,k)$ and $0$ otherwise. If Weaver's conjecture is true, then all terms are $0$, but the formula holds in any case.
+
+That there is an algorithm for $\QR(j,k)$ also follows from Tarski's theorem \cite{Tarski} that the elementary theory of the real numbers is decidable. For quantum versions of graph parameters this is not a matter of course, since it is undecidable whether the quantum chromatic number of a graph is at most $3$ \cite{Harris}. The formula \eqref{eq:formula} makes the computation explicit and contains no quantifiers, maxima or minima. It is not meant for numerical use. Already for $j=k=3$ and $n=17$ the number of digits of $t_n$ is itself a number with about $250\,000$ digits.
+
+Let $j,k\ge3$ be fixed. We put $d=j^2-1$ and $m=d-1$, and we fix an integer $n$ with $n_0\le n<n_1$, where $n_0$ and $n_1$ are given by \eqref{eq:n0n1}. The question is whether $n<\QR(j,k)$, that is, whether there is an operator system of dimension at most $d$ in $M_n$ without quantum $k$-anticliques. We first translate this into a statement about a polynomial $f(u,v)$, in which $u$ stands for the operator system and $v$ for a candidate for the anticlique. Then we replace the quantifiers over $u$ and $v$ by integrals over spheres.
+
+\subsection{\texorpdfstring{Definition of $t_n$ and $R_n$}{Definition of t\_n and R\_n}}
+
+Let $\alpha=mn^2$ and $\beta=2nk$. We identify a vector $u\in\R^\alpha$ with an $m$-tuple $(A_1,\dots,A_m)$ of Hermitian $n\times n$ matrices. The coordinates of $u$ are the diagonal entries and the real and imaginary parts of the entries above the diagonal. In the same way we identify $v\in\R^\beta$ with a matrix $X\in\C^{n\times k}$, using the real and imaginary parts of its entries. Put $A_0=I_n$ and
+\begin{equation}\label{eq:G}
+  G(u,v)=\sum_{i=0}^m\Bigl(k\tr\bigl((X^*A_iX)^2\bigr)-\bigl(\tr X^*A_iX\bigr)^2\Bigr),\qquad f(u,v)=\frac{G(u,v)}{3k} .
+\end{equation}
+Then $G$ is a polynomial of degree at most $2$ in $u$ and of degree $4$ in $v$. Its coefficients are integers, since they are Gaussian integers and $G$ takes only real values. For every $H\in\Herm(k)$ we have $k\tr(H^2)-(\tr H)^2=k\norm{\tl(H)}^2$, and therefore
+\begin{equation}\label{eq:Gtl}
+  G(u,v)=k\sum_{i=0}^m\norm{\tl(X^*A_iX)}^2\ge0 .
+\end{equation}
+
+Let $\Sph^{e-1}$ be the unit sphere in $\R^e$, and let $\sigma$ be the rotation-invariant probability measure on it.
+
+\begin{lemma}\label{lem:f}
+For $u\in\Sph^{\alpha-1}$ let $\V_u\subset M_n$ be the operator system spanned by $I_n,A_1,\dots,A_m$.
+\begin{enumerate}
+\item We have $0\le f(u,v)\le1$ for all $v\in\Sph^{\beta-1}$.
+\item There is a $v\in\Sph^{\beta-1}$ with $f(u,v)=0$ if and only if $\V_u$ has a quantum $k$-anticlique.
+\item Every operator system of dimension at most $d$ in $M_n$ is equal to $\V_u$ for some $u\in\Sph^{\alpha-1}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) Let $\abs u=\abs v=1$. Then $\norm X=1$, and $\sum_{i\ge1}\norm{A_i}^2\le2$, because the entries above the diagonal are counted twice in this sum. Since the operator norm of $X$ is at most $1$, we get
+\[
+  \sum_{i=0}^m\norm{\tl(X^*A_iX)}^2\le\norm{X^*X}^2+\sum_{i=1}^m\norm{A_i}^2\le3 .
+\]
+Now (a) follows from \eqref{eq:Gtl}.
+
+(b) If $f(u,v)=0$, then all matrices $X^*A_iX$ are scalar. For $i=0$ this means that $X^*X=\frac1kI_k$, since the trace of $X^*X$ is $1$. So the columns of $Q=\sqrt k\,X$ are orthonormal, and $QQ^*$ is a quantum $k$-anticlique of $\V_u$. Conversely, a quantum $k$-anticlique can be written as $QQ^*$ with $Q^*Q=I_k$, and $X=k^{-1/2}Q$ gives a zero of $f(u,\cdot)$ on the sphere.
+
+(c) An operator system of dimension at most $d$ is spanned by $I_n$ and $m$ Hermitian matrices, which we can choose in such a way that not all of them are zero. We multiply them by a common positive factor.
+\end{proof}
+
+By the lemma and Theorem~\ref{thm:main}, the number
+\begin{equation}\label{eq:eta}
+  \eta=\max_{u\in\Sph^{\alpha-1}}\,\min_{v\in\Sph^{\beta-1}}f(u,v)
+\end{equation}
+is positive if and only if $n<\QR(j,k)$. To get rid of the maximum and the minimum we consider the integrals
+\begin{equation}\label{eq:Rqt}
+  R(q,t)=\int_{\Sph^{\alpha-1}}\Bigl(1-\int_{\Sph^{\beta-1}}\bigl(1-f(u,v)\bigr)^q\,d\sigma(v)\Bigr)^t\,d\sigma(u)
+\end{equation}
+for positive integers $q$ and $t$. The idea is simple. If $q$ is large, then the main contribution to the inner integral comes from the points $v$ near the zeros of $f(u,\cdot)$. If there is a zero, the inner integral is bounded from below by a constant times a power of $q^{-1}$, but if $f(u,\cdot)$ has a positive minimum, it decreases exponentially. We choose $t$ in between. Then the outer integrand is very small if $f(u,\cdot)$ has a zero and close to $1$ if it does not, provided that its minimum is not too small. So $R(q,t)$ tells us whether $\eta>0$, as soon as we know how small a positive $\eta$ can be. The answer to this question, which will be given in Proposition~\ref{prop:gap}, determines the following choice of $q$ and $t$.
+
+For a polynomial $J$ in several variables let $\norm J_1$ denote the sum of the absolute values of its coefficients. Let $s=\alpha+1$ and
+\begin{equation}\label{eq:constants}
+\begin{gathered}
+  N=\alpha+s\beta+2s+2,\qquad\kappa=s\norm G_1+N,\\
+  \Lambda=\Bigl[1+\kappa\,(1024\kappa^2)^{14N+8}\Bigr]^{15^N},\qquad\Gamma=4k\Lambda .
+\end{gathered}
+\end{equation}
+All these numbers are integers and depend on $n$. We define
+\begin{equation}\label{eq:tR}
+  t_n=\Gamma^{8(\alpha+\beta+1)}\qquad\text{and}\qquad R_n=R(\Gamma^4,t_n).
+\end{equation}
+
+It remains to explain why $R_n$ is a rational number that can be computed by finitely many arithmetic operations. This is a consequence of the classical formula
+\begin{equation}\label{eq:moments}
+  \int_{\Sph^{e-1}}z_1^{2l_1}\cdots z_e^{2l_e}\,d\sigma(z)=\frac{\prod_{i=1}^e(2l_i-1)!!}{e(e+2)\cdots(e+2l-2)}\qquad(l=l_1+\dots+l_e),
+\end{equation}
+in which $(-1)!!=1$ and the denominator is $1$ for $l=0$; see \cite{Folland}. If some exponent is odd, the integral of the monomial is zero. We expand $(1-f(u,v))^q$ and integrate over $v$ term by term. This gives a polynomial in $u$ whose coefficients are rational. Then we do the same with the outer integral.
+
+The square root in the definition \eqref{eq:h} of $h$ does not occur in \eqref{eq:formula}, since $h(j^2-1,k)$ is $j-1$ for $j\le k$ and $\bigl\lfloor\frac{j^2+k^2-2}{2k}\bigr\rfloor$ for $j>k$. Absolute values, which are needed for $\norm G_1$, can be written with the floor function as well, because
+\[
+  \abs a=a\Bigl(1+2\Bigl\lfloor\frac a{1+a^2}\Bigr\rfloor\Bigr)\qquad(a\in\Z).
+\]
+So \eqref{eq:formula} only involves finite sums and products, integer powers, quotients and the floor function.
+
+Theorem~\ref{thm:formula} is now a precise statement. The rest of this appendix is devoted to its proof.
+
+\subsection{Critical values of polynomials with integer coefficients}
+
+We need a lower bound for the nonzero critical values of a polynomial. Bounds of this type are well known in real algebraic geometry. For minima on compact sets, much better ones than the following can be found in the paper of Jeronimo, Perrucci and Tsigaridas \cite{JPT}. We include a direct proof of a crude version.
+
+\begin{lemma}\label{lem:critical}
+Let $P\in\Z[x_1,\dots,x_N]$ be a polynomial of degree at most $8$, and let $\kappa\ge1$ be an integer with $\norm P_1\le\kappa$. If $\theta\ne0$ is a critical value of $P$, that is, if $\theta=P(x_0)$ for some $x_0\in\R^N$ with $\nabla P(x_0)=0$, then $\abs\theta\ge\Lambda^{-1}$ with $\Lambda$ as in \eqref{eq:constants}.
+\end{lemma}
+
+The critical points of $P$ need not be isolated, so we cannot simply solve the equations $\nabla P=0$ by elimination. We approximate them by a system in which every variable has a pure power as its leading term. For such a system $P(x)$ is an eigenvalue of an explicit matrix.
+
+\begin{proof}
+Let $J=\sum_i(\partial_iP)^2$. This polynomial has degree at most $14$, and its real zeros are the critical points of $P$. We have $\sum_i\norm{\partial_iP}_1\le8\norm P_1\le8\kappa$, hence $\norm J_1\le64\kappa^2$ and
+\begin{equation}\label{eq:dJ}
+  \norm{\partial_iJ}_1\le14\cdot64\kappa^2\le1024\kappa^2\qquad(1\le i\le N).
+\end{equation}
+
+\emph{Step 1. Approximation.} We claim that there are sequences of points $x\in\R^N$ and of numbers $w>0$ such that
+\begin{equation}\label{eq:system}
+  x_i^{15}=-w\,\partial_iJ(x)\quad(1\le i\le N),\qquad w\to\infty,\qquad P(x)\to\theta .
+\end{equation}
+Let $I$ be a closed interval that contains $\theta$ in its interior and whose endpoints are not critical values of $P$. By Sard's theorem there are arbitrarily short intervals of this kind. For $\varepsilon>0$ we minimize the function $J(x)+\varepsilon\sum_ix_i^{16}$ on the closed set $P^{-1}(I)$. It tends to infinity with $\abs x$, so the minimum is attained at some point $x_\varepsilon$. We compare its value with the value at $x_0$, where $J$ is zero. It follows that the points $x_\varepsilon$ remain bounded, and that $J(x_\varepsilon)\to0$ for $\varepsilon\to0$. If $P(x_\varepsilon)$ were an endpoint of $I$ for arbitrarily small $\varepsilon$, then a limit point of the $x_\varepsilon$ would be a critical point of $P$ at which the value of $P$ is an endpoint of $I$. This is excluded. So for small $\varepsilon$ the point $x_\varepsilon$ lies in the interior of $P^{-1}(I)$, and the gradient of the minimized function is zero there. This means that $\partial_iJ(x_\varepsilon)+16\varepsilon(x_\varepsilon)_i^{15}=0$ for all $i$, which is the system in \eqref{eq:system} with $w=1/(16\varepsilon)$. To prove the claim, we choose a sequence of such intervals $I_\nu$ that shrink to $\theta$, and for each $\nu$ a number $\varepsilon_\nu$ with $0<\varepsilon_\nu<1/\nu$ that is small enough in this sense for $I=I_\nu$. Then $w\to\infty$, and $P(x)\in I_\nu$ implies $P(x)\to\theta$.
+
+\emph{Step 2. An eigenvalue problem.} Let $\mathcal E$ be the set of the $15^N$ monomials $x^\gamma$ whose exponents $\gamma_1,\dots,\gamma_N$ are at most $14$. With the help of the equations $x_i^{15}=-w\,\partial_iJ(x)$ every polynomial in $\Z[x_1,\dots,x_N]$ can be reduced to a linear combination of elements of $\mathcal E$ with coefficients in $\Z[w]$. Indeed, if a monomial contains a factor $x_i^{15}$, we take the least such $i$ and replace this factor by $-w\,\partial_iJ(x)$. The degree of $\partial_iJ$ is at most $13$, so the degree in $x$ decreases, and the procedure comes to an end. We apply it to the polynomials $P\,x^\gamma$ with $x^\gamma\in\mathcal E$ and get a matrix $\Theta(w)$ with entries $\Theta_{\gamma\delta}\in\Z[w]$ such that
+\begin{equation}\label{eq:eigen}
+  P(x)\,x^\gamma=\sum_{x^\delta\in\mathcal E}\Theta_{\gamma\delta}(w)\,x^\delta\qquad(x^\gamma\in\mathcal E)
+\end{equation}
+for all solutions $(x,w)$ of the equations in \eqref{eq:system}. We estimate the coefficients of these polynomials. Let $c=1024\kappa^2$, and let the norm $\norm\cdot_1$ refer to all variables, including $w$. We claim that the reduction of a monomial of degree $a$ in $x$ has norm at most $c^a$. This is clear if the monomial belongs to $\mathcal E$. Otherwise we replace a factor $x_i^{15}$ by $-w\,\partial_iJ(x)$. By \eqref{eq:dJ} the result is a linear combination of monomials of degree at most $a-2$ in $x$, and the absolute values of its coefficients add up to at most $c$. By induction on $a$ the norm of the reduction is at most $c\cdot c^{a-2}\le c^a$. Now $P\,x^\gamma$ has degree at most $14N+8$ and norm at most $\kappa$. Hence
+\begin{equation}\label{eq:rows}
+  \sum_{x^\delta\in\mathcal E}\norm{\Theta_{\gamma\delta}}_1\le\kappa\,(1024\kappa^2)^{14N+8}\qquad(x^\gamma\in\mathcal E).
+\end{equation}
+Now \eqref{eq:eigen} says that the vector $(x^\delta)_\delta$ is an eigenvector of $\Theta(w)$ with the eigenvalue $P(x)$. This vector is not zero, because $\mathcal E$ contains the monomial $1$. So the polynomial $\chi(y,w)=\det(yI-\Theta(w))$ satisfies
+\begin{equation}\label{eq:chi}
+  \chi(P(x),w)=0
+\end{equation}
+for all solutions $(x,w)$.
+
+\emph{Step 3. The limit.} The polynomial $\chi\in\Z[y,w]$ is monic in $y$, and in particular it is not zero. For a square matrix $(M_{\gamma\delta})$ of polynomials the expansion of the determinant shows that
+\[
+  \norm{\det M}_1\le\sum_\pi\prod_\gamma\norm{M_{\gamma\pi(\gamma)}}_1\le\prod_\gamma\sum_\delta\norm{M_{\gamma\delta}}_1 ,
+\]
+where $\pi$ runs through all permutations. For $M=yI-\Theta(w)$ every factor on the right side is at most $1+\kappa(1024\kappa^2)^{14N+8}$ by \eqref{eq:rows}. There are $15^N$ factors, and so $\norm\chi_1\le\Lambda$. Let $w^ep(y)$ be the sum of all terms of $\chi$ that contain the highest power $w^e$ of $w$. Then $p\in\Z[y]$ is not zero, and $\norm p_1\le\Lambda$. We divide \eqref{eq:chi} by $w^e$ and pass to the limit along the sequences from Step~1. Since $P(x)\to\theta$ and $w\to\infty$, the result is $p(\theta)=0$. Let $p(y)=y^rp_1(y)$ with $p_1(0)\ne0$. Because of $\theta\ne0$ we have $p_1(\theta)=0$. If $\abs\theta<1$, then
+\[
+  1\le\abs{p_1(0)}=\abs{p_1(\theta)-p_1(0)}\le\abs\theta\,\norm{p_1}_1\le\abs\theta\,\Lambda ,
+\]
+and if $\abs\theta\ge1$, there is nothing to prove.
+\end{proof}
+
+\subsection{A gap}
+
+We return to the number $\eta$ from \eqref{eq:eta}.
+
+\begin{proposition}\label{prop:gap}
+Either $\eta=0$ or $\eta\ge1/\Gamma$.
+\end{proposition}
+
+\begin{proof}
+Let $\eta>0$. We show that $3k\eta$ is a critical value of a polynomial to which Lemma~\ref{lem:critical} applies. Let $u_*$ be a point where the maximum in \eqref{eq:eta} is attained, and let $V_*$ be the compact set of all $v\in\Sph^{\beta-1}$ with $f(u_*,v)=\eta$. For $v\in V_*$ let $g_v\in\R^\alpha$ be the component of the gradient $\nabla_uG(u_*,v)$ that is orthogonal to $u_*$. We claim that $0$ is in the convex hull of the vectors $g_v$ with $v\in V_*$. Otherwise there would be a unit vector $\xi$ orthogonal to $u_*$ and a $\delta>0$ with $\langle\xi,g_v\rangle\ge\delta$ for all $v\in V_*$. Consider the curve $u(t)=u_*\cos t+\xi\sin t$ on the sphere. The derivative of $G(u(t),v)$ at $t=0$ is $\langle\xi,g_v\rangle$. By continuity and compactness there are a neighbourhood $\mathcal O$ of $V_*$ in $\Sph^{\beta-1}$ and a $t_0>0$ such that
+\[
+  \frac{d}{dt}\,G(u(t),v)\ge\frac\delta2\qquad(v\in\mathcal O,\ 0\le t\le t_0).
+\]
+So $G(u(t),v)>3k\eta$ for $v\in\mathcal O$ and $0<t\le t_0$. On the compact complement of $\mathcal O$ the function $G(u_*,\cdot)$ exceeds $3k\eta$ by at least a positive constant, and by uniform continuity $G(u(t),\cdot)$ is still greater than $3k\eta$ there if $t$ is small. Hence $\min_vf(u(t),v)>\eta$ for small $t>0$, which contradicts the choice of $u_*$.
+
+By Carath\'eodory's theorem $0$ is a convex combination of at most $\alpha+1=s$ of the vectors $g_v$. Hence there are $v_1,\dots,v_s\in V_*$ and a unit vector $w=(w_1,\dots,w_s)\in\R^s$ such that $\sum_iw_i^2g_{v_i}=0$. We consider the polynomial
+\[
+  P_0(u,v_1,\dots,v_s,w)=\sum_{i=1}^sw_i^2\,G(u,v_i)
+\]
+on the product of unit spheres $\Sph^{\alpha-1}\times(\Sph^{\beta-1})^s\times\Sph^{s-1}$. The point $(u_*,v_1,\dots,v_s,w)$ is a critical point of $P_0$ on this manifold. With respect to $u$ this is the equation $\sum_iw_i^2g_{v_i}=0$. With respect to $v_i$ it follows from the fact that $v_i$ minimizes $G(u_*,\cdot)$ on the sphere. With respect to $w$ it holds because $G(u_*,v_i)=3k\eta$ for all $i$, so that $P_0(u_*,v_1,\dots,v_s,\cdot)$ is constant on $\Sph^{s-1}$. The critical value is $3k\eta$.
+
+Next we remove the constraints by Lagrange multipliers. For each of the $s+2$ blocks $z\in\{u,v_1,\dots,v_s,w\}$ we introduce a real variable $\lambda_z$, and we put
+\[
+  P=P_0+\sum_z\lambda_z(\abs z^2-1).
+\]
+For suitable values of the $\lambda_z$ our point becomes a critical point of $P$ in the usual sense, with the same value $3k\eta$. The polynomial $P$ has integer coefficients and degree at most $8$. The number of variables is $\alpha+s\beta+s+(s+2)=N$, and
+\[
+  \norm P_1\le s\norm G_1+(\alpha+1)+s(\beta+1)+(s+1)=s\norm G_1+N=\kappa .
+\]
+Lemma~\ref{lem:critical} yields $3k\eta\ge1/\Lambda$, and hence $\eta\ge1/(3k\Lambda)\ge1/\Gamma$.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:formula}}
+
+We need two simple estimates. The first one concerns the measure of spherical caps.
+
+\begin{lemma}\label{lem:cap}
+Let $z_0\in\Sph^{e-1}$ and $0<\rho\le1$. Then $\sigma(\{z\in\Sph^{e-1}:\abs{z-z_0}\le\rho\})\ge(\rho/3)^e$.
+\end{lemma}
+
+\begin{proof}
+Choose a maximal set of points in $\Sph^{e-1}$ whose mutual distances are greater than $\rho$. The open balls of radius $\rho/2$ around these points are disjoint and contained in the ball of radius $1+\rho/2$ around the origin. So there are at most $(1+2/\rho)^e\le(3/\rho)^e$ points. By maximality the caps of radius $\rho$ around them cover the sphere, and all of these caps have the same measure.
+\end{proof}
+
+The second one is the Lipschitz condition
+\begin{equation}\label{eq:lipschitz}
+  \abs{f(u,v)-f(u',v')}\le\Gamma\bigl(\abs{u-u'}+\abs{v-v'}\bigr)\qquad(u,u'\in\Sph^{\alpha-1},\ v,v'\in\Sph^{\beta-1}).
+\end{equation}
+It holds because $G$ has degree at most $6$. On the cube $[-1,1]^{\alpha+\beta}$ the absolute values of the partial derivatives of $G$ add up to at most $6\norm G_1$, and $6\norm G_1\le6\kappa\le\Gamma$. We will also use that $\Gamma\ge1024\kappa^2$ and $\kappa\ge N\ge\alpha+\beta+6$, so that
+\begin{equation}\label{eq:Gamma}
+  \Gamma\ge\alpha+\beta+32 .
+\end{equation}
+
+Let $q=\Gamma^4$ and $t=t_n=\Gamma^{8(\alpha+\beta+1)}$, and let $g(u)=\int_{\Sph^{\beta-1}}(1-f(u,v))^q\,d\sigma(v)$ be the inner integral in \eqref{eq:Rqt}. Then $0\le g(u)\le1$ and $R_n=\int(1-g(u))^t\,d\sigma(u)$.
+
+\smallskip
+\emph{Case 1: $n\ge\QR(j,k)$.} In this case $\eta=0$, so for every $u\in\Sph^{\alpha-1}$ there is a $v_0\in\Sph^{\beta-1}$ with $f(u,v_0)=0$. If $\abs{v-v_0}\le1/(2\Gamma q)$, then $f(u,v)\le1/(2q)$ by \eqref{eq:lipschitz}, and Bernoulli's inequality gives $(1-f(u,v))^q\ge\frac12$. Together with Lemma~\ref{lem:cap} this shows that
+\[
+  g(u)\ge\tfrac12(6\Gamma q)^{-\beta}=\tfrac12(6\Gamma^5)^{-\beta}\ge\Gamma^{-7\beta}
+\]
+for all $u$, and consequently
+\[
+  R_n\le(1-\Gamma^{-7\beta})^t\le\exp(-t\,\Gamma^{-7\beta})=\exp(-\Gamma^{8\alpha+\beta+8}).
+\]
+By \eqref{eq:Gamma} we have $\log t=8(\alpha+\beta+1)\log\Gamma<\Gamma^3$. Hence $R_n<1/t$, that is, $t_nR_n<1$.
+
+\smallskip
+\emph{Case 2: $n<\QR(j,k)$.} In this case $\eta>0$, and Proposition~\ref{prop:gap} provides a point $u_*\in\Sph^{\alpha-1}$ with $f(u_*,v)\ge1/\Gamma$ for all $v\in\Sph^{\beta-1}$. If $\abs{u-u_*}\le1/(2\Gamma^2)$, then $f(u,v)\ge1/(2\Gamma)$ for all $v$ by \eqref{eq:lipschitz}, and therefore
+\[
+  g(u)\le\Bigl(1-\frac1{2\Gamma}\Bigr)^q\le\exp\Bigl(-\frac q{2\Gamma}\Bigr)=\exp(-\Gamma^3/2).
+\]
+It follows from \eqref{eq:Gamma} that $\log(2t)=\log2+8(\alpha+\beta+1)\log\Gamma\le\Gamma^3/2$. So $(1-g(u))^t\ge1-t\,g(u)\ge\frac12$ for these $u$, and Lemma~\ref{lem:cap} gives
+\[
+  R_n\ge\tfrac12(6\Gamma^2)^{-\alpha}\ge\tfrac12\Gamma^{-3\alpha}>\Gamma^{-8(\alpha+\beta+1)}=1/t ,
+\]
+that is, $t_nR_n>1$.
+
+\smallskip
+For a real number $x\ge0$ the integer $\lfloor2x/(1+x)\rfloor$ is $0$ if $x<1$ and $1$ if $x\ge1$. So the summand with index $n$ in \eqref{eq:formula} is $1$ if $n<\QR(j,k)$ and $0$ otherwise. Since $n_0\le\QR(j,k)\le n_1$, the sum of all these numbers is $\QR(j,k)-n_0$.\qed
+
+\section*{Declaration of generative AI use}
+The author developed much of the mathematical argument through conversations with ChatGPT (OpenAI). In particular, ChatGPT developed the following two arguments with limited input from the author. The first is the perturbation argument for operator systems without quantum $j$-cliques, in which a Hermitian matrix of maximal rank is chosen among those that vanish on a generic $j$-dimensional subspace, and moving this subspace forces the operator system to become small on the kernel of the matrix (Theorem~\ref{thm:structure}). The second is the choice of real coefficients $c_i$ that make the vectors $(c_1x,\dots,c_mx)$ orthogonal to the whole kernel of $\mathbf B$, which yields enough perturbations with vanishing first-order terms to exclude a positive minimum (Steps~2 and~3 in the proof of Theorem~\ref{thm:tau}).
+
+ChatGPT also assisted in checking the author's other arguments and in simplifying them. Claude (Anthropic) was used to check and improve the exposition. The author directed the research, reviewed and verified the mathematical arguments, and takes full responsibility for the manuscript.
+
+\begin{thebibliography}{99}
+
+\bibitem{Abylkairov}
+S.~Abylkairov, Rank-$k$ scalar compressions below the $kD-1$ threshold and new lower quantum Tur\'an numbers, preprint, December 2026, \href{https://doi.org/10.5281/zenodo.25188339}{doi:10.5281/zenodo.25188339}.
+
+\bibitem{AK}
+A.~L. Allen and A.~Kornell, The quantum Ramsey numbers $QR(2,k)$, \emph{Linear Multilinear Algebra} \textbf{73} (2025), 3959--3964.
+
+\bibitem{BR}
+Y.~Bousba and T.~B. Russell, No quantum Ramsey theorem for stabilizer codes, \emph{IEEE Trans. Inform. Theory} \textbf{67} (2021), 408--415.
+
+\bibitem{CGMS}
+M.~Campos, S.~Griffiths, R.~Morris and J.~Sahasrabudhe, An exponential improvement for diagonal Ramsey, \emph{Ann. of Math. (2)} \textbf{203} (2026), 869--932.
+
+\bibitem{CKLNPZ}
+N.~Cao, D.~W. Kribs, C.-K. Li, M.~I. Nelson, Y.-T. Poon and B.~Zeng, Higher rank matricial ranges and hybrid quantum error correction, \emph{Linear Multilinear Algebra} \textbf{69} (2021), 827--839.
+
+\bibitem{CKZ}
+M.-D. Choi, D.~W. Kribs and K.~\.Zyczkowski, Higher-rank numerical ranges and compression problems, \emph{Linear Algebra Appl.} \textbf{418} (2006), 828--839.
+
+\bibitem{BarrierReview}
+DelicateNorman (GitHub user), Rank-$k$ bounds confirmed and a robust exact zero for the $9$-dimensional barrier example, public review of the solution \cite{Abylkairov}, Physics Commons, 16 December 2026, \url{https://github.com/OpenRSI-Foundation/physics-commons/issues/1701}.
+
+\bibitem{DSW}
+R.~Duan, S.~Severini and A.~Winter, Zero-error communication via quantum channels, noncommutative graphs, and a quantum Lov\'asz number, \emph{IEEE Trans. Inform. Theory} \textbf{59} (2013), 1164--1174.
+
+\bibitem{Erdos}
+P.~Erd\H{o}s, Some remarks on the theory of graphs, \emph{Bull. Amer. Math. Soc.} \textbf{53} (1947), 292--294.
+
+\bibitem{ES}
+P.~Erd\H{o}s and G.~Szekeres, A combinatorial problem in geometry, \emph{Compositio Math.} \textbf{2} (1935), 463--470.
+
+\bibitem{Fekete}
+M.~Fekete, \"Uber die Verteilung der Wurzeln bei gewissen algebraischen Gleichungen mit ganzzahligen Koeffizienten, \emph{Math. Z.} \textbf{17} (1923), 228--249.
+
+\bibitem{Folland}
+G.~B. Folland, How to integrate a polynomial over a sphere, \emph{Amer. Math. Monthly} \textbf{108} (2001), 446--448.
+
+\bibitem{Harris}
+S.~J. Harris, Universality of graph homomorphism games and the quantum coloring problem, \emph{Ann. Henri Poincar\'e} \textbf{25} (2024), 4321--4356.
+
+\bibitem{JPT}
+G.~Jeronimo, D.~Perrucci and E.~Tsigaridas, On the minimum of a polynomial function on a basic closed semialgebraic set and applications, \emph{SIAM J. Optim.} \textbf{23} (2013), 241--255.
+
+\bibitem{KKS}
+M.~Kennedy, T.~Kolomatski and D.~Spivak, An infinite quantum Ramsey theorem, \emph{J. Operator Theory} \textbf{84} (2020), 49--65.
+
+\bibitem{KL}
+E.~Knill and R.~Laflamme, Theory of quantum error-correcting codes, \emph{Phys. Rev. A} \textbf{55} (1997), 900--911.
+
+\bibitem{KLV}
+E.~Knill, R.~Laflamme and L.~Viola, Theory of quantum error correction for general noise, \emph{Phys. Rev. Lett.} \textbf{84} (2000), 2525--2528.
+
+\bibitem{LPT}
+R.~H. Levene, V.~I. Paulsen and I.~G. Todorov, Complexity and capacity bounds for quantum channels, \emph{IEEE Trans. Inform. Theory} \textbf{64} (2018), 6917--6928.
+
+\bibitem{LP}
+C.-K. Li and Y.-T. Poon, Generalized numerical ranges and quantum error correction, \emph{J. Operator Theory} \textbf{66} (2011), 335--351.
+
+\bibitem{LPS}
+C.-K. Li, Y.-T. Poon and N.-S. Sze, Condition for the higher rank numerical range to be non-empty, \emph{Linear Multilinear Algebra} \textbf{57} (2009), 365--368.
+
+\bibitem{Liu}
+B.~Liu, Rank-two scalar compressions and the dimension threshold for a correctable qubit, preprint, 2026, \href{https://arxiv.org/abs/2612.14414}{arXiv:2612.14414}.
+
+\bibitem{Lovasz}
+L.~Lov\'asz, On the Shannon capacity of a graph, \emph{IEEE Trans. Inform. Theory} \textbf{25} (1979), 1--7.
+
+\bibitem{Mijares}
+J.~G. Mijares, A generalized infinite quantum Ramsey theorem for operator systems, preprint, 2026, \href{https://arxiv.org/abs/2604.26894}{arXiv:2604.26894}.
+
+\bibitem{ORSZ}
+M.~Omladi\v{c}, H.~Radjavi, K.~\v{S}ivic and A.~Zalar, Thick compressions of thin algebras, \emph{Linear Algebra Appl.} \textbf{753} (2027), 273--298.
+
+\bibitem{Qiao}
+Y.~Qiao, Tur\'an and Ramsey problems for alternating multilinear maps, \emph{Discrete Anal.} (2023), Paper No.~12, 22~pp.
+
+\bibitem{Ramsey}
+F.~P. Ramsey, On a problem of formal logic, \emph{Proc. London Math. Soc. (2)} \textbf{30} (1930), 264--286.
+
+\bibitem{Sahmoud}
+A.~Sahmoud, Upper quantum Tur\'an numbers, preprint, 2026, \href{https://arxiv.org/abs/2612.30075}{arXiv:2612.30075}.
+
+\bibitem{Shannon}
+C.~E. Shannon, The zero error capacity of a noisy channel, \emph{IRE Trans. Inform. Theory} \textbf{2} (1956), 8--19.
+
+\bibitem{ShSh}
+M.~E. Shirokov and T.~Shulman, On superactivation of zero-error capacities and reversibility of a quantum channel, \emph{Comm. Math. Phys.} \textbf{335} (2015), 1159--1179.
+
+\bibitem{Soga}
+Y.~Soga, Sharp dimension threshold for a qubit correcting an arbitrary space of errors, solution of Problem PC-273, Physics Commons, December 2026, \url{https://github.com/OpenRSI-Foundation/physics-commons/issues/29}.
+
+\bibitem{Tarski}
+A.~Tarski, \emph{A decision method for elementary algebra and geometry}, 2nd ed., University of California Press, Berkeley and Los Angeles, 1951.
+
+\bibitem{Turan}
+P.~Tur\'an, Egy gr\'afelm\'eleti sz\'els\H{o}\'ert\'ekfeladatr\'ol, \emph{Mat. Fiz. Lapok} \textbf{48} (1941), 436--452.
+
+\bibitem{Tverberg}
+H.~Tverberg, A generalization of Radon's theorem, \emph{J. London Math. Soc.} \textbf{41} (1966), 123--128.
+
+\bibitem{WeaverRel}
+N.~Weaver, Quantum relations, \emph{Mem. Amer. Math. Soc.} \textbf{215} (2012), no.~1010, v--vi, 81--140.
+
+\bibitem{WeaverRamsey}
+N.~Weaver, A ``quantum'' Ramsey theorem for operator systems, \emph{Proc. Amer. Math. Soc.} \textbf{145} (2017), 4595--4605.
+
+\bibitem{WeaverTuran}
+N.~Weaver, The ``quantum'' Tur\'an problem for operator systems, \emph{Pacific J. Math.} \textbf{301} (2019), 335--349.
+
+\bibitem{WeaverTriangle}
+N.~Weaver, Triangle-free quantum graphs, \emph{Linear Algebra Appl.} \textbf{750} (2026), 64--83.
+
+\bibitem{Zhang}
+Y.~Zhang, Scalar compressions and asymptotically optimal tough error models, preprint, version~2.0, November 2026, \url{https://yuxuanzhang1995.github.io/agentic-research/tough-error-models/}.
+
+\end{thebibliography}
+
+\end{document}

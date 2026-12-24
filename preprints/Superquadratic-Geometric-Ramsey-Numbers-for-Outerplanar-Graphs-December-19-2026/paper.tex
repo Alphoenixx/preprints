@@ -1,0 +1,562 @@
+% Compile twice with pdfLaTeX. The diagrams and references are in this file.
+\documentclass[11pt,a4paper]{article}
+\usepackage[a4paper,margin=15mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amsthm}
+\usepackage{microtype}
+\usepackage{tikz}
+\usepackage[font=small,labelfont=bf,labelsep=period]{caption}
+\usepackage{hyperref}
+% Shared styles. Only the two cycles between blocks represent edge colours.
+\definecolor{edgeink}{HTML}{222D38}
+\definecolor{accent}{HTML}{00746C}
+\definecolor{facefill}{HTML}{C8EAE4}
+\definecolor{edgered}{HTML}{BE382A}
+\definecolor{edgeblue}{HTML}{215BB5}
+\definecolor{linkink}{HTML}{154C71}
+\tikzset{
+  vertex/.style={circle,fill=edgeink,inner sep=1.52pt},
+  edge/.style={draw=edgeink,line width=.76pt,line join=round},
+  red cycle/.style={draw=edgered,line width=1.12pt,line join=round},
+  blue cycle/.style={draw=edgeblue,line width=1.1pt,
+                    dash pattern=on 4pt off 1.8pt,line join=round},
+  first path/.style={draw=edgeink,line width=1.08pt,
+                    dash pattern=on 3.6pt off 1.65pt,line join=round},
+  second path/.style={draw=accent,line width=1.48pt,line join=round}
+}
+\hypersetup{
+  pdftitle={Superquadratic geometric Ramsey numbers for outerplanar graphs},
+  pdfauthor={},
+  pdfsubject={A negative answer to K\'arolyi's question on geometric Ramsey numbers},
+  colorlinks=true,linkcolor=linkink,citecolor=linkink,urlcolor=linkink
+}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{construction}[theorem]{Construction}
+\newcommand{\Rg}{R_{\mathrm{g}}}
+\newcommand{\Rc}{R_{\mathrm{c}}}
+\newcommand{\colouring}{\mathcal{C}}
+
+\title{\Large\bfseries Superquadratic geometric Ramsey numbers 
+  for outerplanar graphs}
+\author{(author: see paper.pdf)\\
+  \small Department of Computer Science and Engineering\\
+  \small Government College of Engineering and Ceramic Technology, Kolkata, India}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We answer a question posed by K\'arolyi in 2011 in the negative. For every \(n\geq 3\),
+we construct a maximal outerplanar graph on \(n\) vertices whose convex
+geometric Ramsey number exceeds \((n/4)^{\log_2 5}\). Since
+\(\log_2 5>2\), no universal quadratic bound holds even for points on
+a circle. The proof pairs a recursive triangulation with a colouring
+of five consecutive blocks of points. The first, middle and last
+vertices of the triangulation form a triangle. In a monochromatic
+copy in the prescribed order, one block must contain an entire half
+of the triangulation. The same argument gives a superquadratic lower
+bound for ordered Ramsey numbers of noncrossing graphs.
+\end{abstract}
+
+\section{Introduction}
+
+One way to divide a convex polygon into triangles is to draw all the
+diagonals from a single vertex. The resulting graph, called a
+\emph{fan}, has the same geometric Ramsey number as the boundary cycle
+of the polygon \cite{BCKK,KPTV}. We show that a different choice of
+diagonals can increase this number by an arbitrarily large factor.
+
+In 1997, K\'arolyi, Pach and T\'oth~\cite[\S 4]{KPT} introduced
+geometric Ramsey numbers. Take \(N\) points in the plane in
+\emph{general position}, meaning that no three lie on a line.
+Colour each segment joining two of them red or blue. To draw
+a copy of a graph \(G\), we choose a different point for each vertex
+and use the corresponding segments for its edges. The copy is
+\emph{monochromatic} if all its edges have one colour. It is
+\emph{crossing-free} if no two of its edges meet in their interiors.
+We ignore all other segments.
+
+The \emph{geometric Ramsey number} \(\Rg(G)\) is the least \(N\)
+for which a monochromatic crossing-free copy of \(G\) always exists,
+whatever the choice of the points and the colouring. If we require
+the points to be the vertices of a convex polygon, we obtain the
+\emph{convex geometric Ramsey number} \(\Rc(G)\). Thus
+\(\Rc(G)\leq\Rg(G)\).
+
+A graph is \emph{outerplanar} if we can draw it without crossings
+with its vertices on a circle and its edges straight. These are
+precisely the graphs for which the two numbers are finite
+\cite[p.~65]{CGKVV}. An outerplanar graph is \emph{maximal} if adding
+any edge between two nonadjacent vertices destroys outerplanarity.
+
+The fan illustrates why a quadratic bound is a natural one to try.
+Write \(F_n\) for the fan on \(n\geq 3\) vertices and \(C_n\) for
+its boundary cycle. In 1998, K\'arolyi, Pach, T\'oth and Valtr proved
+\(\Rg(F_n)\leq 2n^2-6n+6\) \cite[proof of Theorem~2.1]{KPTV}.
+In their 2020 paper, Balko, Cibulka, Kr\'al and Kyn\v{c}l proved
+that this same number is the exact value of \(\Rc(C_n)\)
+\cite[Corollary~20]{BCKK}. Every copy of the fan contains the cycle.
+Consequently,
+\[
+  2n^2-6n+6=\Rc(C_n)\leq\Rg(C_n)\leq\Rg(F_n)\leq 2n^2-6n+6 .
+\]
+All the inequalities are equalities.
+
+At the 2011 Eml\'ekt\'abla Workshop, K\'arolyi~\cite[Problem~6]{Karolyi}
+asked whether a single constant \(C\) suffices for
+\(\Rg(G)<Cn^2\) for every outerplanar graph \(G\) on \(n\) vertices.
+He suggested ladder graphs as possible counterexamples. Valla
+listed the question again in 2018~\cite[Problem~2]{Valla}.
+Our counterexamples are triangulations of convex polygons.
+
+\begin{theorem}\label{thm:main}
+For every integer \(k\geq 1\), there is a maximal outerplanar graph
+\(G_k\) on \(2^{k+1}+1\) vertices such that
+\[
+  5^k < \Rc(G_k) \leq \Rg(G_k).
+\]
+\end{theorem}
+
+To compare this bound with a quadratic one, put \(n_k=2^{k+1}+1\).
+Since \(n_k\leq 3\cdot2^k\),
+Theorem~\ref{thm:main} gives
+\[
+  \frac{\Rc(G_k)}{n_k^2}>
+  \frac{5^k}{9\cdot4^k}=\frac19\left(\frac54\right)^k.
+\]
+Since \(5/4>1\), this ratio grows without bound.
+
+The number five comes from a pentagon. Its sides form one cycle of
+length five and its diagonals form another. Neither contains a
+triangle. We use these two cycles to colour the segments between
+five consecutive blocks of points. In our triangulation the first,
+middle and last vertices form a triangle. If the vertices occur in
+order and all the edges have one colour, one block must contain
+the entire first half or the entire second half.
+
+\paragraph{Organization.}
+In Section~\ref{sec:order} we use the two halves to rule out copies
+in increasing or decreasing order. In Section~\ref{sec:circle}
+we allow any starting point and either direction around the circle,
+then extend the bound to every \(n\geq 3\). Section~\ref{sec:upper}
+relates the ordered and convex bounds and discusses the question of
+a polynomial upper bound for general point sets.
+
+\paragraph{Conventions and notation.}
+We write \(uv\) for the edge joining \(u\) and \(v\). A \emph{block}
+is a set of consecutive entries in a list.
+
+\section{Two halves and five blocks}\label{sec:order}
+
+We build the graph from a single edge. At each stage we take two
+copies of the preceding graph, place them end to end and add one
+edge. This last edge completes the triangle we need.
+
+\begin{construction}[The graph \(T_k\)]\label{con:graph}
+Let \(T_0\) be a single edge with ends \(0,1\), in that order.
+For \(k\geq 1\), put \(m=2^{k-1}\). The vertices of \(T_k\), in order,
+are \(0,1,\ldots,2m\). We draw a copy of \(T_{k-1}\) on each of the lists
+\[
+  0,1,\ldots,m
+  \qquad\text{and}\qquad
+  m,m+1,\ldots,2m
+\]
+in the indicated order, and join \(0\) to \(2m\).
+\end{construction}
+
+We call the two copies the \emph{halves} of \(T_k\). They share just
+the vertex \(m\), so \(T_k\) has \(2m+1=2^k+1\) vertices. In each copy
+the first and last vertices are joined. Together with the new edge,
+these two edges give the triangle with vertices \(0,m,2m\).
+For instance, in \(T_3\) the vertices \(0,4,8\) form a triangle
+with a copy of \(T_2\) on either side (Figure~\ref{fig:trees}).
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[font=\small]
+    % The first and last vertices of each polygon lie on its bottom side.
+    \foreach \level/\last/\mid/\shift in {1/2/1/0,2/4/2/3.52,3/8/4/7.32}{
+      \begin{scope}[xshift=\shift cm]
+        \pgfmathsetmacro{\startangle}{-90-180/(\last+1)}
+        \foreach \i in {0,...,\last}{
+          \pgfmathsetmacro{\ang}{\startangle-360*\i/(\last+1)}
+          \coordinate (v\i) at (\ang:1.22);
+          \node at (\ang:1.55) {$\i$};
+        }
+        \fill[facefill] (v0)--(v\mid)--(v\last)--cycle;
+        \foreach \step in {0,...,\level}{
+          \pgfmathtruncatemacro{\stride}{2^\step}
+          \pgfmathtruncatemacro{\endindex}{\last/\stride-1}
+          \foreach \j in {0,...,\endindex}{
+            \pgfmathtruncatemacro{\aindex}{\j*\stride}
+            \pgfmathtruncatemacro{\bindex}{\aindex+\stride}
+            \draw[edge] (v\aindex)--(v\bindex);
+          }
+        }
+        \foreach \i in {0,...,\last}{\node[vertex] at (v\i) {};}
+        \node at (0,-2.02) {$T_{\level}$};
+      \end{scope}
+    }
+  \end{tikzpicture}
+  \caption{The shaded triangle joins the first, middle and last vertices.}
+  \label{fig:trees}
+\end{figure}
+
+Every pair of consecutive vertices is joined, since each such pair
+belongs to one of the original copies of \(T_0\). The edge joining
+the first vertex to the last completes a cycle through all the
+vertices when \(k\geq 1\).
+
+Place the vertices in order around a circle. For \(k=1\) the polygon
+is a triangle. For \(k\geq 2\), the two chords from \(m\) to \(0\)
+and \(2m\) divide the polygon into the shaded triangle and two
+smaller polygons. By induction, the two halves triangulate these
+smaller polygons. Thus \(T_k\) triangulates the whole polygon
+without any crossings.
+
+In a convex \(n\)-gon, \(d\) noncrossing diagonals divide the interior
+into \(d+1\) regions. Counting each boundary edge once and each
+diagonal twice gives \(3(d+1)\leq n+2d\), with equality for a
+triangulation. Thus \(d\leq n-3\). A triangulation has all \(n\)
+boundary edges and \(n-3\) diagonals, so it is maximal outerplanar.
+
+We use an \emph{iterated blow-up} of the classical pentagon colouring.
+At each stage we replace each vertex of the pentagon by a block of
+consecutive points. Keeping the blocks consecutive will let us pass
+from two vertices in one block to a whole half of the triangulation.
+
+\begin{construction}[The colouring \(\colouring_k\)]\label{con:colour}
+We start with one point and no pairs to colour. Call this
+\(\colouring_0\). For \(k\geq 1\), we divide a list of \(5^k\) points into
+five consecutive blocks \(B_0,B_1,B_2,B_3,B_4\), each of size \(5^{k-1}\).
+Inside each block we use \(\colouring_{k-1}\), keeping the order of
+the points. For pairs in different blocks, imagine the five blocks
+at the vertices of a pentagon in the order \(B_0,B_1,B_2,B_3,B_4\).
+We colour a pair red if its blocks are joined by a side of the
+pentagon and blue if they are joined by a diagonal
+(Figure~\ref{fig:cycles}).
+\end{construction}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[font=\small]
+    \foreach \shift in {0,5.0}{
+      \begin{scope}[xshift=\shift cm]
+        \foreach \i in {0,...,4}{
+          \pgfmathsetmacro{\ang}{90-72*\i}
+          \coordinate (b\i) at (\ang:1.17);
+          \node at (\ang:1.61) {$B_{\i}$};
+        }
+        \ifdim\shift pt=0pt
+          \draw[red cycle] (b0)--(b1)--(b2)--(b3)--(b4)--cycle;
+          \node[edgered] at (0,-1.87) {Red};
+        \else
+          \draw[blue cycle] (b0)--(b2)--(b4)--(b1)--(b3)--cycle;
+          \node[edgeblue] at (0,-1.87) {Blue};
+        \fi
+        \foreach \i in {0,...,4}{\node[vertex] at (b\i) {};}
+      \end{scope}
+    }
+  \end{tikzpicture}
+  \caption{Each edge stands for all pairs of points between its two blocks.}
+  \label{fig:cycles}
+\end{figure}
+
+The red edges run round the pentagon. The blue edges also form a
+cycle of length five, in the order \(B_0,B_2,B_4,B_1,B_3,B_0\).
+Only the five marked points count as vertices. Neither cycle contains
+a triangle. Thus any monochromatic triangle in \(\colouring_k\)
+has at least two vertices in the same block.
+
+For example, list the \(25\) points of \(\colouring_2\) as
+\(p_1,\ldots,p_{25}\). The points \(p_1,p_4,p_{11}\) form a blue
+triangle. Indeed, \(p_1p_4\) is a diagonal of the pentagon inside
+\(B_0\), and both points are joined in blue to \(p_{11}\) in \(B_2\).
+Suppose we use these three points, in order, for vertices \(0,2,4\)
+of \(T_2\). To complete the first half in blue, we need a point
+between \(p_1\) and \(p_4\) that forms a blue triangle with them.
+Both candidates, \(p_2\) and \(p_3\), lie in \(B_0\), where there
+is no blue triangle.
+
+We call a copy of \(T_k\) \emph{monotone} if, as we read its vertices
+\(0,1,\ldots,2^k\), their positions in the list are strictly increasing
+or strictly decreasing. They need not be consecutive.
+
+\begin{lemma}\label{lem:monotone}
+For every \(k\geq 0\), the colouring \(\colouring_k\) contains no
+monochromatic monotone copy of \(T_k\).
+\end{lemma}
+
+\begin{proof}
+For \(k=0\) there is only one point, and \(T_0\) needs two.
+Let \(k\geq 1\) and assume the assertion for \(k-1\). Put
+\(m=2^{k-1}\). Suppose there is a monochromatic monotone copy of
+\(T_k\), and write \(x_i\) for the point representing vertex \(i\).
+
+Consider the triangle on \(x_0,x_m,x_{2m}\). In either order,
+\(x_m\) lies between \(x_0\) and \(x_{2m}\). If neither end belonged
+to the block of \(x_m\), the two ends would lie on opposite sides of
+that block. The triangle would then use three different blocks,
+which is impossible.
+
+Thus \(x_m\) shares a block with \(x_0\) or with \(x_{2m}\).
+The points in a block are consecutive. In the first case the block
+contains \(x_0,\ldots,x_m\), and in the second it contains
+\(x_m,\ldots,x_{2m}\). In either case we have a
+monochromatic monotone \(T_{k-1}\) in a block coloured by
+\(\colouring_{k-1}\), contrary to the induction hypothesis.
+\end{proof}
+
+\section{From a list to a circle}\label{sec:circle}
+
+To list points on a circle we must choose a starting point and a
+direction. A crossing-free copy of our graph may start elsewhere
+and run in the opposite direction. Balko, Cibulka, Kr\'al and
+Kyn\v{c}l dealt with this issue by joining four copies of an ordered
+graph around a cycle \cite[proof of Theorem~31]{BCKK}. Here two
+halves suffice, since Lemma~\ref{lem:monotone} covers both directions.
+
+We first recall why a crossing-free cycle on points of a circle
+must follow their circular order \cite[Observation~11]{BCKK}. Suppose an
+edge \(ab\) of the cycle joins two vertices that are not neighbours
+in this order. Then both open arcs from \(a\) to \(b\) contain
+vertices of the cycle. Removing \(ab\) leaves a path from \(a\)
+to \(b\) that visits all the other vertices. Somewhere along this
+path two consecutive vertices \(u,v\) must lie on different arcs.
+The segments \(ab\) and \(uv\) are the diagonals of a convex
+quadrilateral and therefore cross. This contradiction proves the
+claim.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Let \(G_k\) be the graph \(T_{k+1}\) of Construction~\ref{con:graph},
+now with no restriction on the order of its vertices. It is maximal
+outerplanar and has \(2^{k+1}+1\) vertices. We number \(5^k\)
+distinct points on a circle clockwise from \(1\) to \(5^k\) and
+colour the segments by Construction~\ref{con:colour} in this order.
+
+Suppose we have a monochromatic crossing-free copy of \(G_k\).
+Write \(s=2^k\), and let \(v_i\) be the point that represents vertex
+\(i\) of \(T_{k+1}\), for \(0\leq i\leq 2s\). The copy includes the
+crossing-free cycle
+\[
+  v_0,v_1,\ldots,v_{2s},v_0.
+\]
+Hence this list goes round the circle clockwise or anticlockwise.
+
+Imagine cutting the circle between points \(5^k\) and \(1\).
+In clockwise order the point numbers increase except for the step
+across the cut, from the largest chosen number to the smallest.
+In anticlockwise order they decrease except for the reverse step.
+
+Now consider the two paths
+\[
+  v_0,v_1,\ldots,v_s
+  \qquad\text{and}\qquad
+  v_s,v_{s+1},\ldots,v_{2s}.
+\]
+They share only the vertex \(v_s\). Hence at most one of them
+contains the step across the cut. In Figure~\ref{fig:cut} this
+step belongs to the first path. If the step goes from \(v_{2s}\)
+to \(v_0\), both paths are monotone.
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[font=\small]
+    % Only the nine selected points are ranked. The cut falls between 9 and 1.
+    \foreach \i in {1,...,9}{
+      \pgfmathsetmacro{\ang}{110-40*\i}
+      \coordinate (q\i) at (\ang:1.34);
+      \node at (\ang:1.68) {$\i$};
+    }
+    \draw[first path] (q8)--(q9)--(q1)--(q2)--(q3);
+    \draw[second path] (q3)--(q4)--(q5)--(q6)--(q7);
+    \draw[edge] (q7)--(q8);
+    \foreach \i in {1,...,9}{\node[vertex] at (q\i) {};}
+    \draw[edge] (0,.98)--(0,1.77) node[above,font=\footnotesize] {cut};
+    \draw[first path] (2.46,.85)--(3.32,.85);
+    \node[anchor=west] at (3.48,.85) {First half};
+    \node[anchor=west] at (3.48,.35) {$8,\ 9,\ 1,\ 2,\ 3$};
+    \draw[second path] (2.46,-.44)--(3.32,-.44);
+    \node[anchor=west] at (3.48,-.44) {Second half};
+    \node[anchor=west] at (3.48,-.94) {$3,\ 4,\ 5,\ 6,\ 7$};
+  \end{tikzpicture}
+  \caption{The boundary of \(T_3\), with the nine chosen points
+  ranked clockwise. Only the first half passes the cut.}
+  \label{fig:cut}
+\end{figure}
+
+In all cases the vertices of at least one half occur in increasing
+or decreasing order. All the edges of that half have the same
+colour, including its diagonals. We have found a monochromatic
+monotone copy of \(T_k\) in \(\colouring_k\), contrary to
+Lemma~\ref{lem:monotone}. Thus our colouring on \(5^k\) points
+has no monochromatic crossing-free copy of \(G_k\). The same holds
+on every subset of these points. Hence \(\Rc(G_k)>5^k\).
+\end{proof}
+
+The graphs \(G_1,G_2,G_3,\ldots\) have \(5,9,17,\ldots\) vertices.
+We can fill the gaps by adding one triangle at a time. To express
+the bound in terms of \(n\), let \(\alpha\) be the number for which
+\(2^\alpha=5\). Thus \(\alpha=\log_2 5\), and \(\alpha>2\) since
+\(2^2<5\).
+
+\begin{corollary}\label{cor:all}
+For every integer \(n\geq 3\), there is a maximal outerplanar graph
+\(G\) on \(n\) vertices for which
+\[
+  (n/4)^\alpha<\Rc(G)\leq\Rg(G).
+\]
+\end{corollary}
+
+\begin{proof}
+For \(n=3,4\), any triangulation works, since
+\(\Rc(G)\geq n>(n/4)^\alpha\).
+For \(n\geq 5\), choose \(k\geq 1\) so that
+\[
+  2^{k+1}+1\leq n<2^{k+2}+1 .
+\]
+We start with \(G_k\). As long as we have fewer than \(n\) vertices,
+we insert a new vertex between the ends of a boundary edge in the
+circular order. We join it to both ends and keep the old edge. The
+old edge is now a diagonal cutting off one new triangle, so the
+larger polygon is again triangulated.
+
+The resulting triangulation \(G\) on \(n\) vertices contains \(G_k\).
+Every monochromatic crossing-free
+copy of \(G\) contains such a copy of \(G_k\). Since \(n\) is an
+integer, \(n\leq 2^{k+2}=4\cdot 2^k\), and hence
+\[
+  \Rc(G)\geq\Rc(G_k)>5^k=(2^k)^\alpha
+     \geq (n/4)^\alpha. \qedhere
+\]
+\end{proof}
+
+The fan and the graph in Corollary~\ref{cor:all} both have exactly
+\(n-3\) diagonals. For the fan, \(2n^2-6n+6\) points suffice.
+For the second graph, \(\Rg(G)/n^2>n^{\alpha-2}/4^\alpha\),
+which grows without bound since \(\alpha>2\).
+
+\section{The open question of a polynomial upper bound}\label{sec:upper}
+
+Before considering arbitrary point sets, we record what the proof
+gives when the order of the vertices is prescribed.
+
+An \emph{ordered graph} \(H\) is a graph with its vertices in a fixed
+linear order. It is \emph{noncrossing} if no four vertices
+\(a<b<c<d\) have both edges \(ac\) and \(bd\). Its ordered Ramsey
+number \(R_{<}(H)\) is the least \(N\) such that every red-blue
+colouring of the pairs in a list of \(N\) points contains a
+monochromatic copy of \(H\) in increasing order.
+
+Balko, Cibulka, Kr\'al and Kyn\v{c}l~\cite[Problem~30]{BCKK} asked
+how fast the largest such number grows. Write
+\[
+ M(n)=\max\{R_{<}(H): H\text{ is a noncrossing ordered graph on }n
+ \text{ vertices}\}.
+\]
+The vertices of \(T_k\) occur in their prescribed order around
+the polygon, so two edges with alternating ends would cross.
+Hence \(T_k\) is noncrossing. By Lemma~\ref{lem:monotone},
+\[
+ M(2^k+1)\geq R_{<}(T_k)>5^k .
+\]
+For any \(n\geq 3\), choose \(k\) with \(2^k+1\leq n\leq 2^{k+1}\).
+Append isolated vertices to \(T_k\) until there are \(n\) vertices.
+The graph remains noncrossing, and every ordered copy still contains
+an ordered copy of \(T_k\). Thus
+\[
+ M(n)>5^k=(2^k)^\alpha\geq (n/2)^\alpha .
+\]
+
+For comparison, Balko et al.~\cite[pp.~28--30, Theorem~31]{BCKK}
+deduced from a result of Conlon, Fox, Lee and Sudakov the
+quasipolynomial bound \(M(n)\leq n^{A\log n}\) for an absolute
+constant \(A\). This also bounds \(\Rc(G)\) for every outerplanar
+graph \(G\) on \(n\) vertices. Indeed, list the vertices of a
+crossing-free drawing of \(G\) clockwise around a circle. A copy
+in that order on any convex polygon is crossing-free, since no
+two edges have alternating ends.
+
+For points in general position, the following question appears
+in Valla's 2018 problem list~\cite[Problem~1]{Valla}.
+
+\paragraph{Open question.}
+Do there exist absolute constants \(C>0\) and \(p>0\) such that
+\[
+  \Rg(G)\leq Cn^p
+\]
+for every outerplanar graph \(G\) on \(n\) vertices?
+
+Cibulka, Gao, Kr\v{c}\'al, Valla and
+Valtr proved a polynomial bound for triangulations whose vertices
+can be split into two sets, each inducing a path
+\cite[Definition~3.1 and Theorem~3.8]{CGKVV}. This means that
+within each set the vertices can be listed so that two are joined
+exactly when they are consecutive.
+
+If such a bound holds for all outerplanar graphs, then
+\(p\geq\log_2 5\). Indeed, for the graphs in
+Corollary~\ref{cor:all} we would have
+\[
+  (n/4)^\alpha < Cn^p,\qquad\text{so}\qquad
+  n^{\alpha-p}<4^\alpha C .
+\]
+If \(p<\alpha\), the left side grows without bound while the right
+side stays fixed. It would be particularly interesting to know
+whether \(p=\log_2 5\) suffices.
+
+\section*{Declaration of generative AI use}
+
+ChatGPT (OpenAI) assisted in developing the counterexample and the
+initial proof using ordered graphs and recursive constructions.
+The author reformulated the argument in terms of elementary counting
+and geometry. ChatGPT helped to edit the exposition, check the
+proofs and references, and prepared the diagrams.
+The author reviewed and verified the mathematical
+argument and takes full responsibility for the manuscript.
+
+\begin{thebibliography}{9}
+\small
+
+\bibitem{BCKK}
+M.~Balko, J.~Cibulka, K.~Kr\'al and J.~Kyn\v{c}l,
+\href{https://doi.org/10.37236/7816}{Ramsey numbers of ordered graphs},
+\emph{Electron. J. Combin.} \textbf{27} (2020), no.~1, Paper~1.16.
+
+\bibitem{CGKVV}
+J.~Cibulka, P.~Gao, M.~Kr\v{c}\'al, T.~Valla and P.~Valtr,
+\href{https://doi.org/10.1007/s00454-014-9646-x}{On the geometric Ramsey
+number of outerplanar graphs},
+\emph{Discrete Comput. Geom.} \textbf{53} (2015), 64--79.
+
+\bibitem{Karolyi}
+Gy.~K\'arolyi,
+\href{https://www.renyi.hu/~emlektab/emlektabla2withresults.pdf\#page=15}{Ramsey-type problems for geometric graphs},
+in the problem booklet of the \emph{2nd Eml\'ekt\'abla Workshop},
+2011, p.~13, Problem~6.
+
+\bibitem{KPT}
+Gy.~K\'arolyi, J.~Pach and G.~T\'oth,
+\href{https://doi.org/10.1007/PL00009317}{Ramsey-type results for
+geometric graphs, I},
+\emph{Discrete Comput. Geom.} \textbf{18} (1997), 247--255.
+
+\bibitem{KPTV}
+Gy.~K\'arolyi, J.~Pach, G.~T\'oth and P.~Valtr,
+\href{https://doi.org/10.1007/PL00009391}{Ramsey-type results for
+geometric graphs, II},
+\emph{Discrete Comput. Geom.} \textbf{20} (1998), 375--388.
+
+\bibitem{Valla}
+T.~Valla,
+\href{https://users.renyi.hu/~emlektab/emlektabla8problems.pdf\#page=23}{Geometric Ramsey numbers},
+in the problem list of the \emph{8th Eml\'ekt\'abla Workshop on
+Combinatorial Geometry}, 18--22 June 2018, p.~21, Problems~1 and~2.
+
+\end{thebibliography}
+\end{document}
