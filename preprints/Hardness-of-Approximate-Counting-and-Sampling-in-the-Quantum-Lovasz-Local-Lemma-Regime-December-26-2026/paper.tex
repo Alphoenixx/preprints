@@ -1,0 +1,1080 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[shortlabels]{enumitem}
+\usepackage{array}
+\usepackage{tikz}
+\usetikzlibrary{decorations.pathreplacing,calc}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{question}[theorem]{Question}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+
+\newcommand{\ket}[1]{\lvert #1\rangle}
+\newcommand{\bra}[1]{\langle #1\rvert}
+\newcommand{\cl}[1]{\textsf{#1}}
+\newcommand{\etalchar}[1]{$^{#1}$}
+
+\title{Hardness of approximate counting and sampling\\ in the quantum Lov\'asz local lemma regime}
+\author{(author: see paper.pdf)\\[2pt]
+\small Department of Computer Science and Engineering\\
+\small Government College of Engineering and Ceramic Technology, Kolkata, India}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Let $\Pi_1,\dots,\Pi_m$ be projectors on $n$ qubits, each acting on a bounded number of qubits, with largest relative rank $p$ and dependency degree $\Delta$. For classical constraint satisfaction problems the number of solutions can be approximated efficiently when $4ep(\Delta+1)^2\le 1$. We prove that the same condition admits a deterministic fully polynomial-time approximation scheme for the dimension $D$ of the common kernel of pairwise commuting projectors of bounded locality. For general projectors, however, approximating $D$ remains $\cl{NP}$-hard under every condition of the form $p\,f(\Delta)\le c$, where $f$ is an arbitrary positive function and $c>0$. We construct two families of instances with $p(\Delta+1)^2$ arbitrarily small, one of rank-one projectors with bounded $\Delta$ and one with $\Delta\le 3$ and arbitrarily small relative rank. On both families it is $\cl{NP}$-hard to approximate $D$ within a factor $2^{\delta n}$ for some $\delta>0$, even when every partial sum of the projectors has a spectral gap bounded below by a positive constant. The same constant uniform gap holds for our hardness results on the ground-state entropy density and on sampling from the maximally mixed ground state; such sampling is impossible in polynomial time unless $\cl{NP}=\cl{RP}$, or unless $\cl{NP}\subseteq\cl{BQP}$ for quantum samplers. On the two families, under an inverse-polynomial uniform gap, deciding whether $D\ge\theta$ or $D\le\theta/4$ is complete for promise-$\cl{SBP}$. The constructions represent the hard-core model on graphs of unbounded degree by chains or trees of non-commuting projectors with bounded dependency degree.
+\end{abstract}
+
+\medskip
+\noindent\textbf{Keywords:} quantum satisfiability, quantum Lov\'asz local lemma, approximate counting, sampling, ground-state degeneracy, stoquastic Hamiltonians, computational complexity.
+
+\noindent\textbf{2020 Mathematics Subject Classification:} 68Q17, 68Q12, 81P68, 05C69.
+
+\section{Introduction}\label{sec:intro}
+
+In 1975 Erd\H{o}s and Lov\'asz~\cite{EL75} proved that if every event in a finite family has probability at most $p$ and is mutually independent of all but at most $\Delta\ge 1$ of the other events, and if ${4p\Delta\le 1}$, then with positive probability none of the events occurs. Spencer~\cite{Spe77} gave the general form under the condition ${ep(\Delta+1)\le 1}$ in 1977, and Shearer~\cite{She85} the optimal condition for every dependency graph in 1985. After Beck's algorithmic version~\cite{Bec91} under a more restrictive condition, Moser~\cite{Mos09} gave an efficient algorithm for $k$-CNF formulas in 2009, and Moser and Tardos~\cite{MT10} extended it in 2010 to events determined by independent random variables that can be sampled efficiently, each event being efficiently evaluable. In 2010 Ambainis, Kempe and Sattath~\cite{AKS12} proved a quantum local lemma for the quantum $k$-SAT problem of Bravyi~\cite{Bra11}, with probability replaced by relative dimension.
+
+Counting solutions requires more than finding one. For a constraint satisfaction problem, let $p$ be the largest probability that a uniformly random assignment violates a given constraint, and let $\Delta$ be the largest number of other constraints that share a variable with a given one. In 2026 Liu, Wang, Yin, Zhang and Zhou~\cite{LWYZZ26} proved that the number of solutions can be approximated efficiently under the condition
+\begin{equation}\label{eq:classical}
+4ep(\Delta+1)^2\le 1,
+\end{equation}
+and the reductions of~\cite{BGG19,GGW22} show that the scale $p\Delta^2$ cannot be improved unless $\cl{NP}=\cl{RP}$. In the quantum setting the number of solutions is replaced by the dimension $D$ of the common kernel of the projectors, which is the ground-state degeneracy of the frustration-free Hamiltonian $\sum_i\Pi_i$. Mann and Waite~\cite{MW25} approximated $D$ efficiently for pairwise commuting projectors in a local lemma regime, and for general projectors under a global stability condition on inclusion--exclusion sums. They asked whether this global condition can be relaxed to local conditions alone~\cite[Section~V]{MW25}. We show that, unless $\cl{P}=\cl{NP}$, no sufficient condition of the form $p\,f(\Delta)\le c$, depending only on the relative rank and the dependency degree, exists. For every positive function $f$ and every $c>0$, approximate counting remains $\cl{NP}$-hard under this condition, even for instances of bounded locality and constant uniform spectral gap, and the maximally mixed ground state cannot be sampled efficiently either. Local conditions that involve more of the structure of the projectors are not ruled out. For commuting projectors, on the other hand, the condition~\eqref{eq:classical} suffices.
+
+\subsection{Results}\label{sec:results}
+
+An \emph{instance} is a list $\mathcal P$ of projectors $\Pi_1,\dots,\Pi_m$ on $n$ qubits, each given by its support and an explicit matrix; the input conventions are in Section~\ref{sec:prelim}. We write $D(\mathcal P)$ for the dimension of the common kernel and $p(\mathcal P)$ for the largest \emph{relative rank}, where the relative rank of a projector acting on $k_i$ qubits is its rank divided by $2^{k_i}$. The \emph{dependency graph} has the projectors as vertices, two of them being adjacent when their supports intersect, and its maximum degree $\Delta(\mathcal P)$ is the \emph{dependency degree}. The \emph{uniform gap} of $\mathcal P$ is
+\begin{equation}\label{eq:gap}
+\gamma(\mathcal P)=\min_{\emptyset\neq S\subseteq\{1,\dots,m\}}\lambda_{+}\Bigl(\sum_{i\in S}\Pi_i\Bigr),
+\end{equation}
+where $\lambda_{+}(H)$ denotes the smallest positive eigenvalue of a nonzero positive semidefinite matrix $H$, and $\lambda_+(0)=+\infty$; for projectors with a nonzero common kernel, this is the uniform gap of Gily\'en and Sattath~\cite{GS17}. A number $\tilde D$ \emph{approximates $D$ within a factor} $\varrho\ge 1$ if $D/\varrho\le\tilde D\le\varrho D$. For a class $\mathcal C$ of instances, the \emph{gap problem on $\mathcal C$} is the following promise problem: given $\mathcal P\in\mathcal C$ and a positive rational $\theta$ such that either $D(\mathcal P)\ge\theta$ or $D(\mathcal P)\le\theta/4$, decide which of the two holds. An algorithm that computes a number $\tilde D$ with $|\tilde D-D|\le D/4$ solves the gap problem, since $\tilde D\ge 3\theta/4$ in the first case and $\tilde D\le 5\theta/16$ in the second.
+
+For an integer $r\ge2$ let
+\[
+P_r=\tfrac12\bigl(\ket{0^r1}-\ket{10^r}\bigr)\bigl(\bra{0^r1}-\bra{10^r}\bigr),\qquad Q_r=\ket{0^{2r}}\bra{0^{2r}},
+\]
+projectors on $r+1$ and on $2r$ qubits, and let $\mathcal A_r$ be the class of instances in which every projector is a copy of $P_r$ or of $Q_r$, placed on an ordered set of $r+1$, respectively $2r$, qubits, and in which $\Delta\le4r$. For an integer $b\ge1$ and $q=2^b$, label the basis states of a block of $b$ qubits by $0,1,\dots,q-1$ through binary expansion, and let
+\[
+R_b=\ket{00}\bra{00}+\frac12\sum_{a=1}^{q-1}\bigl(\ket{0a}-\ket{a0}\bigr)\bigl(\bra{0a}-\bra{a0}\bigr),\qquad S_b=\ket{00}\bra{00},
+\]
+projectors on two blocks of $b$ qubits. Let $\mathcal B_b$ be the class of instances in which every projector is a copy of $R_b$ or of $S_b$, placed on two disjoint ordered blocks of $b$ qubits, and in which $\Delta\le3$. The projectors $P_r$ and $Q_r$ have rank one, so on $\mathcal A_r$ the locality is at most $2r$ and $p\le2^{-r-1}$; on $\mathcal B_b$ the locality is $2b$ and $p\le2^{-b}$, since $R_b$ has rank $q$. All four matrices have entries in $\{0,\pm\frac12,1\}$.
+
+\begin{theorem}\label{thm:main}
+Let $c>0$.
+\begin{enumerate}[(a)]
+\item If $r\ge2$ and $2^{-r-1}(4r+1)^2\le c$, then $p(\Delta+1)^2\le c$ on $\mathcal A_r$, and the gap problem on $\mathcal A_r$ is $\cl{NP}$-hard.
+\item If $b\ge1$ and $2^{b}\ge 16/c$, then $p(\Delta+1)^2\le c$ on $\mathcal B_b$, and the gap problem on $\mathcal B_b$ is $\cl{NP}$-hard.
+\end{enumerate}
+\end{theorem}
+
+Our main result, the next theorem, strengthens Theorem~\ref{thm:main} to exponential approximation factors under a constant uniform spectral gap.
+
+\begin{theorem}\label{thm:gap}
+For every $r\ge2$ and every $b\ge1$ there are constants $\delta>0$ and $\gamma>0$ such that it is $\cl{NP}$-hard to approximate $D$ within a factor $2^{\delta n}$ on the instances of $\mathcal A_r$, respectively of $\mathcal B_b$, whose uniform gap is at least $\gamma$.
+\end{theorem}
+
+Theorem~\ref{thm:gap} is optimal up to the value of $\delta$: whenever $D\ge 1$, which holds under the hypothesis of the quantum local lemma, the number $2^{n/2}$ approximates $D$ within a factor $2^{n/2}$. Every instance of $\mathcal A_r$ and of $\mathcal B_b$ has $D\ge1$, because $P_r$, $Q_r$, $R_b$ and $S_b$ annihilate the all-ones basis vector $\ket1^{\otimes n}$; in $\mathcal B_b$ every block of $b$ qubits of this vector represents the nonzero symbol $q-1$. Explicit values of $\gamma$ are obtained in Section~\ref{sec:gap} from Theorem~\ref{thm:uniformgap} below. For an instance with $n\ge1$ and $D\ge1$ the ground-state entropy density is $n^{-1}\log_2 D$, and Theorem~\ref{thm:gap} gives the following.
+
+\begin{corollary}\label{cor:entropy}
+For $r\ge2$ and $b\ge1$, and for the constants $\delta$ and $\gamma$ of Theorem~\textup{\ref{thm:gap}}, it is $\cl{NP}$-hard to approximate $n^{-1}\log_2 D$ within an additive error $\delta$ on the instances with $n\ge1$ of $\mathcal A_r$, respectively of $\mathcal B_b$, whose uniform gap is at least $\gamma$.
+\end{corollary}
+
+The hardness extends to sampling. For an instance $\mathcal P$ with $D(\mathcal P)\ge 1$, let $P_0$ be the orthogonal projector onto the common kernel, let $\rho_0=P_0/D(\mathcal P)$ be the maximally mixed state on the ground space of $\sum_i\Pi_i$, and let $\mu_{\mathcal P}(w)=\bra w\rho_0\ket w$ be the distribution of the outcome of measuring $\rho_0$ in the computational basis.
+
+\begin{theorem}\label{thm:sampling}
+Let $r\ge2$ and $b\ge1$, and let $\mathcal C$ be the class of instances of $\mathcal A_r$, respectively of $\mathcal B_b$, whose uniform gap is at least the constant $\gamma$ of Theorem~\textup{\ref{thm:gap}}; all of them satisfy $D\ge1$.
+\begin{enumerate}[(a)]
+\item If a randomized polynomial-time algorithm outputs, for every $\mathcal P\in\mathcal C$, a word whose distribution is within total variation distance $1/4$ of $\mu_{\mathcal P}$, then $\cl{NP}=\cl{RP}$.
+\item If a polynomial-time quantum algorithm outputs, for every $\mathcal P\in\mathcal C$, a word whose distribution is within total variation distance $1/4$ of $\mu_{\mathcal P}$, then $\cl{NP}\subseteq\cl{BQP}$. In particular, this holds if it prepares a state within trace distance $1/4$ of $\rho_0$.
+\end{enumerate}
+\end{theorem}
+
+The uniform gap of our instances is never smaller than an inverse polynomial. For a graph $F$, the instances $\mathcal P_r(F)$ and $\mathcal T_b(F)$ are constructed in Sections~\ref{sec:chain} and~\ref{sec:tree}; the former consists of chains of qubits, the latter of trees of sites of $b$ qubits.
+
+\begin{theorem}\label{thm:uniformgap}
+Let $r\ge2$ and $b\ge1$, let $F$ be a graph, and let $L$ be the number of qubits of a chain of $\mathcal P_r(F)$, respectively the largest number of sites of a tree of $\mathcal T_b(F)$. Then the uniform gap of $\mathcal P_r(F)$, respectively of $\mathcal T_b(F)$, is at least $1/(8(L+1)^6)$, and hence at least $1/(8(n+1)^6)$.
+\end{theorem}
+
+As a consequence, the gap problem is complete for a class that contains $\cl{MA}$. The class $\cl{SBP}$ of B\"ohler, Gla{\ss}er and Meister~\cite{BGM06} and its promise version $\cl{prSBP}$ are recalled in Section~\ref{sec:sbp}; they satisfy $\cl{NP}\subseteq\cl{MA}\subseteq\cl{SBP}\subseteq\cl{AM}$.
+
+\begin{theorem}\label{thm:sbp}
+Let $r\ge2$ and $b\ge1$. On the instances of $\mathcal A_r$, respectively of $\mathcal B_b$, whose uniform gap is at least $1/(8(n+1)^6)$, the gap problem is $\cl{prSBP}$-complete under polynomial-time many-one reductions. The same holds on the instances with $\lambda_+(\sum_i\Pi_i)\ge1/(8(n+1)^6)$.
+\end{theorem}
+
+Theorem~\ref{thm:sbp} implies Theorem~\ref{thm:main}, but the proof of Theorem~\ref{thm:main} in Section~\ref{sec:reduction} is more direct, and the reductions of Theorems~\ref{thm:gap} and~\ref{thm:sampling} build on it. Table~\ref{tab:promises} shows how the complexity of the gap problem depends on the promise on the uniform gap.
+
+\begin{table}[htb]
+\centering
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{3.9cm}>{\raggedright\arraybackslash}p{5.6cm}>{\raggedright\arraybackslash}p{4.2cm}}
+\hline
+Promise on $\gamma(\mathcal P)$ & Lower bound & Upper bound\\
+\hline
+none & $\cl{prSBP}$-hard (Theorem~\ref{thm:sbp}) & $\cl{PSPACE}$ (Remark~\ref{rem:pspace})\\
+$\gamma(\mathcal P)\ge 1/(8(n+1)^6)$ & $\cl{prSBP}$-hard (Theorem~\ref{thm:sbp}) & $\cl{prSBP}$ (Theorem~\ref{thm:sbp})\\
+$\gamma(\mathcal P)\ge\gamma$, a constant & $\cl{NP}$-hard, also for approximation within a factor $2^{\delta n}$ (Theorem~\ref{thm:gap}) & $\cl{prSBP}$ (Proposition~\ref{prop:sbpmember})\\
+\hline
+\end{tabular}
+\caption{The gap problem on $\mathcal A_r$ and $\mathcal B_b$ under promises on the uniform gap.}
+\label{tab:promises}
+\end{table}
+
+The locality in these results has to grow as $c\to 0$, because a nonzero projector on $k$ qubits has relative rank at least $2^{-k}$. Since $\Delta\le 3$ in part~(b), the results extend to every condition of the form $p\,f(\Delta)\le c$ with an arbitrary positive function $f$: it suffices to take $2^{b}\ge c^{-1}\max\{f(0),f(1),f(2),f(3)\}$. In particular, the square in~\eqref{eq:classical} cannot be replaced by any fixed power of $\Delta+1$. A polynomial-time algorithm approximating $D$ within relative error $1/4$ on either class would give $\cl{SBP}\subseteq\cl{P}$, and a bounded-error randomized or quantum one would give $\cl{SBP}\subseteq\cl{BPP}$ or $\cl{SBP}\subseteq\cl{BQP}$, respectively. Theorem~\ref{thm:gap} shows that, unless $\cl{P}=\cl{NP}$, no condition of the form $p\,f(\Delta)\le c$ suffices for efficient approximation, also when the uniform gap assumption of Gily\'en and Sattath is added; this answers the question of Mann and Waite for conditions of this form. The hardness does not come from finding a ground state: the common kernel of each of our instances contains an explicit computational basis vector (Remarks~\ref{rem:chain} and~\ref{rem:tree}), whereas by Theorem~\ref{thm:sampling} the maximally mixed ground state cannot be prepared efficiently.
+
+For pairwise commuting projectors the condition~\eqref{eq:classical} suffices. The following theorem extends the deterministic algorithm of~\cite{LWYZZ26} to commuting projectors, in the input model of Section~\ref{sec:prelim}.
+
+\begin{theorem}\label{thm:commuting}
+For every positive integer $k$ there is a deterministic algorithm that, given pairwise commuting projectors $\Pi_1,\dots,\Pi_m$ on $n$ qubits, each acting on at most $k$ qubits, with $4ep(\Delta+1)^2\le1$, and a rational number $0<\varepsilon<1$, computes a number $\tilde D$ with $(1-\varepsilon)D\le\tilde D\le(1+\varepsilon)D$ in time polynomial in the size of the input and in $1/\varepsilon$.
+\end{theorem}
+
+The two constructions therefore separate commuting from non-commuting projectors, under identical numerical bounds on the locality, the relative rank and the dependency degree.
+
+\begin{corollary}\label{cor:separation}
+Let $r\ge15$ and $b\ge8$. For pairwise commuting projectors with locality at most $2r$, relative rank at most $2^{-r-1}$ and dependency degree at most $4r$, respectively with locality at most $2b$, relative rank at most $2^{-b}$ and dependency degree at most $3$, the dimension $D$ admits a deterministic fully polynomial-time approximation scheme. The instances of $\mathcal A_r$, respectively of $\mathcal B_b$, satisfy the same bounds, and on them it is $\cl{NP}$-hard to approximate $D$ within a factor $2^{\delta n}$ for some $\delta>0$, even under a constant uniform gap.
+\end{corollary}
+
+Table~\ref{tab:separation} shows the smallest parameters. The hard instances produced by our reductions contain non-commuting projectors (Remarks~\ref{rem:chain} and~\ref{rem:tree}), and all their projectors are stoquastic in the sense of Bravyi and Terhal~\cite{BT09}: their off-diagonal entries are non-positive.
+
+\begin{table}[htb]
+\centering
+\small
+\begin{tabular}{lcc}
+\hline
+ & Rank-one construction & Tree construction\\
+\hline
+Parameter & $r=15$ & $b=8$\\
+Locality at most & $30$ & $16$\\
+Relative rank at most & $2^{-16}$ & $2^{-8}$\\
+Dependency degree at most & $60$ & $3$\\
+$4ep(\Delta+1)^2$ at most & $0.6174$ & $0.6796$\\
+Commuting projectors & FPTAS (Theorem~\ref{thm:commuting}) & FPTAS (Theorem~\ref{thm:commuting})\\
+General projectors & $\cl{NP}$-hard within $2^{\delta n}$ & $\cl{NP}$-hard within $2^{\delta n}$\\
+\hline
+\end{tabular}
+\caption{The separation of Corollary~\ref{cor:separation} for the smallest parameters.}
+\label{tab:separation}
+\end{table}
+
+\subsection{Related work}\label{sec:related}
+
+\paragraph{Classical counting and sampling in the local lemma regime.} Two influential developments in approximate counting and sampling under local-lemma conditions appeared at STOC 2017. Moitra~\cite{Moi19} gave a deterministic algorithm that approximates the number of solutions of $k$-CNF formulas whose width is at least a constant times the logarithm of the maximum degree, and Guo, Jerrum and Liu~\cite{GJL19} introduced partial rejection sampling. Feng, Guo, Yin and Zhang~\cite{FGYZ21} obtained samplers for $k$-CNF formulas running in nearly linear time in 2020. For general constraint satisfaction problems, conditions of the form $p\Delta^{a}\lesssim 1$ were proved with $a=7$ by Jain, Pham and Vuong~\cite{JPV21} in 2021 and with $a=5$ by He, Wang and Yin~\cite{HWY22,HWY23} in 2022. In 2024 Wang and Yin~\cite{WY24} reached $a=2+o(1)$ for constraints that forbid a single assignment, where the term $o(1)$ tends to $0$ as the domain size grows. The deterministic algorithm of~\cite{LWYZZ26} for~\eqref{eq:classical} runs in time $(n\Delta/\varepsilon)^{O(k\Delta\log q)}$ for constraints on $k$ variables with domains of size $q$, which is polynomial when these local parameters are fixed, and their randomized algorithm runs in time polynomial in all parameters. Achlioptas~\cite{Ach26} and Jain, Mizgerd and Pham~\cite{JMP26} extended the method to sampling and to asymmetric conditions. On the hardness side, Bez\'akov\'a, Galanis, Goldberg, Guo and \v{S}tefankovi\v{c}~\cite{BGG19} considered monotone CNF formulas whose clauses have at least $k$ literals and in which every variable occurs at most $d$ times. They showed in 2016 that, unless $\cl{NP}=\cl{RP}$, the satisfying assignments of such formulas cannot be counted approximately in polynomial time once $d\ge 5\cdot 2^{k/2}$. Their reduction, and a related one of Galanis, Guo and Wang~\cite{GGW22}, give hard instances with $p\Delta^2<4e^2$ (see~\cite[Appendix~A]{LWYZZ26}).
+
+\paragraph{The quantum local lemma and constructive quantum satisfiability.} In quantum $k$-SAT~\cite{Bra11} one is given projectors acting on at most $k$ qubits each and a number $\epsilon\ge n^{-O(1)}$, with the promise that either the projectors have a nonzero common kernel or $\lambda_{\min}(\sum_i\Pi_i)\ge\epsilon$, and one has to decide which case holds. Bravyi showed that this promise problem is $\cl{QMA}_1$-complete for $k\ge 4$, and that for $k=2$ the existence of a nonzero common kernel can be decided in polynomial time. The quantum local lemma of Ambainis, Kempe and Sattath~\cite{AKS12} states that if every projector has relative rank at most $p$ and shares qubits with at most $\Delta$ of the others, and if $ep(\Delta+1)\le 1$, then
+\begin{equation}\label{eq:aks}
+D\ \ge\ \begin{cases} 2^n(1-p)^m, & \Delta=0,\\[3pt] 2^n\Bigl(1-\dfrac{1}{\Delta+1}\Bigr)^{m}, & \Delta\ge 1,\end{cases}
+\end{equation}
+and both bounds are positive. Sattath, Morampudi, Laumann and Moessner~\cite{SMLM16} extended this result to Shearer's condition in 2016, and in 2019 He, Li, Sun and Zhang~\cite{HLSZ19} proved that Shearer's condition is tight for subspaces, while the optimal condition for commuting projectors is different. Constructive versions for commuting projectors were found in 2013 by Sattath and Arad~\cite{SA15} and by Schwarz, Cubitt and Verstraete~\cite{SCV13}. In 2017 Gily\'en and Sattath~\cite{GS17} gave a quantum algorithm for non-commuting projectors under Shearer's condition, whose running time is polynomial in $1/\gamma(\mathcal P)$.
+
+\paragraph{Ground-state degeneracy and quantum counting complexity.} Computing $D$ exactly is $\#\cl{P}$-hard, since diagonal projectors encode $\#$SAT. Brown, Flammia and Schuch~\cite{BFS11} showed in 2011 that counting the ground states of a local Hamiltonian is complete for a class $\#\cl{BQP}$, which equals $\#\cl{P}$ under weakly parsimonious reductions. Their counting problem assumes an inverse-polynomial spectral gap above a ground space whose energies may be split by a smaller amount, and the ground state energy is given. For two-local projectors on qubits, Ji, Wei and Zeng~\cite{JWZ11} described the whole ground space and showed that computing its dimension is $\#\cl{P}$-complete. De Beaudrap~\cite{dB14} observed that if the rank-one constraints on the edges of a fixed graph are drawn from the Haar measure, the instances that are hard to count have measure zero. He also showed that instances with product constraints drawn from certain discrete distributions, on Erd\H{o}s--R\'enyi graphs or bond-percolated lattices, are asymptotically almost surely efficiently solvable unless they are biased towards monotone instances of $\#2$-SAT. These results concern exact counting. In local lemma regimes, Mann and Waite~\cite{MW25} gave a multiplicative approximation scheme for commuting projectors under the condition $p\le(e^{1+\eta}(2\Delta+1))^{-\chi}$, where $\eta>0$ and $\chi$ is the chromatic number of the dependency graph~\cite[Corollary~2]{MW25}. For general projectors they gave a multiplicative scheme under a global condition on alternating sums of dimensions, and an affine approximation, with an additive error term, under a spectral gap assumption. Theorem~\ref{thm:commuting} replaces their condition for commuting projectors by~\eqref{eq:classical}, which involves neither $\chi$ nor an exponent growing with it. Theorem~\ref{thm:gap} concerns multiplicative approximation and is consistent with their affine approximation.
+
+\paragraph{Components of configuration spaces.} The common kernels in this paper are spanned by uniform superpositions over the connected components of graphs on basis words (Lemma~\ref{lem:kernel}). Bravyi and Terhal~\cite{BT09} observed this structure for stoquastic projectors with entries in $\{0,\frac12,1\}$, and Van den Nest~\cite{VdN11} proved a general orbit-basis theorem for joint eigenspaces of monomial unitaries. Components of this kind are the sectors of kinetically constrained lattice gases. After exchanging the symbols $0$ and $1$, our chain graph is the configuration graph of the diffusing reconstituting dimer model of Menon, Barma and Dhar~\cite{MBD97} for $r=2$, and of the $k$-mer shift dynamics studied by Grynberg~\cite{Gry11} for general $r$; its components are labelled by the irreducible string. For $q=2$ our tree interaction is, again after exchanging $0$ and $1$, the single-species interaction of the product vacua and boundary state models of Bachmann, Hamza, Nachtergaele and Young~\cite{BHNY15} at their symmetric point.
+
+\subsection{The constructions}\label{sec:outline}
+
+For a graph $F$ and $x>0$ let $Z_F(x)=\sum_{S}x^{|S|}$, the sum over all independent sets $S$ of $F$; this is the partition function of the hard-core model on $F$ with activity $x$. In Section~\ref{sec:reduction} we show that the gap problem is $\cl{NP}$-hard on every class of instances that realizes, for every graph $F$, a kernel dimension $D=C_F\,Z_F(x_F)$, where $C_F$ and $x_F$ are positive rationals computed from $F$ in polynomial time and $x_F$ is bounded below by a positive constant. Replacing every vertex of a graph $G$ by $t$ nonadjacent copies turns $Z_G$ at activity $(1+x)^t-1$ into $Z_F$ at activity $x$, and when $t$ is large the maximum independent sets of $G$ dominate the sum.
+
+Assuming $\cl{P}\neq\cl{NP}$, no polynomial-time classical construction satisfying~\eqref{eq:classical} with fixed local parameters can realize these partition functions with efficiently computable normalization and activity bounded below by a positive constant, since the deterministic algorithm of~\cite{LWYZZ26} would then solve the gap problem. The standard construction~\cite[Theorem~49]{BGG19} shows where the obstruction lies. There a vertex of $F$ becomes a block of $\lceil k/2\rceil$ variables and an edge becomes a clause on two blocks, so that the activity of a vertex is $1/(2^{\lceil k/2\rceil}-1)$ and the clauses at a vertex of degree $d$ pairwise share variables. The hard-core model on graphs of maximum degree $d$ can be approximated efficiently at activities below the uniqueness threshold $\lambda_c(d)=(d-1)^{d-1}/(d-2)^d\sim e/d$~\cite{Wei06}, and it is hard to approximate above this threshold unless $\cl{NP}=\cl{RP}$~\cite{Sly10,SS14,GSV16}. The construction therefore gives hard instances only when $2^{-k/2}$ is at least of order $1/d$, that is, when $p\Delta^2$ is bounded below by a constant.
+
+In Section~\ref{sec:chain}, a vertex $v$ of $F$ is represented by a chain of $L=r\max\{1,\Delta(F)\}$ qubits, on which every window of $r+1$ consecutive qubits carries the rank-one projector onto $(\ket{0^r1}-\ket{10^r})/\sqrt2$. In the common kernel of these projectors, a block of $r$ zeros can be carried along the chain past a one. The basis words of a chain therefore fall into two kinds of connected components of a graph on words (Lemma~\ref{lem:chain}). In components of the first kind no word contains $r$ consecutive zeros; in components of the second kind, every set of $r$ consecutive qubits carries only zeros in some word. Every edge $vw$ of $F$ receives its own set of $r$ consecutive qubits on each of the two chains, and the projector onto $\ket{0^{2r}}$ on these $2r$ qubits removes exactly the components in which both chains are of the second kind. Thus each chain behaves like a single vertex of the hard-core model with activity at least $2^{-r}$, whatever its degree in $F$, while each projector meets at most $4r$ others. In Section~\ref{sec:tree} the chains are replaced by trees of $2^b$-level sites on which a single zero travels; this gives activity exactly $1/(2^b-1)$ and $\Delta\le 3$.
+
+The component structure itself is known in the settings described above; what is new here is its use for representing partition functions. First, for every graph $F$ the kernel dimension equals $C_F\,Z_F(x_F)$ exactly, with an activity $x_F$ supplied by the construction. Second, $x_F$ is bounded below independently of the degrees of $F$, while the dependency degree stays bounded; as explained above, classical constraints satisfying~\eqref{eq:classical} with fixed local parameters cannot achieve this in polynomial time unless $\cl{P}=\cl{NP}$. Third, in the trees the relative rank can be made arbitrarily small while $\Delta\le 3$. Fourth, every partial sum of the projectors has a spectral gap of at least $1/(8(L+1)^6)$, which is a constant when $F$ has bounded degree (Theorem~\ref{thm:uniformgap}); for the chains this rests on a bound for the spectral gap of lattice paths between two boundary paths (Proposition~\ref{prop:chaingap}). Finally, these representations transfer hardness of counting and of sampling independent sets to the quantum problem. For Theorem~\ref{thm:gap} we keep the number $t$ of copies bounded by starting from a bounded-occurrence form of the PCP theorem due to Feige~\cite{Fei98}. For Theorem~\ref{thm:sampling} we observe that a word measured in the maximally mixed ground state reveals an independent set distributed according to the hard-core model. For Theorem~\ref{thm:sbp} we use the consistency graph of~\cite{FGLSS96}, whose maximum independent sets correspond to the accepting inputs of a circuit, together with a blow-up, as Watson~\cite{Wat16} did for monotone $2$-CNF formulas; three copies of the consistency graph amplify the gap. For the upper bound we count closed walks of a nonnegative matrix, which uses stoquasticity and a spectral gap of $\sum_i\Pi_i$. For Theorem~\ref{thm:commuting} we choose a uniformly random vector of a common eigenbasis of the commuting projectors; the eigenvalue indicators then form a classical probability space with the independence property used by~\cite{LWYZZ26}.
+
+\subsection{Organization}
+
+Section~\ref{sec:prelim} contains preliminaries and the description of the kernels by components. Section~\ref{sec:reduction} contains the reduction from Independent Set, and Sections~\ref{sec:chain} and~\ref{sec:tree} the two constructions and the proof of Theorem~\ref{thm:main}. Section~\ref{sec:gapbound} proves the bound on the uniform gap, Theorem~\ref{thm:uniformgap}, and Section~\ref{sec:gap} contains Theorem~\ref{thm:gap} and Corollary~\ref{cor:entropy}. Sampling is treated in Section~\ref{sec:sampling} and promise-$\cl{SBP}$ in Section~\ref{sec:sbp}. Section~\ref{sec:commuting} proves Theorem~\ref{thm:commuting} and Corollary~\ref{cor:separation}, and Section~\ref{sec:remarks} contains an upper bound, a remark on the input model, and open problems.
+
+\section{Preliminaries and the description of the kernels}\label{sec:prelim}
+
+\subsection{Instances and the input model}
+
+Let $\Sigma$ be a finite alphabet and $X$ a finite set of \emph{sites}. We work in the Hilbert space $\mathcal H_X=(\mathbb C^{\Sigma})^{\otimes X}$ with orthonormal basis $\{\ket w: w\in\Sigma^X\}$; its elements are the (basis) \emph{words}. For $S\subseteq X$ and $w\in\Sigma^X$ we write $w_S$ for the restriction of $w$ to $S$, and we identify $\mathcal H_X$ with $\mathcal H_S\otimes\mathcal H_{X\setminus S}$. When $\Sigma=\{0,1\}$ the sites are qubits. When $\Sigma=\{0,1\}^b$, each site is a block of $b$ qubits, and we identify $\Sigma$ with $\{0,1,\dots,2^b-1\}$ by binary expansion.
+
+A \emph{local projector} is a pair $(S,\pi)$ consisting of a nonempty set $S\subseteq X$, its \emph{support}, and a nonzero orthogonal projector $\pi$ on $\mathcal H_S$; it acts on $\mathcal H_X$ as $\Pi=\pi\otimes I_{X\setminus S}$. Its relative rank is $\operatorname{rank}\pi/|\Sigma|^{|S|}$, the relative dimension of $\operatorname{im}\Pi$ in the sense of~\cite{AKS12}. An instance is a finite list $\mathcal P=(\Pi_1,\dots,\Pi_m)$ of local projectors on $\mathcal H_X$, with supports $S_i$. Its common kernel is $\bigcap_i\ker\Pi_i$, which equals $\ker H$ for $H=\sum_i\Pi_i$ because the $\Pi_i$ are positive semidefinite, and
+\[
+D(\mathcal P)=\dim\bigcap_{i=1}^m\ker\Pi_i,\qquad p(\mathcal P)=\max_{1\le i\le m}\frac{\operatorname{rank}\pi_i}{|\Sigma|^{|S_i|}} .
+\]
+The dependency graph of $\mathcal P$ is the graph on $\{1,\dots,m\}$ in which $i\neq j$ are adjacent when $S_i\cap S_j\neq\emptyset$, and $\Delta(\mathcal P)$ is its maximum degree. The \emph{locality} of $\mathcal P$ is the largest number of qubits on which one of its projectors acts. For the empty instance, with $m=0$, we put $p(\mathcal P)=0$, $\Delta(\mathcal P)=0$ and $\gamma(\mathcal P)=+\infty$, and then $D(\mathcal P)=|\Sigma|^{|X|}$.
+
+In the input, the number $n$ of qubits is written in unary, so that $n$ is at most the length of the input, and every support is written as an explicit list of qubits. The entries of the matrices $\pi_i$ are complex numbers with rational real and imaginary parts, each written exactly as a pair of integers in binary. In the gap problems the threshold $\theta$ is a positive rational, also written in binary. The parameters $r$ and $b$ of our constructions are constants and not part of the input. In all our instances the entries lie in $\{0,\pm\frac12,1\}$ and the locality is at most $2r$, respectively $2b$, so the size of the input is polynomial in $n+m$.
+
+\subsection{Graphs and the hard-core model}
+
+Graphs are finite and simple and have at least one vertex; isolated vertices are allowed. For a graph $G$ we write $V(G)$ and $E(G)$ for its vertex set and edge set, $\deg_G(v)$ for the degree of a vertex $v$ and $\Delta(G)$ for the maximum degree. We denote by $\mathcal I(G)$ the set of independent sets of $G$, including $\emptyset$, by $\alpha(G)$ the largest size of an independent set, and for $x>0$ we put
+\[
+Z_G(x)=\sum_{S\in\mathcal I(G)}x^{|S|}.
+\]
+The \emph{hard-core distribution} on $G$ with activity $x$ is the probability distribution on $\mathcal I(G)$ that gives $S$ the probability $x^{|S|}/Z_G(x)$. For an integer $t\ge 1$, the \emph{blow-up} $G^{(t)}$ is obtained from $G$ by replacing every vertex $v$ by an independent set $X_v$ of $t$ vertices and every edge $vw$ by all $t^2$ edges between $X_v$ and $X_w$. It has $t|V(G)|$ vertices and $t^2|E(G)|$ edges, and $\Delta(G^{(t)})=t\Delta(G)$. For a set $S'\subseteq V(G^{(t)})$ let $\sigma(S')=\{v\in V(G):S'\cap X_v\neq\emptyset\}$.
+
+\begin{lemma}\label{lem:blowup}
+For every graph $G$, every integer $t\ge1$ and every $x>0$,
+\[
+Z_{G^{(t)}}(x)=Z_G\bigl((1+x)^t-1\bigr).
+\]
+More precisely, for every $S\in\mathcal I(G)$ the independent sets $S'$ of $G^{(t)}$ with $\sigma(S')=S$ satisfy $\sum_{S'}x^{|S'|}=\bigl((1+x)^t-1\bigr)^{|S|}$.
+\end{lemma}
+
+\begin{proof}
+Let $S'$ be an independent set of $G^{(t)}$. If two vertices $v,w\in\sigma(S')$ were adjacent in $G$, then $S'$ would contain a vertex of $X_v$ and a vertex of $X_w$, and these are adjacent; hence $\sigma(S')\in\mathcal I(G)$. Conversely, let $S\in\mathcal I(G)$. Two vertices of $\bigcup_{v\in S}X_v$ are adjacent only if they lie in $X_v$ and $X_w$ for an edge $vw$ of $G$, which does not happen since $S$ is independent. Hence the independent sets $S'$ with $\sigma(S')=S$ are exactly the sets $\bigcup_{v\in S}Y_v$ with $\emptyset\neq Y_v\subseteq X_v$ for every $v\in S$, and their total weight is $\prod_{v\in S}\sum_{\emptyset\neq Y\subseteq X_v}x^{|Y|}=((1+x)^t-1)^{|S|}$. Summing over $S$ gives the identity.
+\end{proof}
+
+Lemma~\ref{lem:blowup} is the identity $Z_{G[G']}(x)=Z_G(Z_{G'}(x)-1)$ for the lexicographic product $G[G']$ of two graphs~\cite[Theorem~1.1]{BHN03}, in the case where $G'$ is the edgeless graph on $t$ vertices; we include the proof because we use the refined statement in Section~\ref{sec:sampling}.
+
+\subsection{Kernels of projectors of a special form}\label{sec:kernels}
+
+All projectors used in our two hardness constructions have the following form. Let $S$ be a set of sites, let $Z\subseteq\Sigma^S$, and let $E$ be a set of pairwise disjoint two-element subsets of $\Sigma^S\setminus Z$. Put
+\begin{equation}\label{eq:form}
+\pi=\sum_{z\in Z}\ket z\bra z+\sum_{\{z,z'\}\in E}\tfrac12\bigl(\ket z-\ket{z'}\bigr)\bigl(\bra z-\bra{z'}\bigr).
+\end{equation}
+The summands are the projectors onto pairwise orthogonal unit vectors, so $\pi$ is a projector of rank $|Z|+|E|$. Its entries lie in $\{0,\pm\frac12,1\}$, its off-diagonal entries are $0$ or $-\frac12$, and the entries of $I-\pi$ lie in $\{0,\frac12,1\}$.
+
+Let $\mathcal P=(\Pi_1,\dots,\Pi_m)$ be an instance in which every $\pi_i$ has the form~\eqref{eq:form}, with sets $Z_i$ and $E_i$. A word $w\in\Sigma^X$ is \emph{bad} if $w_{S_i}\in Z_i$ for some $i$. Let $\mathcal G(\mathcal P)$ be the graph on $\Sigma^X$ in which two words $w\neq w'$ are adjacent if, for some $i$, they agree outside $S_i$ and $\{w_{S_i},w'_{S_i}\}\in E_i$; we say that this edge of $\mathcal G(\mathcal P)$ is \emph{produced} by $\Pi_i$. For a set $K$ of words let $\ket K=\sum_{w\in K}\ket w$.
+
+\begin{lemma}\label{lem:kernel}
+Let $\mathcal P$ be as above. The vectors $\ket K$, where $K$ runs over the connected components of $\mathcal G(\mathcal P)$ that contain no bad word, form a basis of $\bigcap_i\ker\Pi_i$. In particular, $D(\mathcal P)$ is the number of these components.
+\end{lemma}
+
+\begin{proof}
+Write $\psi=\sum_w\psi(w)\ket w$. The summands in~\eqref{eq:form} are pairwise orthogonal projectors, so $\Pi_i\psi=0$ if and only if every summand of $\pi_i$, tensored with $I_{X\setminus S_i}$, annihilates $\psi$. For a summand $\ket z\bra z$ this means that $\psi(w)=0$ for every word $w$ with $w_{S_i}=z$. For a summand $\frac12(\ket z-\ket{z'})(\bra z-\bra{z'})$ it means that $\psi(w)=\psi(w')$ whenever $w_{S_i}=z$, $w'_{S_i}=z'$, and $w$ and $w'$ agree outside $S_i$. Hence $\psi$ lies in the common kernel if and only if it is constant on every component of $\mathcal G(\mathcal P)$ and vanishes on every bad word. These are exactly the linear combinations of the vectors $\ket K$ for the components $K$ that contain no bad word, and the vectors $\ket K$ are linearly independent because they have pairwise disjoint supports.
+\end{proof}
+
+Lemma~\ref{lem:kernel} is a counting version of an observation of Bravyi and Terhal~\cite[Section~6.3]{BT09}, who noted that such a system of constraints is satisfiable if and only if $\mathcal G(\mathcal P)$ has a component without bad words. It can also be derived from the orbit-basis theorem of Van den Nest~\cite[Theorems~1 and~2]{VdN11}, since the common kernel is the joint $+1$ eigenspace of the monomial unitaries $I-2\Pi_i$.
+
+In our constructions the sites are partitioned into \emph{blocks} $X_v$, and every projector with $E_i\neq\emptyset$ has its support inside a single block. Then $\Sigma^X=\prod_v\Sigma^{X_v}$, and two words are adjacent in $\mathcal G(\mathcal P)$ exactly when they differ in a single block $X_v$ and their restrictions to $X_v$ are adjacent in the graph $\mathcal G_v$ on $\Sigma^{X_v}$ produced by the projectors with support in $X_v$. Thus $\mathcal G(\mathcal P)$ is the Cartesian product of the graphs $\mathcal G_v$, and
+\begin{equation}\label{eq:product}
+\text{the components of $\mathcal G(\mathcal P)$ are the sets $\textstyle\prod_v K_v$, where $K_v$ is a component of $\mathcal G_v$.}
+\end{equation}
+
+\section{Reductions from Independent Set}\label{sec:reduction}
+
+The problem Independent Set asks, for a graph $G$ and an integer $s$, whether $\alpha(G)\ge s$. It is $\cl{NP}$-complete~\cite{Kar72,GJ79}.
+
+\begin{lemma}\label{lem:reduction}
+Let $\mathcal C$ be a class of instances and let $M$ be a positive integer. Suppose that there is a polynomial-time algorithm that, given a graph $F$, outputs an instance $\mathcal P_F\in\mathcal C$ and positive rationals $C_F$ and $x_F\ge 1/M$ such that
+\[
+D(\mathcal P_F)=C_F\,Z_F(x_F).
+\]
+Then the gap problem on $\mathcal C$ is $\cl{NP}$-hard.
+\end{lemma}
+
+\begin{proof}
+We reduce Independent Set to the gap problem. Let $G$ be a graph with $N$ vertices and let $1\le s\le N$; the remaining values of $s$ give trivial instances. Put $t=M(N+3)$ and $F=G^{(t)}$, and let $\mathcal P_F$, $C=C_F$ and $x=x_F$ be the output of the algorithm on $F$. Put $\Lambda=(1+x)^t-1$ and $\theta=C\Lambda^s$, and output $(\mathcal P_F,\theta)$.
+
+All numbers are rationals written as pairs of integers in binary. The graph $F$ has $tN$ vertices and $t^2|E(G)|$ edges, so $\mathcal P_F$, $C$ and $x$ are computed in time polynomial in $N$, and the numerators and denominators of $C$ and $x$ have at most $\beta$ bits for some $\beta$ polynomial in $N$. Then $(1+x)^t$ has numerator and denominator with at most $t(\beta+1)$ bits, $\Lambda^s$ has numerator and denominator with at most $s(t(\beta+1)+1)$ bits, and $\theta$ has polynomially many bits as well. These numbers are computed exactly by repeated multiplication of integers in time polynomial in their bit lengths. The numbers themselves may be exponentially large; only their binary representations, of polynomial length, are written down.
+
+By Lemma~\ref{lem:blowup}, $D(\mathcal P_F)=C\,Z_G(\Lambda)$. Since $x\ge1/M$ and $(1+1/M)^M\ge 2$,
+\[
+\Lambda\ge\Bigl(1+\frac1M\Bigr)^{M(N+3)}-1\ge 2^{N+3}-1\ge 2^{N+2}.
+\]
+If $\alpha(G)\ge s$, then $Z_G(\Lambda)\ge\Lambda^{\alpha(G)}\ge\Lambda^s$ because $\Lambda\ge1$, so $D(\mathcal P_F)\ge\theta$. If $\alpha(G)\le s-1$, then each of the at most $2^N$ independent sets of $G$ contributes at most $\Lambda^{s-1}$, and
+\[
+D(\mathcal P_F)\le C\,2^N\Lambda^{s-1}\le \frac{C\Lambda^{s}}{4}=\frac{\theta}{4}.\qedhere
+\]
+\end{proof}
+
+\section{The rank-one construction}\label{sec:chain}
+
+Fix an integer $r\ge2$ and a graph $F$, and put $L=r\max\{1,\Delta(F)\}$. For every vertex $v$ of $F$ we take a chain of $L$ qubits $(v,1),\dots,(v,L)$ and divide it into the $L/r$ intervals
+\[
+J_{v,a}=\{(v,(a-1)r+1),\dots,(v,ar)\},\qquad 1\le a\le L/r.
+\]
+Since $\deg_F(v)\le L/r$, we can assign distinct intervals to the edges at $v$; we write $I_v(e)$ for the interval assigned to the edge $e$. The instance $\mathcal P_r(F)$ consists of the following projectors (Figure~\ref{fig:chain}).
+\begin{enumerate}[(i)]
+\item For every vertex $v$ and every $1\le i\le L-r$, the projector $P_{v,i}=\ket u\bra u$, a copy of $P_r$, with support $W_{v,i}=\{(v,i),\dots,(v,i+r)\}$, where the qubits of $W_{v,i}$ are taken in increasing order and
+\[
+\ket u=\frac{1}{\sqrt2}\bigl(\ket{0^r1}-\ket{10^r}\bigr).
+\]
+\item For every edge $e=vw$ of $F$, the projector $Q_e$, a copy of $Q_r=\ket{0^{2r}}\bra{0^{2r}}$, with support $I_v(e)\cup I_w(e)$.
+\end{enumerate}
+If $F$ has no edges, then $L=r$ and $\mathcal P_r(F)$ is the empty instance on $r|V(F)|$ qubits. Both matrices have the form~\eqref{eq:form}: $P_{v,i}$ with $Z=\emptyset$ and $E=\{\{0^r1,10^r\}\}$, and $Q_e$ with $Z=\{0^{2r}\}$ and $E=\emptyset$. A word is bad exactly when it vanishes on $I_v(e)\cup I_w(e)$ for some edge $e=vw$.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=0.95cm,y=1cm,
+  qb/.style={circle,draw,fill=white,inner sep=0pt,minimum size=6pt},
+  lab/.style={font=\small}]
+  \fill[gray!20,rounded corners=3pt] (3.65,1.75) rectangle (6.35,2.25);
+  \fill[gray!20,rounded corners=3pt] (0.65,-0.25) rectangle (3.35,0.25);
+  \draw[thick] (5,1.75) -- (2,0.25);
+  \node[lab,fill=white,inner sep=1.5pt] at (3.5,1.0) {$Q_e$};
+  \draw[dashed,rounded corners=3pt] (1.75,1.65) rectangle (5.25,2.35);
+  \node[lab] at (1.45,1.4) {$W_{v,2}$};
+  \foreach \i in {1,...,9} {
+    \node[qb] at (\i,2) {};
+    \node[qb] at (\i,0) {};
+  }
+  \foreach \a/\s in {1/1,2/4,3/7} {
+    \draw[decorate,decoration={brace,amplitude=4pt}] (\s-0.3,2.45) -- (\s+2.3,2.45)
+      node[midway,above=3pt,lab] {$J_{v,\a}$};
+    \draw[decorate,decoration={brace,amplitude=4pt,mirror}] (\s-0.3,-0.45) -- (\s+2.3,-0.45)
+      node[midway,below=3pt,lab] {$J_{w,\a}$};
+  }
+  \node[lab,anchor=east] at (0.3,2) {chain of $v$};
+  \node[lab,anchor=east] at (0.3,0) {chain of $w$};
+\end{tikzpicture}
+\caption{Part of $\mathcal P_r(F)$ near an edge $e=vw$, for $r=3$ and $\Delta(F)=3$, so that every chain has $L=9$ qubits and three intervals. Here $I_v(e)=J_{v,2}$ and $I_w(e)=J_{w,1}$ (shaded), and $Q_e$ is the projector onto $\ket{0^6}$ on these six qubits. The dashed box is the support $W_{v,2}$ of $P_{v,2}$, which relates the words $0001$ and $1000$ on these four qubits.}
+\label{fig:chain}
+\end{figure}
+
+Let $A_\ell$ be the number of words in $\{0,1\}^\ell$ that contain no $r$ consecutive zeros, and put
+\[
+B_L=\sum_{j=1}^{\lfloor L/r\rfloor}A_{L-jr}.
+\]
+
+\begin{proposition}\label{prop:chain}
+Let $r\ge2$ and let $F$ be a graph.
+\begin{enumerate}[(i)]
+\item The instance $\mathcal P_r(F)$ has $|V(F)|L$ qubits and consists of rank-one projectors with entries in $\{0,\pm\frac12,1\}$, each acting on at most $2r$ qubits; moreover $p(\mathcal P_r(F))\le 2^{-r-1}$ and $\Delta(\mathcal P_r(F))\le 4r$.
+\item $D(\mathcal P_r(F))=A_L^{|V(F)|}\,Z_F(B_L/A_L)$.
+\item $B_L/A_L\ge 2^{-r}$, and $A_L$ and $B_L$ can be computed in time polynomial in $L$.
+\end{enumerate}
+\end{proposition}
+
+The proof of (ii) rests on a description of the components on a single chain. Let $\mathcal G_L$ be the graph on $\{0,1\}^L$ in which two words $w\neq w'$ are adjacent if, for some $1\le i\le L-r$, they agree outside the positions $i,\dots,i+r$ and
+\[
+\{w_i\cdots w_{i+r},\ w'_i\cdots w'_{i+r}\}=\{0^r1,\ 10^r\}.
+\]
+This is the graph $\mathcal G_v$ of Section~\ref{sec:kernels} for the projectors $P_{v,i}$ on the chain of $v$. Every word can be written uniquely as
+\[
+w=0^{z_0}\,1\,0^{z_1}\,1\cdots 1\,0^{z_h}\qquad(h\ge0,\ z_0,\dots,z_h\ge0),
+\]
+and we call $z_0,\dots,z_h$ the \emph{runs} of $w$; a run may be empty. We put
+\[
+j(w)=\sum_{s=0}^{h}\Bigl\lfloor\frac{z_s}{r}\Bigr\rfloor,\qquad \rho(w)=(z_0\bmod r,\ \dots,\ z_h\bmod r).
+\]
+After exchanging $0$ and $1$, the graph $\mathcal G_L$ is the configuration graph of the diffusing reconstituting dimer model of Menon, Barma and Dhar~\cite{MBD97} when $r=2$, and of the shift dynamics $1^k0\leftrightarrow01^k$ of $k$-mers studied by Grynberg~\cite{Gry11} with $k=r$. In that literature the components, called sectors, are labelled by the irreducible string. In our notation it is obtained by deleting blocks of $r$ consecutive zeros as long as possible, which gives the word $0^{\rho_0}10^{\rho_1}1\cdots10^{\rho_h}$, where $\rho(w)=(\rho_0,\dots,\rho_h)$; blocks of ones are never deleted, and a word without $r$ consecutive zeros is an isolated vertex of $\mathcal G_L$. Parts~(a) and~(b) of the next lemma are a version of this description for open chains. We include the short proof because part~(c), which the reduction needs, uses its details.
+
+\begin{lemma}\label{lem:chain}
+Let $L\ge r\ge 2$.
+\begin{enumerate}[(a)]
+\item Two words lie in the same component of $\mathcal G_L$ if and only if they have the same number $h$ of ones and the same $\rho$. Since $L=h+\sum_s(z_s\bmod r)+r\,j(w)$, the value $j(w)$ is constant on every component $K$; we denote it by $j(K)$.
+\item For $0\le j_0\le\lfloor L/r\rfloor$, exactly $A_{L-rj_0}$ components $K$ satisfy $j(K)=j_0$.
+\item If $j(K)=0$, then no word of $K$ contains $r$ consecutive zeros. If $j(K)\ge 1$, then for every set $I$ of $r$ consecutive positions, $K$ contains a word that vanishes on $I$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) Let $w$ and $w'$ be adjacent through the positions $i,\dots,i+r$, with $w_i\cdots w_{i+r}=0^r1$ and $w'_i\cdots w'_{i+r}=10^r$. The one at position $i+r$ of $w$ is its $\ell$-th one for some $\ell$, and positions $i,\dots,i+r-1$ are the last $r$ zeros of the run $z_{\ell-1}$. Passing from $w$ to $w'$ moves this one to position $i$: the run $z_{\ell-1}$ shrinks by $r$, the run $z_\ell$ grows by $r$, and the other runs and the number of ones do not change. So $w$ and $w'$ have the same $h$ and the same residues modulo $r$, and hence so do all words of a component.
+
+Conversely, let $w$ have runs $z_0,\dots,z_h$, and suppose that $z_\ell\ge r$ for some $\ell\ge1$. Then the $\ell$-th one of $w$ is followed by at least $r$ zeros, so $w$ contains $10^r$ at some positions $i,\dots,i+r$, and $w$ is adjacent to the word obtained by transferring $r$ zeros from the run $z_\ell$ to the run $z_{\ell-1}$. Each such step decreases the nonnegative integer $\sum_{\ell\ge1}\ell\lfloor z_\ell/r\rfloor$ by one, so after finitely many steps we reach a word whose runs satisfy $z_\ell<r$ for all $\ell\ge1$. In this word $z_\ell=\rho_\ell$ for $\ell\ge 1$, where $\rho=(\rho_0,\dots,\rho_h)=\rho(w)$, and $z_0=L-h-\sum_{\ell\ge1}\rho_\ell$; so the word depends only on $h$ and $\rho$. Two words with the same $h$ and $\rho$ are therefore joined by paths to the same word, and lie in the same component.
+
+(b) By~(a), the components with $j(K)=j_0$ are in bijection with the pairs $(h,\rho)$ that occur with $j=j_0$, that is, with the words $0^{\rho_0}10^{\rho_1}1\cdots10^{\rho_h}$ in which all $\rho_s$ are smaller than $r$ and the length $h+\sum_s\rho_s$ equals $L-rj_0$. These are exactly the words of length $L-rj_0$ without $r$ consecutive zeros.
+
+(c) If $j(K)=0$, every run of every word of $K$ is shorter than $r$. Now let $j(K)\ge1$ and $I=\{a,\dots,a+r-1\}$, where $1\le a\le L-r+1$, and let $h$ and $\rho=(\rho_0,\dots,\rho_h)$ be the common values on $K$. The word
+\[
+y=0^{\rho_0+r(j(K)-1)}\,1\,0^{\rho_1}\,1\cdots1\,0^{\rho_h}
+\]
+has length $L-r$. Insert $0^r$ into $y$ between its $(a-1)$-st and $a$-th letters (at the beginning if $a=1$, at the end if $a=L-r+1$), and call the result $w$; it has length $L$ and vanishes on $I$. Inserting $0^r$ at any place of a word lengthens exactly one of its runs by $r$ (an empty run if the place lies between two consecutive ones) and leaves the other runs unchanged. Hence $w$ has $h$ ones and residues $\rho$, and $w\in K$ by~(a).
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\textup{\ref{prop:chain}}]
+(i) The projector $P_{v,i}$ has rank one and acts on $r+1$ qubits, and $Q_e$ has rank one and acts on $2r$ qubits, so $p\le\max\{2^{-r-1},2^{-2r}\}=2^{-r-1}$; the entries of $\ket u\bra u$ are $0$ and $\pm\frac12$. We count the projectors that meet a given one. The window $W_{v,i}$ meets $W_{v,i'}$ only if $|i-i'|\le r$, which leaves at most $2r$ windows other than $W_{v,i}$. As $W_{v,i}$ consists of $r+1$ consecutive qubits, it meets at most two of the intervals $J_{v,a}$, and hence the supports of at most two projectors $Q_e$. So $P_{v,i}$ meets at most $2r+2\le 4r$ other projectors. An interval $J_{v,a}=\{(v,c),\dots,(v,c+r-1)\}$ meets $W_{v,i}$ only if $c-r\le i\le c+r-1$, which gives at most $2r$ windows. The support of $Q_e$ is the union of two intervals, and the supports of different projectors $Q_{e}$ and $Q_{e'}$ are disjoint because different edges at a vertex receive different intervals. So $Q_e$ meets at most $4r$ other projectors.
+
+(ii) By~\eqref{eq:product}, the components of $\mathcal G(\mathcal P_r(F))$ are the products $K=\prod_vK_v$, where $K_v$ is a component of the copy of $\mathcal G_L$ on the chain of $v$. We claim that $K$ contains a bad word if and only if the set $U(K)=\{v: j(K_v)\ge1\}$ is not independent in $F$. If a word of $K$ vanishes on $I_v(e)\cup I_w(e)$ for an edge $e=vw$, then its restriction to the chain of $v$ contains $r$ consecutive zeros, so $j(K_v)\ge1$ by Lemma~\ref{lem:chain}(c), and likewise $j(K_w)\ge1$. Conversely, let $e=vw$ be an edge with $j(K_v)\ge1$ and $j(K_w)\ge1$. Lemma~\ref{lem:chain}(c) gives a word of $K_v$ that vanishes on $I_v(e)$ and a word of $K_w$ that vanishes on $I_w(e)$; together with arbitrary words of the components $K_u$, $u\neq v,w$, they form a bad word of $K$. By Lemma~\ref{lem:kernel} and Lemma~\ref{lem:chain}(b), the number of components without bad words is
+\begin{equation}\label{eq:chaincount}
+D(\mathcal P_r(F))=\sum_{S\in\mathcal I(F)}\ \prod_{v\in S}B_L\prod_{v\notin S}A_L=A_L^{|V(F)|}\,Z_F(B_L/A_L),
+\end{equation}
+where the term indexed by $S$ counts the components without bad words with $U(K)=S$.
+
+(iii) Since $L\ge r$, the sum defining $B_L$ contains the term $A_{L-r}$. Deleting the last $r$ letters maps the words counted by $A_L$ to words counted by $A_{L-r}$, at most $2^r$ to one, so $B_L\ge A_{L-r}\ge 2^{-r}A_L$. A word of length $\ell\ge r$ without $r$ consecutive zeros ends with $10^{s}$ for some $0\le s\le r-1$; removing this suffix shows that $A_\ell=A_{\ell-1}+\dots+A_{\ell-r}$ for $\ell\ge r$, while $A_\ell=2^\ell$ for $0\le\ell<r$. So $A_0,\dots,A_L$ and $B_L$ are obtained with $O(rL)$ additions of integers smaller than $2^{L+1}$.
+\end{proof}
+
+\begin{remark}\label{rem:chain}
+(a) The all-ones word $1\cdots1$ is an isolated vertex of $\mathcal G(\mathcal P_r(F))$ and is not bad, so $\ket{1\cdots1}$ lies in the common kernel of $\mathcal P_r(F)$.
+
+(b) Projectors on overlapping windows do not commute. Consider $P_{v,i}$ and $P_{v,i+d}$ for some $1\le d\le r$ with $i+d+r\le L$, and the words
+\[
+b=1\,0^{d-1}\,1\,0^{r},\qquad c=1\,0^{d+r-1}\,1,\qquad a=0^{r}\,1\,0^{d-1}\,1
+\]
+on the qubits $(v,i),\dots,(v,i+d+r)$, extended in the same arbitrary way to the other qubits, which we omit from the notation. On $W_{v,i+d}$ the word $b$ shows $10^r$, so $P_{v,i+d}\ket b=\frac12(\ket b-\ket c)$. On $W_{v,i}$ the word $b$ shows neither $0^r1$ nor $10^r$, because it has ones at the first position and at the $(d+1)$-st, so $P_{v,i}\ket b=0$, while $c$ shows $10^r$, so $P_{v,i}\ket c=\frac12(\ket c-\ket a)$. Hence
+\[
+P_{v,i}P_{v,i+d}\ket b=\tfrac14\bigl(\ket a-\ket c\bigr)\neq0=P_{v,i+d}P_{v,i}\ket b .
+\]
+
+(c) Let $e=vw$ be an edge and let $W_{v,i}$ be a window with $W_{v,i}\cap I_v(e)\neq\emptyset$. As $W_{v,i}$ consists of $r+1$ and $I_v(e)$ of $r$ consecutive qubits, exactly one end of $W_{v,i}$ lies in $I_v(e)$. If it is the first end, then $W_{v,i}\cap I_v(e)$ is contained in the first $r$ qubits of $W_{v,i}$; otherwise it is contained in the last $r$ qubits. So exactly one of the patterns $0^r1$ and $10^r$ vanishes on $W_{v,i}\cap I_v(e)$. Let $x$ and $x'$ be words that agree outside $W_{v,i}$, vanish on $I_w(e)$ and on $I_v(e)\setminus W_{v,i}$, and show on $W_{v,i}$ the pattern that vanishes on $W_{v,i}\cap I_v(e)$ and the other pattern, respectively. Then $Q_e\ket x=\ket x$ and $Q_e\ket{x'}=0$, so
+\[
+\bra{x'}P_{v,i}Q_e\ket x=\bra{x'}P_{v,i}\ket x=-\tfrac12,\qquad \bra{x'}Q_eP_{v,i}\ket x=0 .
+\]
+The supports of two projectors $Q_e$ are disjoint, so by~(b) and~(c) any two projectors of $\mathcal P_r(F)$ with intersecting supports do not commute. If $\Delta(F)\ge2$, then $L\ge2r$, and $\mathcal P_r(F)$ contains such pairs; this holds for the instances produced by our reductions from graphs with at least one edge, where $F$ is a blow-up $G^{(t)}$ with $t\ge2$.
+\end{remark}
+
+\section{The construction with dependency degree three}\label{sec:tree}
+
+Fix an integer $b\ge1$ and put $q=2^b$. In this section a site is a block of $b$ qubits, whose basis states are labelled by the symbols $0,1,\dots,q-1$. Let $R=R_b$ and $S=S_b$ be the projectors on two sites from Section~\ref{sec:results}:
+\[
+R=\ket{00}\bra{00}+\frac12\sum_{a=1}^{q-1}\bigl(\ket{0a}-\ket{a0}\bigr)\bigl(\bra{0a}-\bra{a0}\bigr),\qquad S=\ket{00}\bra{00}.
+\]
+Both have the form~\eqref{eq:form}: $R$ with $Z=\{00\}$ and $E=\{\{0a,a0\}:1\le a\le q-1\}$, and $S$ with $Z=\{00\}$ and $E=\emptyset$. The rank of $R$ is $q$, so its relative rank is $q/q^2=1/q$, and $R$ does not change when the two sites are exchanged. For $q=2$, the projector $R$ is, after exchanging $0$ and $1$, the interaction of the product vacua and boundary state model with one species of particles at the parameter value $\lambda=1$~\cite[Section~2.1]{BHNY15}.
+
+Let $F$ be a graph. For every vertex $v$ put $d_v=\max\{1,\deg_F(v)\}$, and let $T_v$ be the tree obtained from a path $y_{v,1}y_{v,2}\cdots y_{v,2d_v-1}$ by attaching a new leaf $\ell_{v,c}$ to $y_{v,2c-1}$ for $c=1,\dots,d_v$ (Figure~\ref{fig:tree}). It has $L_v=3d_v-1$ sites. We assign to the edges at $v$ distinct leaves $\ell_v(e)\in\{\ell_{v,1},\dots,\ell_{v,d_v}\}$. The instance $\mathcal T_b(F)$ consists of a copy of $R$ on the two ends of every edge of every tree $T_v$, and of the projector $S_e$, a copy of $S$, on the sites $\ell_v(e)$ and $\ell_w(e)$ for every edge $e=vw$ of $F$.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=1.15cm,y=1cm,
+  st/.style={circle,draw,fill=white,inner sep=0pt,minimum size=7pt},
+  lab/.style={font=\small}]
+  \foreach \i in {1,...,5} { \node[st] (y\i) at (\i,1.2) {}; \node[lab,above=2pt] at (\i,1.25) {$y_{v,\i}$}; }
+  \foreach \i/\c in {1/1,3/2,5/3} { \node[st] (l\c) at (\i,0) {}; }
+  \draw (y1)--(y2)--(y3)--(y4)--(y5);
+  \draw (y1)--(l1); \draw (y3)--(l2); \draw (y5)--(l3);
+  \node[lab,left=2pt] at (l1) {$\ell_{v,1}$};
+  \node[lab,left=2pt] at (l2) {$\ell_{v,2}$};
+  \node[lab,left=2pt] at (l3) {$\ell_{v,3}$};
+  \foreach \c/\x in {1/1,2/3,3/5} {
+    \node[st,fill=gray!25] (o\c) at (\x+0.6,-1.2) {};
+    \draw[dashed] (l\c) -- (o\c);
+  }
+  \node[lab,right=3pt] at (o1) {$\ell_{w}(e)$};
+  \node[lab,anchor=west] at (6.2,0.6) {$S_e$ (dashed), $R$ (solid)};
+\end{tikzpicture}
+\caption{The tree $T_v$ for $d_v=3$. Every solid edge carries a copy of $R$. The dashed edges carry the projectors $S_e$, which join the leaves $\ell_v(e)$ to leaves of other trees (shaded); for one of them, $e=vw$. The only site of degree three in this picture is $y_{v,3}$.}
+\label{fig:tree}
+\end{figure}
+
+\begin{proposition}\label{prop:tree}
+Let $b\ge1$, $q=2^b$, and let $F$ be a graph.
+\begin{enumerate}[(i)]
+\item The instance $\mathcal T_b(F)$ has $b\sum_vL_v\le b\,(3|V(F)|+6|E(F)|)$ qubits and consists of projectors with entries in $\{0,\pm\frac12,1\}$, each acting on $2b$ qubits; moreover $p(\mathcal T_b(F))=2^{-b}$ and $\Delta(\mathcal T_b(F))\le3$.
+\item $D(\mathcal T_b(F))=(q-1)^{\sum_vL_v}\,Z_F\bigl(1/(q-1)\bigr)$.
+\end{enumerate}
+\end{proposition}
+
+The components on one tree are described by the next lemma. Let $T$ be a tree with at least two vertices, and let $\mathcal G_T$ be the graph on $\{0,1,\dots,q-1\}^{V(T)}$ in which two words $w\neq w'$ are adjacent if, for some edge $xy$ of $T$ and some $a\neq0$, they agree outside $\{x,y\}$ and $(w_x,w_y)=(0,a)$, $(w'_x,w'_y)=(a,0)$. A word is bad if it has the symbol $0$ at both ends of some edge of $T$. These are the graph and the bad words produced by copies of $R$ on all edges of $T$.
+
+\begin{lemma}\label{lem:tree}
+Let $T$ and $\mathcal G_T$ be as above.
+\begin{enumerate}[(a)]
+\item The number of zeros is constant on every component of $\mathcal G_T$.
+\item Every component whose words have at least two zeros contains a bad word.
+\item Every word without zeros is a component by itself, and it is not bad.
+\item Let $x$ be a vertex of $T$. Every component whose words have exactly one zero contains exactly one word whose zero is at $x$. Consequently there are $(q-1)^{|V(T)|-1}$ such components, none of them contains a bad word, and each of them contains, for every vertex $x$ of $T$, a word whose zero is at $x$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+An edge of $\mathcal G_T$ exchanges the symbols at the two ends of an edge of $T$, one of which is $0$. This gives (a), and also (c), since a word without zeros has no neighbours and is not bad.
+
+(b) Let $w$ have at least two zeros, and choose two of them, at vertices $x$ and $x'$, whose distance in $T$ is as small as possible. Let $x=x_0,x_1,\dots,x_s=x'$ be the path from $x$ to $x'$. By the choice of $x$ and $x'$, the symbols at $x_1,\dots,x_{s-1}$ are nonzero. If $s=1$, then $w$ is bad. If $s\ge2$, exchanging the symbols at $x_0$ and $x_1$ is an edge of $\mathcal G_T$ that moves the zero from $x_0$ to $x_1$. Repeating this along the path, we reach a word of the same component with zeros at $x_{s-1}$ and $x_s$, which is bad.
+
+(d) A word with exactly one zero is not bad, so no component of such words contains a bad word. Let $w$ have its only zero at a vertex $y$. Moving the zero along the path from $y$ to $x$, as in~(b), shows that the component of $w$ contains a word whose zero is at $x$.
+
+For uniqueness, let $w$ and $w'$ be words of the same component whose zero is at $x$, and take a path $w=w^0,w^1,\dots,w^s=w'$ in $\mathcal G_T$. Let $x_i$ be the position of the zero in $w^i$. Then $x_0=x_s=x$, consecutive vertices $x_{i-1},x_i$ are adjacent in $T$, and $w^i$ is obtained from $w^{i-1}$ by exchanging the symbols at $x_{i-1}$ and $x_i$. We show by induction on $s$ that $w'=w$. For $s=0$ there is nothing to prove, and $s=1$ is impossible. Let $s\ge2$, and choose $1\le i\le s-1$ such that the distance from $x$ to $x_i$ is maximal. In a tree the distances from $x$ of two adjacent vertices differ by exactly one, so both $x_{i-1}$ and $x_{i+1}$ are closer to $x$ than $x_i$; as $x_i\neq x$ has only one neighbour closer to $x$, we get $x_{i-1}=x_{i+1}$. The steps $i$ and $i+1$ exchange the symbols at the same two vertices, so $w^{i+1}=w^{i-1}$, and deleting $w^i$ and $w^{i+1}$ leaves a shorter path from $w$ to $w'$ of the same kind. By induction, $w'=w$.
+
+Finally, the words whose only zero is at a fixed vertex $x$ number $(q-1)^{|V(T)|-1}$.
+\end{proof}
+
+For $q=2$, Lemma~\ref{lem:tree} says that the kernel of the copies of $R$ on a tree is spanned by the word without zeros and by the uniform superposition of the words with one zero. This agrees with the ground spaces of the product vacua and boundary state models described in~\cite{BHNY15} for subsets of $\mathbb Z^d$.
+
+\begin{proof}[Proof of Proposition~\textup{\ref{prop:tree}}]
+(i) Every projector acts on two sites, that is, on $2b$ qubits, and $\sum_vL_v\le\sum_v3(\deg_F(v)+1)=3|V(F)|+6|E(F)|$. Let $\Gamma$ be the graph on all sites whose edges are the supports of the projectors. No two projectors have the same support, so a projector with support $\{x,y\}$ meets exactly $\deg_\Gamma(x)+\deg_\Gamma(y)-2$ other projectors. A site $y_{v,2c-1}$ with $1<2c-1<2d_v-1$ has two neighbours on the path and one leaf, so its degree in $\Gamma$ is $3$. All other sites have degree at most $2$. Indeed, the sites $y_{v,1}$ and $y_{v,2d_v-1}$ have at most one neighbour on the path and one leaf, the sites $y_{v,2c}$ have two neighbours on the path, and a leaf lies in one edge of its tree and in at most one projector $S_e$. Since the neighbours of a site of degree $3$ have degree at most $2$, we get $\deg_\Gamma(x)+\deg_\Gamma(y)\le 5$ for every edge $xy$ of $\Gamma$, and $\Delta(\mathcal T_b(F))\le 3$. The relative ranks are $1/q$ for the copies of $R$ and $1/q^2$ for the projectors $S_e$, and every tree has an edge, so $p(\mathcal T_b(F))=1/q$.
+
+(ii) The copies of $R$ act inside the trees, so by~\eqref{eq:product} the components of $\mathcal G(\mathcal T_b(F))$ are the products $K=\prod_vK_v$ of components $K_v$ of the graphs $\mathcal G_{T_v}$. A word is bad if it has zeros at the two ends of an edge of some tree, or at both $\ell_v(e)$ and $\ell_w(e)$ for some edge $e=vw$ of $F$. If some $K_v$ consists of words with at least two zeros, then $K$ contains a bad word by Lemma~\ref{lem:tree}(b). Suppose that every $K_v$ consists of words with at most one zero. Then no word of $K$ has zeros at the two ends of an edge of a tree, so $K$ contains a bad word if and only if some word of $K$ has zeros at $\ell_v(e)$ and $\ell_w(e)$ for an edge $e=vw$. This forces the words of $K_v$ and of $K_w$ to have exactly one zero; conversely, if this holds, Lemma~\ref{lem:tree}(d) provides a word of $K$ with zeros at $\ell_v(e)$ and $\ell_w(e)$. Hence $K$ contains no bad word if and only if every $K_v$ has words with at most one zero and the set $U(K)$ of vertices $v$ for which $K_v$ has words with exactly one zero is independent in $F$. By Lemma~\ref{lem:kernel} and Lemma~\ref{lem:tree}(c),(d),
+\begin{equation}\label{eq:treecount}
+D(\mathcal T_b(F))=\sum_{S\in\mathcal I(F)}\ \prod_{v\in S}(q-1)^{L_v-1}\prod_{v\notin S}(q-1)^{L_v}=(q-1)^{\sum_vL_v}\,Z_F\bigl(1/(q-1)\bigr),
+\end{equation}
+where the term indexed by $S$ counts the components without bad words with $U(K)=S$.
+\end{proof}
+
+\begin{remark}\label{rem:tree}
+(a) By Lemma~\ref{lem:tree}(c), the word in which every site carries the symbol $q-1$, whose basis vector is $\ket1^{\otimes n}$, is an isolated vertex of $\mathcal G(\mathcal T_b(F))$ that is not bad, so its basis vector lies in the common kernel of $\mathcal T_b(F)$.
+
+(b) Copies $R_{xy}$ and $R_{yz}$ of $R$ on two edges $xy$ and $yz$ of a tree do not commute. Write words on the sites $x,y,z$ in this order, omitting the other sites. Then $R_{yz}\ket{101}=\frac12(\ket{101}-\ket{110})$, $R_{xy}\ket{101}=\frac12(\ket{101}-\ket{011})$, and $R_{xy}\ket{110}=R_{yz}\ket{011}=0$, since both symbols on the respective edge are nonzero. Hence
+\[
+R_{xy}R_{yz}\ket{101}=\tfrac14\bigl(\ket{101}-\ket{011}\bigr)\neq\tfrac14\bigl(\ket{101}-\ket{110}\bigr)=R_{yz}R_{xy}\ket{101}.
+\]
+
+(c) Let $e=vw$ be an edge of $F$, let $y$ be the neighbour of $\ell_v(e)$ in $T_v$, and write words on the sites $y,\ell_v(e),\ell_w(e)$ in this order. Then $S_e\ket{100}=\ket{100}$, $R_{y\ell_v(e)}\ket{100}=\frac12(\ket{100}-\ket{010})$ and $S_e\ket{010}=0$, so
+\[
+\bra{010}R_{y\ell_v(e)}S_e\ket{100}=-\tfrac12,\qquad \bra{010}S_eR_{y\ell_v(e)}\ket{100}=0 .
+\]
+Different projectors $S_e$ have disjoint supports, so by~(b) and~(c) any two projectors of $\mathcal T_b(F)$ with intersecting supports do not commute, and $\mathcal T_b(F)$ contains such pairs whenever $F$ has an edge.
+\end{remark}
+
+\begin{proof}[Proof of Theorem~\textup{\ref{thm:main}}]
+(a) Let $\mathcal C_r$ be the class of all instances $\mathcal P_r(F)$, where $F$ is a graph. By Proposition~\ref{prop:chain}, these instances belong to $\mathcal A_r$, they can be constructed in polynomial time, and $D(\mathcal P_r(F))=C_F\,Z_F(x_F)$ with
+\[
+C_F=A_L^{|V(F)|},\qquad x_F=B_L/A_L\ge 2^{-r},
+\]
+both computable in polynomial time. Lemma~\ref{lem:reduction} with $M=2^r$ shows that the gap problem on $\mathcal C_r$ is $\cl{NP}$-hard, and hence also on $\mathcal A_r$, on which $p(\Delta+1)^2\le 2^{-r-1}(4r+1)^2\le c$.
+
+(b) The same argument applies to the instances $\mathcal T_b(F)$, which belong to $\mathcal B_b$ by Proposition~\ref{prop:tree}, with $M=q-1$ and
+\[
+C_F=(q-1)^{\sum_vL_v},\qquad x_F=\frac{1}{q-1}.
+\]
+On $\mathcal B_b$ we have $p(\Delta+1)^2\le 16/q\le c$.
+\end{proof}
+
+\section{A polynomial lower bound for the uniform gap}\label{sec:gapbound}
+
+In this section we prove Theorem~\ref{thm:uniformgap}. Let $\mathcal P$ be $\mathcal P_r(F)$ or $\mathcal T_b(F)$, call the chains, respectively the trees, the \emph{blocks} of $\mathcal P$, and let $L$ be as in Theorem~\ref{thm:uniformgap}, so that every block has at most $L$ sites and $L\ge2$.
+
+\subsection{Partial sums of projectors}\label{sec:partial}
+
+Let $\mathcal S$ be a nonempty set of projectors of $\mathcal P$ and $H_{\mathcal S}=\sum_{\Pi\in\mathcal S}\Pi$. Every $\Pi\in\mathcal S$ has the form~\eqref{eq:form}, and we write $\Pi=\Pi'+\Pi''$, where $\Pi''$ is the sum over $z\in Z$ and $\Pi'$ the sum over $E$, tensored with the identity. In the computational basis, $\Pi''$ is diagonal with entries $0$ and $1$, and $\Pi'=\sum\frac12(\ket w-\ket{w'})(\bra w-\bra{w'})$, the sum over the edges $\{w,w'\}$ of $\mathcal G(\mathcal P)$ produced by $\Pi$. Different projectors produce different edges: an edge produced by $P_{v,i}$ changes exactly the two positions $i$ and $i+r$ of the chain of $v$, which determine the window, and an edge produced by a copy of $R$ changes exactly the two ends of its edge of the tree.
+
+Let $\mathcal G_{\mathcal S}$ be the graph on all words formed by the edges produced by the projectors in $\mathcal S$. Omitting projectors omits edges and may split components of $\mathcal G(\mathcal P)$, so the components below are those of $\mathcal G_{\mathcal S}$, determined anew for every $\mathcal S$. As in~\eqref{eq:product}, $\mathcal G_{\mathcal S}$ is the Cartesian product of graphs $\mathcal G_{\mathcal S,v}$ on the words of the blocks $v$, and its components are the products $K=\prod_vK_v$ of components $K_v$ of $\mathcal G_{\mathcal S,v}$. The subspaces $V_K=\operatorname{span}\{\ket w:w\in K\}$ are pairwise orthogonal and span the whole space, and each of them is invariant under $\Pi'$ and $\Pi''$ for every $\Pi\in\mathcal S$. Hence the spectrum of $H_{\mathcal S}$ is the union of the spectra of the restrictions $H_K$ of $H_{\mathcal S}$ to the subspaces $V_K$. Identify $V_K$ with $\bigotimes_v\mathbb C^{K_v}$. Then
+\begin{equation}\label{eq:HK}
+H_K=\sum_v\mathcal L_v+\sum_{\Pi\in\mathcal S}\Pi''|_{V_K},
+\end{equation}
+where $\mathcal L_v$ acts on the factor $\mathbb C^{K_v}$ as one half of the Laplacian matrix of the connected graph $\mathcal G_{\mathcal S,v}[K_v]$, and as the identity on the other factors. Every $\Pi''|_{V_K}$ is diagonal with entries $0$ and $1$ and depends only on the words in at most two blocks.
+
+For a graph $\Gamma$, a function $f\in\mathbb C^{V(\Gamma)}$ and an edge $e=uu'$ we write $|\nabla_ef|=|f(u)-f(u')|$; then $\bra f\mathcal L\ket f=\frac12\sum_e|\nabla_ef|^2$ if $\mathcal L$ is one half of the Laplacian matrix of $\Gamma$. If $\Gamma$ is connected and has at least two vertices, the kernel of its Laplacian matrix is spanned by the all-ones vector, and we write $\lambda_2(\Gamma)$ for the smallest positive eigenvalue of this matrix. The Laplacian matrix of a Cartesian product of graphs is the Kronecker sum of the Laplacian matrices of the factors, so $\lambda_2$ of a connected Cartesian product is the minimum of $\lambda_2$ over the factors with at least two vertices. In particular, if $\Pi''|_{V_K}=0$ for every $\Pi\in\mathcal S$, then $H_K=\sum_v\mathcal L_v$, and its positive eigenvalues are at least $\frac12\lambda_2(\mathcal G_{\mathcal S,v}[K_v])$ for some $v$ with $|K_v|\ge2$; if every $K_v$ is a singleton, then $H_K=0$ has no positive eigenvalue. Otherwise all eigenvalues of $H_K$ will turn out to be positive. We use the following three inequalities.
+
+\begin{lemma}\label{lem:ineq}
+\begin{enumerate}[(a)]
+\item Let $A$ be a positive semidefinite operator on a finite-dimensional Hilbert space whose kernel is spanned by a unit vector $\psi_0$, and let $\Delta_A>0$ satisfy $\bra\psi A\ket\psi\ge\Delta_A\|\psi\|^2$ for every $\psi$ orthogonal to $\psi_0$; if the space has dimension one, every $\Delta_A>0$ qualifies. Let $B$ be an orthogonal projector and $\beta=\bra{\psi_0}B\ket{\psi_0}$. Then every eigenvalue of $A+B$ is at least $\frac{\beta}{4}\min\{\Delta_A,\frac12\}$.
+\item Let $\Gamma$ be a connected graph and $Y\subseteq V(\Gamma)$. Suppose that every vertex $u$ is joined to a vertex $y_u\in Y$ by a path $\gamma_u$ in $\Gamma$ with at most $\ell$ edges. Suppose also that every vertex of $Y$ equals $y_u$ for at most $M$ vertices $u$, and that every edge of $\Gamma$ lies on at most $M$ of the paths $\gamma_u$. Then for every $f\in\mathbb C^{V(\Gamma)}$
+\[
+\|f\|^2\le 2(\ell+1)M\Bigl(\sum_{y\in Y}|f(y)|^2+\tfrac12\sum_{e\in E(\Gamma)}|\nabla_ef|^2\Bigr).
+\]
+\item If $\Gamma$ is a tree with $m\ge2$ vertices, then $\lambda_2(\Gamma)\ge 4/(m(m-1))$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) Let $f=a\psi_0+\psi$ be a unit vector with $\psi\perp\psi_0$, and put $y=\|\psi\|$, so that $|a|^2=1-y^2$. Since $B$ is a projector, $\bra f(A+B)\ket f\ge\Delta_Ay^2+\|Bf\|^2$, and $\|Bf\|\ge|a|\,\|B\psi_0\|-\|B\psi\|\ge\sqrt{\beta(1-y^2)}-y$. If $y^2\ge\beta/4$, the first term is at least $\Delta_A\beta/4$. If $y^2<\beta/4$, then $y<\sqrt\beta/2\le\frac12$, so $\sqrt{1-y^2}>\sqrt3/2$ and $\|Bf\|>\frac{\sqrt3-1}{2}\sqrt\beta$, whose square exceeds $\beta/8$.
+
+(b) For a vertex $u$, $|f(u)|$ is at most $|f(y_u)|$ plus the sum of $|\nabla_ef|$ over the edges of $\gamma_u$. These are at most $\ell+1$ terms, so by the Cauchy--Schwarz inequality $|f(u)|^2\le(\ell+1)\bigl(|f(y_u)|^2+\sum_{e\in\gamma_u}|\nabla_ef|^2\bigr)$. Summing over $u$ and using the two bounds on multiplicities gives $\|f\|^2\le(\ell+1)M\bigl(\sum_{y\in Y}|f(y)|^2+\sum_e|\nabla_ef|^2\bigr)$, which implies the claim.
+
+(c) Let $f$ be orthogonal to the all-ones vector. The sum of $|f(u)-f(u')|^2$ over all unordered pairs of vertices equals $m\|f\|^2$. The path between $u$ and $u'$ in $\Gamma$ has at most $m-1$ edges, and an edge whose removal leaves components with $a$ and $m-a$ vertices lies on $a(m-a)\le m^2/4$ of these paths. By the Cauchy--Schwarz inequality, $m\|f\|^2\le(m-1)\frac{m^2}{4}\sum_e|\nabla_ef|^2$, so the Rayleigh quotient of the Laplacian matrix at $f$ is at least $4/(m(m-1))$.
+\end{proof}
+
+Parts~(b) and~(c) are instances of the method of canonical paths~\cite{DS91}.
+
+\subsection{Chains}\label{sec:gapchains}
+
+Fix $L\ge r\ge2$ and a set $\mathcal W\subseteq\{1,\dots,L-r\}$, and let $\mathcal G_{L,\mathcal W}$ be the graph on $\{0,1\}^L$ formed by the edges of $\mathcal G_L$ through positions $i,\dots,i+r$ with $i\in\mathcal W$. For a set $\mathcal S$ of projectors of $\mathcal P_r(F)$, the graph $\mathcal G_{\mathcal S,v}$ is a copy of $\mathcal G_{L,\mathcal W}$, where $\mathcal W$ is the set of all $i$ with $P_{v,i}\in\mathcal S$. Every component $K$ of $\mathcal G_{L,\mathcal W}$ lies in a component of $\mathcal G_L$, so by Lemma~\ref{lem:chain}(a) all words of $K$ have the same number $h$ of ones, the same residues $\rho=(\rho_0,\dots,\rho_h)$, and the same value $j$ of $j(w)$.
+
+Let $K$ be such a component with $h\ge1$. For a word $w\in K$ with runs $z_0,\dots,z_h$ and for $1\le s\le h$, let $k_s(w)=\sum_{s'<s}\lfloor z_{s'}/r\rfloor$ be the number of complete blocks of $r$ zeros in the runs before the $s$-th one, and put $k(w)=(k_1(w),\dots,k_h(w))$. With $k_0=0$ and $k_{h+1}=j$ we have $z_s=\rho_s+r(k_{s+1}(w)-k_s(w))$ for $0\le s\le h$. Hence $0\le k_1(w)\le\dots\le k_h(w)\le j$, the word $w$ is determined by $k(w)$, and the $s$-th one of $w$ is at the position
+\begin{equation}\label{eq:position}
+c_s+r\,k_s(w),\qquad\text{where } c_s=s+\rho_0+\dots+\rho_{s-1}.
+\end{equation}
+By the proof of Lemma~\ref{lem:chain}(a), an edge of $\mathcal G_L$ through positions $i,\dots,i+r$ moves one of the ones, say the $s$-th, between the positions $i+r$ and $i$. It changes $k_s$ between two values $a$ and $a-1$, it leaves the other coordinates unchanged, and $i=c_s+r(a-1)$ by~\eqref{eq:position}. Conversely, if $k_s(w)=a>k_{s-1}(w)$, then the $r$ positions before the $s$-th one carry zeros, and the word whose coordinate sequence is $k(w)$ with $k_s$ decreased by one is adjacent to $w$ in $\mathcal G_L$ through the positions $i,\dots,i+r$ with $i=c_s+r(a-1)$. We call the value $a\in\{1,\dots,j\}$ an \emph{available step} of the $s$-th one if $c_s+r(a-1)\in\mathcal W$. Thus two words of $K$ are adjacent in $\mathcal G_{L,\mathcal W}$ exactly when their coordinate sequences differ in a single coordinate $s$, where one has the value $a-1$ and the other the value $a$ for an available step $a$ of the $s$-th one.
+
+\begin{lemma}\label{lem:paths}
+Let $K$ be a component of $\mathcal G_{L,\mathcal W}$ whose words have $h\ge1$ ones, and let $w_0\in K$. For $1\le s\le h$ let $[\alpha_s,\beta_s]$ be the largest interval of integers that contains $k_s(w_0)$ and such that every $a$ with $\alpha_s<a\le\beta_s$ is an available step of the $s$-th one. Then $k$ is a bijection from $K$ onto the set $\mathcal K$ of integer sequences $(k_1,\dots,k_h)$ with $0\le k_1\le\dots\le k_h\le j$ and $\alpha_s\le k_s\le\beta_s$ for all $s$.
+\end{lemma}
+
+\begin{proof}
+The map $k$ is injective on the words with $h$ ones and residues $\rho$. An edge of $\mathcal G_{L,\mathcal W}$ changes one coordinate $k_s$ through an available step, so it cannot leave the interval $[\alpha_s,\beta_s]$; hence $k(K)\subseteq\mathcal K$. Conversely, every sequence in $\mathcal K$ is $k(w)$ for a word $w$ with $h$ ones and residues $\rho$, and two such words whose sequences differ by one in a single coordinate are adjacent in $\mathcal G_{L,\mathcal W}$, because both values of that coordinate lie in $[\alpha_s,\beta_s]$. It therefore suffices to show that $\mathcal K$ is connected under such changes. The set $\mathcal K$ is closed under coordinatewise minima; let $\mu$ be its smallest element. If $k\in\mathcal K$ and $k\neq\mu$, let $s$ be the smallest index with $k_s>\mu_s$. Then $k_{s-1}=\mu_{s-1}\le\mu_s\le k_s-1$ and $k_s-1\ge\mu_s\ge\alpha_s$, so decreasing $k_s$ by one gives an element of $\mathcal K$. Repeating this step joins $k$ to $\mu$.
+\end{proof}
+
+Lemma~\ref{lem:paths} identifies $K$ with a set of lattice paths between two fixed lattice paths. Let $\nu=h+j$. For $k\in\mathcal K$ consider the string of length $\nu$ in which the $s$-th symbol $1$ stands at position $s+k_s$ and the other $j$ positions carry a symbol $\square$. For $0\le i\le\nu$ let $\varphi_k(i)$ be the number of symbols $\square$ minus the number of symbols $1$ among the first $i$ positions; thus
+\[
+\varphi_k(i)=i-2\,\#\{s: s+k_s\le i\}.
+\]
+This is a bijection between nondecreasing sequences with values in $\{0,\dots,j\}$ and paths with $\nu$ steps $\pm1$ from $0$ to $j-h$. By the formula, $k\le k'$ coordinatewise implies $\varphi_k\le\varphi_{k'}$ pointwise; conversely, if $k_s>k'_s$ for some $s$, then $\varphi_k(i)>\varphi_{k'}(i)$ for $i=s+k'_s$. Changing one coordinate of $k$ by one exchanges two adjacent different symbols of the string, that is, it changes $\varphi_k$ by $\pm2$ at a single point $i\in\{1,\dots,\nu-1\}$ at which $\varphi_k$ has a local minimum or a local maximum. Let $\varphi_-$ and $\varphi_+$ be the paths of the coordinatewise smallest and largest elements of $\mathcal K$. Since $\mathcal K$ consists of all nondecreasing sequences that lie between these two elements, the paths $\varphi_k$ with $k\in\mathcal K$ are exactly the paths $\varphi$ with $\varphi_-\le\varphi\le\varphi_+$.
+
+\begin{proposition}\label{prop:chaingap}
+Let $K$ be a component of $\mathcal G_{L,\mathcal W}$ with at least two words, whose words have $h$ ones and $j(w)=j$. Then
+\[
+\lambda_2(\mathcal G_{L,\mathcal W}[K])\ \ge\ 2\Bigl(1-\cos\frac{\pi}{h+j}\Bigr)\ \ge\ \frac{4}{(h+j)^2}\ \ge\ \frac4{L^2}.
+\]
+\end{proposition}
+
+\begin{proof}
+As $K$ has two words, $h\ge1$ and $j\ge1$, so $\nu=h+j\ge2$. Consider the Markov chain on the paths $\varphi$ with $\varphi_-\le\varphi\le\varphi_+$ that chooses $i\in\{1,\dots,\nu-1\}$ and $\epsilon\in\{1,-1\}$ uniformly at random, and replaces $\varphi(i)$ by $\varphi(i)+2\epsilon$ if the result is again such a path. Every edge of $\mathcal G_{L,\mathcal W}[K]$ corresponds to exactly one choice of $(i,\epsilon)$ at each of its ends, so the transition matrix is $\mathsf P=I-\mathcal L_K/(2(\nu-1))$, where $\mathcal L_K$ is the Laplacian matrix of $\mathcal G_{L,\mathcal W}[K]$. Put $c_\nu=(1-\cos(\pi/\nu))/(\nu-1)$. It suffices to show that every eigenvalue of $\mathsf P$ with a nonconstant eigenvector is at most $1-c_\nu$.
+
+Run two copies of the chain from paths $\varphi\le\varphi'$, with the same choice of $(i,\epsilon)$. If $\varphi$ has a local minimum at $i$, then $\varphi(i)$ can be increased unless $\varphi(i)+2>\varphi_+(i)$; as all paths have the same parity at $i$, this means $\varphi(i)=\varphi_+(i)$, and we then say that the move up at $i$ is \emph{blocked} for $\varphi$. Moves down at local maxima, and their blocking by $\varphi_-$, are defined in the same way. If $\varphi(i)=\varphi'(i)$ and $\varphi$ has a local minimum at $i$, then $\varphi'(i\pm1)\ge\varphi(i\pm1)=\varphi'(i)+1$, so $\varphi'$ has a local minimum at $i$ as well, and its move up is blocked exactly when that of $\varphi$ is. With the symmetric statement for moves down, this shows that the two copies stay ordered.
+
+Put $D=\varphi'-\varphi\ge0$, so that $D(0)=D(\nu)=0$. For a path $\varphi$ and $1\le i\le\nu-1$, let $\vee_\varphi(i)$ and $\wedge_\varphi(i)$ indicate a local minimum and a local maximum of $\varphi$ at $i$, so that $\varphi(i-1)+\varphi(i+1)-2\varphi(i)=2\vee_\varphi(i)-2\wedge_\varphi(i)$, and let $b^+_\varphi(i)$ and $b^-_\varphi(i)$ indicate that the move up, respectively down, at $i$ is blocked for $\varphi$. Given that $i$ is chosen, the expected change of $D(i)$ is
+\[
+\bigl(\vee_{\varphi'}-b^+_{\varphi'}\bigr)-\bigl(\vee_{\varphi}-b^+_{\varphi}\bigr)-\bigl(\wedge_{\varphi'}-b^-_{\varphi'}\bigr)+\bigl(\wedge_{\varphi}-b^-_{\varphi}\bigr),
+\]
+evaluated at $i$. If $b^+_\varphi(i)=1$, then $\varphi(i)=\varphi_+(i)\ge\varphi'(i)\ge\varphi(i)$, and as above $b^+_{\varphi'}(i)=1$; similarly, $b^-_{\varphi'}(i)=1$ implies $b^-_\varphi(i)=1$. Hence the expected change of $D(i)$ given that $i$ is chosen is at most $\frac12\bigl(D(i-1)+D(i+1)-2D(i)\bigr)$, and no other choice changes $D(i)$. Let
+\[
+d(\varphi,\varphi')=\sum_{i=1}^{\nu-1}\sin\frac{\pi i}{\nu}\,\bigl|\varphi(i)-\varphi'(i)\bigr|,
+\]
+a metric on the set of paths. Summing by parts, with $D(0)=D(\nu)=0$ and $\sin\frac{\pi(i-1)}{\nu}+\sin\frac{\pi(i+1)}{\nu}=2\cos\frac{\pi}{\nu}\sin\frac{\pi i}{\nu}$, we obtain $\mathbb E\,d(\varphi_1,\varphi'_1)\le(1-c_\nu)\,d(\varphi,\varphi')$ for the paths $\varphi_1\le\varphi'_1$ after one step. Without the boundary paths $\varphi_-$ and $\varphi_+$ this is the computation of Wilson~\cite{Wil04} for lattice paths in a rectangle, with equality; the boundary paths can only decrease the expected change of $D$.
+
+Now let $g$ be a nonconstant eigenvector of $\mathsf P$ with eigenvalue $\lambda$, and let $\operatorname{Lip}(g)>0$ be the largest value of $|g(\varphi)-g(\varphi')|/d(\varphi,\varphi')$ over distinct paths. For $\varphi\le\varphi'$, the coupling gives
+\[
+|\lambda|\,|g(\varphi)-g(\varphi')|=\bigl|\mathbb E\,g(\varphi_1)-\mathbb E\,g(\varphi'_1)\bigr|\le\operatorname{Lip}(g)\,\mathbb E\,d(\varphi_1,\varphi'_1)\le(1-c_\nu)\operatorname{Lip}(g)\,d(\varphi,\varphi').
+\]
+For arbitrary $\varphi$ and $\varphi'$, the pointwise minimum $\varphi\wedge\varphi'$ is again a path between $\varphi_-$ and $\varphi_+$, and $d(\varphi,\varphi')=d(\varphi,\varphi\wedge\varphi')+d(\varphi\wedge\varphi',\varphi')$, so the inequality holds for all pairs. Hence $|\lambda|\operatorname{Lip}(g)\le(1-c_\nu)\operatorname{Lip}(g)$ and $\lambda\le1-c_\nu$; this passage from a contracting coupling to the spectrum is standard, see~\cite{Oll09}. Consequently every positive eigenvalue of $\mathcal L_K=2(\nu-1)(I-\mathsf P)$ is at least $2(\nu-1)c_\nu=2(1-\cos(\pi/\nu))$. Finally, $1-\cos x=2\sin^2(x/2)\ge2x^2/\pi^2$ for $0\le x\le\pi$, and $\nu\le L$ because $L=h+\sum_s\rho_s+rj$.
+\end{proof}
+
+\begin{lemma}\label{lem:clearing}
+Let $K$ be a component of $\mathcal G_{L,\mathcal W}$ whose words have $h$ ones, and let $I$ be a set of $r$ consecutive positions. If some word of $K$ vanishes on $I$, then at least $2|K|/(3(h+1)^2)$ words of $K$ vanish on $I$.
+\end{lemma}
+
+\begin{proof}
+If $h=0$, every word vanishes on $I$. Let $h\ge1$, and use the notation of Lemma~\ref{lem:paths} and~\eqref{eq:position}. Since $I$ consists of $r$ consecutive positions, for every $s$ there is a unique integer $k^*_s$ with $c_s+rk^*_s\in I$, and the $s$-th one of a word $w$ lies in $I$ if and only if $k_s(w)=k^*_s$. As $c_s$ increases with $s$, the sequence $(k^*_s)$ is nonincreasing, so $k_s(w)-k^*_s$ is nondecreasing in $s$ for every $w\in K$.
+
+Fix a word $w_I\in K$ that vanishes on $I$, and let $s_0$ be the number of indices $s$ with $k_s(w_I)<k^*_s$. Then $k_s(w_I)\le k^*_s-1$ for $s\le s_0$ and $k_s(w_I)\ge k^*_s+1$ for $s>s_0$. Since $k(w_I)\in\mathcal K$ is nondecreasing, it follows that
+\begin{equation}\label{eq:sides}
+\alpha_s\le k^*_{s'}-1\quad\text{if } s\le s'\le s_0,\qquad \beta_s\ge k^*_{s'}+1\quad\text{if } s_0<s'\le s.
+\end{equation}
+
+Now let $w\in K$ be a word that does not vanish on $I$, and let the $a$-th to the $b$-th one be the ones of $w$ that lie in $I$. By~\eqref{eq:position}, the positions of the $s$-th and the $s'$-th one, $s<s'$, differ by at least $1+r(k_{s'}(w)-k_s(w))$. So all ones in $I$ have the same coordinate $\bar k=k_a(w)=\dots=k_b(w)$, and $\bar k=k^*_s$ for $a\le s\le b$. Let $[g_1,g_2]$ be the largest interval of indices that contains $[a,b]$ and on which $k(w)$ equals $\bar k$. Put
+\[
+D_w=\begin{cases}[g_1,\min\{b,s_0\}]&\text{if } a\le s_0,\\ \emptyset&\text{if } a>s_0,\end{cases}\qquad
+U_w=\begin{cases}[\max\{a,s_0+1\},g_2]&\text{if } b>s_0,\\ \emptyset&\text{if } b\le s_0,\end{cases}
+\]
+and let $\Phi(w)$ be the word whose coordinate sequence equals $\bar k-1$ on $D_w$, $\bar k+1$ on $U_w$, and $k(w)$ elsewhere. This sequence is nondecreasing, because $k(w)$ is smaller than $\bar k$ before $g_1$ and larger than $\bar k$ after $g_2$. For $s\in D_w$ we have $s\le s_0$ and $a\le s_0$, and~\eqref{eq:sides} with $s'=\max\{s,a\}\in[a,b]$ gives $\alpha_s\le\bar k-1$. Similarly $\beta_s\ge\bar k+1$ for $s\in U_w$, by~\eqref{eq:sides} with $s'=\min\{s,b\}$. So the sequence lies in $\mathcal K$, and $\Phi(w)\in K$ by Lemma~\ref{lem:paths}. In $\Phi(w)$ the ones with indices in $D_w\subseteq[g_1,b]$ lie $r$ positions to the left of their positions in $w$, which are at most the last position of $I$. The ones with indices in $U_w\subseteq[a,g_2]$ lie $r$ positions to the right of their positions in $w$, which are at least the first position of $I$. Since $[a,b]\subseteq D_w\cup U_w$ and the other ones do not move, $\Phi(w)$ vanishes on $I$.
+
+The word $w$ is determined by $\Phi(w)$, the interval $D_w\cup U_w$, and the information which of $D_w$ and $U_w$ is empty: if both are nonempty, then $D_w=[g_1,s_0]$ and $U_w=[s_0+1,g_2]$, and in every case $\bar k$ can be read off from $\Phi(w)$. Hence at most $3h(h+1)/2$ words that do not vanish on $I$ have the same image, and at least $|K|/(1+3h(h+1)/2)\ge2|K|/(3(h+1)^2)$ words of $K$ vanish on $I$.
+\end{proof}
+
+\subsection{Trees}\label{sec:gaptrees}
+
+Let $\mathcal S$ be a set of projectors of $\mathcal T_b(F)$ and $v$ a vertex of $F$. The edges of $T_v$ that carry a copy of $R$ in $\mathcal S$ form a forest on the sites of $T_v$, and we call its components the \emph{$\mathcal S$-subtrees} of $T_v$. An edge of $\mathcal G_{\mathcal S,v}$ exchanges the symbols at the two ends of an edge of an $\mathcal S$-subtree, one of which is $0$, so the number of zeros in each $\mathcal S$-subtree is the same for all words of a component $K_v$ of $\mathcal G_{\mathcal S,v}$. Suppose that every $\mathcal S$-subtree contains at most one zero in the words of $K_v$. Then, by Lemma~\ref{lem:tree}(d) applied to the $\mathcal S$-subtrees with one zero and at least two sites, the map sending a word of $K_v$ to the sites of its zeros is a bijection from $K_v$ onto the product of the site sets of the $\mathcal S$-subtrees with one zero. It maps $\mathcal G_{\mathcal S,v}[K_v]$ onto the Cartesian product of these subtrees.
+
+\subsection{Proof of Theorem~\ref{thm:uniformgap}}
+
+Let $\mathcal S$ be a nonempty set of projectors of $\mathcal P$ and $K$ a component of $\mathcal G_{\mathcal S}$, and recall~\eqref{eq:HK}. We show that the positive eigenvalues of $H_K$ are at least $1/(8(L+1)^6)$; as $L\le n$, this proves the theorem.
+
+\emph{Components without diagonal terms.} Suppose that $\Pi''|_{V_K}=0$ for all $\Pi\in\mathcal S$. If every $K_v$ is a singleton, then $H_K=0$ and there is nothing to prove. Otherwise the positive eigenvalues of $H_K$ are at least $\frac12\lambda_2(\mathcal G_{\mathcal S,v}[K_v])$ for some $v$ with $|K_v|\ge2$. For chains this is at least $2/L^2$ by Proposition~\ref{prop:chaingap}. For trees, every $\mathcal S$-subtree contains at most one zero in the words of $K_v$. Otherwise, by Lemma~\ref{lem:tree}(b) applied to an $\mathcal S$-subtree with two zeros, $K$ would contain a word with zeros at the two ends of an edge of this subtree, and the copy of $R$ on that edge, which lies in $\mathcal S$, would have a nonzero diagonal term at this word. By the description of $K_v$ above and Lemma~\ref{lem:ineq}(c), $\lambda_2(\mathcal G_{\mathcal S,v}[K_v])\ge4/(L(L-1))$, and the eigenvalue is at least $2/L^2$.
+
+In the remaining cases we show that all eigenvalues of $H_K$ are at least $1/(8(L+1)^6)$. For this it suffices to bound from below an operator $A+B$, where $A$ acts on a tensor factor of $V_K$ and is bounded above by $\sum_v\mathcal L_v$, and $B$ is bounded above by $\sum_{\Pi\in\mathcal S}\Pi''|_{V_K}$, because the difference between $H_K$ and $(A+B)\otimes I$ is positive semidefinite.
+
+\emph{Chains with a diagonal term.} Let $\mathcal P=\mathcal P_r(F)$, and suppose that $Q_e|_{V_K}\neq0$ for some $Q_e\in\mathcal S$, where $e=vw$. Then $K_v$ contains a word that vanishes on $I_v(e)$ and $K_w$ a word that vanishes on $I_w(e)$, and by Lemma~\ref{lem:clearing} the fractions $\beta_v$ and $\beta_w$ of such words in $K_v$ and in $K_w$ are at least $2/(3(L+1)^2)$. On $\mathbb C^{K_v}\otimes\mathbb C^{K_w}$ let $A=\mathcal L_v+\mathcal L_w$, and let $B$ be the projector by which $Q_e$ acts there. The kernel of $A$ is spanned by the normalized all-ones vector $\psi_0$, we have $\bra{\psi_0}B\ket{\psi_0}=\beta_v\beta_w\ge4/(9(L+1)^4)$, and $A\ge2/L^2$ on the orthogonal complement of $\psi_0$ by Proposition~\ref{prop:chaingap}. As $2/L^2\le\frac12$, Lemma~\ref{lem:ineq}(a) gives
+\[
+A+B\ \ge\ \frac{1}{9(L+1)^4}\cdot\frac{2}{L^2}\ \ge\ \frac{1}{8(L+1)^6},
+\]
+where the last step uses $16(L+1)^2\ge9L^2$.
+
+\emph{Trees with two zeros in a subtree.} Let $\mathcal P=\mathcal T_b(F)$, and suppose that for some vertex $v$ some $\mathcal S$-subtree $T'$ of $T_v$ contains two zeros in the words of $K_v$. Let $Y$ be the set of words of $K_v$ with zeros at the two ends of some edge of $T'$. The copies of $R$ on the edges of $T'$ lie in $\mathcal S$, and the sum of their diagonal terms is at least the indicator $\mathbf 1_Y$ of $Y$. For $w\in K_v$ choose, by a fixed rule, two zeros of $w$ in $T'$ at the smallest possible distance, at sites $x$ and $x'$. Let $\gamma_w$ be the path in $\mathcal G_{\mathcal S,v}[K_v]$ that moves the zero at $x$ along the path from $x$ to $x'$ in $T'$ until it is adjacent to $x'$, as in the proof of Lemma~\ref{lem:tree}(b). It has at most $L-2$ edges and ends in $Y$. Moving the zero back to $x$ along the same path recovers $w$ from any word of $\gamma_w$, given $x$ and the current site of the moving zero. Hence every word of $Y$ is the end of at most $L^2$ of the paths $\gamma_w$, and every edge lies on at most $2L\le L^2$ of them, the factor $2$ accounting for the direction in which the edge is traversed. Lemma~\ref{lem:ineq}(b) with $\ell=L-2$ and $M=L^2$ shows that $A=\mathcal L_v$ and $B=\mathbf 1_Y$ satisfy $A+B\ge1/(2L^3)\ge1/(8(L+1)^6)$.
+
+\emph{Trees with at most one zero in every subtree.} Let $\mathcal P=\mathcal T_b(F)$, and suppose that in the words of every $K_v$ every $\mathcal S$-subtree contains at most one zero, but that $\Pi''|_{V_K}\neq0$ for some $\Pi\in\mathcal S$. The diagonal terms of the copies of $R$ in $\mathcal S$ vanish on $V_K$, so $\Pi=S_e$ for an edge $e=vw$ of $F$, and the $\mathcal S$-subtrees $T'_v$ of $T_v$ containing $\ell_v(e)$ and $T'_w$ of $T_w$ containing $\ell_w(e)$ each contain exactly one zero. Let $m_v,m_w\le L$ be their numbers of sites. By the description of $K_v$ and $K_w$, the operator $\mathcal L_v+\mathcal L_w$ is at least $A\otimes I$, where $A$ is one half of the Laplacian matrix of the Cartesian product of $T'_v$ and $T'_w$; here $A$ acts on the sites of the zeros in these two subtrees. On the same factor, $S_e$ acts as the indicator $B$ of the vertex $(\ell_v(e),\ell_w(e))$. Here $\bra{\psi_0}B\ket{\psi_0}=1/(m_vm_w)\ge1/L^2$ for the normalized all-ones vector $\psi_0$, and $A\ge2/L^2$ on the orthogonal complement of $\psi_0$ by Lemma~\ref{lem:ineq}(c). Lemma~\ref{lem:ineq}(a) gives $A+B\ge\frac{1}{4L^2}\cdot\frac{2}{L^2}=\frac1{2L^4}\ge\frac1{8(L+1)^6}$.
+
+These cases are exhaustive, which completes the proof of Theorem~\ref{thm:uniformgap}.
+
+\begin{remark}\label{rem:gapzero}
+The bound of Theorem~\ref{thm:uniformgap} cannot be replaced by a constant independent of $F$. For $\mathcal P_r(F)$ with $L\ge r+1$, let $\mathcal S$ consist of the projectors $P_{v,i}$, $1\le i\le L-r$, of one chain, and consider the words in which this chain carries $L-r$ ones and one block of $r$ zeros and every other site carries the symbol $1$. The block moves past one one at a time, so these words form a component of $\mathcal G_{\mathcal S}$ that induces a path with $s=L-r+1$ vertices, on which $H_{\mathcal S}$ acts as one half of the Laplacian matrix of the path; its smallest positive eigenvalue is $1-\cos(\pi/s)$. For $\mathcal T_b(F)$, let $\mathcal S$ consist of the copies of $R$ on the path $y_{v,1}\cdots y_{v,2d_v-1}$ of a tree with $d_v\ge2$, and consider the words with exactly one zero on this path and the symbol $1$ at every other site. Moving the zero along the path keeps all other symbols equal to $1$, so by Lemma~\ref{lem:tree}(d) these words form a component that induces a path with $s=2d_v-1$ vertices, and the same holds. (Without fixing the nonzero symbols, the words with one zero on the path split into several such components when $q>2$.) Hence
+\[
+\gamma(\mathcal P)\le1-\cos\frac{\pi}{s}\le\frac{\pi^2}{2s^2}.
+\]
+In the instances of Proposition~\ref{prop:sbphard} the chains and trees grow with the input, so their uniform gaps tend to zero, while they are at least $1/(8(n+1)^6)$ by Theorem~\ref{thm:uniformgap}.
+\end{remark}
+
+\section{Exponential inapproximability}\label{sec:gap}
+
+The reduction for Theorem~\ref{thm:gap} is the same as in Section~\ref{sec:reduction}, except that the number $t$ of copies stays bounded; for this we start from a gap version of satisfiability with bounded occurrences.
+
+\begin{lemma}[{\cite[Proposition~2.1.2]{Fei98}}; see also~\cite{AS98,ALMSS98,PY91}]\label{lem:pcp}
+There is a rational number $\varepsilon$ with $0<\varepsilon<1$ and the following property. Consider CNF formulas $\phi$ with $\kappa\ge 1$ clauses in which every clause has exactly three literals on distinct variables and every variable occurs in exactly five clauses. Given such a formula, it is $\cl{NP}$-hard to distinguish the case that $\phi$ is satisfiable from the case that every assignment satisfies at most $(1-\varepsilon)\kappa$ clauses of $\phi$.
+\end{lemma}
+
+Feige's proposition provides some constant $\varepsilon_0>0$; every rational $\varepsilon$ with $0<\varepsilon<\min\{\varepsilon_0,1\}$ has the same property, and we fix such an $\varepsilon$, so that the thresholds $(1-\varepsilon)\kappa$ below can be computed exactly.
+
+For such a formula $\phi$, let $G_\phi$ be the graph whose vertices are the $3\kappa$ occurrences of literals in $\phi$. Two occurrences are adjacent if they lie in the same clause, or if one of them is an occurrence of a variable $z$ and the other an occurrence of its negation $\bar z$. An occurrence is adjacent to the two other occurrences in its clause and to at most four other occurrences of its variable, so every vertex of $G_\phi$ has degree between $2$ and $6$. The following lemma is the classical reduction from satisfiability to Independent Set~\cite{Kar72,PY91}.
+
+\begin{lemma}\label{lem:sat}
+The number $\alpha(G_\phi)$ is the largest number of clauses of $\phi$ that are satisfied by one assignment.
+\end{lemma}
+
+\begin{proof}
+Given an assignment, choose in every satisfied clause one occurrence of a true literal. No two chosen occurrences lie in the same clause, and no two are occurrences of $z$ and $\bar z$, since all of them are true; so they form an independent set. Conversely, an independent set contains at most one occurrence from each clause and never occurrences of both $z$ and $\bar z$. Setting the literals of its occurrences to true, and the remaining variables arbitrarily, is therefore consistent, and it satisfies every clause that contains an occurrence from the set.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\textup{\ref{thm:gap}}]
+Let $\varepsilon$ be the constant of Lemma~\ref{lem:pcp}. Put $M=2^r$ for the chain construction and $M=q-1$ for the tree construction, and fix an integer $t$ with $\bigl((1+1/M)^t-1\bigr)^{\varepsilon}\ge 32$. Given a formula $\phi$ as in Lemma~\ref{lem:pcp} with $\kappa$ clauses, let $F=G_\phi^{(t)}$ and let $\mathcal P$ be $\mathcal P_r(F)$, respectively $\mathcal T_b(F)$. By Propositions~\ref{prop:chain} and~\ref{prop:tree}, $D(\mathcal P)=C_F\,Z_F(x_F)$ with $x_F\ge 1/M$. Put $\Lambda=(1+x_F)^t-1$, so that $\Lambda^{\varepsilon}\ge 32$, and $\theta=C_F\Lambda^\kappa$. By Lemma~\ref{lem:blowup}, $D(\mathcal P)=C_F\,Z_{G_\phi}(\Lambda)$, and by Lemma~\ref{lem:sat}, $\alpha(G_\phi)$ is the largest number of clauses satisfied by one assignment.
+
+In the YES case of Lemma~\ref{lem:pcp}, $\phi$ is satisfiable, so $\alpha(G_\phi)=\kappa$ and $D(\mathcal P)\ge C_F\Lambda^\kappa=\theta$. In the NO case, $\alpha(G_\phi)\le(1-\varepsilon)\kappa$, and since $G_\phi$ has at most $2^{3\kappa}$ independent sets,
+\begin{equation}\label{eq:pcpgap}
+D(\mathcal P)\le C_F\,2^{3\kappa}\Lambda^{(1-\varepsilon)\kappa}=\theta\,\bigl(8\Lambda^{-\varepsilon}\bigr)^{\kappa}\le\theta\,4^{-\kappa}.
+\end{equation}
+As $t$ is a constant, the pair $(\mathcal P,\theta)$ is computed from $\phi$ in polynomial time, and $\mathcal P$ belongs to $\mathcal A_r$, respectively $\mathcal B_b$.
+
+Every vertex of $F$ has degree between $2t$ and $6t$, and $F$ has $3\kappa t$ vertices. For $\mathcal P_r(F)$ this gives $L=r\Delta(F)\le 6rt$ and $n=3\kappa t\,L\le 18rt^2\kappa$. For $\mathcal T_b(F)$ it gives $d_v=\deg_F(v)$ and $n=b\sum_v(3d_v-1)\le 3b\cdot 3\kappa t\cdot 6t=54bt^2\kappa$. So $n\le c_1\kappa$ with $c_1=18rt^2$, respectively $c_1=54bt^2$, and we put $\delta=1/(2c_1)$. Suppose that $\tilde D$ approximates $D(\mathcal P)$ within the factor $2^{\delta n}\le 2^{\kappa/2}$. In the YES case $\tilde D\ge\theta\,2^{-\kappa/2}$, and in the NO case $\tilde D\le 2^{\kappa/2}\theta\,4^{-\kappa}=\theta\,2^{-3\kappa/2}$ by~\eqref{eq:pcpgap}. Comparing $\tilde D$ with $\theta\,2^{-\kappa}$ therefore decides the problem of Lemma~\ref{lem:pcp}.
+
+Finally $\Delta(F)\le 6t$, so the chains of $\mathcal P_r(F)$ have $L\le 6rt$ qubits and the trees of $\mathcal T_b(F)$ have at most $18t-1$ sites. By Theorem~\ref{thm:uniformgap}, the uniform gap of $\mathcal P$ is at least $\gamma=1/(8(6rt+1)^6)$, respectively $\gamma=1/(8(18t)^6)$, a constant that does not depend on $\phi$.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\textup{\ref{cor:entropy}}]
+Let $\mathcal P$, $\theta$, $\kappa$ and $\delta$ be as in the proof of Theorem~\ref{thm:gap}, and suppose that $\tilde h$ satisfies $|\tilde h-n^{-1}\log_2D(\mathcal P)|\le\delta$. Since $\delta n\le\kappa/2$, we get $n\tilde h\ge\log_2\theta-\kappa/2$ in the YES case of Lemma~\ref{lem:pcp}, and $n\tilde h\le\log_2\theta-2\kappa+\kappa/2=\log_2\theta-3\kappa/2$ in the NO case, by~\eqref{eq:pcpgap}. The number $\log_2\theta$ can be computed within an additive error $1/4$ in polynomial time from the binary representation of $\theta$, and $\kappa\ge1$, so comparing $n\tilde h$ with $\log_2\theta-\kappa$ decides the problem of Lemma~\ref{lem:pcp}.
+\end{proof}
+
+\section{Hardness of sampling the maximally mixed ground state}\label{sec:sampling}
+
+Recall from Section~\ref{sec:results} the state $\rho_0=P_0/D(\mathcal P)$ and the distribution $\mu_{\mathcal P}(w)=\bra w\rho_0\ket w$.
+
+\begin{lemma}\label{lem:measure}
+Let $\mathcal P$ be an instance with $D(\mathcal P)\ge1$ in which every projector has the form~\eqref{eq:form}. Then $\mu_{\mathcal P}$ is obtained by choosing a component $K$ of $\mathcal G(\mathcal P)$ without bad words uniformly at random, and then a word of $K$ uniformly at random. That is, $\mu_{\mathcal P}(w)=1/(D(\mathcal P)\,|K|)$ if $w$ lies in such a component $K$, and $\mu_{\mathcal P}(w)=0$ otherwise.
+\end{lemma}
+
+\begin{proof}
+By Lemma~\ref{lem:kernel}, the vectors $\ket K/|K|^{1/2}$, for the components $K$ without bad words, form an orthonormal basis of the common kernel. Hence $P_0=\sum_K\ket K\bra K/|K|$, and $\bra wP_0\ket w=1/|K|$ if $w\in K$ and $0$ if $w$ lies in no such component.
+\end{proof}
+
+For a word $w$ of $\mathcal P_r(F)$, let $U(w)$ be the set of vertices $v$ such that the restriction of $w$ to the chain of $v$ satisfies $j\ge1$. For a word $w$ of $\mathcal T_b(F)$, let $U(w)$ be the set of vertices $v$ such that $w$ has the symbol $0$ at some site of $T_v$.
+
+\begin{lemma}\label{lem:hardcore}
+Let $\mathcal P$ be $\mathcal P_r(F)$ or $\mathcal T_b(F)$, with $D(\mathcal P)=C_F\,Z_F(x_F)$ as in the proof of Theorem~\textup{\ref{thm:main}}. The set $U(w)$ can be computed from $w$ in polynomial time. If $w$ has the distribution $\mu_{\mathcal P}$, then $U(w)$ has the hard-core distribution on $F$ with activity $x_F$.
+\end{lemma}
+
+\begin{proof}
+Computing the runs of a chain, or counting the zeros of a tree, takes linear time. By Lemma~\ref{lem:chain}(a), respectively Lemma~\ref{lem:tree}(a), the set $U(w)$ depends only on the component $K$ of $w$, and it is the set $U(K)$ of the proofs of Propositions~\ref{prop:chain} and~\ref{prop:tree}. By~\eqref{eq:chaincount} and~\eqref{eq:treecount}, the components without bad words with $U(K)=S$ number $C_F\,x_F^{|S|}$ for every $S\in\mathcal I(F)$, and by Lemma~\ref{lem:measure} each of them has probability $1/D(\mathcal P)=1/(C_FZ_F(x_F))$. Hence $U(w)=S$ with probability $x_F^{|S|}/Z_F(x_F)$.
+\end{proof}
+
+\begin{lemma}\label{lem:project}
+Let $G$ be a graph, $t\ge1$ an integer and $x>0$. If $S'$ has the hard-core distribution on $G^{(t)}$ with activity $x$, then $\sigma(S')$ has the hard-core distribution on $G$ with activity $\Lambda=(1+x)^t-1$.
+\end{lemma}
+
+\begin{proof}
+By Lemma~\ref{lem:blowup}, the independent sets $S'$ with $\sigma(S')=S$ have total weight $\Lambda^{|S|}$, and $Z_{G^{(t)}}(x)=Z_G(\Lambda)$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\textup{\ref{thm:sampling}}]
+We use the reduction of the proof of Theorem~\ref{thm:gap}: a formula $\phi$ as in Lemma~\ref{lem:pcp} is mapped to $\mathcal P=\mathcal P_r(F)$, respectively $\mathcal T_b(F)$, with $F=G_\phi^{(t)}$, and $\mathcal P\in\mathcal C$. Consider the following procedure. Obtain a word $w$ from the given sampler, compute $S=\sigma(U(w))\subseteq V(G_\phi)$, and accept if and only if $S$ is independent in $G_\phi$ and $|S|>(1-\varepsilon)\kappa$.
+
+In the NO case of Lemma~\ref{lem:pcp}, every independent set of $G_\phi$ has at most $(1-\varepsilon)\kappa$ vertices by Lemma~\ref{lem:sat}, so the procedure never accepts, whatever word the sampler returns. In the YES case, suppose first that $w$ has the distribution $\mu_{\mathcal P}$. By Lemmas~\ref{lem:hardcore} and~\ref{lem:project}, $S$ has the hard-core distribution on $G_\phi$ with activity $\Lambda$, so $S$ is independent, and since $Z_{G_\phi}(\Lambda)\ge\Lambda^\kappa$,
+\[
+\Pr\bigl[|S|\le(1-\varepsilon)\kappa\bigr]\le\frac{2^{3\kappa}\Lambda^{(1-\varepsilon)\kappa}}{\Lambda^\kappa}\le 4^{-\kappa}\le\frac14,
+\]
+as in~\eqref{eq:pcpgap}. So the procedure accepts with probability at least $3/4$. Acceptance is determined by $w$, so if the distribution of $w$ is within total variation distance $1/4$ of $\mu_{\mathcal P}$, the procedure accepts with probability at least $1/2$.
+
+(a) The procedure is then a randomized polynomial-time algorithm with one-sided error for the promise problem of Lemma~\ref{lem:pcp}. Composing it with the reduction from an $\cl{NP}$-complete problem to that promise problem shows $\cl{NP}\subseteq\cl{RP}$, hence $\cl{NP}=\cl{RP}$.
+
+(b) With a quantum sampler, the procedure is a polynomial-time quantum algorithm with one-sided error that accepts with probability at least $1/2$ in the YES case and never in the NO case. Repeating it twice independently and accepting if either repetition accepts gives acceptance probability at least $3/4$ in the YES case and $0$ in the NO case, and as in~(a) we obtain $\cl{NP}\subseteq\cl{BQP}$. Finally, measuring a state within trace distance $1/4$ of $\rho_0$ in the computational basis gives a word whose distribution is within total variation distance $1/4$ of $\mu_{\mathcal P}$, which proves the last statement.
+\end{proof}
+
+\section{Completeness for promise-SBP}\label{sec:sbp}
+
+\begin{definition}[\cite{BGM06,Wat16}]\label{def:sbp}
+A promise problem $(\mathcal Y,\mathcal N)$, given by disjoint sets $\mathcal Y$ and $\mathcal N$ of inputs, belongs to $\cl{prSBP}$ if there are a function $f\in\#\cl{P}$ and a polynomial-time computable function $g$ with values in the nonnegative integers such that, for every input $\xi$, $f(\xi)>g(\xi)$ if $\xi\in\mathcal Y$ and $f(\xi)<g(\xi)/2$ if $\xi\in\mathcal N$. A language $\mathcal L$ belongs to $\cl{SBP}$ if the promise problem $(\mathcal L,\overline{\mathcal L})$ belongs to $\cl{prSBP}$.
+\end{definition}
+
+Watson's formulation~\cite[Definition~2]{Wat16} requires $f(\xi)\ge g(\xi)$ in the first case; replacing $f$ and $g$ by $4f+1$ and $4g$ shows that the two formulations are equivalent.
+
+B\"ohler, Gla{\ss}er and Meister~\cite{BGM06} introduced $\cl{SBP}$ and proved that $\cl{MA}\subseteq\cl{SBP}\subseteq\cl{AM}$, and Watson~\cite{Wat16} proved that estimating the min-entropy of a distribution given by a sampling circuit is $\cl{prSBP}$-complete. Replacing $f$ and $g$ by $4f+1$ and $4g+1$, we may assume $g(\xi)\ge1$: if $f(\xi)<g(\xi)/2$, then $2f(\xi)\le g(\xi)-1$, so $4f(\xi)+1<(4g(\xi)+1)/2$. Write $f(\xi)=\#\{y\in\{0,1\}^{\ell(|\xi|)}:\mathsf V(\xi,y)\}$ for a polynomial $\ell$ and a polynomial-time predicate $\mathsf V$.
+
+A \emph{Boolean constraint system} consists of Boolean variables and constraints, each given by a scope of at most three variables and a set of allowed assignments of the scope; a solution is an assignment of all variables that is allowed by every constraint. The graph in the next lemma is the consistency graph of Feige, Goldwasser, Lov\'asz, Safra and Szegedy~\cite{FGLSS96}. The classical part of our reduction is closely related to Watson's proof that approximately counting the satisfying assignments of monotone $2$-CNF formulas is $\cl{prSBP}$-hard~\cite[Claim~9]{Wat16}, which applies a blow-up of the vertices to this consistency graph after amplifying the gap of the circuit. We adapt the consistency graph and the blow-up to the activities supplied by our projector representations, and amplify the gap by taking three copies of the consistency graph.
+
+\begin{lemma}\label{lem:consistency}
+Let $\mathcal K$ be a Boolean constraint system in which every variable lies in the scope of some constraint, and let $|\mathcal K|$ be the number of its constraints. Let $G_{\mathcal K}$ be the graph whose vertices are the pairs $(c,a)$ of a constraint $c$ and an allowed assignment $a$ of its scope, two vertices being adjacent if they belong to the same constraint or if they assign different values to a common variable. Then every independent set of $G_{\mathcal K}$ has at most $|\mathcal K|$ vertices, and the independent sets with $|\mathcal K|$ vertices are in bijection with the solutions of $\mathcal K$.
+\end{lemma}
+
+\begin{proof}
+The vertices of a constraint are pairwise adjacent, so an independent set contains at most one vertex of every constraint. An independent set with $|\mathcal K|$ vertices contains one allowed assignment of every constraint, and these assignments agree on common variables; since every variable lies in some scope, they combine to a solution. Conversely, the restrictions of a solution to the scopes form an independent set with $|\mathcal K|$ vertices, and two different solutions differ at some variable and therefore give different sets.
+\end{proof}
+
+\begin{proposition}\label{prop:sbphard}
+Let $r\ge2$ and $b\ge1$. The gap problem on the class of instances $\mathcal P_r(F)$, respectively $\mathcal T_b(F)$, where $F$ is a graph, is $\cl{prSBP}$-hard under polynomial-time many-one reductions.
+\end{proposition}
+
+\begin{proof}
+Let $(\mathcal Y,\mathcal N)$ be a promise problem in $\cl{prSBP}$, with $f$, $g\ge1$ and $\mathsf V$ as above, and let $\xi$ be an input. Take a Boolean circuit of polynomial size, with gates of fan-in at most two, that computes $\mathsf V(\xi,y)$ from $y$. Let $\mathcal K_\xi$ be the constraint system whose variables are the inputs $y_1,\dots,y_{\ell(|\xi|)}$ and the outputs of the gates. It has one constraint for every gate, allowing exactly the assignments in which the output of the gate is computed correctly from its inputs; one constraint requiring the output of the circuit to be $1$; and, for every variable $z$, a constraint with scope $\{z\}$ that allows both values. The values of the gates are determined by $y$, so the solutions of $\mathcal K_\xi$ are in bijection with the strings $y$ satisfying $\mathsf V(\xi,y)$, and there are $f(\xi)$ of them. Let $G$ be the disjoint union of three copies of $G_{\mathcal K_\xi}$, with $N$ vertices, and put $\omega=3|\mathcal K_\xi|$. By Lemma~\ref{lem:consistency}, every independent set of $G$ has at most $\omega$ vertices, and exactly $f(\xi)^3$ of them have $\omega$ vertices.
+
+Let $M$ and the instances $\mathcal P_F$ with $D(\mathcal P_F)=C_FZ_F(x_F)$ be as in the proof of Theorem~\ref{thm:main}, put $t=M(N+4)$ and $F=G^{(t)}$, and let $\Lambda=(1+x_F)^t-1\ge 2^{N+4}-1>2^{N+3}$. By Lemma~\ref{lem:blowup}, $D(\mathcal P_F)=C_FZ_G(\Lambda)$, and
+\[
+\frac{Z_G(\Lambda)}{\Lambda^{\omega}}=f(\xi)^3+\zeta,\qquad 0\le \zeta\le 2^N\Lambda^{-1}<\frac18,
+\]
+because the at most $2^N$ independent sets with fewer than $\omega$ vertices contribute at most $\Lambda^{\omega-1}$ each. Put $\theta=C_F\Lambda^{\omega}g(\xi)^3$. If $\xi\in\mathcal Y$, then $f(\xi)>g(\xi)$ and $D(\mathcal P_F)\ge C_F\Lambda^{\omega}f(\xi)^3\ge\theta$. If $\xi\in\mathcal N$, then $f(\xi)<g(\xi)/2$, and since $g(\xi)\ge1$,
+\[
+D(\mathcal P_F)=C_F\Lambda^{\omega}\bigl(f(\xi)^3+\zeta\bigr)<C_F\Lambda^{\omega}\Bigl(\frac{g(\xi)^3}{8}+\frac18\Bigr)\le\frac{C_F\Lambda^{\omega}g(\xi)^3}{4}=\frac{\theta}{4}.
+\]
+The graph $G$ has polynomial size, $g(\xi)$ has polynomially many bits, and, as in the proof of Lemma~\ref{lem:reduction}, $(\mathcal P_F,\theta)$ is computed in polynomial time. This is a polynomial-time many-one reduction from $(\mathcal Y,\mathcal N)$ to the gap problem on the instances $\mathcal P_F$.
+\end{proof}
+
+The reduction uses a number $t$ of copies that grows with the input, so the uniform gaps of its instances tend to zero (Remark~\ref{rem:gapzero}); by Theorem~\ref{thm:uniformgap} they are at least an inverse polynomial. Under such a gap the gap problem also lies in $\cl{prSBP}$, and a lower bound on the smallest positive eigenvalue of $\sum_i\Pi_i$ alone suffices. Our proof adapts the trace-power counting argument used by Bravyi, Bessen and Terhal~\cite[Section~4.1.1]{BBT06} to show that $\cl{StoqMA}\subseteq\cl{SBP}$, which rests on the representation of traces of powers of nonnegative matrices as $\#\cl P$ functions due to Bravyi, DiVincenzo, Oliveira and Terhal~\cite{BDOT08}. There the trace of a high power estimates the largest eigenvalue; here the normalized trace estimates the multiplicity of the eigenvalue $0$ of $\sum_i\Pi_i$. The proof uses only that the projectors are stoquastic with entries in $\frac12\mathbb Z$.
+
+\begin{proposition}\label{prop:sbpmember}
+Let $g_0$ be a polynomial with positive integer values. The gap problem on the class of instances on qubits in which every matrix $\pi_i$ has the form~\eqref{eq:form} and, if $m\ge1$, $\lambda_+(\sum_i\Pi_i)\ge1/g_0(n)$ belongs to $\cl{prSBP}$.
+\end{proposition}
+
+\begin{proof}
+Let $(\mathcal P,\theta)$ be an input, with $m$ projectors on $n$ qubits, and write $\theta=\theta_1/\theta_2$ with positive integers $\theta_1$ and $\theta_2$. If $m=0$, then $D=2^n$, and we put $f=2$, $g=1$ if $2^n\ge\theta$ and $f=0$, $g=1$ otherwise. Let $m\ge1$, $H=\sum_i\Pi_i$ and $A=2mI-2H$. The diagonal entries of every $\Pi_i$ lie in $\{0,\frac12,1\}$ and its off-diagonal entries in $\{0,-\frac12\}$, so $A$ has nonnegative integer entries, at most $2m$, and each entry of $A$ can be computed from its indices in polynomial time. The eigenvalues of $H$ are $0$, with multiplicity $D=D(\mathcal P)$, and numbers in the interval $[\lambda_+(H),m]$, where $\lambda_+(H)\ge1/g_0(n)$. Let $T=m\,g_0(n)\bigl(n+4+\lceil\log_2\theta_2\rceil\bigr)$. Then
+\[
+D\ \le\ \frac{\operatorname{tr}A^T}{(2m)^T}\ =\ \sum_{\lambda}\Bigl(1-\frac{\lambda}{m}\Bigr)^T\ \le\ D+2^ne^{-T/(mg_0(n))}\ <\ D+\frac{1}{16\,\theta_2}\ \le\ D+\frac{\theta}{16},
+\]
+where $\lambda$ runs over the eigenvalues of $H$ with multiplicity. Put $f(\mathcal P,\theta)=4\theta_2\operatorname{tr}A^T$ and $g(\mathcal P,\theta)=3\theta_1(2m)^T$. Since $\operatorname{tr}A^T$ is the sum, over all sequences of words $w_0,w_1,\dots,w_T=w_0$, of the products $\prod_{t<T}A_{w_tw_{t+1}}$ of nonnegative integers, a nondeterministic machine that guesses such a sequence, an integer $1\le c_t\le A_{w_tw_{t+1}}$ for every $t$, and an integer $1\le c\le 4\theta_2$ has exactly $f(\mathcal P,\theta)$ accepting computations; so $f\in\#\cl P$. As $T$ is bounded by a polynomial in the input size, $g$ is computed in polynomial time. If $D\ge\theta$, then $f\ge4\theta_2(2m)^T\theta=4\theta_1(2m)^T>g$. If $D\le\theta/4$, then $f<4\theta_2(2m)^T(\theta/4+\theta/16)=\frac54\theta_1(2m)^T<g/2$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\textup{\ref{thm:sbp}}]
+The matrices $P_r$, $Q_r$, $R_b$ and $S_b$ have the form~\eqref{eq:form}, and $\lambda_+(\sum_i\Pi_i)\ge\gamma(\mathcal P)$. So membership in $\cl{prSBP}$, under either promise, follows from Proposition~\ref{prop:sbpmember} with $g_0(n)=8(n+1)^6$. By the proof of Theorem~\ref{thm:main}, the instances $\mathcal P_r(F)$ and $\mathcal T_b(F)$ belong to $\mathcal A_r$ and $\mathcal B_b$, and by Theorem~\ref{thm:uniformgap} their uniform gap, and hence also $\lambda_+(\sum_i\Pi_i)$, is at least $1/(8(n+1)^6)$. Hardness under either promise therefore follows from Proposition~\ref{prop:sbphard}.
+\end{proof}
+
+By Proposition~\ref{prop:sbpmember}, the gap problem lies in $\cl{prSBP}$ also under the promise of a constant uniform gap, where Theorem~\ref{thm:gap} gives $\cl{NP}$-hardness even for approximation within a factor $2^{\delta n}$.
+
+\section{Approximate counting for commuting projectors}\label{sec:commuting}
+
+In this section we prove Theorem~\ref{thm:commuting} and Corollary~\ref{cor:separation}. Let $\mathcal P=(\Pi_1,\dots,\Pi_m)$ be an instance of pairwise commuting projectors on $n$ qubits, each acting on at most $k$ qubits, in the input model of Section~\ref{sec:prelim}, and suppose that $p=p(\mathcal P)$ and $\Delta=\Delta(\mathcal P)$ satisfy~\eqref{eq:classical}. Two projectors with intersecting supports can be tested for commutation on the union of their supports, so the hypothesis can be checked in polynomial time. If $m=0$, then $D=2^n$. If $\Delta=0$, the supports are pairwise disjoint and $D=2^{n-\sum_i|S_i|}\prod_i\bigl(2^{|S_i|}-\operatorname{rank}\pi_i\bigr)$. We therefore assume $m\ge1$ and $\Delta\ge1$. As every $\pi_i$ is a nonzero projector on at most $k$ qubits, $p\ge2^{-k}$, and~\eqref{eq:classical} gives $(\Delta+1)^2\le2^k/(4e)$; thus $\Delta$ is bounded in terms of $k$.
+
+\subsection{A classical probability space}
+
+Commuting Hermitian matrices have a common orthonormal eigenbasis; fix one, $\psi_1,\dots,\psi_{2^n}$, for $\Pi_1,\dots,\Pi_m$. Let $\psi$ be chosen uniformly at random from this basis. For $1\le i\le m$ let $B_i$ be the event that $\Pi_i\psi=\psi$; otherwise $\Pi_i\psi=0$. For a set $E$ of indices write $\overline B_E=\bigcap_{i\in E}\overline{B_i}$. For disjoint sets $T,F\subseteq\{1,\dots,m\}$ the operator $\Pi_{T,F}=\prod_{i\in T}\Pi_i\prod_{j\in F}(I-\Pi_j)$ is the orthogonal projector onto the span of the basis vectors in the event $\bigcap_{i\in T}B_i\cap\overline B_F$, so that
+\begin{equation}\label{eq:traceprob}
+\Pr\Bigl(\bigcap_{i\in T}B_i\cap\overline B_F\Bigr)=2^{-n}\operatorname{tr}\Pi_{T,F}.
+\end{equation}
+In particular $\Pr(B_i)=\operatorname{rank}\pi_i/2^{|S_i|}\le p$, and for every set $E$ of indices the common kernel of the projectors $\Pi_i$, $i\in E$, has dimension $2^n\Pr(\overline B_E)$; for $E=\{1,\dots,m\}$ this is $D(\mathcal P)$. None of these probabilities depends on the choice of the eigenbasis. The basis vectors $\psi_l$ may be entangled, so the following independence property is a statement about traces and not about the qubits of $\psi$.
+
+\begin{lemma}\label{lem:indep}
+Let $A,A'\subseteq\{1,\dots,m\}$ be such that $S_i\cap S_j=\emptyset$ for all $i\in A$ and $j\in A'$. Then the families of events $(B_i)_{i\in A}$ and $(B_j)_{j\in A'}$ are independent.
+\end{lemma}
+
+\begin{proof}
+It suffices to consider atoms. Let $T\cup F=A$ and $T'\cup F'=A'$ be partitions. By~\eqref{eq:traceprob}, the event $\bigcap_{i\in T}B_i\cap\overline B_F\cap\bigcap_{j\in T'}B_j\cap\overline B_{F'}$ has probability $2^{-n}\operatorname{tr}(\Pi_{T,F}\Pi_{T',F'})$. With $U=\bigcup_{i\in A}S_i$ and $U'=\bigcup_{j\in A'}S_j$ we can write $\Pi_{T,F}=a\otimes I$ and $\Pi_{T',F'}=a'\otimes I$ with $a$ acting on the qubits in $U$ and $a'$ on those in $U'$. As $U\cap U'=\emptyset$, the normalized trace of the product is $2^{-|U|}\operatorname{tr}a\cdot2^{-|U'|}\operatorname{tr}a'$, the product of the probabilities of the two atoms.
+\end{proof}
+
+In particular, every $B_i$ is mutually independent of the family of events $B_j$ with $S_j\cap S_i=\emptyset$, so the dependency graph of $\mathcal P$ is a dependency graph for the events $B_i$ in the sense of the local lemma; and if $T$ is independent in the dependency graph, then $\Pr(\bigcap_{i\in T}B_i)=\prod_{i\in T}\Pr(B_i)\le p^{|T|}$.
+
+\begin{lemma}\label{lem:condlll}
+Let $T,F\subseteq\{1,\dots,m\}$ be disjoint, and suppose that $T$ is independent in the dependency graph of $\mathcal P$. Then $\Pr(\overline B_F)>0$ and
+\[
+\Pr\Bigl(\bigcap_{i\in T}B_i\Bigm|\overline B_F\Bigr)\le p^{|T|}(1-1.2p)^{-\Delta|T|}.
+\]
+\end{lemma}
+
+\begin{proof}
+By~\eqref{eq:classical}, $1.2p\Delta\le0.1$, so $(1-1.2p)^{\Delta}\ge0.9$ and $p\le1.2p(1-1.2p)^{\Delta}$. Hence the numbers $x_i=1.2p$ satisfy the hypothesis $\Pr(B_i)\le x_i\prod_{j}(1-x_j)$ of the local lemma, the product over the neighbours $j$ of $i$ in the dependency graph. By the inductive proof of the local lemma~\cite{EL75,Spe77}, which uses only the mutual independence noted above, $\Pr(\overline B_{F''})>0$ and $\Pr(B_j\mid\overline B_{F''})\le1.2p$ for every $j$ and every set $F''$ not containing $j$. Let $F_1$ be the set of $j\in F$ with $S_j\cap S_i\neq\emptyset$ for some $i\in T$, so that $|F_1|\le\Delta|T|$, and let $F_2=F\setminus F_1$. By Lemma~\ref{lem:indep}, the family $(B_i)_{i\in T}$ is independent of $(B_j)_{j\in F_2}$. Hence
+\[
+\Pr\Bigl(\bigcap_{i\in T}B_i\Bigm|\overline B_F\Bigr)\le\frac{\Pr\bigl(\bigcap_{i\in T}B_i\bigm|\overline B_{F_2}\bigr)}{\Pr\bigl(\overline B_{F_1}\bigm|\overline B_{F_2}\bigr)}=\frac{\Pr\bigl(\bigcap_{i\in T}B_i\bigr)}{\Pr\bigl(\overline B_{F_1}\bigm|\overline B_{F_2}\bigr)}\le\frac{p^{|T|}}{(1-1.2p)^{|F_1|}},
+\]
+where the denominator is written as a product of $|F_1|$ conditional probabilities $\Pr(\overline B_j\mid\overline B_{F''})\ge1-1.2p$.
+\end{proof}
+
+Lemma~\ref{lem:condlll} is the conditional bound of Haeupler, Saha and Srinivasan~\cite{HSS11} in the form used in~\cite[Theorem~2.2]{LWYZZ26}, transferred to the events $B_i$.
+
+\subsection{Proof of Theorem~\ref{thm:commuting}}
+
+We follow the deterministic algorithm of Liu, Wang, Yin, Zhang and Zhou~\cite[Section~4]{LWYZZ26} and check that its analysis uses only properties that hold in the present setting. We use their notation, with the indices $1,\dots,m$ as constraints and the events $\overline{B_i}$ in place of satisfied constraints; a set $E$ of indices also denotes the event $\overline B_E$. For $c_0\in E$ let $r_{E,c_0}=\Pr(B_{c_0}\mid\overline B_{E\setminus\{c_0\}})$, which is defined by Lemma~\ref{lem:condlll}. With $E_i=\{1,\dots,i\}$,
+\begin{equation}\label{eq:telescope}
+D(\mathcal P)=2^n\Pr(\overline B_{E_m})=2^n\prod_{i=1}^m\bigl(1-r_{E_i,i}\bigr),
+\end{equation}
+which replaces their identity~(21). The algorithm outputs $\tilde D=2^n\prod_{i=1}^m(1-\hat r_{E_i,i})$, where $\hat r$ denotes the truncated estimates of their recursion~(20) with budget $L=\lceil\log_{1.1}(40m/\varepsilon)\rceil$.
+
+The analysis in~\cite[Sections~3 and~4]{LWYZZ26} uses the variables of a constraint satisfaction problem only through the following facts, each of which holds here.
+\begin{enumerate}[(1)]
+\item The canonical $2$-trees and free constraints of their Algorithm~1, their Lemmas~3.2 and~3.4, the bound $\ell_T\le\Delta^2|T|+|T|-1$ in the proof of their Lemma~3.6, the bound $|\mathrm{free}^{(1)}(T)|\le(\Delta-1)|T|+1$ in their Lemma~4.2, and their enumeration of $2$-trees depend only on the dependency graph.
+\item Their Lemma~3.1, $0\le r_{E,c_0}\le1.2p$, and their inequality~(15), $\Pr(\bigcap_{i\in T}B_i\mid\mathrm{free}(T))\le p^{|T|}(1-1.2p)^{-\Delta|T|}$ for a $2$-tree $T$, are instances of Lemma~\ref{lem:condlll}, because $2$-trees are independent in the dependency graph and $\mathrm{free}(T)$ is disjoint from $T$.
+\item Their two-tree recursion, Lemma~3.5, follows from the identity~(10), an identity between indicator functions of sets of constraints, by taking expectations with respect to the set of violated constraints. Here we take expectations with respect to the random set $\{i:\psi\in B_i\}$, and the telescoping step of their proof is~\eqref{eq:telescope} applied to subfamilies.
+\item Their Lemma~4.2 replaces $\mathrm{free}(T)$ by the set $\mathrm{free}^{(1)}(T)$ of free constraints adjacent to $T$ in the conditional probability $\Pr(\bigcap_{i\in T}B_i\mid\mathrm{free}(T))$. Its proof uses only that no dependency edge joins $T\cup\mathrm{free}^{(1)}(T)$ to $\mathrm{free}(T)\setminus\mathrm{free}^{(1)}(T)$, and Lemma~\ref{lem:indep} gives the identity.
+\end{enumerate}
+Their correlation decay estimate, Lemma~3.6, and their accuracy estimate, Lemma~4.3, follow from~(1) and~(2) by calculations that use only~\eqref{eq:classical}. The error estimate of their Section~4.2 then gives $(1-\varepsilon)D\le\tilde D\le(1+\varepsilon)D$.
+
+It remains to evaluate the conditional probabilities in~(4) and to bound the running time. Let $F=\mathrm{free}^{(1)}(T)$ and let $U$ be the union of the supports of the projectors with indices in $T\cup F$; by~(1), $|U|\le k(\Delta|T|+1)$. Extend every $\pi_i$ with $S_i\subseteq U$ to $U$ by the identity. By~\eqref{eq:traceprob},
+\[
+\Pr\Bigl(\bigcap_{i\in T}B_i\Bigm|\overline B_F\Bigr)=\frac{\operatorname{rank}\bigl(\prod_{i\in T}\pi_i\prod_{j\in F}(I-\pi_j)\bigr)}{\operatorname{rank}\bigl(\prod_{j\in F}(I-\pi_j)\bigr)},
+\]
+where both products are orthogonal projectors of order $2^{|U|}\le2^{k(\Delta|T|+1)}$, and the denominator is positive by Lemma~\ref{lem:condlll}. The products and their ranks are computed exactly by Gaussian elimination over the Gaussian rationals, in time polynomial in $2^{|U|}$ and in the size of the input. The quotient has numerator and denominator at most $2^{k(\Delta|T|+1)}$, as in~\cite{LWYZZ26} with domains of size $q=2$. Their proof of Lemma~4.1 therefore bounds the cost of an estimate with budget $L$ by $2^{O(k\Delta L)}$ times a polynomial in the input size, and the cost of the final product as in their Section~4.2. With $L=O(\log(m/\varepsilon))$ the running time is $(m/\varepsilon)^{O(k\Delta)}$ times a polynomial in the input size. As $\Delta$ is bounded in terms of $k$, this is polynomial in the input size and $1/\varepsilon$ for every fixed $k$, which proves Theorem~\ref{thm:commuting}.
+
+\begin{proof}[Proof of Corollary~\textup{\ref{cor:separation}}]
+For $r\ge3$ the ratio of $(4r+5)^2/2^{r+2}$ to $(4r+1)^2/2^{r+1}$ is $\frac12((4r+5)/(4r+1))^2<1$, so for $r\ge15$
+\[
+4e\cdot2^{-r-1}(4r+1)^2\le4e\cdot2^{-16}\cdot61^2<0.6174.
+\]
+For $b\ge8$ we have $4e\cdot2^{-b}\cdot4^2\le e/4<0.6796$. Hence both sets of bounds in the corollary imply~\eqref{eq:classical}, and Theorem~\ref{thm:commuting} with $k=2r$, respectively $k=2b$, gives the approximation scheme for commuting projectors. By Theorem~\ref{thm:main}, the instances of $\mathcal A_r$ and $\mathcal B_b$ satisfy the same bounds, and Theorem~\ref{thm:gap} gives the hardness.
+\end{proof}
+
+\section{Upper bounds, input representation and open problems}\label{sec:remarks}
+
+\begin{remark}[An upper bound]\label{rem:pspace}
+The exact value of $D(\mathcal P)$ can be computed in polynomial space. Indeed, $D(\mathcal P)=2^n-\operatorname{rank}H$ for $H=\sum_i\Pi_i$, and every entry of $H$ can be computed from its indices by a circuit of polynomial size. Multiplying $H$ by the product of all denominators of the real and imaginary parts of the entries in the input, a number with polynomially many bits, gives a matrix $H'$ whose entries have integer real and imaginary parts. If $H'$ is not real, we replace it by the integer matrix
+\[
+\begin{pmatrix}\operatorname{Re}H'&-\operatorname{Im}H'\\ \operatorname{Im}H'&\operatorname{Re}H'\end{pmatrix},
+\]
+whose rank is $2\operatorname{rank}H$. B\"urgisser and Cucker~\cite[Lemma~3]{BC03} combined Mulmuley's parallel rank algorithm~\cite{Mul87} with Borodin's simulation of circuits of small depth in small space~\cite{Bor77}. Their lemma says that the rank of an integer matrix whose entries are computed from their indices by a Boolean circuit can be computed in space polynomial in the logarithm of its order, in the depth of the circuit, and in the logarithm of the bit size of the entries. Here these quantities are polynomial in the input size.
+\end{remark}
+
+\begin{remark}[The input model]\label{rem:input}
+Our instances have explicit rational entries. If the entries were instead given by programs that compute rational approximations to them, the problem would be undecidable even for the following families. Let $q=2^k\ge\max\{4,4/c\}$, and take $2q$ disjoint registers of $k$ qubits, each carrying the projector onto $\ket{0^k}$ and the projector onto $(\ket{0^k}+a\ket{0^{k-1}1})/\sqrt{1+a^2}$ for a real number $a$. Then $p=1/q$, $\Delta=1$ and $p(\Delta+1)^2=4/q\le c$, while $D=(q-1)^{2q}$ if $a=0$ and $D=(q-2)^{2q}$ if $a\neq0$. Since $\bigl((q-1)/(q-2)\bigr)^{2q}\ge\bigl(1+q/(q-2)\bigr)^2>4$, both an approximation of $D$ within relative error $1/4$ and the gap problem with $\theta=(q-1)^{2q}$ decide whether $a=0$. Now let $a=2^{-\tau}$ if a given Turing machine halts after exactly $\tau$ steps on a given input, and $a=0$ if it never halts. Simulating $s$ steps of the machine approximates $a$, and hence every entry, to within $2^{-s}$, so either task would decide the halting problem.
+\end{remark}
+
+We close with two questions.
+
+\begin{question}\label{q:complexity}
+By Theorem~\textup{\ref{thm:sbp}} and Remark~\textup{\ref{rem:pspace}}, the gap problem on $\mathcal A_r$ and $\mathcal B_b$ is $\cl{prSBP}$-hard and can be solved in polynomial space, and it lies in $\cl{prSBP}$ under the promise of an inverse-polynomial uniform gap. Is it $\cl{PSPACE}$-hard without a promise on the uniform gap\textup{?} Is it $\cl{prSBP}$-hard under the promise of a constant uniform gap, where Theorem~\textup{\ref{thm:gap}} gives $\cl{NP}$-hardness\textup{?}
+\end{question}
+
+\begin{question}\label{q:simultaneous}
+Does the hardness persist for instances in which all projectors have rank one, $\Delta\le 3$, and the relative rank is arbitrarily small\textup{?}
+\end{question}
+
+\section*{Declaration of generative AI use}
+
+The author developed much of the mathematical argument through conversations with ChatGPT (OpenAI). In particular, ChatGPT developed the following four arguments with limited input from the author. The first is the spectral gap of the lattice-path components, in which the words of a chain under an arbitrary set of windows are encoded by lattice paths between two boundary paths, and a monotone coupling contracts the sine-weighted height difference at rate $(1-\cos(\pi/\nu))/(\nu-1)$, so that the boundary paths only block moves that would increase the difference and the gap is at least $2(1-\cos(\pi/(h+j)))$ (Lemma~\ref{lem:paths} and Proposition~\ref{prop:chaingap}). The second is the interval-clearing map, in which the ones lying in a given interval of $r$ positions share one coordinate and the maximal group with this coordinate is pushed to the left or to the right of the interval according to a fixed cleared word, so that every word vanishing on the interval has at most $3h(h+1)/2$ preimages (Lemma~\ref{lem:clearing}). The third is the trace-power membership in promise-$\cl{SBP}$, in which the closed walks of the nonnegative integer matrix $2mI-2\sum_i\Pi_i$ are counted, so that the normalized trace of a polynomial power is within $\theta/16$ of the multiplicity of the eigenvalue $0$ under an inverse-polynomial gap of $\sum_i\Pi_i$ (Proposition~\ref{prop:sbpmember}). The fourth is the transfer of the two-tree expansion to commuting projectors, in which a uniformly random vector of a common eigenbasis turns the eigenvalue indicators into events whose families on disjoint supports are independent by factorization of the normalized trace, and each local conditional probability is a ratio of ranks on at most $\Delta|T|+1$ supports (Lemmas~\ref{lem:indep} and~\ref{lem:condlll}).
+
+ChatGPT also assisted in checking the author's other arguments and in simplifying them. Claude (Anthropic) was used to check and improve the exposition. The author directed the research, reviewed and verified the mathematical arguments, and takes full responsibility for the manuscript.
+
+\begin{thebibliography}{BGG{\etalchar{+}}19}
+
+\bibitem[Ach26]{Ach26}
+D.~Achlioptas, \emph{A sampling {L}ov\'asz local lemma}, preprint, arXiv:2609.18712, 2026.
+
+\bibitem[AKS12]{AKS12}
+A.~Ambainis, J.~Kempe, and O.~Sattath, \emph{A quantum {L}ov\'asz local lemma}, J. ACM \textbf{59} (2012), no.~5, Art.~24, 24~pp. Preliminary version in STOC 2010.
+
+\bibitem[ALM{\etalchar{+}}98]{ALMSS98}
+S.~Arora, C.~Lund, R.~Motwani, M.~Sudan, and M.~Szegedy, \emph{Proof verification and the hardness of approximation problems}, J. ACM \textbf{45} (1998), no.~3, 501--555.
+
+\bibitem[AS98]{AS98}
+S.~Arora and S.~Safra, \emph{Probabilistic checking of proofs: a new characterization of {NP}}, J. ACM \textbf{45} (1998), no.~1, 70--122.
+
+\bibitem[BHNY15]{BHNY15}
+S.~Bachmann, E.~Hamza, B.~Nachtergaele, and A.~Young, \emph{Product vacua and boundary state models in $d$ dimensions}, J. Stat. Phys. \textbf{160} (2015), no.~3, 636--658.
+
+\bibitem[Bec91]{Bec91}
+J.~Beck, \emph{An algorithmic approach to the {L}ov\'asz local lemma. {I}}, Random Structures Algorithms \textbf{2} (1991), no.~4, 343--365.
+
+\bibitem[BGG{\etalchar{+}}19]{BGG19}
+I.~Bez\'akov\'a, A.~Galanis, L.~A. Goldberg, H.~Guo, and D.~\v{S}tefankovi\v{c}, \emph{Approximation via correlation decay when strong spatial mixing fails}, SIAM J. Comput. \textbf{48} (2019), no.~2, 279--349. Preliminary version in ICALP 2016.
+
+\bibitem[BGM06]{BGM06}
+E.~B\"ohler, C.~Gla{\ss}er, and D.~Meister, \emph{Error-bounded probabilistic computations between {MA} and {AM}}, J. Comput. System Sci. \textbf{72} (2006), no.~6, 1043--1076.
+
+\bibitem[Bor77]{Bor77}
+A.~Borodin, \emph{On relating time and space to size and depth}, SIAM J. Comput. \textbf{6} (1977), no.~4, 733--744.
+
+\bibitem[Bra11]{Bra11}
+S.~Bravyi, \emph{Efficient algorithm for a quantum analogue of 2-{SAT}}, Contemp. Math., vol. 536, Amer. Math. Soc., Providence, RI, 2011, pp.~33--48. arXiv:quant-ph/0602108.
+
+\bibitem[BBT06]{BBT06}
+S.~Bravyi, A.~J. Bessen, and B.~M. Terhal, \emph{Merlin-{A}rthur games and stoquastic complexity}, preprint, arXiv:quant-ph/0611021, 2006.
+
+\bibitem[BDOT08]{BDOT08}
+S.~Bravyi, D.~P. DiVincenzo, R.~Oliveira, and B.~M. Terhal, \emph{The complexity of stoquastic local {H}amiltonian problems}, Quantum Inf. Comput. \textbf{8} (2008), no.~5, 361--385.
+
+\bibitem[BT09]{BT09}
+S.~Bravyi and B.~Terhal, \emph{Complexity of stoquastic frustration-free {H}amiltonians}, SIAM J. Comput. \textbf{39} (2009), no.~4, 1462--1485.
+
+\bibitem[BFS11]{BFS11}
+B.~Brown, S.~T. Flammia, and N.~Schuch, \emph{Computational difficulty of computing the density of states}, Phys. Rev. Lett. \textbf{107} (2011), 040501.
+
+\bibitem[BHN03]{BHN03}
+J.~I. Brown, C.~A. Hickman, and R.~J. Nowakowski, \emph{The independence fractal of a graph}, J. Combin. Theory Ser. B \textbf{87} (2003), no.~2, 209--230.
+
+\bibitem[BC03]{BC03}
+P.~B\"urgisser and F.~Cucker, \emph{Counting complexity classes over the reals {I}: the additive case}, Algorithms and Computation (ISAAC 2003), Lecture Notes in Comput. Sci., vol. 2906, Springer, Berlin, 2003, pp.~625--634.
+
+\bibitem[dB14]{dB14}
+N.~de~Beaudrap, \emph{Difficult instances of the counting problem for 2-quantum-{SAT} are very atypical}, 9th Conference on the Theory of Quantum Computation, Communication and Cryptography (TQC 2014), Leibniz Int. Proc. Inform. (LIPIcs), vol.~27, Schloss Dagstuhl, 2014, pp.~118--140.
+
+\bibitem[DS91]{DS91}
+P.~Diaconis and D.~Stroock, \emph{Geometric bounds for eigenvalues of {M}arkov chains}, Ann. Appl. Probab. \textbf{1} (1991), no.~1, 36--61.
+
+\bibitem[EL75]{EL75}
+P.~Erd\H{o}s and L.~Lov\'asz, \emph{Problems and results on 3-chromatic hypergraphs and some related questions}, Infinite and Finite Sets (Colloq., Keszthely, 1973), Colloq. Math. Soc. J\'anos Bolyai, vol.~10, North-Holland, Amsterdam, 1975, pp.~609--627.
+
+\bibitem[Fei98]{Fei98}
+U.~Feige, \emph{A threshold of $\ln n$ for approximating set cover}, J. ACM \textbf{45} (1998), no.~4, 634--652.
+
+\bibitem[FGL{\etalchar{+}}96]{FGLSS96}
+U.~Feige, S.~Goldwasser, L.~Lov\'asz, S.~Safra, and M.~Szegedy, \emph{Interactive proofs and the hardness of approximating cliques}, J. ACM \textbf{43} (1996), no.~2, 268--292.
+
+\bibitem[FGYZ21]{FGYZ21}
+W.~Feng, H.~Guo, Y.~Yin, and C.~Zhang, \emph{Fast sampling and counting $k$-{SAT} solutions in the local lemma regime}, J. ACM \textbf{68} (2021), no.~6, Art.~40, 42~pp. Preliminary version in STOC 2020.
+
+\bibitem[GGW22]{GGW22}
+A.~Galanis, H.~Guo, and J.~Wang, \emph{Inapproximability of counting hypergraph colourings}, ACM Trans. Comput. Theory \textbf{14} (2022), no.~3--4, 33~pp.
+
+\bibitem[G{\v S}V16]{GSV16}
+A.~Galanis, D.~\v{S}tefankovi\v{c}, and E.~Vigoda, \emph{Inapproximability of the partition function for the antiferromagnetic {I}sing and hard-core models}, Combin. Probab. Comput. \textbf{25} (2016), no.~4, 500--559.
+
+\bibitem[GJ79]{GJ79}
+M.~R. Garey and D.~S. Johnson, \emph{Computers and Intractability: A Guide to the Theory of {NP}-Completeness}, W.~H. Freeman, San Francisco, 1979.
+
+\bibitem[GS17]{GS17}
+A.~Gily\'en and O.~Sattath, \emph{On preparing ground states of gapped {H}amiltonians: an efficient quantum {L}ov\'asz local lemma}, 2017 IEEE 58th Annual Symposium on Foundations of Computer Science (FOCS), IEEE, 2017, pp.~439--450.
+
+\bibitem[Gry11]{Gry11}
+M.~D. Grynberg, \emph{Simulations of driven and reconstituting lattice gases}, Phys. Rev. E \textbf{84} (2011), 061145.
+
+\bibitem[GJL19]{GJL19}
+H.~Guo, M.~Jerrum, and J.~Liu, \emph{Uniform sampling through the {L}ov\'asz local lemma}, J. ACM \textbf{66} (2019), no.~3, Art.~18, 31~pp. Preliminary version in STOC 2017.
+
+\bibitem[HSS11]{HSS11}
+B.~Haeupler, B.~Saha, and A.~Srinivasan, \emph{New constructive aspects of the {L}ov\'asz local lemma}, J. ACM \textbf{58} (2011), no.~6, Art.~28, 28~pp. Preliminary version in FOCS 2010.
+
+\bibitem[HLSZ19]{HLSZ19}
+K.~He, Q.~Li, X.~Sun, and J.~Zhang, \emph{Quantum {L}ov\'asz local lemma: {S}hearer's bound is tight}, Proceedings of the 51st Annual ACM SIGACT Symposium on Theory of Computing (STOC), ACM, 2019, pp.~461--472.
+
+\bibitem[HWY22]{HWY22}
+K.~He, C.~Wang, and Y.~Yin, \emph{Sampling {L}ov\'asz local lemma for general constraint satisfaction solutions in near-linear time}, 2022 IEEE 63rd Annual Symposium on Foundations of Computer Science (FOCS), IEEE, 2022, pp.~147--158.
+
+\bibitem[HWY23]{HWY23}
+K.~He, C.~Wang, and Y.~Yin, \emph{Deterministic counting {L}ov\'asz local lemma beyond linear programming}, Proceedings of the 2023 Annual ACM-SIAM Symposium on Discrete Algorithms (SODA), SIAM, 2023, pp.~3388--3425.
+
+\bibitem[JMP26]{JMP26}
+V.~Jain, C.~Mizgerd, and H.~T. Pham, \emph{A general counting and sampling {L}ov\'asz local lemma}, preprint, arXiv:2609.23671, 2026.
+
+\bibitem[JPV21]{JPV21}
+V.~Jain, H.~T. Pham, and T.-D. Vuong, \emph{Towards the sampling {L}ov\'asz local lemma}, 2021 IEEE 62nd Annual Symposium on Foundations of Computer Science (FOCS 2021), IEEE, 2022, pp.~173--183.
+
+\bibitem[JWZ11]{JWZ11}
+Z.~Ji, Z.~Wei, and B.~Zeng, \emph{Complete characterization of the ground-space structure of two-body frustration-free {H}amiltonians for qubits}, Phys. Rev. A \textbf{84} (2011), 042338.
+
+\bibitem[Kar72]{Kar72}
+R.~M. Karp, \emph{Reducibility among combinatorial problems}, Complexity of Computer Computations (R.~E. Miller and J.~W. Thatcher, eds.), Plenum, New York, 1972, pp.~85--103.
+
+\bibitem[LWY{\etalchar{+}}26]{LWYZZ26}
+H.~Liu, C.~Wang, Y.~Yin, Y.~Zhang, and C.~Zhou, \emph{A counting and sampling {L}ov\'asz local lemma}, preprint, arXiv:2608.08616v3, 2026.
+
+\bibitem[MW25]{MW25}
+R.~L. Mann and G.~Waite, \emph{Approximate counting in local lemma regimes}, preprint, arXiv:2512.10134, 2025.
+
+\bibitem[MBD97]{MBD97}
+G.~I. Menon, M.~Barma, and D.~Dhar, \emph{Conservation laws and integrability of a one-dimensional model of diffusing dimers}, J. Stat. Phys. \textbf{86} (1997), no.~5--6, 1237--1263.
+
+\bibitem[Moi19]{Moi19}
+A.~Moitra, \emph{Approximate counting, the {L}ov\'asz local lemma, and inference in graphical models}, J. ACM \textbf{66} (2019), no.~2, Art.~10, 25~pp. Preliminary version in STOC 2017.
+
+\bibitem[Mos09]{Mos09}
+R.~A. Moser, \emph{A constructive proof of the {L}ov\'asz local lemma}, Proceedings of the 41st Annual ACM Symposium on Theory of Computing (STOC), ACM, 2009, pp.~343--350.
+
+\bibitem[MT10]{MT10}
+R.~A. Moser and G.~Tardos, \emph{A constructive proof of the general {L}ov\'asz local lemma}, J. ACM \textbf{57} (2010), no.~2, Art.~11, 15~pp.
+
+\bibitem[Mul87]{Mul87}
+K.~Mulmuley, \emph{A fast parallel algorithm to compute the rank of a matrix over an arbitrary field}, Combinatorica \textbf{7} (1987), no.~1, 101--104.
+
+\bibitem[Oll09]{Oll09}
+Y.~Ollivier, \emph{Ricci curvature of {M}arkov chains on metric spaces}, J. Funct. Anal. \textbf{256} (2009), no.~3, 810--864.
+
+\bibitem[PY91]{PY91}
+C.~H. Papadimitriou and M.~Yannakakis, \emph{Optimization, approximation, and complexity classes}, J. Comput. System Sci. \textbf{43} (1991), no.~3, 425--440.
+
+\bibitem[SA15]{SA15}
+O.~Sattath and I.~Arad, \emph{A constructive quantum {L}ov\'asz local lemma for commuting projectors}, Quantum Inf. Comput. \textbf{15} (2015), no.~11--12, 987--996.
+
+\bibitem[SMLM16]{SMLM16}
+O.~Sattath, S.~C. Morampudi, C.~R. Laumann, and R.~Moessner, \emph{When a local {H}amiltonian must be frustration-free}, Proc. Natl. Acad. Sci. USA \textbf{113} (2016), no.~23, 6433--6437.
+
+\bibitem[SCV13]{SCV13}
+M.~Schwarz, T.~S. Cubitt, and F.~Verstraete, \emph{An information-theoretic proof of the constructive commutative quantum {L}ov\'asz local lemma}, preprint, arXiv:1311.6474, 2013.
+
+\bibitem[She85]{She85}
+J.~B. Shearer, \emph{On a problem of {S}pencer}, Combinatorica \textbf{5} (1985), no.~3, 241--245.
+
+\bibitem[Sly10]{Sly10}
+A.~Sly, \emph{Computational transition at the uniqueness threshold}, 2010 IEEE 51st Annual Symposium on Foundations of Computer Science (FOCS), IEEE, 2010, pp.~287--296.
+
+\bibitem[SS14]{SS14}
+A.~Sly and N.~Sun, \emph{Counting in two-spin models on $d$-regular graphs}, Ann. Probab. \textbf{42} (2014), no.~6, 2383--2416.
+
+\bibitem[Spe77]{Spe77}
+J.~Spencer, \emph{Asymptotic lower bounds for {R}amsey functions}, Discrete Math. \textbf{20} (1977), 69--76.
+
+\bibitem[VdN11]{VdN11}
+M.~Van~den~Nest, \emph{A monomial matrix formalism to describe quantum many-body states}, New J. Phys. \textbf{13} (2011), 123004.
+
+\bibitem[WY24]{WY24}
+C.~Wang and Y.~Yin, \emph{A sampling {L}ov\'asz local lemma for large domain sizes}, 2024 IEEE 65th Annual Symposium on Foundations of Computer Science (FOCS), IEEE, 2024, pp.~129--150.
+
+\bibitem[Wat16]{Wat16}
+T.~Watson, \emph{The complexity of estimating min-entropy}, Comput. Complexity \textbf{25} (2016), no.~1, 153--175.
+
+\bibitem[Wei06]{Wei06}
+D.~Weitz, \emph{Counting independent sets up to the tree threshold}, Proceedings of the 38th Annual ACM Symposium on Theory of Computing (STOC), ACM, 2006, pp.~140--149.
+
+\bibitem[Wil04]{Wil04}
+D.~B. Wilson, \emph{Mixing times of lozenge tiling and card shuffling {M}arkov chains}, Ann. Appl. Probab. \textbf{14} (2004), no.~1, 274--325.
+
+\end{thebibliography}
+
+\end{document}

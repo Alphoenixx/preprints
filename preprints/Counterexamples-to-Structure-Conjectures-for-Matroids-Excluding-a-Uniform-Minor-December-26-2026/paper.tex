@@ -1,0 +1,778 @@
+\documentclass[11pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=1.15in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{tikz}
+\usetikzlibrary{calc,positioning}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{claim}{Claim}[theorem]
+
+\newenvironment{claimproof}{\begin{proof}[Proof of claim]}{\end{proof}}
+
+\setlist[enumerate,1]{label=\textup{(\roman*)},leftmargin=2.4em,itemsep=2pt,topsep=4pt}
+
+\DeclareMathOperator{\cl}{cl}
+\DeclareMathOperator{\dist}{dist}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\GF}{\mathrm{GF}}
+\newcommand{\frames}{\mathcal{F}}
+\newcommand{\del}{\backslash}
+
+\title{Counterexamples to structure conjectures\\ for matroids excluding a uniform minor}
+\author{(author: see paper.pdf)\\[3pt]
+{\small Department of Computer Science and Engineering}\\
+{\small Government College of Engineering and Ceramic Technology, Kolkata, India}}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Geelen, Gerards, and Whittle conjectured that every sufficiently vertically connected matroid excluding a fixed uniform minor is a bounded number of elementary lifts and projections away from a frame matroid, the dual of a frame matroid, or a matroid representable over a finite field of bounded size. Geelen and Nelson subsequently formulated a related conjecture for matroids excluding $U_{s,2s}$. We disprove the first conjecture for every uniform matroid having a $U_{4,7}$-minor and the second for every $s\ge 4$. Our counterexamples can be chosen to be representable over the rationals. We also give an elementary proof of a strengthening of a result of Grace and van Zwam on highly connected dyadic matroids.
+\end{abstract}
+
+\noindent{\small\textbf{2020 Mathematics Subject Classification.} 05B35.}
+
+\noindent{\small\textbf{Keywords.} Matroid minors, frame matroids, uniform matroids, vertical connectivity, matroid perturbations, dyadic matroids.}
+
+\section{Introduction}
+
+Matroid structure theory aims to describe the members of a minor-closed class of matroids in terms of a few basic types. For matroids representable over a fixed finite field, such a description is the goal of a programme of Geelen, Gerards, and Whittle~\cite{GGW07}, and the basic types are frame matroids, their duals, and matroids representable over a smaller field~\cite{GGW15}. In 2008, Geelen~\cite{Gee08} asked what remains of this picture if one drops the finite field and assumes only that some uniform matroid $U_{a,b}$ is excluded as a minor. His hope was that such matroids can be pieced together, in a tree-like way, from parts that are close to being a frame matroid, the dual of a frame matroid, or a matroid representable over a finite field over which $U_{a,b}$ is not representable.
+
+In 2015, Geelen, Gerards, and Whittle~\cite{GGW15} turned this question into a precise conjecture for highly connected matroids. To state it we need some definitions. For a matroid $M$ and a set $X\subseteq E(M)$, let
+\[
+\lambda_M(X)=r_M(X)+r_M(E(M)-X)-r(M).
+\]
+We say that $M$ is \emph{vertically $k$-connected} if, for every $X\subseteq E(M)$ with $\lambda_M(X)<k-1$, either $X$ or $E(M)-X$ is spanning in $M$. If $e$ is an element of a matroid $K$, then $K/e$ is an \emph{elementary projection} of $K\del e$, and $K\del e$ is an \emph{elementary lift} of $K/e$. For matroids $M$ and $N$ on the same ground set, we write $\dist(M,N)$ for the minimum number of elementary lifts and elementary projections needed to transform $M$ into $N$.
+
+A matroid $M$ is \emph{framed} by $B$ if $B$ is a basis of $M$ and each element of $M$ is spanned by a subset of $B$ with at most two elements. A \emph{frame matroid} is a matroid of the form $M\del B$, where $M$ is framed by~$B$. For example, graphic matroids and the geometries of Dowling~\cite{Dow73} are frame matroids. The word ``frame'' goes back to Kahn and Kung~\cite{KK82}. In 1991, Zaslavsky~\cite{Zas91} developed the theory of the matroids that arise from biased graphs, and in 1994 he proved that they are exactly the frame matroids as defined here~\cite[Theorem 1]{Zas94}.
+
+\begin{conjecture}[{\cite[Conjecture 9.1]{GGW15}}]\label{conj:ggw}
+Let $U$ be a uniform matroid. Then there exist positive integers $k$, $t$, and $q$ such that, if $M$ is a vertically $k$-connected matroid with no $U$-minor, then there is a matroid $N$ with $\dist(M,N)\le t$ such that either
+\begin{enumerate}
+\item $N$ is a frame matroid,
+\item $N^*$ is a frame matroid, or
+\item $N$ is representable over a finite field of size at most $q$.
+\end{enumerate}
+\end{conjecture}
+
+In 2017, Geelen and Nelson~\cite{GN17} proved results in this direction for matroids that have a clique or a projective geometry as a spanning restriction, and they restated the conjecture in a slightly different form. Since $U_{r,n}$ is a minor of $U_{s,2s}$ when $s=\max\{r,n-r\}$, one loses little by excluding only the matroids $U_{s,2s}$. The condition $s\ge 4$ reflects the fact that $U_{3,6}$ is a frame matroid whereas $U_{4,8}$ is not.
+
+\begin{conjecture}[{\cite[Conjecture 1.7]{GN17}}]\label{conj:gn}
+For every integer $s\ge 4$ there is an integer $k$ such that, if $M$ is a vertically $k$-connected matroid with no $U_{s,2s}$-minor, then there is a matroid $N$ with $\dist(M,N)\le k$ such that either
+\begin{enumerate}
+\item $N$ or $N^*$ is a frame matroid, or
+\item $N$ is $\F$-representable for some field $\F$ over which $U_{s,2s}$ is not representable.
+\end{enumerate}
+\end{conjecture}
+
+In~\cite{GN17}, a matroid $N$ with $\dist(M,N)\le k$ is called a distance-$k$ perturbation of~$M$. Both conjectures were modelled on a structure theorem for highly connected matroids that are represented over a fixed finite field $\F$, which was announced without proof in~\cite[Theorem 3.1]{GGW15}. In the third outcome of that theorem, the matroid is, after a perturbation of bounded rank, represented over a subfield of~$\F$. This has to be read as a proper subfield, since otherwise the statement is trivial. In 2018, Grace and van Zwam~\cite{GvZ18} showed that the theorem, in this intended form, is false.
+
+The examples of Grace and van Zwam are dyadic. A matroid is \emph{dyadic} if it can be represented by a matrix over $\Q$ in which every nonzero subdeterminant is of the form $\pm 2^i$ with $i\in\Z$. By a theorem of Whittle~\cite[Theorem 1.1]{Whi97}, a matroid is dyadic if and only if it is representable over both $\GF(3)$ and $\GF(5)$. Grace and van Zwam work with matroids that are given by a matrix, and a \emph{represented frame matroid} is one that has a representation with at most two nonzero entries in each column. They proved that, for all $k$ and $t$, there is a vertically $k$-connected dyadic matroid that cannot be turned into a represented frame matroid, or into the dual of a represented frame matroid, by adding a matrix of rank at most $t$ to its representation over $\GF(3)$. They also proposed corrected versions of the structure theorem, which have been used in later work~\cite{CGOZ21,Gra21,GvZ19,NW22}. The examples do not contradict Conjecture~\ref{conj:ggw} or Conjecture~\ref{conj:gn}, however. Dyadic matroids are ternary, and $U_{s,2s}$ is not ternary for $s\ge 3$, so each of them satisfies the last outcome of both conjectures with $N=M$ and $q=3$.
+
+In this paper we show that the two conjectures are nevertheless false. Our construction is related to the one in~\cite{GvZ18}, but it goes further in three respects. First, we consider frame matroids in the abstract sense defined above, and the obstruction that we use survives every sequence of at most $t$ elementary lifts and projections, even if the matroids that occur along the way are not representable over any field. Secondly, the minor that survives contains a line with $m$ points, where $m$ can be prescribed, so no matroid at distance at most $t$ from our examples is representable over a field with fewer than $m-1$ elements. Thirdly, we exclude a uniform minor by means of a dichotomy that holds over every field, whatever its size: each minor of the dual of our matroid is a frame matroid or has a cocircuit with at most four elements (Proposition~\ref{prop:dichotomy}). Our main result is the following.
+
+\begin{theorem}\label{thm:main}
+Let $h\ge 1$, $t\ge 0$, and $m\ge 4$ be integers, and let $\F$ be a field of characteristic other than two with at least $m-1$ elements. Then there is a vertically $h$-connected, $\F$-representable matroid $M$ with no $U_{4,7}$-minor such that every matroid $N$ with $\dist(M,N)\le t$ has the following properties:
+\begin{enumerate}
+\item neither $N$ nor $N^*$ is a frame matroid, and
+\item $N^*$ has a $U_{2,m}$-minor.
+\end{enumerate}
+\end{theorem}
+
+Here $\F$ may be the field of rational numbers, whatever the values of $h$, $t$, and $m$. For fixed $m$, it may also be a fixed finite field while $h$ and $t$ grow. Among the fields of characteristic other than two, the condition on the size of $\F$ cannot be weakened. Indeed, for $N=M$ part~(ii) says that $M^*$ has a $U_{2,m}$-minor, and since $M^*$ is $\F$-representable, this requires $\F$ to have at least $m-1$ elements. No representability is assumed for $N$, or for the matroids that occur between $M$ and $N$. In Section~\ref{sec:distance} we show that, for the matroids $M$ that we construct, the distance to the nearest matroid that is a frame matroid or the dual of a frame matroid is exactly $t+1$.
+
+\begin{corollary}\label{cor:ggw}
+Conjecture~\ref{conj:ggw} is false for every uniform matroid $U$ that has a $U_{4,7}$-minor, that is, for $U=U_{r,n}$ with $r\ge 4$ and $n-r\ge 3$.
+\end{corollary}
+
+\begin{proof}
+Let $k$, $t$, and $q$ be positive integers. Let $M$ be the matroid given by Theorem~\ref{thm:main} with $h=k$, with $m=\max\{4,q+2\}$, and with $\F=\Q$. Then $M$ is vertically $k$-connected and has no $U$-minor. If $\dist(M,N)\le t$, then neither $N$ nor $N^*$ is a frame matroid, and $N^*$ has a $U_{2,q+2}$-minor. A simple rank-$2$ matroid that is representable over $\GF(q')$ has at most $q'+1$ elements, so $N^*$ is not representable over any field with at most $q$ elements. Hence neither is $N$, and none of the three outcomes holds.
+\end{proof}
+
+\begin{corollary}\label{cor:gn}
+Conjecture~\ref{conj:gn} is false for every $s\ge 4$.
+\end{corollary}
+
+\begin{proof}
+Suppose that Conjecture~\ref{conj:gn} holds for some $s\ge 4$ with the integer $k$. We may assume that $k$ is positive. Let $M$ be the matroid given by Theorem~\ref{thm:main} with $h=t=k$, with $m=2s+1$, and with $\F=\Q$. Since $U_{s,2s}$ has a $U_{4,7}$-minor, $M$ has no $U_{s,2s}$-minor. So there is a matroid $N$ with $\dist(M,N)\le k$ that satisfies one of the two outcomes, and by Theorem~\ref{thm:main}(i) it is the second one. Thus $N$ is representable over some field $\F'$ over which $U_{s,2s}$ is not representable. By Theorem~\ref{thm:main}(ii), $U_{2,2s+1}$ is also representable over $\F'$, and so $\F'$ has at least $2s$ elements. But then the vectors $(1,x,x^2,\ldots,x^{s-1})$, taken for $2s$ distinct elements $x$ of $\F'$, represent $U_{s,2s}$, a contradiction.
+\end{proof}
+
+For $m=4$, our construction gives a dyadic matroid. This leads to the following strengthening of the theorem of Grace and van Zwam mentioned above.
+
+\begin{corollary}\label{cor:dyadic}
+For all integers $h\ge 1$ and $t\ge 0$, there is a vertically $h$-connected dyadic matroid $M$ such that every matroid at distance at most $t$ from $M$ is neither a frame matroid nor the dual of a frame matroid.
+\end{corollary}
+
+We now outline the proof of Theorem~\ref{thm:main}. It is easier to describe the dual $R=M^*$. As in~\cite{GvZ18}, we begin with a highly connected graph $G$ of large girth and attach four-element sets to triples of its vertices. We regard the vertices of $G$ as basis vectors, and we represent an edge directed from $x$ to $y$ by the vector $x-\gamma y$, where the nonzero element $\gamma$ of $\F$ is called the gain of the edge. Most edges have gain one. Let $a$, $b$, and $c$ be vertices of $G$ that are far apart. We arrange that any two of them are joined by $m-2$ long paths, that the last edges of these paths have $m-2$ different gains, and that each of $a$, $b$, and $c$ lies on a further cycle whose last edge has gain $-1$. We then introduce a new basis vector $z$ and add the four vectors
+\[
+z,\qquad z+a+b,\qquad z+a+c,\qquad z+b+c .
+\]
+Now we contract all edges of these paths and cycles except the last ones. The paths then give $m-2$ points on each of the lines spanned by $\{a,b\}$, $\{a,c\}$, and $\{b,c\}$, and the three cycles give the points $a$, $b$, and $c$ themselves. So we obtain three lines with $m$ points each. Together with the four additional vectors they form a matroid $D$ of rank four. In Section~\ref{sec:D} we prove, by a short argument, that neither $D$ nor $D^*$ is a frame matroid.
+
+We do this for $t+1$ disjoint triples of vertices, and so $R$ has a minor that is the direct sum of $t+1$ copies of~$D$. In Section~\ref{sec:pert} we number the copies and consider, for each of them, the minor that is obtained by contracting all earlier copies and restricting to this one. We show that a single elementary lift or projection changes at most one of these $t+1$ successive minors. Hence every matroid at distance at most $t$ from $R$ still has a $D$-minor. This argument involves only rank functions, which is why it applies to arbitrary matroids.
+
+The construction itself is given in Section~\ref{sec:construction}, and the vertical connectivity of $M$ is established in Section~\ref{sec:conn}. It remains to exclude $U_{4,7}$ as a minor of $M$ or, equivalently, $U_{3,7}$ as a minor of $R$. The matroid $R$ is not a frame matroid, but it becomes one as soon as we contract an element from each of the attached four-element sets, and a set that avoids the contracted elements contributes a small cocircuit. This gives the dichotomy mentioned above, which is proved in Section~\ref{sec:uniform}. It excludes $U_{3,7}$, because $U_{3,7}$ is not a frame matroid and all its cocircuits have five elements. The proof of Theorem~\ref{thm:main} is completed in Section~\ref{sec:proof}. In Section~\ref{sec:distance} we determine the distance from $M$ to the nearest frame matroid or dual of a frame matroid, and we prove Corollary~\ref{cor:dyadic}. In Section~\ref{sec:remarks} we discuss what our examples say about possible corrections of the two conjectures.
+
+We assume familiarity with matroid theory and follow the notation of Oxley~\cite{Oxl11}. All graphs and matroids in this paper are finite. When we cite a numbered statement from~\cite{CGOZ21,GGW15,GN17,GvZ18,Nel15,NW22}, the number is that of the arXiv version.
+
+\section{Preliminaries}\label{sec:prelim}
+
+\subsection*{Duality and representations}
+
+Let $M$ be a matroid with ground set $E$. For all $Y\subseteq E$ we have $r_{M^*}(Y)=|Y|-r(M)+r_M(E-Y)$. Consequently, $\lambda_{M^*}=\lambda_M$, and
+\begin{equation}\label{eq:dualspan}
+\text{$Y$ is spanning in $M^*$ if and only if $E-Y$ is independent in $M$.}
+\end{equation}
+
+We often define a matroid by a list of vectors over a field, and then we do not distinguish between a vector and the corresponding element of the matroid. Contraction has the following description in these terms. Let $P$ be the matroid represented by a set $E$ of vectors, let $C\subseteq E$, and let $\varphi$ be a linear map whose kernel is the subspace spanned by~$C$. Then $P/C$ is represented by the vectors $\varphi(e)$ with $e\in E-C$.
+
+\subsection*{Frame matroids}
+
+Let $M$ be a matroid framed by $B$. For each $e\in E(M)$ there is a unique minimal subset of $B$ that spans $e$, and we denote it by $S(e)$. It is empty if $e$ is a loop, it is $\{e\}$ if $e\in B$, and otherwise it is obtained from the unique circuit contained in $B\cup\{e\}$ by removing~$e$. In each case $|S(e)|\le 2$. For $X\subseteq E(M)$, we write $S(X)=\bigcup_{e\in X}S(e)$, and we call this set the \emph{support} of~$X$. It is the unique minimal subset of $B$ that spans $X$, and therefore
+\begin{equation}\label{eq:support}
+\text{if $X\subseteq\cl_M(Y)$, then $S(X)\subseteq S(Y)$.}
+\end{equation}
+
+Every restriction of $M$ is a frame matroid. To see this, extend $M$ by adding a new element in parallel with each element of $B$, and observe that the resulting matroid is framed by the set of new elements. The following two facts are well known.
+
+\begin{lemma}[Zaslavsky]\label{lem:minors}
+Every minor of a frame matroid is a frame matroid.
+\end{lemma}
+
+\begin{proof}
+For the matroids of biased graphs this is proved in~\cite[Theorem 2.5 and Corollary 2.6]{Zas91}, and by~\cite[Theorem 1]{Zas94} these matroids are exactly the frame matroids.
+\end{proof}
+
+\begin{lemma}\label{lem:twononzero}
+Let $A$ be a matrix over a field such that each column of $A$ has at most two nonzero entries. Then the vector matroid of $A$ is a frame matroid.
+\end{lemma}
+
+\begin{proof}
+The vector matroid of $[\,I\;\;A\,]$ is framed by the set of columns of the identity matrix~$I$.
+\end{proof}
+
+The next lemma bounds the size of a support. The counting is similar to that in~\cite[Lemma 6.2]{NW22}.
+
+\begin{lemma}\label{lem:count}
+Let $M$ be a matroid framed by $B$, let $X\subseteq E(M)$, and let $g$ be a positive integer such that every cocircuit of $M|X$ has at least $g$ elements. Then $g\,|S(X)|\le 2|X|$. In particular, $g\,r_M(X)\le 2|X|$.
+\end{lemma}
+
+\begin{proof}
+For $b\in S(X)$, let $X_b=\{e\in X : b\in S(e)\}$. If $X-X_b$ were spanning in $M|X$, then~\eqref{eq:support} would give $S(X)\subseteq S(X-X_b)$. This is impossible, because $b\in S(X)$ and $b\notin S(X-X_b)$. Hence $X_b$ contains a cocircuit of $M|X$, and so $|X_b|\ge g$. Counting the pairs $(b,e)$ with $e\in X$ and $b\in S(e)$ in two ways, we obtain
+\[
+g\,|S(X)|\le\sum_{b\in S(X)}|X_b|=\sum_{e\in X}|S(e)|\le 2|X|.
+\]
+The last assertion follows since $S(X)$ spans $X$.
+\end{proof}
+
+\begin{corollary}[Zaslavsky {\cite[Proposition 2.11]{Zas91}}]\label{cor:uniform}
+The matroid $U_{3,7}$ is not a frame matroid.
+\end{corollary}
+
+\begin{proof}
+Every cocircuit of $U_{3,7}$ has five elements, and $5\cdot 3>2\cdot 7$.
+\end{proof}
+
+\begin{corollary}\label{cor:line}
+Let $M$ be a matroid framed by $B$, and let $L\subseteq E(M)$ with $M|L\cong U_{2,m}$ and $m\ge 4$. Then $|S(L)|=2$ and $\cl_M(L)=\cl_M(S(L))$.
+\end{corollary}
+
+\begin{proof}
+Lemma~\ref{lem:count} gives $(m-1)|S(L)|\le 2m$, and since $m\ge 4$ it follows that $|S(L)|<3$. On the other hand, $S(L)$ is an independent set that spans the rank-$2$ set $L$. Hence $|S(L)|=2$, and $S(L)$ and $L$ span each other.
+\end{proof}
+
+\section{Perturbing a direct sum}\label{sec:pert}
+
+In this section we consider a matroid $P$ that has the direct sum of $t+1$ copies of some matroid $D$ as a minor, and we show that every matroid at distance at most $t$ from $P$ has a $D$-minor. The proof rests on a monotonicity property of a single elementary projection.
+
+\begin{lemma}\label{lem:mono}
+Let $Q'$ be an elementary projection of a matroid $Q$, and let $\delta(X)=r_Q(X)-r_{Q'}(X)$ for each $X\subseteq E(Q)$. Then $\delta(X)\in\{0,1\}$ for each $X$, and $\delta(X)\le\delta(Y)$ whenever $X\subseteq Y$.
+\end{lemma}
+
+\begin{proof}
+Let $K$ be a matroid with an element $e$ such that $K\del e=Q$ and $K/e=Q'$. For each $X\subseteq E(Q)$ we have $r_{Q'}(X)=r_K(X\cup\{e\})-r_K(\{e\})$, and therefore
+\[
+\delta(X)=r_K(\{e\})-\bigl(r_K(X\cup\{e\})-r_K(X)\bigr).
+\]
+The difference in brackets is a nonnegative integer that is at most $r_K(\{e\})\le 1$. By submodularity, it does not increase when $X$ is replaced by a larger set.
+\end{proof}
+
+\begin{lemma}\label{lem:survive}
+Let $D$ be a matroid and let $t\ge 0$ be an integer. If $P$ is a matroid that has a minor isomorphic to the direct sum of $t+1$ copies of $D$, then every matroid $Q$ with $\dist(P,Q)\le t$ has a minor isomorphic to $D$.
+\end{lemma}
+
+\begin{proof}
+There are disjoint subsets $C,E_1,\ldots,E_{t+1}$ of $E(P)$ such that
+\[
+(P/C)|(E_1\cup\cdots\cup E_{t+1})=D_1\oplus\cdots\oplus D_{t+1},
+\]
+where $D_i$ is a matroid on $E_i$ isomorphic to $D$. Let $A_0=C$ and, for $1\le i\le t+1$, let $A_i=A_{i-1}\cup E_i$. For any matroid $Q$ on the ground set $E(P)$ and each $i\in\{1,\ldots,t+1\}$, let
+\[
+Q_i=(Q/A_{i-1})|E_i .
+\]
+Contracting some of the summands of a direct sum does not affect the others, and so $P_i=D_i$ for each~$i$.
+
+\begin{claim}\label{cl:onestep}
+Let $Q$ and $Q'$ be matroids on $E(P)$ such that $Q'$ is an elementary projection or an elementary lift of $Q$. Then $Q'_i=Q_i$ for all but at most one $i\in\{1,\ldots,t+1\}$.
+\end{claim}
+
+\begin{claimproof}
+By exchanging $Q$ and $Q'$ if necessary, we may assume that $Q'$ is an elementary projection of~$Q$. Let $\delta$ be the function defined in Lemma~\ref{lem:mono}. Since $A_0\subseteq A_1\subseteq\cdots\subseteq A_{t+1}$, the sequence $\delta(A_0),\delta(A_1),\ldots,\delta(A_{t+1})$ is nondecreasing, and each of its terms is $0$ or~$1$. So there is at most one $i$ with $\delta(A_{i-1})\ne\delta(A_i)$; see Figure~\ref{fig:chain}. Now let $i$ be an index with $\delta(A_{i-1})=\delta(A_i)=d$, say. By Lemma~\ref{lem:mono}, we have $\delta(A')=d$ for every set $A'$ with $A_{i-1}\subseteq A'\subseteq A_i$. Hence, for each $X\subseteq E_i$,
+\begin{align*}
+r_{Q'_i}(X)&=r_{Q'}(A_{i-1}\cup X)-r_{Q'}(A_{i-1})\\
+&=\bigl(r_Q(A_{i-1}\cup X)-d\bigr)-\bigl(r_Q(A_{i-1})-d\bigr)=r_{Q_i}(X),
+\end{align*}
+and so $Q'_i=Q_i$.
+\end{claimproof}
+
+Now let $Q$ be a matroid with $\dist(P,Q)\le t$, and consider a sequence of at most $t$ elementary lifts and projections that transforms $P$ into $Q$. By Claim~\ref{cl:onestep}, each step changes at most one of the $t+1$ minors that we are considering. So there is an index $i$ for which none of the steps changes the $i$th minor. For this $i$ we have $Q_i=P_i=D_i$, and hence $Q$ has a minor isomorphic to~$D$.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1.12cm,y=1cm]
+\fill[gray!35] (5.5,0) rectangle (7,0.75);
+\draw (0,0) rectangle (9.8,0.75);
+\foreach \x in {1.5,3,4.5,5.5,7,8} {\draw (\x,0) -- (\x,0.75);}
+\node at (0.75,0.375) {$C$};
+\node at (2.25,0.375) {$E_1$};
+\node at (3.75,0.375) {$E_2$};
+\node at (5,0.375) {$\cdots$};
+\node at (6.25,0.375) {$E_j$};
+\node at (7.5,0.375) {$\cdots$};
+\node at (8.9,0.375) {$E_{t+1}$};
+\foreach \x/\l/\v in {1.5/A_0/0,3/A_1/0,4.5/A_2/0,5.5/A_{j-1}/0,7/A_j/1,8/A_t/1,9.8/A_{t+1}/1}
+ {\draw (\x,0) -- (\x,-0.12); \node[below] at (\x,-0.12) {\small$\l$}; \node[below] at (\x,-0.6) {\small$\v$};}
+\node[left] at (0.95,-0.92) {\small$\delta(A_i)$:};
+\end{tikzpicture}
+\caption{The sets $A_i$ in the proof of Lemma~\ref{lem:survive}. Each $A_i$ consists of all blocks to the left of its mark. Since $\delta$ can change its value only once, a single projection affects at most one of the minors $Q_i$, here the one on the shaded set $E_j$.}
+\label{fig:chain}
+\end{figure}
+
+Lemma~\ref{lem:survive} has two precursors. Nelson~\cite[Section 3]{Nel15} studied \emph{stacks}, which are matroids $S$ with disjoint subsets $X_1,\ldots,X_n$ whose union is spanning, such that the successive minors $(S/(X_1\cup\cdots\cup X_{i-1}))|X_i$ have bounded rank and are not representable over a given finite field. He showed that a small projection cannot completely destroy the structure of a stack~\cite[Lemmas 3.1 and 3.2]{Nel15}. More recently, Walsh~\cite[Proposition 4.11]{Wal26} considered a direct sum $N\oplus N$, where $N$ is not a frame matroid, under the hypothesis that it is an elementary lift of a frame matroid. In this situation the ground set of each copy of $N$ has to span the additional element, which must therefore be a loop, and this gives a contradiction. In contrast to these results, Lemma~\ref{lem:survive} preserves a prescribed minor $D$, and it allows elementary lifts and projections in any order.
+
+\section{A rank-four obstruction}\label{sec:D}
+
+Let $m\ge 4$ be an integer, let $\F$ be a field of characteristic other than two with at least $m-1$ elements, and let $\Gamma$ be a set of $m-2$ nonzero elements of $\F$ with $1,-1\in\Gamma$. Let $a,b,c,z$ be the standard basis of $\F^4$, and let
+\begin{align*}
+L_{ab}&=\{a,b\}\cup\{a-\gamma b:\gamma\in\Gamma\},\\
+L_{ac}&=\{a,c\}\cup\{a-\gamma c:\gamma\in\Gamma\},\\
+L_{bc}&=\{b,c\}\cup\{b-\gamma c:\gamma\in\Gamma\},\\
+F&=\{z,\;z+a+b,\;z+a+c,\;z+b+c\}.
+\end{align*}
+Let $D$ be the matroid represented by $L_{ab}\cup L_{ac}\cup L_{bc}\cup F$. No two of these vectors are parallel, and $a$, $b$, $c$, and $z$ are among them, so $D$ is a simple matroid of rank four. The three sets $L_{ab}$, $L_{ac}$, and $L_{bc}$ will be called the \emph{long lines} of~$D$. Each of them consists of $m$ vectors in a two-dimensional space, so the restriction of $D$ to it is isomorphic to $U_{2,m}$. Any two long lines have exactly one element in common, and this element is $a$, $b$, or $c$. Therefore
+\[
+|E(D)|=3+3(m-2)+4=3m+1.
+\]
+
+The set $F$ is independent in $D$, because
+\[
+\det\begin{pmatrix}0&1&1&0\\0&1&0&1\\0&0&1&1\\1&1&1&1\end{pmatrix}=2\ne 0.
+\]
+The differences of two elements of $F$ are, up to sign, the vectors
+\begin{equation}\label{eq:differences}
+a+b,\quad a+c,\quad b+c,\quad b-c,\quad a-c,\quad a-b.
+\end{equation}
+All of these belong to long lines, since $\Gamma$ contains both $1$ and~$-1$. Thus any two elements of $F$ are collinear with an element of a long line that is not $a$, $b$, or~$c$.
+
+If we take the four elements of $F$ as a basis, then each vector in~\eqref{eq:differences} is, up to sign, the difference of two basis vectors. So the ten vectors in $F$ and in~\eqref{eq:differences} represent the cycle matroid of $K_5$; see also~\cite[Lemma 3.1]{GvZ18}. In this representation $F$ is the set of edges at one vertex of $K_5$, the vectors in~\eqref{eq:differences} are the edges of the remaining $K_4$, and each long line contains a pair of opposite edges of this~$K_4$. Figure~\ref{fig:plane} shows the plane spanned by $a$, $b$, and~$c$.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1.22cm,y=1.22cm,
+ pt/.style={circle,fill=black,inner sep=1.7pt},
+ sm/.style={circle,fill=black,inner sep=0.8pt},
+ co/.style={rectangle,draw=black,fill=white,line width=0.7pt,inner sep=2pt}]
+\coordinate (A) at (0,0);
+\coordinate (B) at (3,0);
+\coordinate (C) at (1.5,2.6);
+\coordinate (apb) at (2,0);
+\coordinate (amb) at (6,0);
+\coordinate (apc) at (0.5,0.8667);
+\coordinate (amc) at (-1.5,-2.6);
+\coordinate (bpc) at (2.7,0.52);
+\coordinate (bmc) at (3.5,-0.8667);
+% long lines
+\draw[thick] (-1.0,0) -- (6.6,0) node[right] {$L_{ab}$};
+\draw[thick] ($(A)!-1.12!(C)$) -- ($(A)!1.22!(C)$) node[right] {$L_{ac}$};
+\draw[thick] ($(B)!-0.62!(C)$) node[right] {$L_{bc}$} -- ($(B)!1.22!(C)$);
+% the four dashed lines
+\draw[dashed] (apc) -- (bmc);
+\draw[dashed] (amc) -- (bpc);
+\draw[dashed] (apc) -- (amb);
+\draw[dashed] (amc) -- (amb);
+% further points of the long lines
+\foreach \x in {0.75,1.35,4.1,4.9} {\node[sm] at (\x,0) {};}
+\foreach \s in {0.6,0.8,-0.35,-0.65} {\node[sm] at ($(A)!\s!(C)$) {};}
+\foreach \s in {0.42,0.62,0.82,-0.17} {\node[sm] at ($(B)!\s!(C)$) {};}
+% the coordinate points
+\node[co] at (A) {}; \node[co] at (B) {}; \node[co] at (C) {};
+\node at ($(A)+(-0.22,0.22)$) {$a$};
+\node at ($(B)+(0.26,0.2)$) {$b$};
+\node at ($(C)+(-0.29,0)$) {$c$};
+% the six differences
+\node[pt] at (apb) {}; \node at ($(apb)+(0.03,-0.42)$) {$a+b$};
+\node[pt] at (amb) {}; \node at ($(amb)+(0,0.3)$) {$a-b$};
+\node[pt] at (apc) {}; \node at ($(apc)+(-0.5,0.06)$) {$a+c$};
+\node[pt] at (amc) {}; \node at ($(amc)+(-0.5,0)$) {$a-c$};
+\node[pt] at (bpc) {}; \node at ($(bpc)+(0.42,0.26)$) {$b+c$};
+\node[pt] at (bmc) {}; \node at ($(bmc)+(0.62,-0.16)$) {$b-c$};
+\end{tikzpicture}
+\caption{A schematic drawing of the plane spanned by $a$, $b$, and $c$, for $m=8$. The solid lines are the long lines of $D$. The squares are the elements $a$, $b$, and $c$, the large dots are the vectors in~\eqref{eq:differences}, and the small dots are the other elements of the long lines. A dashed line is the intersection of this plane with the hyperplane spanned by three elements of~$F$.}
+\label{fig:plane}
+\end{figure}
+
+\begin{lemma}\label{lem:D}
+Neither $D$ nor $D^*$ is a frame matroid.
+\end{lemma}
+
+The idea of the proof for $D$ is as follows. If $D$ is a restriction of a matroid framed by $B$, then each long line is spanned by two elements of $B$, and so the three long lines are the sides of a triangle whose corners belong to~$B$. We will see that the support of each element of $F$ contains exactly one of these corners, and that different elements of $F$ lead to different corners. But $F$ has four elements, and a triangle has only three corners.
+
+\begin{proof}
+Suppose that $D=M|E(D)$ where $M$ is a matroid framed by $B$, and define supports with respect to~$B$. By Corollary~\ref{cor:line}, the support of each long line has exactly two elements and spans the same flat of $M$ as the line does. The union of any two long lines has rank three, so no two of them span the same flat, and the three supports $S(L_{ab})$, $S(L_{ac})$, and $S(L_{bc})$ are distinct. Let $T$ be their union. Then $T$ is independent, and it is spanned by $L_{ab}\cup L_{ac}\cup L_{bc}$, which has rank three. Therefore $|T|=3$, and the supports of the long lines are the three two-element subsets of~$T$.
+
+\begin{claim}\label{cl:fullpair}
+If $L=L_{uv}$ is a long line and $x\in L-\{u,v\}$, then $S(x)=S(L)$.
+\end{claim}
+
+\begin{claimproof}
+We have $S(x)\subseteq S(L)$, and $S(x)\ne\emptyset$ since $x$ is not a loop. Suppose that $S(x)=\{d\}$ for some $d\in S(L)$. Then $x$ is parallel to $d$ in $M$. Since $d$ belongs to two of the three two-element subsets of $T$, there is a long line $L'\ne L$ with $d\in S(L')$. Hence $x\in\cl_M(L')$. But $x=u-\gamma v$ with $\gamma\ne 0$, and this vector does not lie in the subspace spanned by $L'$, a contradiction.
+\end{claimproof}
+
+\begin{claim}\label{cl:corners}
+The sets $S(f)\cap T$, for $f\in F$, are four different one-element sets.
+\end{claim}
+
+\begin{claimproof}
+Let $f\in F$. If $|S(f)\cap T|=2$, then $S(f)\subseteq T$ since $|S(f)|\le 2$. In that case $f$ is spanned by $T$ and hence by $L_{ab}\cup L_{ac}\cup L_{bc}$, which is impossible because the $z$-coordinate of $f$ is not zero. So $|S(f)\cap T|\le 1$.
+
+Now let $f$ and $f'$ be distinct elements of $F$. By~\eqref{eq:differences}, the set $\{f,f'\}$ spans an element $x$ of some long line $L$ with $x\notin\{a,b,c\}$. From~\eqref{eq:support} and Claim~\ref{cl:fullpair} we obtain $S(L)=S(x)\subseteq S(f)\cup S(f')$. Since $S(L)\subseteq T$, the two-element set $S(L)$ is contained in the union of $S(f)\cap T$ and $S(f')\cap T$. Each of these two sets has at most one element, so they are nonempty and distinct.
+\end{claimproof}
+
+But $T$ has only three elements, so Claim~\ref{cl:corners} cannot hold. Hence $D$ is not a frame matroid.
+
+Now we turn to $D^*$. Since $D$ is simple, every circuit of $D$, and hence every cocircuit of $D^*$, has at least three elements. Moreover, $D^*$ has $3m+1$ elements and rank $(3m+1)-4=3m-3$. If $D^*$ were a frame matroid, then Lemma~\ref{lem:count} would give $3(3m-3)\le 2(3m+1)$, that is, $3m\le 11$. This contradicts $m\ge 4$.
+\end{proof}
+
+\section{The construction}\label{sec:construction}
+
+For the rest of the paper, let $h\ge 1$, $t\ge 0$, and $m\ge 4$ be integers, let $\F$ be a field of characteristic other than two with at least $m-1$ elements, and let $\Gamma$ be a set of $m-2$ nonzero elements of $\F$ with $1,-1\in\Gamma$. Let $D$ be the matroid defined in Section~\ref{sec:D} for this choice of $\F$ and $\Gamma$. We write $\ell=t+1$.
+
+\subsection*{The graph}
+
+We start with $3\ell$ distinct vertices $a_1,b_1,c_1,\ldots,a_\ell,b_\ell,c_\ell$, which we call \emph{terminals}. For each $i\in\{1,\ldots,\ell\}$ and each pair $(u,v)$ among $(a_i,b_i)$, $(a_i,c_i)$, and $(b_i,c_i)$, we take $m-2$ paths of length $h+1$ from $u$ to $v$, one path $P_{uv}^{\gamma}$ for each $\gamma\in\Gamma$. For each terminal $u$, we also take a cycle $C_u$ of length $h+2$ through~$u$. The internal vertices of the paths and the vertices of $C_u$ other than $u$ are new vertices, and no two of the paths and cycles have such a vertex in common. Let $J$ be the graph formed by the $3(m-2)\ell$ paths and the $3\ell$ cycles. We now place $J$ inside a highly connected graph without creating short cycles or short paths between terminals.
+
+\begin{lemma}\label{lem:graph}
+There is a graph $H$ with $V(J)\subseteq V(H)$ and $E(J)\cap E(H)=\emptyset$ such that the graph $G=H\cup J$ is simple and $(h+1)$-connected, every cycle of $G$ has at least $h+1$ edges, and every path of $G$ that joins two distinct terminals has at least $h+1$ edges.
+\end{lemma}
+
+\begin{proof}
+Let $n=|V(J)|$. By a theorem of Erd\H{o}s and Sachs~\cite{ES63}, there is a $4h$-regular graph whose girth is greater than $2(h+1)n$. By a theorem of Mader~\cite{Mad72} (see~\cite[Theorem 1.4.3]{Die17}), every graph of average degree at least $4h$ has an $(h+1)$-connected subgraph. So there is an $(h+1)$-connected graph $H$ whose girth is greater than $2(h+1)n$. The minimum degree of $H$ is at least two, so $H$ contains a cycle, and hence its girth is at most $2d+1$, where $d$ is its diameter; see~\cite[Proposition 1.3.2]{Die17}. Therefore $H$ has two vertices at distance at least $(h+1)n$ from each other. On a shortest path between these two vertices we choose $n$ vertices that are pairwise at distance at least $h+1$ in $H$, and we identify them with the vertices of $J$ in an arbitrary way. Let $G=H\cup J$.
+
+The graph $J$ is simple, and two vertices that are adjacent in $J$ are at distance at least $h+1\ge 2$ in $H$, so $G$ is simple. It is $(h+1)$-connected because it is obtained from $H$ by adding edges. Now let $Q$ be a cycle of $G$ or a path of $G$ that joins two distinct terminals. We show that $Q$ has at least $h+1$ edges. Suppose first that $Q$ is contained in $J$. All vertices of $J$ other than the terminals have degree two in $J$, so $Q$ contains all of some path $P_{uv}^{\gamma}$ or is one of the cycles~$C_u$. In both cases $Q$ has at least $h+1$ edges. If $Q$ is a cycle contained in $H$, then it has more than $h+1$ edges by the choice of $H$. In the remaining case, let $Q'$ be a maximal subpath of $Q$ with at least one edge and with all its edges in $H$. Then the ends of $Q'$ are distinct vertices of $J$, and so $Q'$ has at least $h+1$ edges.
+\end{proof}
+
+\subsection*{The matroid}
+
+Let $G$ be a graph as in Lemma~\ref{lem:graph}, and let $V=V(G)$. We work in the vector space over $\F$ with basis $V\cup\{z_1,\ldots,z_\ell\}$, so that each vertex of $G$ is also a basis vector. We assign a vector to each edge of $G$.
+
+\begin{itemize}[leftmargin=1.6em,itemsep=2pt,topsep=4pt]
+\item We direct each edge of $H$ arbitrarily. An edge of $H$ directed from $x$ to $y$ is represented by $x-y$.
+\item We direct each path $P_{uv}^{\gamma}$ from $u$ to $v$. An edge of $P_{uv}^{\gamma}$ directed from $x$ to $y$ is represented by $x-y$ if it is not the last edge of the path. The last edge, directed from $x$ to $v$ say, is represented by $x-\gamma v$.
+\item We direct each cycle $C_u$ cyclically, starting at $u$. An edge of $C_u$ directed from $x$ to $y$ is represented by $x-y$ if it is not the last edge of the cycle. The last edge, which returns from $x$ to $u$ say, is represented by $x+u$.
+\end{itemize}
+
+\noindent Thus an edge directed from $x$ to $y$ is always represented by $x-\gamma y$ for some nonzero $\gamma\in\F$, and we call $\gamma$ the \emph{gain} of the edge. The last edge of $P_{uv}^{\gamma}$ has gain $\gamma$, the last edge of $C_u$ has gain $-1$, and all other edges have gain one. In addition, for each $i\in\{1,\ldots,\ell\}$ we take the four vectors in
+\[
+F_i=\{z_i,\;z_i+a_i+b_i,\;z_i+a_i+c_i,\;z_i+b_i+c_i\}.
+\]
+Let $R$ be the matroid represented by the vectors in $E(G)\cup F_1\cup\cdots\cup F_\ell$, and let $M=R^*$. The situation near one of the triples $\{a_i,b_i,c_i\}$ is shown in Figure~\ref{fig:graph}.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=0.93cm,y=0.93cm,
+ tm/.style={circle,fill=black,inner sep=2.1pt},
+ iv/.style={circle,fill=black,inner sep=1.1pt}]
+\coordinate (a) at (0,0);
+\coordinate (b) at (6.4,0);
+\coordinate (c) at (3.2,4.7);
+\fill[gray!30] (0.95,0.5) -- (5.45,0.5) -- (3.2,3.8) -- cycle;
+\node at (3.2,1.65) {$F_i$};
+\draw[gray!70,densely dashed] (a) -- (0.95,0.5) (b) -- (5.45,0.5) (c) -- (3.2,3.8);
+% paths: #1 start, #2 end, #3 normal x, #4 normal y
+\newcommand{\bundle}[4]{%
+ \foreach \d/\k in {0.18/1,0.72/2,1.62/3}{%
+  \foreach \s in {1,2,3,4}{%
+   \pgfmathsetmacro{\q}{\s/5}%
+   \pgfmathsetmacro{\w}{\d*4*\q*(1-\q)}%
+   \coordinate (p\s) at ($(#1)!\q!(#2)+\w*(#3,#4)$);}%
+  \draw (#1) -- (p1) -- (p2) -- (p3) -- (p4);
+  \draw[line width=1.6pt] (p4) -- (#2);
+  \foreach \s in {1,2,3,4}{\node[iv] at (p\s) {};}%
+  \ifnum\k=3
+   \foreach \s in {1,2,3,4}{%
+    \draw[densely dotted,gray!80!black] (p\s) -- +($0.42*(#3,#4)+0.16*(#4,-#3)$);
+    \draw[densely dotted,gray!80!black] (p\s) -- +($0.42*(#3,#4)-0.16*(#4,-#3)$);}%
+  \fi}}
+\bundle{a}{b}{0}{-1}
+\bundle{a}{c}{-0.8266}{0.5628}
+\bundle{b}{c}{0.8266}{0.5628}
+\node at ($(a)!0.5!(b)+(0,-1.14)$) {$\vdots$};
+\node[rotate=56] at ($(a)!0.5!(c)+1.17*(-0.8266,0.5628)$) {$\vdots$};
+\node[rotate=-56] at ($(b)!0.5!(c)+1.17*(0.8266,0.5628)$) {$\vdots$};
+% cycles: #1 terminal, #2 direction, #3 = 1 or -1 (sense), #4 angle of the gain label
+\newcommand{\loopcycle}[4]{%
+ \foreach \s/\u/\w/\g in {1/0.55/0.42/78,2/1.15/0.52/55,3/1.62/0/0,4/1.15/-0.52/-55,5/0.55/-0.42/-78}{%
+  \coordinate (q\s) at ($(#1)+(#2:\u)+(#2+90:#3*\w)$);
+  \draw[densely dotted,gray!80!black] (q\s) -- +(#2+#3*\g+18:0.42);
+  \draw[densely dotted,gray!80!black] (q\s) -- +(#2+#3*\g-18:0.42);}
+ \draw (#1) -- (q1) -- (q2) -- (q3) -- (q4) -- (q5);
+ \draw[line width=1.6pt] (q5) -- (#1);
+ \foreach \s in {1,2,3,4,5}{\node[iv] at (q\s) {};}
+ \node at ($(#1)+(#4:0.66)$) {\scriptsize$-1$};}
+\loopcycle{a}{213}{-1}{286}
+\loopcycle{b}{-33}{1}{254}
+\loopcycle{c}{90}{1}{22}
+\node[tm] at (a) {}; \node[tm] at (b) {}; \node[tm] at (c) {};
+\node at ($(a)+(137:0.45)$) {$a_i$};
+\node at ($(b)+(43:0.47)$) {$b_i$};
+\node at ($(c)+(160:0.5)$) {$c_i$};
+\node at (5.72,-0.86) {\scriptsize$\gamma$};
+\node at (1.98,4.68) {\scriptsize$\gamma$};
+\node at (4.42,4.68) {\scriptsize$\gamma$};
+\end{tikzpicture}
+\caption{Part of the graph $G$ near the terminals $a_i$, $b_i$, and $c_i$, drawn for $h=4$. Each two of them are joined by $m-2$ paths of length $h+1$, and each of them lies on a cycle of length $h+2$. The heavy edges are the last edges of these paths and cycles. On the paths, their gains are the $m-2$ elements $\gamma$ of $\Gamma$, and on the cycles they are equal to $-1$. All other edges have gain one. Edges of $H$ are dotted, and the shaded triangle represents the set $F_i$.}
+\label{fig:graph}
+\end{figure}
+
+We note some properties of these vectors that will be used repeatedly. An edge of $G$ has nonzero coordinates exactly at its two ends. The elements of $F_i$ are the only elements of $R$ with a nonzero $z_i$-coordinate, and the only vertices at which they can have nonzero coordinates are $a_i$, $b_i$, and~$c_i$. Moreover,
+\begin{equation}\label{eq:forest}
+\text{the edge set of a forest in $G$ is independent in $R$.}
+\end{equation}
+Indeed, a forest with at least one edge has a vertex $w$ of degree one, and only one of its edges has a nonzero $w$-coordinate, so~\eqref{eq:forest} follows by induction on the number of edges.
+
+The vectors $a_i$, $b_i$, and $c_i$ themselves are not elements of~$R$. This matters in Section~\ref{sec:conn}, where we need that every small set of edges forms an independent set together with $F_1\cup\cdots\cup F_\ell$. We now show that these three vectors, and with them the matroid $D$, appear after a contraction.
+
+\begin{lemma}\label{lem:copies}
+The matroid $R$ has a minor isomorphic to the direct sum of $t+1$ copies of~$D$.
+\end{lemma}
+
+\begin{proof}
+Let $K$ be the set of all edges of $J$ that are not the last edge of one of the paths $P_{uv}^{\gamma}$ or of one of the cycles~$C_u$. We show that $(R\del E(H))/K$ is the required minor. Let $\varphi$ be the linear map that sends each internal vertex of a path $P_{uv}^{\gamma}$, and each vertex of a cycle $C_u$, to the first vertex $u$ of that path or cycle, and that fixes all other basis vectors. If an edge in $K$ is directed from $x$ to $y$, then $\varphi(x)=\varphi(y)$, and so $\varphi(x-y)=0$. Thus $K$ is contained in the kernel of~$\varphi$.
+
+We claim that $K$ spans this kernel. The dimension of the kernel is the number of vertices of $J$ that are not terminals. A path $P_{uv}^{\gamma}$ has $h$ such vertices and contributes $h$ edges to $K$, and a cycle $C_u$ has $h+1$ such vertices and contributes $h+1$ edges to~$K$. So the dimension of the kernel is
+\[
+3\ell\bigl((m-2)h+(h+1)\bigr)=|K|.
+\]
+Moreover, $K$ is the edge set of a forest. Indeed, once the last edges are removed, what remains of the paths and cycles that start at a given terminal $u$ is a collection of paths that have only $u$ in common. So $K$ is independent by~\eqref{eq:forest}, and the claim follows.
+
+Hence $(R\del E(H))/K$ is represented by the images under $\varphi$ of its elements. The last edge of $P_{uv}^{\gamma}$ is represented by $x-\gamma v$ for some vertex $x$ with $\varphi(x)=u$, and its image is $u-\gamma v$. The last edge of $C_u$ is represented by $x+u$ for some vertex $x$ with $\varphi(x)=u$, and its image is $2u$. This vector is parallel to $u$, because the characteristic of $\F$ is not two. The elements of $F_1\cup\cdots\cup F_\ell$ are fixed by~$\varphi$. Therefore, for each $i$, the last edges of the $3(m-2)$ paths joining $a_i$, $b_i$, and $c_i$ and of the three cycles through them form, together with $F_i$, a copy of $D$ in the coordinates $a_i,b_i,c_i,z_i$. Different values of $i$ involve disjoint sets of coordinates, so the minor is the direct sum of these $\ell=t+1$ copies.
+\end{proof}
+
+\section{Vertical connectivity}\label{sec:conn}
+
+In this section we prove that $M$ is vertically $h$-connected. We first record what the connectivity and the girth of $G$ imply for its cycle matroid~$M(G)$.
+
+\begin{lemma}\label{lem:lambdaG}
+Let $(A,B)$ be a partition of $E(G)$ with $\lambda_{M(G)}(A)<h$. Then $|A|<h$ or $|B|<h$.
+\end{lemma}
+
+\begin{proof}
+Since $G$ is $(h+1)$-connected, its cycle matroid is vertically $(h+1)$-connected. This was proved independently by Cunningham~\cite{Cun81}, Inukai and Weinberg~\cite{IW81}, and Oxley~\cite{Oxl81}; see also~\cite[Section 8.6]{Oxl11}. So one of $A$ and $B$ is spanning in $M(G)$, and by symmetry we may assume that $B$ is. Then $r_{M(G)}(A)=\lambda_{M(G)}(A)<h$. Every cycle of $G$ has at least $h+1$ edges and therefore has rank at least $h$. Thus $A$ contains no cycle, and $|A|=r_{M(G)}(A)<h$.
+\end{proof}
+
+\begin{lemma}\label{lem:vertical}
+The matroid $M$ is vertically $h$-connected.
+\end{lemma}
+
+\begin{proof}
+Let $(X,Y)$ be a partition of $E(M)$ with $\lambda_M(X)<h-1$. We have to show that $X$ or $Y$ is spanning in~$M$. Let $A=X\cap E(G)$ and $B=Y\cap E(G)$.
+
+\begin{claim}\label{cl:lambda}
+$\lambda_{M(G)}(A)<h$.
+\end{claim}
+
+\begin{claimproof}
+Let $n_X$ and $n_Y$ be the numbers of sets $F_i$ that meet $X$ and $Y$, respectively. We choose a maximal forest contained in $A$ and one element of $X\cap F_i$ for each $F_i$ that meets~$X$. The chosen elements are independent in $R$. Indeed, the forest is independent by~\eqref{eq:forest}, and an element chosen from $F_i$ is the only chosen element with a nonzero $z_i$-coordinate. Hence $r_R(X)\ge r_{M(G)}(A)+n_X$, and in the same way $r_R(Y)\ge r_{M(G)}(B)+n_Y$. Each $F_i$ meets $X$ or $Y$, so $n_X+n_Y\ge\ell$. Since $r(R)\le|V|+\ell$ and $\lambda_M(X)=\lambda_R(X)$, we obtain
+\[
+\lambda_M(X)\ge r_{M(G)}(A)+r_{M(G)}(B)-|V|=\lambda_{M(G)}(A)-1,
+\]
+where the equality holds because $G$ is connected, so that $r(M(G))=|V|-1$. The claim follows.
+\end{claimproof}
+
+By Claim~\ref{cl:lambda} and Lemma~\ref{lem:lambdaG}, and by the symmetry between $X$ and $Y$, we may assume that $|A|<h$.
+
+\begin{claim}\label{cl:indep}
+The set $A\cup F_1\cup\cdots\cup F_\ell$ is independent in $R$.
+\end{claim}
+
+\begin{claimproof}
+Since $|A|\le h-1$, the set $A$ contains neither a cycle of $G$ nor a path joining two distinct terminals. So each component of the subgraph of $G$ formed by the edges in $A$ is a tree with at most one terminal. Suppose that some linear combination of the elements of $A\cup F_1\cup\cdots\cup F_\ell$ is zero, and let $A'$ be the set of edges in $A$ whose coefficient is not zero. If $A'\ne\emptyset$, then the subgraph formed by $A'$ has a component that is a tree with at least one edge. This tree has at least two vertices of degree one, and at least one of them, say $w$, is not a terminal. Then every element of $F_1\cup\cdots\cup F_\ell$ has $w$-coordinate zero, while exactly one element of $A'$ has a nonzero $w$-coordinate. This is a contradiction, and so $A'=\emptyset$. Finally, $F_1\cup\cdots\cup F_\ell$ is independent, since each $F_i$ is independent, as we saw in Section~\ref{sec:D}, and since different sets $F_i$ involve disjoint sets of coordinates. So all coefficients are zero.
+\end{claimproof}
+
+As $X\subseteq A\cup F_1\cup\cdots\cup F_\ell$, the set $X$ is independent in $R$. By~\eqref{eq:dualspan}, $Y$ is spanning in $R^*=M$.
+\end{proof}
+
+\section{Uniform minors}\label{sec:uniform}
+
+Every minor of $R$ can be written as $(R/C)|W$, where $C$ and $W$ are disjoint subsets of $E(R)$. The next two lemmas describe such a minor, depending on whether or not $C$ meets every set $F_i$ that $W$ meets.
+
+\begin{lemma}\label{lem:becomesframe}
+Let $C$ and $W$ be disjoint subsets of $E(R)$ such that $C\cap F_i\ne\emptyset$ for each $i$ with $W\cap F_i\ne\emptyset$. Then $(R/C)|W$ is a frame matroid.
+\end{lemma}
+
+\begin{proof}
+Let $I$ be the set of all $i$ with $C\cap F_i\ne\emptyset$. For each $i\in I$ choose an element $w_i\in C\cap F_i$, and let $C_0=\{w_i:i\in I\}$. We contract these elements first. Each $w_i$ has $z_i$-coordinate one, so $w_i=z_i+y_i$ for some linear combination $y_i$ of $a_i$, $b_i$, and~$c_i$. Let $\pi$ be the linear map that sends $z_i$ to $-y_i$ for each $i\in I$ and that fixes all other basis vectors. Then $\pi(w_i)=0$ for each $i\in I$. The kernel of $\pi$ has dimension $|I|$, and the $|I|$ vectors in $C_0$ are linearly independent, so $C_0$ spans the kernel. Hence $R/C_0$ is represented by the images of its elements under~$\pi$.
+
+If $j\notin I$, then $F_j$ meets neither $C$ nor $W$. So $(R/C)|W$ is a minor of the matroid $R'$ that is obtained from $R/C_0$ by deleting all sets $F_j$ with $j\notin I$. The map $\pi$ fixes every edge of $G$, and an edge has two nonzero coordinates. Now let $v\in F_i-\{w_i\}$ for some $i\in I$. The vector $v-w_i$ has $z_i$-coordinate zero and is therefore fixed by $\pi$, so
+\[
+\pi(v)=\pi(v)-\pi(w_i)=\pi(v-w_i)=v-w_i .
+\]
+By~\eqref{eq:differences}, this vector is, up to sign, one of $a_i\pm b_i$, $a_i\pm c_i$, and $b_i\pm c_i$, and it has two nonzero coordinates as well. By Lemma~\ref{lem:twononzero}, $R'$ is a frame matroid, and by Lemma~\ref{lem:minors} so is $(R/C)|W$.
+\end{proof}
+
+\begin{lemma}\label{lem:cocircuit}
+Let $C$ and $W$ be disjoint subsets of $E(R)$, and suppose that $W\cap F_i\ne\emptyset$ and $C\cap F_i=\emptyset$ for some~$i$. Then $W\cap F_i$ contains a cocircuit of $(R/C)|W$.
+\end{lemma}
+
+\begin{proof}
+All vectors in $C\cup(W-F_i)$ have $z_i$-coordinate zero, whereas those in $W\cap F_i$ do not. So no element of $W\cap F_i$ is spanned by $C\cup(W-F_i)$ in $R$. Hence $W-F_i$ is not spanning in $(R/C)|W$, and its complement $W\cap F_i$ contains a cocircuit.
+\end{proof}
+
+Since each $F_i$ has four elements, the two lemmas together give the following dichotomy.
+
+\begin{proposition}\label{prop:dichotomy}
+Every minor of $R$ is a frame matroid or has a cocircuit with at most four elements.\qed
+\end{proposition}
+
+\begin{corollary}\label{cor:nouniform}
+The matroid $M$ has no $U_{4,7}$-minor.
+\end{corollary}
+
+\begin{proof}
+Since $U_{4,7}^*=U_{3,7}$, we have to show that $U_{3,7}$ is not a minor of $R$. This follows from Proposition~\ref{prop:dichotomy}, because $U_{3,7}$ is not a frame matroid by Corollary~\ref{cor:uniform}, and all its cocircuits have five elements.
+\end{proof}
+
+\section{Proof of the main theorem}\label{sec:proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Let $M=R^*$ be the matroid constructed in Section~\ref{sec:construction}. It is $\F$-representable because $R$ is. By Lemma~\ref{lem:vertical} it is vertically $h$-connected, and by Corollary~\ref{cor:nouniform} it has no $U_{4,7}$-minor.
+
+Let $N$ be a matroid with $\dist(M,N)\le t$. For every matroid $K$ and every element $e$ of $K$ we have $(K\del e)^*=K^*/e$ and $(K/e)^*=K^*\del e$, so duality interchanges elementary lifts and elementary projections. Therefore $\dist(R,N^*)=\dist(M,N)\le t$. By Lemma~\ref{lem:copies} and Lemma~\ref{lem:survive}, $N^*$ has a $D$-minor, and hence $N$ has a $D^*$-minor. By Lemma~\ref{lem:D}, neither $D$ nor $D^*$ is a frame matroid, so by Lemma~\ref{lem:minors} neither $N^*$ nor $N$ is a frame matroid. This proves~(i). Since $D|L_{ab}\cong U_{2,m}$, the matroid $N^*$ also has a $U_{2,m}$-minor, which proves~(ii).
+\end{proof}
+
+\section{Perturbation distance and dyadic matroids}\label{sec:distance}
+
+\subsection*{The distance to the nearest frame matroid or dual of a frame matroid}
+
+For a matroid $M$ and a class $\mathcal{C}$ of matroids, let $\dist(M,\mathcal{C})$ be the minimum of $\dist(M,N)$ over all matroids $N\in\mathcal{C}$ on the ground set of~$M$. We write $\frames$ for the class of frame matroids and $\frames^*$ for the class of their duals. For the matroid $M$ constructed in Section~\ref{sec:construction}, the proof of Theorem~\ref{thm:main}(i) shows that $\dist(M,\frames\cup\frames^*)\ge t+1$. In fact equality holds.
+
+\begin{corollary}\label{cor:distance}
+The matroid $M$ constructed in Section~\ref{sec:construction} satisfies $\dist(M,\frames\cup\frames^*)=t+1$.
+\end{corollary}
+
+\begin{proof}
+Only the upper bound remains to be proved. We extend $R$ by new elements $z_1',\ldots,z_\ell'$, where $z_i'$ is parallel to $z_i$, and we contract the new elements one after the other. Each of these contractions gives an elementary projection, so we obtain a matroid $R'$ on $E(R)$ with $\dist(R,R')\le\ell=t+1$. The matroid $R'$ is represented by the vectors that arise from the elements of $R$ when all coordinates at $z_1,\ldots,z_\ell$ are replaced by zero. This does not change the edges of~$G$. The element $z_i$ becomes the zero vector, and the other three elements of $F_i$ become $a_i+b_i$, $a_i+c_i$, and $b_i+c_i$. So $R'$ is a frame matroid by Lemma~\ref{lem:twononzero}. Its dual belongs to $\frames^*$, and $\dist(M,(R')^*)=\dist(R,R')\le t+1$.
+\end{proof}
+
+\subsection*{Dyadic matroids}
+
+We now consider the case $m=4$, in which $\Gamma=\{1,-1\}$. Every field of characteristic other than two has at least $m-1=3$ elements, so in this case the construction of Section~\ref{sec:construction} can be carried out over each of these fields. We use the same graph $G$, with the same directions, for all of them. This is possible because Lemma~\ref{lem:graph} does not involve the field. The vectors in $E(G)\cup F_1\cup\cdots\cup F_\ell$ have only the coordinates $0$, $1$, and $-1$, and they are given by the same expressions over every field. We write $R_\F$ for the matroid $R$ that is obtained over $\F$.
+
+\begin{lemma}\label{lem:fieldfree}
+For $m=4$, the matroid $R_\F$ is the same for all fields $\F$ of characteristic other than two.
+\end{lemma}
+
+\begin{proof}
+Let $X\subseteq E(R_\F)$. We show that the rank of $X$ in $R_\F$ does not depend on~$\F$. Let $I$ be the set of all $i$ such that $X$ meets $F_i$. For each $i\in I$ choose an element $w_i\in X\cap F_i$, let $C_0=\{w_i:i\in I\}$, and let $\pi$ be the linear map defined in the proof of Lemma~\ref{lem:becomesframe}. As we saw there, $C_0$ is an independent set that spans the kernel of~$\pi$. So the rank of $X$ is $|I|$ plus the rank of the set of vectors $\pi(v)$ with $v\in X-C_0$, and each of these vectors is, up to sign, equal to $x-y$ or to $x+y$ for two distinct vertices $x$ and $y$ of~$G$. We regard them as the edges of a signed graph $\Sigma$ with vertex set $V$, in which $x-y$ is a positive edge and $x+y$ is a negative edge joining $x$ and~$y$. This signed graph does not depend on~$\F$.
+
+The rank of the edge set of $\Sigma$ is the sum of the ranks of the edge sets of its components. Let $\Sigma'$ be a component with $n$ vertices. The edges of a spanning tree of $\Sigma'$ are independent, so the rank of $\Sigma'$ is $n-1$ or~$n$. Suppose first that every cycle of $\Sigma'$ has an even number of negative edges. Then we can multiply some of the coordinates by $-1$ in such a way that all edges of $\Sigma'$ become positive. The coordinates of a positive edge add up to zero, so the rank of $\Sigma'$ is $n-1$. Now suppose that $\Sigma'$ has a cycle with an odd number of negative edges, and let $x$ be a vertex of this cycle. Then the edges of the cycle span $2x$, and hence they span $x$, since the characteristic of $\F$ is not two. As $\Sigma'$ is connected, its edges span all its vertices, and so its rank is~$n$. In both cases the rank of $\Sigma'$ does not depend on~$\F$.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:dyadic}]
+Let $m=4$. By Lemma~\ref{lem:fieldfree}, the matroid $M=R^*$ is representable over both $\GF(3)$ and $\GF(5)$, so it is dyadic by Whittle's theorem~\cite[Theorem 1.1]{Whi97}. The proof of Theorem~\ref{thm:main} shows that it has the other required properties.
+\end{proof}
+
+Corollary~\ref{cor:dyadic} implies the result of Grace and van Zwam~\cite[Theorem 3.6]{GvZ18} that was mentioned in the introduction. If a matroid $N$ is obtained by adding a matrix of rank at most $d$ to a representation of $M$, then $\dist(M,N)\le 2d$ by~\cite[Lemma 2.6]{GvZ18}. Moreover, every represented frame matroid is a frame matroid by Lemma~\ref{lem:twononzero}. So it suffices to apply Corollary~\ref{cor:dyadic} with $t=2d$. The corollary is stronger, because it covers perturbations that are not representable, and because it rules out all frame matroids and their duals, whether or not they arise from a representation of this kind. Its proof is elementary, whereas a part of the proof in~\cite{GvZ18} was carried out by computer.
+
+The matroid $D$ with $m=4$ has appeared before. Its long lines form the ternary Dowling geometry of rank three, and $D$ is the generalized parallel connection of this geometry and $M(K_5)$ along the copy of $M(K_4)$ that consists of the vectors in~\eqref{eq:differences}. This is the matroid $\Sigma_4$ of Clark, Grace, Oxley, and van Zwam~\cite[Section 4]{CGOZ21}. They pointed out that one can check by computer that $\Sigma_4$ is not signed-graphic, that is, not representable by a matrix over $\GF(3)$ with at most two nonzero entries in each column. By Lemma~\ref{lem:twononzero}, this also follows from Lemma~\ref{lem:D}.
+
+\section{Concluding remarks}\label{sec:remarks}
+
+Grace and van Zwam~\cite{GvZ18} suggested two ways to correct the structure theorem for matroids over finite fields. One is to replace vertical connectivity by the stronger notion of connectivity due to Tutte~\cite[Hypothesis 4.2]{GvZ18}, and the other is to assume in addition that $M$ has an $M(K_n)$-minor for some large $n$~\cite[Hypothesis 4.4]{GvZ18}. Conjectures~\ref{conj:ggw} and~\ref{conj:gn} can be modified in the same two ways, and our examples do not contradict the modified statements.
+
+We begin with the first modification. The edges of the cycle $C_u$ at a terminal $u$ span $2u$, and hence they span~$u$. Since $G$ is connected, it follows that $E(G)$ spans every vertex of $G$. So the elements of $R$ with $z_i$-coordinate zero span the hyperplane $z_i=0$, and their complement $F_i$ is a cocircuit of~$R$. As $F_i$ is independent in $R$, we have $\lambda_M(F_i)=\lambda_R(F_i)=3$. Thus $(F_i,E(M)-F_i)$ is a $4$-separation of $M$ in the sense of Tutte, and $M$ is not $5$-connected, no matter how large $h$ is. An earlier version of the conjecture, which can be found in Nelson's thesis~\cite[Conjecture 5.3.2]{Nel11} and is attributed there to Geelen, Gerards, and Whittle, is in fact stated for $k$-connected matroids instead of vertically $k$-connected ones. Our examples do not contradict it.
+
+For the second modification we have the following result.
+
+\begin{proposition}\label{prop:clique}
+The matroid $M$ has no $M(K_{10})$-minor.
+\end{proposition}
+
+\begin{proof}
+If $M$ has an $M(K_{10})$-minor, then the dual of $M(K_{10})$ is isomorphic to a minor $(R/C)|W$ of $R=M^*$, where $C$ and $W$ are disjoint subsets of $E(R)$. We identify $W$ with $E(K_{10})$, so that the cocircuits of $(R/C)|W$ are the edge sets of the cycles of $K_{10}$. Let $I$ be the set of all $i$ such that $W$ meets $F_i$ and $C$ does not. By Lemma~\ref{lem:cocircuit}, $W\cap F_i$ contains the edge set of a cycle for each $i\in I$, and hence $3|I|\le|W|=45$. Let $Z$ consist of one element of $W\cap F_i$ for each $i\in I$. By Lemma~\ref{lem:becomesframe}, applied to $C\cup Z$ and $W-Z$, the matroid $(R/(C\cup Z))|(W-Z)$ is a frame matroid. This matroid is the dual of $M(K_{10}\del Z)$.
+
+Let $\varepsilon$ be the number of edges of $K_{10}\del Z$. Then $\varepsilon\ge 45-15=30$. The dual of $M(K_{10}\del Z)$ has $\varepsilon$ elements and rank at least $\varepsilon-9$, and each of its cocircuits has at least three elements because $K_{10}$ is simple. So Lemma~\ref{lem:count} gives $3(\varepsilon-9)\le 2\varepsilon$, and therefore $\varepsilon\le 27$, a contradiction.
+\end{proof}
+
+Corollary~\ref{cor:ggw} does not apply to every uniform matroid. For $U=U_{3,6}$, for example, our construction gives no information about Conjecture~\ref{conj:ggw}. The proof of Corollary~\ref{cor:ggw} needs arbitrarily large values of $m$, but $M$ has a $U_{3,6}$-minor whenever $m\ge 6$. To see this, let $\gamma_1$ and $\gamma_2$ be two elements of $\Gamma-\{1,-1\}$, and consider the six elements
+\[
+a-b,\quad a+b,\quad a-c,\quad a+c,\quad b-\gamma_1c,\quad b-\gamma_2c
+\]
+of~$D$. Three vectors $a-\alpha b$, $a-\beta c$, and $b-\gamma c$ are linearly dependent if and only if $\beta=\alpha\gamma$. Here $\alpha,\beta\in\{1,-1\}$ and $\gamma\notin\{1,-1\}$, so no three of the six elements are collinear. Hence $D$ has a $U_{3,6}$-restriction, and since $U_{3,6}$ is self-dual, $M$ has a $U_{3,6}$-minor.
+
+Our examples leave the following three questions open.
+\begin{enumerate}
+\item Does Conjecture~\ref{conj:ggw} hold if vertical $k$-connectivity is replaced by $k$-connectivity?
+\item Does it hold if $M$ is assumed, in addition, to have an $M(K_n)$-minor, where $n$ may depend on~$U$?
+\item For every fixed integer $n\ge 4$, does Conjecture~\ref{conj:ggw} hold for representable matroids having neither a $U_{2,n}$-minor nor a $U_{n-2,n}$-minor?
+\end{enumerate}
+Geelen, Gerards, and Whittle~\cite[Section 9]{GGW15} singled out the third case and remarked that it would be a significant step to settle it. Theorem~\ref{thm:main} does not do so. Indeed, $M$ has a $U_{m-2,m}$-minor. So if $M$ has no $U_{n-2,n}$-minor, then $m<n$, and the lower bound $m-1$ that we obtain for the size of a field representing $N$ is at most $n-2$. Finally, we note that our examples do not contradict the corrected structure theorems for matroids over a fixed finite field that were proposed in~\cite{GvZ18}.
+
+\section*{Declaration of generative AI use}
+
+The author developed much of the mathematical argument through conversations with ChatGPT (OpenAI). In particular, ChatGPT developed the following three arguments with limited input from the author. The first is the survival of a prescribed minor under arbitrary perturbations, in which the rank drop of an elementary projection is shown to be a nondecreasing set function with values in $\{0,1\}$, so that it changes its value at most once along the chain $A_0\subseteq A_1\subseteq\cdots\subseteq A_{t+1}$ and each elementary lift or projection alters at most one of the $t+1$ successive minors $(Q/A_{i-1})|E_i$, even when the intermediate matroids are not representable (Lemmas~\ref{lem:mono} and~\ref{lem:survive}). The second is the proof that neither $D$ nor $D^*$ is a frame matroid, in which the supports of the three long lines are forced to be the three two-element subsets of a three-element set $T$, whereas the supports of the four elements of $F$ would have to meet $T$ in four different one-element sets, and in which $D^*$ is excluded by a count of supports that would give $3(3m-3)\le 2(3m+1)$ (Lemmas~\ref{lem:count} and~\ref{lem:D}). The third is the exclusion of $U_{4,7}$ as a minor of $M$, in which the contraction of one element $w_i$ from each of the four-element sets $F_i$ turns every other element $v$ of $F_i$ into the vector $v-w_i$ with two nonzero coordinates, while a set $F_i$ that avoids the contracted elements contributes a cocircuit with at most four elements, so that every minor of $R=M^*$ is a frame matroid or has such a cocircuit, and $U_{3,7}$ cannot occur (Lemmas~\ref{lem:becomesframe} and~\ref{lem:cocircuit}, Proposition~\ref{prop:dichotomy}, and Corollary~\ref{cor:nouniform}).
+
+ChatGPT also assisted in checking the author's other arguments and in simplifying them. Claude (Anthropic) was used to check and improve the exposition. The author directed the research, reviewed and verified the mathematical arguments, and takes full responsibility for the manuscript.
+
+\begin{thebibliography}{99}
+
+\bibitem{CGOZ21}
+B.~Clark, K.~Grace, J.~Oxley, and S.~H.~M.~van Zwam,
+On the highly connected dyadic, near-regular, and sixth-root-of-unity matroids,
+\emph{SIAM J. Discrete Math.} \textbf{35} (2021), 1356--1380; \href{https://arxiv.org/abs/1903.04910}{arXiv:1903.04910}.
+
+\bibitem{Cun81}
+W.~H.~Cunningham,
+On matroid connectivity,
+\emph{J. Combin. Theory Ser. B} \textbf{30} (1981), 94--99.
+
+\bibitem{Die17}
+R.~Diestel,
+\emph{Graph Theory}, 5th ed.,
+Graduate Texts in Mathematics 173, Springer, Berlin, 2017.
+
+\bibitem{Dow73}
+T.~A.~Dowling,
+A class of geometric lattices based on finite groups,
+\emph{J. Combin. Theory Ser. B} \textbf{14} (1973), 61--86.
+
+\bibitem{ES63}
+P.~Erd\H{o}s and H.~Sachs,
+Regul\"are Graphen gegebener Taillenweite mit minimaler Knotenzahl,
+\emph{Wiss. Z. Martin-Luther-Univ. Halle-Wittenberg Math.-Natur. Reihe} \textbf{12} (1963), 251--258.
+
+\bibitem{Gee08}
+J.~Geelen,
+Some open problems on excluding a uniform matroid,
+\emph{Adv. in Appl. Math.} \textbf{41} (2008), 628--637.
+
+\bibitem{GGW07}
+J.~Geelen, B.~Gerards, and G.~Whittle,
+Towards a matroid-minor structure theory,
+in \emph{Combinatorics, Complexity, and Chance},
+Oxford Lecture Ser. Math. Appl. 34, Oxford University Press, Oxford, 2007, pp.~72--82.
+
+\bibitem{GGW15}
+J.~Geelen, B.~Gerards, and G.~Whittle,
+The highly connected matroids in minor-closed classes,
+\emph{Ann. Comb.} \textbf{19} (2015), 107--123; \href{https://arxiv.org/abs/1312.5012}{arXiv:1312.5012}.
+
+\bibitem{GN17}
+J.~Geelen and P.~Nelson,
+The structure of matroids with a spanning clique or projective geometry,
+\emph{J. Combin. Theory Ser. B} \textbf{127} (2017), 65--81; \href{https://arxiv.org/abs/1602.05132}{arXiv:1602.05132}.
+
+\bibitem{Gra21}
+K.~Grace,
+The templates for some classes of quaternary matroids,
+\emph{J. Combin. Theory Ser. B} \textbf{146} (2021), 286--363.
+
+\bibitem{GvZ18}
+K.~Grace and S.~H.~M.~van Zwam,
+On perturbations of highly connected dyadic matroids,
+\emph{Ann. Comb.} \textbf{22} (2018), 513--542; \href{https://arxiv.org/abs/1712.07702}{arXiv:1712.07702}.
+
+\bibitem{GvZ19}
+K.~Grace and S.~H.~M.~van Zwam,
+The highly connected even-cycle and even-cut matroids,
+\emph{SIAM J. Discrete Math.} \textbf{33} (2019), 26--67.
+
+\bibitem{IW81}
+T.~Inukai and L.~Weinberg,
+Whitney connectivity of matroids,
+\emph{SIAM J. Algebraic Discrete Methods} \textbf{2} (1981), 108--120.
+
+\bibitem{KK82}
+J.~Kahn and J.~P.~S.~Kung,
+Varieties of combinatorial geometries,
+\emph{Trans. Amer. Math. Soc.} \textbf{271} (1982), 485--499.
+
+\bibitem{Mad72}
+W.~Mader,
+Existenz $n$-fach zusammenh\"angender Teilgraphen in Graphen gen\"ugend gro\ss er Kantendichte,
+\emph{Abh. Math. Sem. Univ. Hamburg} \textbf{37} (1972), 86--97.
+
+\bibitem{Nel11}
+A.~P.~Nelson,
+\emph{Exponentially Dense Matroids},
+PhD thesis, University of Waterloo, 2011.
+
+\bibitem{Nel15}
+P.~Nelson,
+Projective geometries in exponentially dense matroids. II,
+\emph{J. Combin. Theory Ser. B} \textbf{113} (2015), 208--219; \href{https://arxiv.org/abs/1306.0244}{arXiv:1306.0244}.
+
+\bibitem{NW22}
+P.~Nelson and Z.~Walsh,
+The extremal function for excluding geometry minors over prime fields,
+\emph{SIAM J. Discrete Math.} \textbf{36} (2022), 2100--2120; \href{https://arxiv.org/abs/1703.03755}{arXiv:1703.03755}.
+
+\bibitem{Oxl81}
+J.~G.~Oxley,
+On a matroid generalization of graph connectivity,
+\emph{Math. Proc. Cambridge Philos. Soc.} \textbf{90} (1981), 207--214.
+
+\bibitem{Oxl11}
+J.~Oxley,
+\emph{Matroid Theory}, 2nd ed.,
+Oxford Graduate Texts in Mathematics 21, Oxford University Press, Oxford, 2011.
+
+\bibitem{Wal26}
+Z.~Walsh,
+Matroids from gain graphs over quotient groups,
+preprint, 2026, \href{https://arxiv.org/abs/2602.23066}{arXiv:2602.23066}.
+
+\bibitem{Whi97}
+G.~Whittle,
+On matroids representable over $\GF(3)$ and other fields,
+\emph{Trans. Amer. Math. Soc.} \textbf{349} (1997), 579--603.
+
+\bibitem{Zas91}
+T.~Zaslavsky,
+Biased graphs. II. The three matroids,
+\emph{J. Combin. Theory Ser. B} \textbf{51} (1991), 46--72.
+
+\bibitem{Zas94}
+T.~Zaslavsky,
+Frame matroids and biased graphs,
+\emph{European J. Combin.} \textbf{15} (1994), 303--307.
+
+\end{thebibliography}
+
+\end{document}
