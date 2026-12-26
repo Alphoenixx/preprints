@@ -2,7 +2,7 @@
 
 **Author:** named in the [PDF](paper.pdf)
 
-**Date:** December 25, 2026
+**Date:** December 25, 2026 (version 2: December 26, 2026)
 
 **Status:** Preprint, not peer reviewed
 
@@ -12,12 +12,12 @@ Quantum circuits of size polynomial in *n*, log *q* and log(1/ε) implement the 
 
 ## Abstract
 
-For every prime power $`q`$ and every $`n\ge 1`$ we construct quantum circuits of size polynomial in $`n`$, $`\log q`$ and $`\log(1/\varepsilon)`$ that implement the quantum Fourier transform over $`\mathrm{GL}_n(\mathbb{F}_q)`$ to within $`\varepsilon`$ in operator norm. Circuits of polynomial size were previously known only for $`n\le 2`$; for larger $`n`$ the best bound was $`q^{O(n)}`$, from the general construction of Moore, Rockmore and Russell. The transform is taken with respect to explicit orthonormal bases of the irreducible representations, indexed by chains of vertical strips in Green's parametrization together with nonzero vectors over $`\mathbb{F}_q`$. We also obtain a circuit for the change of basis between Hall–Littlewood functions and power sums, which gives the character transform of $`\mathrm{GL}_n(\mathbb{F}_q)`$, and a unitary Fourier transform for the Iwahori–Hecke algebras of type A with parameter $`Q>1`$. All other matrix coefficients are reduced to these Hecke algebras by Whittaker vectors and abelian Fourier transforms over the unipotent radicals of the mirabolic subgroups.
+For every prime power $`q`$ and $`n\ge1`$, we construct a quantum Fourier transform over $`\mathrm{GL}_n(\mathbb{F}_q)`$ with operator norm error at most $`\varepsilon`$ and circuit size polynomial in $`n`$, $`\log q`$ and $`\log(1/\varepsilon)`$. Given presentations of $`\mathbb{F}_{q^d}`$ and generators of $`\mathbb{F}_{q^d}^\times`$ for $`d\le n`$, a deterministic classical algorithm constructs the circuit in polynomial time. A different output encoding dispenses with the generators. We extract Whittaker matrix coefficients from generic characters by abelian Fourier transforms. Splitting Whittaker vectors then reduces the problem to Fourier transforms of type A Hecke algebras. We give polynomial-size circuits for these transforms at rational $`Q>1`$ and for the transition between normalized Hall–Littlewood functions and normalized power sums at rational $`0\le t\le1/2`$.
 
 ## Files
 
 - [`paper.pdf`](paper.pdf): the paper
-- [`paper.tex`](paper.tex): LaTeX source (compile with pdfLaTeX, twice)
+- [`paper.tex`](paper.tex): LaTeX source (compile with pdfLaTeX, three times)
 
 ## Citation
 

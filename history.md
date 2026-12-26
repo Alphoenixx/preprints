@@ -7,3 +7,5 @@ First release, with 15 preprints.
 December 25: added *An Efficient Quantum Fourier Transform over Finite General Linear Groups*.
 
 December 26: added *Quantum Unique Games and Optimal Hardness of Locally Commuting MaxCut*.
+
+December 26: version 2 of *An Efficient Quantum Fourier Transform over Finite General Linear Groups*. Corrected proofs of genericity (Propositions 5.1–5.2), of the Hall–Littlewood normalization and Theorem 10.5, of the choices of basis, and of the precision analysis. The main results are unchanged. Also added keywords, MSC codes, a sharper comparison with Berg's quantum Schur–Weyl transform and a reference to Soudry and Zelingher.
