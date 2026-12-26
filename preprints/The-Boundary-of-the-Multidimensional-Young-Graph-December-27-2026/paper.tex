@@ -1,0 +1,3305 @@
+\documentclass[11pt]{article}
+
+\usepackage[T1]{fontenc}
+\ifdefined\pdftexversion
+  \usepackage[utf8]{inputenc}
+\fi
+\usepackage{lmodern}
+\usepackage[a4paper,margin=1.05in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,patterns,decorations.pathreplacing}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,
+  urlcolor=blue!45!black]{hyperref}
+\hypersetup{pdftitle={The boundary of the multidimensional Young graph},}
+
+\numberwithin{equation}{section}
+\allowdisplaybreaks[1]
+\clubpenalty=3500
+\widowpenalty=3500
+\displaywidowpenalty=3500
+\setlength{\emergencystretch}{1.5em}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\N}{\mathbb N}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Nbar}{\overline{\mathbb N}}
+\newcommand{\Y}{\mathbb Y}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\sd}{\mathbin{\triangle}}
+\newcommand{\Pl}{\mathrm{Pl}}
+\newcommand{\sE}{\mathsf E}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cI}{\mathcal I}
+\newcommand{\cO}{\mathcal O}
+\newcommand{\cX}{\mathcal X}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\floor}[1]{\lfloor #1\rfloor}
+\newcommand{\ceil}[1]{\lceil #1\rceil}
+\DeclareMathOperator{\vol}{vol}
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator*{\esssup}{ess\,sup}
+\DeclareMathOperator*{\essinf}{ess\,inf}
+
+% ---------------------------------------------------------------------------
+% Pictures of three-dimensional diagrams. The coordinates (x,y,z) of a point
+% are drawn in isometric projection, seen from the direction (1,1,1).
+\tikzset{iso/.style={x={(-0.866*#1,-0.5*#1)},y={(0.866*#1,-0.5*#1)},
+  z={(0,1*#1)},line join=round}}
+\newcommand{\topface}[3]{\filldraw[fill=black!7] (#1,#2,#3)--++(1,0,0)--++(0,1,0)--++(-1,0,0)--cycle;}
+\newcommand{\leftface}[3]{\filldraw[fill=black!22] (#1,#2,#3)--++(0,1,0)--++(0,0,1)--++(0,-1,0)--cycle;}
+\newcommand{\rightface}[3]{\filldraw[fill=black!42] (#1,#2,#3)--++(1,0,0)--++(0,0,1)--++(-1,0,0)--cycle;}
+% a single box with lower corner (#1,#2,#3)
+\newcommand{\onebox}[3]{\topface{#1}{#2}{#3+1}\leftface{#1+1}{#2}{#3}\rightface{#1}{#2+1}{#3}}
+% ---------------------------------------------------------------------------
+
+\title{The boundary of the multidimensional Young graph}
+\author{(author: see paper.pdf)\\[3pt]
+  \small Department of Computer Science and Engineering\\
+  \small Government College of Engineering and Ceramic Technology, Kolkata, India}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+The vertices of the multidimensional Young graph $\Y^d$ are the finite order ideals of
+$\N^d$, and each edge adds one point. We identify both the Martin boundary and the
+minimal boundary of $\Y^d$ for every $d$. The ergodic central measures on infinite
+paths are parametrised by families of coordinatewise nonincreasing functions
+$\omega_J\colon\N^{[d]\setminus J}\to[0,1]$, indexed by nonempty $J\subseteq[d]$,
+whose values sum to one. These parameters are the limiting frequencies of growth
+along coordinate faces, with contributions from smaller faces removed. For $d=2$
+this recovers Thoma's parametrisation. In higher dimensions it gives a precise
+form of the frequency conjecture of Vershik and Kerov for $\N^d$ and answers
+Vershik's questions on rigidity and determination by ideal densities.
+In particular, there is a unique central measure under which every proper ideal
+has density zero. Under each ergodic central measure, a section along a face of
+positive frequency has a deterministic local limit shape that depends, up to
+scaling, only on the dimension of the face. We compare uniform linear extensions
+at intermediate levels by means of a deterministic flow on shapes. The key step
+is uniqueness, after normalisation, of the tight trajectory defined at all positive
+volumes. Tightness means that the shapes rescaled to volume one have uniformly
+small volume outside sufficiently large cubes.
+\end{abstract}
+
+{\small\noindent\emph{2020 Mathematics Subject Classification.} Primary 60J50, 05E10. Secondary 06A07, 60C05, 82B41.
+
+\noindent\emph{Key words and phrases.} Young graph, central measure, linear extension,
+Martin boundary, Thoma's theorem, Plancherel measure, limit shape, variational
+principle.}
+
+\section{Introduction}\label{sec:intro}
+
+\subsection{The problem}
+
+Let $\N=\{0,1,2,\dots\}$, and order $\N^d$ coordinatewise. A \emph{diagram} is a
+finite set $\lambda\subset\N^d$ that contains, together with a point, all smaller
+points of $\N^d$. The points of $\lambda$ are called boxes, and $\abs\lambda$ is
+their number. For $d=2$ the diagrams are the Young diagrams, and for $d=3$ they are
+also known as plane partitions. We write $\lambda\nearrow\mu$ if the diagram $\mu$
+is obtained from $\lambda$ by adding one box. The \emph{$d$-dimensional Young graph}
+$\Y^d$ has the diagrams as vertices and the pairs $\lambda\nearrow\mu$ as edges. The
+first levels of $\Y^3$ are shown in Figure~\ref{fig:graph}.
+
+An infinite path $\varnothing=\lambda_0\nearrow\lambda_1\nearrow\lambda_2\nearrow\cdots$
+in $\Y^d$ is a diagram that grows by one box at a time. A probability measure on the
+set of infinite paths is called \emph{central} if, for every $n$, all paths from
+$\varnothing$ to $\lambda_n$ are equally likely when $\lambda_n$ is given. In other
+words, the probability that the random path starts with a prescribed finite path
+from $\varnothing$ to $\lambda$ depends on the end point $\lambda$ only. If we call
+this probability $\varphi(\lambda)$, then
+\begin{equation}\label{harmonic}
+  \varphi\ge0,\qquad \varphi(\varnothing)=1,\qquad
+  \varphi(\lambda)=\sum_{\mu\,:\,\lambda\nearrow\mu}\varphi(\mu)
+  \quad\text{for all }\lambda,
+\end{equation}
+and conversely every function with these properties comes from exactly one central
+measure. Its transition probability from $\lambda$ to $\mu$ along an edge is
+$\varphi(\mu)/\varphi(\lambda)$ whenever $\varphi(\lambda)>0$. The set $\cH_d$ of all
+functions \eqref{harmonic}, the \emph{normalised nonnegative harmonic functions} on
+$\Y^d$, is convex, and it is compact in the
+topology of pointwise convergence. Its extreme points form the \emph{minimal
+boundary} of $\Y^d$, which Vershik calls the absolute of the graph. They correspond to the
+\emph{ergodic} central measures, those which are not proper mixtures of other central
+measures. The purpose of this paper is to find them.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[line width=0.35pt]
+  \newcommand{\smalldiag}[3]{\begin{scope}[shift={(#1,#2)},iso=0.29cm]#3\end{scope}}
+  % edges
+  \begin{scope}[black!55]
+    \draw (0.35,0)--(1.75,0);
+    \foreach \y in {1.95,0,-1.95} \draw (2.5,0)--(4.15,\y);
+    \foreach \a/\b in {1.95/2.9,1.95/1.75,1.95/0.6, 0/1.75,0/-0.6,0/-1.75,
+        -1.95/0.6,-1.95/-1.75,-1.95/-2.9} \draw (5.25,\a)--(7.0,\b);
+    \foreach \y in {2.9,-0.6,-2.9}
+      \foreach \t in {-0.17,0,0.17} \draw (8.4,\y)--(8.8,\y+\t);
+    \foreach \y in {1.75,0.6,-1.75}
+      \foreach \t in {-0.24,-0.08,0.08,0.24} \draw (8.4,\y)--(8.8,\y+\t);
+  \end{scope}
+  \node at (0,0) {$\varnothing$};
+  \smalldiag{2.1}{0}{\onebox000}
+  \smalldiag{4.75}{2.0}{\onebox000\onebox100}
+  \smalldiag{4.62}{0.05}{\onebox000\onebox010}
+  \smalldiag{4.7}{-2.05}{\onebox000\onebox001}
+  \smalldiag{7.9}{3.05}{\onebox000\onebox100\onebox200}
+  \smalldiag{7.7}{1.85}{\onebox000\onebox010\onebox100}
+  \smalldiag{7.75}{0.55}{\onebox000\onebox001\onebox100}
+  \smalldiag{7.45}{-0.42}{\onebox000\onebox010\onebox020}
+  \smalldiag{7.62}{-1.8}{\onebox000\onebox001\onebox010}
+  \smalldiag{7.7}{-3.2}{\onebox000\onebox001\onebox002}
+  \node at (9.25,0) {$\cdots$};
+\end{tikzpicture}
+\caption{The first levels of the three-dimensional Young graph $\Y^3$. The numbers
+of vertices on the levels are $1,1,3,6,13,24,48,\dots$}
+\label{fig:graph}
+\end{figure}
+
+\subsection{History}
+
+For $d=2$ the answer is Thoma's theorem. In 1964 Thoma \cite{Tho64} classified the
+indecomposable normalised characters of the infinite symmetric group $S(\infty)=\bigcup_nS(n)$. The restriction
+of a normalised character to $S(n)$ is a combination of ordinary irreducible characters of
+$S(n)$, with coefficients $\varphi(\lambda)$ indexed by the Young diagrams with $n$
+boxes, and the branching rule says that these coefficients satisfy \eqref{harmonic}.
+What Thoma found is therefore the minimal boundary of $\Y^2$. It is parametrised by
+the pairs of sequences
+\begin{equation}\label{thoma}
+  \alpha_1\ge\alpha_2\ge\cdots\ge0,\qquad \beta_1\ge\beta_2\ge\cdots\ge0,\qquad
+  \sum_{i\ge1}(\alpha_i+\beta_i)\le1 .
+\end{equation}
+Thoma's original proof used complex analysis. An equivalent theorem on totally
+positive sequences had been conjectured by Schoenberg and proved by Edrei
+\cite{Edr52} in 1952.
+
+In 1974 Vershik \cite{Ver74} proposed approximating ergodic measures by uniform
+measures on finite orbits. For $\Y^d$ this amounts to studying uniform paths
+to large diagrams. In 1977 Vershik and Kerov \cite{VK77} and, independently, Logan and
+Shepp \cite{LS77} discovered the limit shape of random Young diagrams for the
+Plancherel measure, the central measure that belongs to the regular representation.
+One year later Kingman \cite{Kin78} solved a problem of population genetics which
+later turned out to be the boundary problem for the Young graph with certain edge
+multiplicities. In 1981 Vershik and Kerov \cite{VK81} gave a new proof of Thoma's
+theorem and interpreted the parameters in \eqref{thoma} as frequencies. If the path $(\lambda_n)$ is distributed according to the ergodic
+measure with parameters $\alpha,\beta$, then almost surely the $i$-th row of
+$\lambda_n$ has length $\alpha_in+o(n)$ and its $i$-th column has length
+$\beta_in+o(n)$. The Plancherel measure is the case $\alpha=\beta=0$.
+
+Several other proofs followed. In 1994 Okounkov \cite{Oko94} derived the theorem from
+the representation theory of the infinite bisymmetric group. In 1998
+Kerov, Okounkov and Olshanski \cite{KOO98} found the boundary of the Young graph with
+multiplicities coming from Jack polynomials, a family that contains the theorems of
+Thoma and Kingman. In 2015 Bufetov and Gorin \cite{BG15} gave a proof by stochastic
+monotonicity, and in 2019 Matveev \cite{Mat19} proved Kerov's conjecture on Macdonald
+polynomials, which has Thoma's theorem as a special case. The same questions were
+studied for other graphs, among them the Young--Fibonacci graph \cite{GK00} and the
+graph of zigzag diagrams \cite{GO06,Tar18}. The book of Borodin and Olshanski
+\cite{BO17} is an introduction to the subject.
+
+In his 2016 survey Vershik \cite[Section~6.1]{Ver16} traces the idea of a
+frequency description of the boundary to his work with Kerov in the 1980s.
+For $d\ge3$ a growing diagram can have positive proportions of its boxes on
+lines, on planes and in the bulk simultaneously. There are bijections for
+higher-dimensional partitions, for example in \cite{AY23}. For uniform paths
+to a prescribed diagram, however, we know of no analogue of the hook-length
+formula or of the Robinson--Schensted correspondence that gives the required
+asymptotics. Even the case in which all proper-face frequencies vanish poses
+a problem. In 2019 Vershik asked whether for $d>2$ the lattice $\N^d$ has only
+one central measure under which every proper ideal has density zero
+\cite[Problem~1]{Ver19}. In 2021 he asked whether ideal densities determine
+an ergodic central measure \cite[Problem~1]{Ver21}. His later work
+\cite[Section~3]{Ver22} treats one-dimensional measures, in particular the
+case of finitely many lines with distinct positive frequencies. Duzhin and
+Vasilyev \cite{DV17} studied nearly central Markov processes on $\Y^3$
+by computer experiments.
+
+For a general partially ordered set, central measures are the
+\emph{order-invariant measures} of Brightwell and Luczak \cite{BL11,BL12}.
+Depending on the poset there may be no such measure, exactly one, or many.
+Vignali \cite[Corollary~1.5]{Vig26a} considers infinite posets with finite
+principal down-sets and finitely many down-sets of each finite size. He proves
+that the Martin boundary of the graph of finite down-sets coincides with its
+minimal boundary and is closed. The problem here is to identify the boundary points of $\Y^d$ and the
+limits of the kernels in terms of frequencies. Our proof also gives the equality
+of the two boundaries independently. In a different model, that of sprinkled
+causal sets, Vignali \cite[Section~13]{Vig26b} studies entropy profiles and
+the comparison of early parts of linear extensions.
+
+\subsection{Results}
+
+We first describe the parameters. Let $[d]=\{1,\dots,d\}$, and for $J\subseteq[d]$ let
+$J^c=[d]\setminus J$. A nonempty set $J\subseteq[d]$ and a point $a\in\N^{J^c}$
+determine the set of all $x\in\N^d$ with $x_i=a_i$ for $i\notin J$. It is a copy of
+$\N^J$, that is, a line if $\abs J=1$, a plane if $\abs J=2$, and all of $\N^d$ if
+$J=[d]$. We call it the \emph{face} $(J,a)$.
+
+\begin{definition}\label{def:Omega}
+Let $\Omega_d$ be the set of all families $\omega=(\omega_J)$ of functions
+$\omega_J\colon\N^{J^c}\to[0,1]$, one for each nonempty $J\subseteq[d]$, such that
+\begin{enumerate}[label=(\roman*),nosep]
+\item $\omega_J(a)\ge\omega_J(b)$ whenever $a\le b$ in $\N^{J^c}$, and
+\item $\sum_J\sum_{a\in\N^{J^c}}\omega_J(a)=1$.
+\end{enumerate}
+For $J=[d]$ the set $\N^{J^c}$ consists of one point, and $\omega_{[d]}$ is just a number.
+\end{definition}
+
+The number $\omega_J(a)$ stands for the proportion of boxes that a diagram has on the
+face $(J,a)$, away from the faces of smaller dimension. To make this precise, let
+$\Nbar=\N\cup\{\infty\}$ be the one-point compactification of $\N$, and identify
+$(J,a)$ with the point of $\Nbar^d$ whose $i$-th coordinate is $\infty$ for $i\in J$
+and $a_i$ for $i\notin J$. In this way the pairs $(J,a)$ become the points of
+$\Nbar^d\setminus\N^d$, the points at infinity, and $\omega\in\Omega_d$ becomes a
+probability measure on them, with mass $\omega_J(a)$ at $(J,a)$. We give $\Omega_d$ the
+topology of weak convergence of measures on $\Nbar^d$. The boxes of a nonempty diagram
+$\lambda$ define a probability measure on $\Nbar^d$ as well, namely
+\begin{equation}\label{nu}
+  \nu_\lambda=\frac1{\abs\lambda}\sum_{x\in\lambda}\delta_x .
+\end{equation}
+We say that diagrams $\Lambda_1,\Lambda_2,\dots$ with $\abs{\Lambda_j}\to\infty$
+\emph{have frequencies} $\omega$ if $\nu_{\Lambda_j}\to\omega$ weakly. Explicitly, this
+means that for all $J$, $a$ and $k$ the proportion of the boxes $x\in\Lambda_j$ with
+\[
+  x_i=a_i\ \ (i\notin J),\qquad x_i\ge k\ \ (i\in J)
+\]
+converges as $j\to\infty$, and that the limit tends to $\omega_J(a)$ when afterwards
+$k\to\infty$. Every sequence of diagrams whose sizes tend to infinity has a subsequence
+with frequencies, the frequencies always belong to $\Omega_d$, and every element of
+$\Omega_d$ occurs. This will be shown in Section~\ref{sec:prelim}.
+
+For a finite partially ordered set $P$ let $e(P)$ be the number of its linear
+extensions, with $e(\varnothing)=1$. If $\lambda\subseteq\Lambda$ are diagrams, then
+$e(\Lambda\setminus\lambda)$ is the number of paths from $\lambda$ to $\Lambda$ in
+$\Y^d$. The function
+\begin{equation}\label{kernel}
+  K(\lambda,\Lambda)=\frac{e(\Lambda\setminus\lambda)}{e(\Lambda)}
+  \ \text{ if }\lambda\subseteq\Lambda,\qquad
+  K(\lambda,\Lambda)=0\ \text{ otherwise,}
+\end{equation}
+is the \emph{Martin kernel} of $\Y^d$. It is the probability that a uniformly random
+path from $\varnothing$ to $\Lambda$ starts with a prescribed path from $\varnothing$ to
+$\lambda$.
+
+\begin{theorem}\label{thm:main}
+Let $d\ge1$.
+\begin{enumerate}[label=(\roman*)]
+\item If the diagrams $\Lambda_1,\Lambda_2,\dots$ have frequencies $\omega\in\Omega_d$,
+then the limit
+\begin{equation}\label{phi}
+  \varphi_\omega(\lambda)=\lim_{j\to\infty}K(\lambda,\Lambda_j)
+\end{equation}
+exists for every diagram $\lambda$, and it depends only on $\omega$ and $\lambda$.
+\item The map $\omega\mapsto\varphi_\omega$ is a homeomorphism of the compact space
+$\Omega_d$ onto the set of extreme points of $\cH_d$. For every $\varphi\in\cH_d$ there
+is exactly one probability measure $\pi$ on $\Omega_d$ such that
+$\varphi(\lambda)=\int\varphi_\omega(\lambda)\,\pi(\mathrm d\omega)$ for all $\lambda$.
+\item Let $\PP_\omega$ be the central measure that corresponds to $\varphi_\omega$. Then
+$\nu_{\lambda_n}\to\omega$ for $\PP_\omega$-almost every path $(\lambda_n)$.
+\end{enumerate}
+\end{theorem}
+
+A concrete sequence of diagrams with frequencies $\omega$ is given, for $N=1,2,\dots$, by
+\begin{equation}\label{LambdaN}
+  \Lambda_N(\omega)=\bigcup_{(J,a)}\bigl\{x\in\N^d:\ x_i=a_i\ (i\notin J),\ \
+  x_i<\floor{(N\omega_J(a))^{1/\abs J}}\ (i\in J)\bigr\}.
+\end{equation}
+Thus \eqref{phi} may be read as a formula for $\varphi_\omega$. The \emph{Martin
+boundary} of $\Y^d$ consists of all limits of $K(\,\cdot\,,\Lambda_j)$ with
+$\abs{\Lambda_j}\to\infty$. By the theorem it coincides with the minimal boundary.
+
+Let us look at small dimensions. For $d=2$ the value of $\omega_{\{1\}}$ at $i-1$ is the
+frequency $\alpha_i$ of the $i$-th row, $\omega_{\{2\}}$ gives the frequencies
+$\beta_i$ of the columns in the same way, and the number
+$\omega_{\{1,2\}}=1-\sum(\alpha_i+\beta_i)$ is determined by them. Thus $\Omega_2$ is
+the set in \eqref{thoma}, and Theorem~\ref{thm:main} recovers the boundary
+parametrisation in Thoma's theorem. The argument uses neither symmetric
+functions nor the hook-length formula. It gives the kernel limit \eqref{phi}
+without evaluating it in terms of Schur functions.
+
+For $d=3$ the parameters are three functions of two variables, which are the
+frequencies of lines, three functions of one variable, which are the frequencies of
+planes, and the number $\omega_{\{1,2,3\}}$. See Figure~\ref{fig:faces}. There is no
+relation between the functions $\omega_J$ with different $J$ except that the sum of all
+their values is one.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[iso=0.2cm,line width=0.25pt,line cap=round,font=\small,
+  bulk top/.style={fill=black!4},bulk left/.style={fill=black!14},bulk right/.style={fill=black!24},
+  plate top/.style={fill=blue!12},plate left/.style={fill=blue!24},plate right/.style={fill=blue!36},
+  rod top/.style={fill=blue!45!black!45},rod left/.style={fill=blue!45!black!65},rod right/.style={fill=blue!45!black!85}]
+  \fill[plate left] (1,1,9)--(1,10,9)--(1,10,10)--(1,1,10)--cycle;
+  \fill[plate left] (1,9,2)--(1,10,2)--(1,10,9)--(1,9,9)--cycle;
+  \fill[rod left] (1,0,13)--(1,1,13)--(1,1,17)--(1,0,17)--cycle;
+  \fill[rod left] (1,1,10)--(1,2,10)--(1,2,12)--(1,1,12)--cycle;
+  \fill[rod left] (1,10,1)--(1,15,1)--(1,15,2)--(1,10,2)--cycle;
+  \fill[rod left] (1,13,0)--(1,20,0)--(1,20,1)--(1,13,1)--cycle;
+  \fill[plate left] (2,1,6)--(2,9,6)--(2,9,9)--(2,1,9)--cycle;
+  \fill[plate left] (2,6,2)--(2,9,2)--(2,9,6)--(2,6,6)--cycle;
+  \fill[rod left] (2,0,11)--(2,1,11)--(2,1,13)--(2,0,13)--cycle;
+  \fill[rod left] (2,12,0)--(2,13,0)--(2,13,1)--(2,12,1)--cycle;
+  \fill[bulk left] (6,1,2)--(6,6,2)--(6,6,6)--(6,1,6)--cycle;
+  \fill[plate left] (10,1,1)--(10,10,1)--(10,10,2)--(10,1,2)--cycle;
+  \fill[plate left] (11,0,2)--(11,1,2)--(11,1,11)--(11,0,11)--cycle;
+  \fill[plate left] (12,2,0)--(12,12,0)--(12,12,1)--(12,2,1)--cycle;
+  \fill[rod left] (14,0,1)--(14,1,1)--(14,1,2)--(14,0,2)--cycle;
+  \fill[rod left] (16,1,0)--(16,2,0)--(16,2,1)--(16,1,1)--cycle;
+  \fill[rod left] (21,0,0)--(21,1,0)--(21,1,1)--(21,0,1)--cycle;
+  \fill[plate right] (1,1,9)--(11,1,9)--(11,1,11)--(1,1,11)--cycle;
+  \fill[plate right] (2,1,6)--(11,1,6)--(11,1,9)--(2,1,9)--cycle;
+  \fill[plate right] (6,1,2)--(11,1,2)--(11,1,6)--(6,1,6)--cycle;
+  \fill[plate right] (10,1,1)--(11,1,1)--(11,1,2)--(10,1,2)--cycle;
+  \fill[rod right] (0,1,12)--(2,1,12)--(2,1,13)--(0,1,13)--cycle;
+  \fill[rod right] (0,1,13)--(1,1,13)--(1,1,17)--(0,1,17)--cycle;
+  \fill[rod right] (1,1,11)--(2,1,11)--(2,1,12)--(1,1,12)--cycle;
+  \fill[rod right] (11,1,1)--(14,1,1)--(14,1,2)--(11,1,2)--cycle;
+  \fill[rod right] (16,1,0)--(21,1,0)--(21,1,1)--(16,1,1)--cycle;
+  \fill[rod right] (0,2,10)--(1,2,10)--(1,2,12)--(0,2,12)--cycle;
+  \fill[rod right] (12,2,0)--(16,2,0)--(16,2,1)--(12,2,1)--cycle;
+  \fill[bulk right] (2,6,2)--(6,6,2)--(6,6,6)--(2,6,6)--cycle;
+  \fill[plate right] (1,9,2)--(2,9,2)--(2,9,9)--(1,9,9)--cycle;
+  \fill[plate right] (0,10,2)--(1,10,2)--(1,10,10)--(0,10,10)--cycle;
+  \fill[plate right] (1,10,1)--(10,10,1)--(10,10,2)--(1,10,2)--cycle;
+  \fill[plate right] (2,12,0)--(12,12,0)--(12,12,1)--(2,12,1)--cycle;
+  \fill[rod right] (1,13,0)--(2,13,0)--(2,13,1)--(1,13,1)--cycle;
+  \fill[rod right] (0,15,1)--(1,15,1)--(1,15,2)--(0,15,2)--cycle;
+  \fill[rod right] (0,20,0)--(1,20,0)--(1,20,1)--(0,20,1)--cycle;
+  \fill[plate top] (1,10,1)--(12,10,1)--(12,12,1)--(1,12,1)--cycle;
+  \fill[plate top] (10,1,1)--(12,1,1)--(12,10,1)--(10,10,1)--cycle;
+  \fill[rod top] (0,15,1)--(1,15,1)--(1,20,1)--(0,20,1)--cycle;
+  \fill[rod top] (1,12,1)--(2,12,1)--(2,13,1)--(1,13,1)--cycle;
+  \fill[rod top] (12,1,1)--(16,1,1)--(16,2,1)--(12,2,1)--cycle;
+  \fill[rod top] (14,0,1)--(21,0,1)--(21,1,1)--(14,1,1)--cycle;
+  \fill[plate top] (1,9,2)--(10,9,2)--(10,10,2)--(1,10,2)--cycle;
+  \fill[plate top] (2,6,2)--(10,6,2)--(10,9,2)--(2,9,2)--cycle;
+  \fill[plate top] (6,1,2)--(10,1,2)--(10,6,2)--(6,6,2)--cycle;
+  \fill[rod top] (0,10,2)--(1,10,2)--(1,15,2)--(0,15,2)--cycle;
+  \fill[rod top] (11,0,2)--(14,0,2)--(14,1,2)--(11,1,2)--cycle;
+  \fill[bulk top] (2,1,6)--(6,1,6)--(6,6,6)--(2,6,6)--cycle;
+  \fill[plate top] (1,1,9)--(2,1,9)--(2,9,9)--(1,9,9)--cycle;
+  \fill[plate top] (0,2,10)--(1,2,10)--(1,10,10)--(0,10,10)--cycle;
+  \fill[plate top] (2,0,11)--(11,0,11)--(11,1,11)--(2,1,11)--cycle;
+  \fill[rod top] (0,1,12)--(1,1,12)--(1,2,12)--(0,2,12)--cycle;
+  \fill[rod top] (1,0,13)--(2,0,13)--(2,1,13)--(1,1,13)--cycle;
+  \fill[rod top] (0,0,17)--(1,0,17)--(1,1,17)--(0,1,17)--cycle;
+  \draw (14,0,1)--(21,0,1) (11,0,2)--(14,0,2) (2,0,11)--(11,0,11) (1,0,13)--(2,0,13) 
+    (0,0,17)--(1,0,17) (16,1,0)--(21,1,0) (10,1,1)--(14,1,1) (16,1,1)--(21,1,1) 
+    (6,1,2)--(10,1,2) (11,1,2)--(14,1,2) (2,1,6)--(6,1,6) (1,1,9)--(2,1,9) 
+    (1,1,11)--(11,1,11) (0,1,12)--(1,1,12) (1,1,13)--(2,1,13) (0,1,17)--(1,1,17) 
+    (12,2,0)--(16,2,0) (12,2,1)--(16,2,1) (0,2,10)--(1,2,10) (0,2,12)--(1,2,12) 
+    (2,6,2)--(6,6,2) (2,6,6)--(6,6,6) (1,9,2)--(2,9,2) (1,9,9)--(2,9,9) 
+    (1,10,1)--(10,10,1) (0,10,2)--(10,10,2) (0,10,10)--(1,10,10) (2,12,0)--(12,12,0) 
+    (1,12,1)--(12,12,1) (1,13,0)--(2,13,0) (1,13,1)--(2,13,1) (0,15,1)--(1,15,1) 
+    (0,15,2)--(1,15,2) (0,20,0)--(1,20,0) (0,20,1)--(1,20,1) (0,15,1)--(0,20,1) 
+    (0,10,2)--(0,15,2) (0,2,10)--(0,10,10) (0,1,12)--(0,2,12) (0,0,17)--(0,1,17) 
+    (1,13,0)--(1,20,0) (1,10,1)--(1,13,1) (1,15,1)--(1,20,1) (1,9,2)--(1,15,2) 
+    (1,1,9)--(1,9,9) (1,1,10)--(1,10,10) (1,1,12)--(1,2,12) (1,0,13)--(1,1,13) 
+    (1,0,17)--(1,1,17) (2,12,0)--(2,13,0) (2,12,1)--(2,13,1) (2,6,2)--(2,9,2) 
+    (2,1,6)--(2,6,6) (2,1,9)--(2,9,9) (2,0,11)--(2,1,11) (2,0,13)--(2,1,13) 
+    (6,1,2)--(6,6,2) (6,1,6)--(6,6,6) (10,1,1)--(10,10,1) (10,1,2)--(10,10,2) 
+    (11,0,2)--(11,1,2) (11,0,11)--(11,1,11) (12,2,0)--(12,12,0) (12,1,1)--(12,12,1) 
+    (14,0,1)--(14,1,1) (14,0,2)--(14,1,2) (16,1,0)--(16,2,0) (16,1,1)--(16,2,1) 
+    (21,0,0)--(21,1,0) (21,0,1)--(21,1,1) (0,1,12)--(0,1,17) (0,2,10)--(0,2,12) 
+    (0,10,2)--(0,10,10) (0,15,1)--(0,15,2) (0,20,0)--(0,20,1) (1,0,13)--(1,0,17) 
+    (1,1,9)--(1,1,12) (1,1,13)--(1,1,17) (1,2,10)--(1,2,12) (1,9,2)--(1,9,9) 
+    (1,10,1)--(1,10,10) (1,13,0)--(1,13,1) (1,15,1)--(1,15,2) (1,20,0)--(1,20,1) 
+    (2,0,11)--(2,0,13) (2,1,6)--(2,1,9) (2,1,11)--(2,1,13) (2,6,2)--(2,6,6) 
+    (2,9,2)--(2,9,9) (2,12,0)--(2,12,1) (2,13,0)--(2,13,1) (6,1,2)--(6,1,6) 
+    (6,6,2)--(6,6,6) (10,1,1)--(10,1,2) (10,10,1)--(10,10,2) (11,0,2)--(11,0,11) 
+    (11,1,1)--(11,1,11) (12,2,0)--(12,2,1) (12,12,0)--(12,12,1) (14,0,1)--(14,0,2) 
+    (14,1,1)--(14,1,2) (16,1,0)--(16,1,1) (16,2,0)--(16,2,1) (21,0,0)--(21,0,1) 
+    (21,1,0)--(21,1,1);
+  % labels
+  \draw[line width=0.4pt] (17,1,1)--(17,-9,5) node[above left,inner sep=1pt] {lines, $\omega_{\{1\}}(b,c)$};
+  \draw[line width=0.4pt] (0.5,17,1)--(-9,17,5) node[above right,inner sep=1pt] {lines, $\omega_{\{2\}}(b,c)$};
+  \draw[line width=0.4pt] (0.8,0.2,15)--(-5,5,16) node[right,inner sep=2pt] {lines, $\omega_{\{3\}}(b,c)$};
+  \draw[line width=0.4pt] (9,9,2)--(16,16,-3) node[below,inner sep=2pt] {planes, $\omega_{\{1,2\}}(b)$};
+  \draw[line width=0.4pt] (5.5,3,4)--(16,-3,16) node[left,inner sep=2pt] {bulk, $\omega_{\{1,2,3\}}$};
+\end{tikzpicture}
+\caption{The frequencies in dimension three. A large diagram may have positive proportions of its boxes on lines (dark), on
+planes (light) and in the bulk (grey), each on a scale of its own. Here $\omega_{\{1\}}(b,c)$ belongs to the line
+$x_2=b$, $x_3=c$, and $\omega_{\{1,2\}}(b)$ to the plane $x_3=b$. Within each family the frequencies are nonincreasing in the fixed coordinates.}
+\label{fig:faces}
+\end{figure}
+
+\begin{remark}\label{rem:conjecture}
+Conjecture~2 of \cite[Section~6.1]{Ver16} concerns monotone functions on
+infinite ideals without maximal elements. For $\N^d$ it is useful to distinguish
+the density of an ideal from the mass of a single face. For $J\ne\varnothing$ let
+$I_{J,a}=\{x\in\N^d:x_i\le a_i\text{ for }i\notin J\}$. The closure of $I_{J,a}$
+in $\Nbar^d$ is open and closed. Thus Theorem~\ref{thm:main}(iii) gives its
+almost sure density under $\PP_\omega$ as
+\begin{equation}\label{eq:ideal-density}
+  F_\omega(I_{J,a})=\omega(\overline{I_{J,a}})
+    =\sum_{\varnothing\ne K\subseteq J}
+       \ \sum_{\substack{b\in\N^{K^c}\\ b|_{J^c}\le a}}\omega_K(b).
+\end{equation}
+The function $F_\omega$ is nondecreasing under inclusion. The individual
+masses $\omega_J(a)$ are nonincreasing in $a$ for fixed $J$. For example,
+the density of the first $k$ rows in dimension two is $\sum_{i=1}^k\alpha_i$,
+whereas the mass of the $k$-th row is $\alpha_k$. Theorem~\ref{thm:main}
+specifies both the admissible masses and how they combine into ideal densities.
+\end{remark}
+
+The case in which all the mass is in the bulk, $\omega_{[d]}=1$, deserves a separate
+statement.
+
+\begin{theorem}\label{thm:plancherel}
+There is exactly one central measure $\Pl_d$ on the paths of $\Y^d$ such that almost
+surely every coordinate hyperplane has density zero, that is,
+\begin{equation}\label{zerodensity}
+  \lim_{n\to\infty}\frac1n\bigl\lvert\{x\in\lambda_n:x_i=0\}\bigr\rvert=0
+  \qquad(i=1,\dots,d).
+\end{equation}
+It is ergodic, and its harmonic function is
+$\lambda\mapsto\lim_{L\to\infty}K(\lambda,\{0,\dots,L-1\}^d)$.
+\end{theorem}
+
+\begin{proof}
+For every $c\in\N$ the map $x\mapsto x-ce_i$, where $e_i$ is the $i$-th unit vector,
+embeds $\{x\in\lambda_n:x_i=c\}$ into $\{x\in\lambda_n:x_i=0\}$. Thus
+\eqref{zerodensity} is equivalent to the convergence of $\nu_{\lambda_n}$ to the unit
+mass at $(\infty,\dots,\infty)$, that is, to the point $\omega\in\Omega_d$ with
+$\omega_{[d]}=1$. If this holds almost surely for a central measure with harmonic
+function $\varphi$, then $K(\lambda,\lambda_n)\to\varphi_\omega(\lambda)$ almost surely by
+Theorem~\ref{thm:main}(i). By centrality $\varphi(\lambda)=\E\,K(\lambda,\lambda_n)$ for
+$n\ge\abs\lambda$, and so $\varphi=\varphi_\omega$. Conversely $\PP_\omega$ satisfies
+\eqref{zerodensity} by Theorem~\ref{thm:main}(iii), and it is ergodic. The cubes
+$\{0,\dots,L-1\}^d$ have frequencies $\omega$.
+\end{proof}
+
+For $d=2$ the measure $\Pl_2$ is the Plancherel measure, and we propose to call $\Pl_d$
+the \emph{$d$-dimensional Plancherel measure}. If a proper ideal omits $y$, then
+it lies in $\bigcup_{i=1}^d\{x:x_i<y_i\}$. Hence \eqref{zerodensity} implies,
+simultaneously, that every proper ideal has density zero. The path must exhaust
+$\N^d$, since otherwise its union would be a proper ideal of density one.
+This proves rigidity in the sense of \cite[Problem~1]{Ver19}. The cubes in
+Theorem~\ref{thm:plancherel} may be replaced by any sequence with the same
+frequencies, for example by boxes with side lengths $L,\dots,L,L^2$.
+
+For an ideal $I\subseteq\N^d$, its density along a path is the limit of
+$n^{-1}\abs{\lambda_n\cap I}$. The following answers the first part of
+\cite[Problem~1]{Ver21} for $\N^d$.
+
+\begin{corollary}\label{cor:determined}
+Under every ergodic central measure the densities of all ideals of $\N^d$
+exist simultaneously almost surely. They determine the measure.
+\end{corollary}
+
+\begin{proof}
+Write the measure as $\PP_\omega$. Every ideal is a finite union of boxes
+$B_c=\{x\in\N^d:x\le c\}$ with $c\in\Nbar^d$. Indeed, every infinite sequence
+in $\N$ has an infinite nondecreasing subsequence. Applying this successively
+to the $d$ coordinates shows that the complement of an ideal has only finitely
+many minimal elements. Each point of the complement lies above one of them.
+Intersecting the conditions $\bigcup_i\{x:x_i<b_i\}$ over these minimal
+elements $b$ and distributing the intersections proves the assertion, with
+the empty union and intersection allowed.
+
+The closures $\overline{B_c}=\{x\in\Nbar^d:x\le c\}$ are open and closed.
+On the event of Theorem~\ref{thm:main}(iii), every ideal $I$ therefore has
+density $\omega(\overline I)$. The sets $\overline{B_c}$ are closed under
+intersections and generate the Borel $\sigma$-field, so their masses determine
+$\omega$. Now apply Theorem~\ref{thm:main}(ii).
+\end{proof}
+
+Here it matters which ideals are tested. For $d\ge3$ consider unit mass on
+the face $(\{1,2\},0)$ and unit mass in the bulk. Both give density zero to
+every ideal contained in a finite union of chains. Indeed, if the closure of
+an ideal contains a point with two infinite coordinates, the ideal contains
+arbitrarily large squares in those directions, hence arbitrarily large
+antichains. The two measures are distinguished by the ideal
+$I_{\{1,2\},0}$, whose densities are one and zero, respectively.
+
+Our last main result describes the shape of the diagram. If $\lambda\subset\N^d$ is a
+diagram, then its section
+\begin{equation}\label{section}
+  \lambda[J,a]=\bigl\{z\in\N^J:\ (z,a)\in\lambda\bigr\}
+\end{equation}
+along the face $(J,a)$ is a diagram in $\N^J$, where $(z,a)$ has
+coordinates $z_i$ for $i\in J$ and $a_i$ for $i\notin J$. We draw a diagram in $\N^r$ as
+a subset of $(0,\infty)^r$ by replacing each box $z$ with the unit cube $z+(0,1]^r$, and
+we say that subsets $D_n$ of $(0,\infty)^r$ converge \emph{locally} to $D$ if the
+Lebesgue measure of $C\cap(D_n\sd D)$ tends to zero for every compact set
+$C\subset(0,\infty)^r$.
+
+\begin{theorem}\label{thm:shape}
+For every $r\ge1$ there is a set $\sE_r\subset(0,\infty)^r$ of volume one, which with
+each point contains all smaller points of $(0,\infty)^r$, such that the following holds.
+Let $\omega\in\Omega_d$. For $\PP_\omega$-almost every path $(\lambda_n)$ and
+every face $(J,a)$, with $r=\abs J$,
+\[
+  n^{-1/r}\lambda_n[J,a]\ \longrightarrow\ \omega_J(a)^{1/r}\,\sE_r
+  \quad\text{locally in }(0,\infty)^r .
+\]
+Under $\Pl_d$ one has moreover
+$\bigl\lvert n^{-1/d}\lambda_n\sd\sE_d\bigr\rvert\to0$ almost surely.
+\end{theorem}
+
+The dimension of a face sets its scale. Each face $(J,a)$ of positive
+frequency has the local shape of a
+Plancherel diagram on the scale $n^{1/\abs J}$. In dimension one $\sE_1=(0,1]$. For $d=2$ and
+$\omega_{\{1,2\}}=1$ the theorem reproduces the limit shape of Vershik, Kerov, Logan and
+Shepp, and therefore
+\begin{equation}\label{VKLS}
+  \sE_2=\bigl\{(x,y)\in(0,\infty)^2:\ x+y\le\Omega(x-y)\bigr\},
+\end{equation}
+where $\Omega(s)=\frac2\pi\bigl(s\arcsin\frac s2+\sqrt{4-s^2}\,\bigr)$ for $\abs s\le2$ and $\Omega(s)=\abs s$ for
+$\abs s>2$.
+Consequently, on the scale $\sqrt n$, every plane of positive frequency has
+the same limiting profile up to dilation. For $r\ge3$ we do not know $\sE_r$
+explicitly. Figure~\ref{fig:scaling} illustrates the scaling for $r=3$.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[iso=0.185cm,line width=0.12pt]
+  % The entries are the heights of the columns over the squares (i,j). The columns are painted from back to front.
+  \foreach \row [count=\i from 0] in {%
+      {22,19,15,14,14,13,13,12,8,8,7,6,5,5,3,3,2,2,2,1,1,1,1},%
+      {22,17,14,13,12,9,9,7,6,6,4,4,4,4,3,2,2,2,1,1},%
+      {20,16,14,12,9,9,8,6,5,5,4,4,3,3,2,1,1,1},%
+      {17,13,10,10,8,7,6,5,4,4,3,3,3,1,1,1,1},%
+      {14,12,10,10,8,6,5,5,4,2,2,2,1,1,1},%
+      {14,10,9,8,7,5,4,3,3,2,2},%
+      {13,10,7,7,4,4,3,3,2,2,1},%
+      {11,9,6,6,4,4,3,2,2,2},%
+      {11,8,6,5,3,3,3,2,1,1},%
+      {10,6,5,4,3,2,2,1},%
+      {8,6,5,4,2,2,1},%
+      {7,5,4,2,2,1,1},%
+      {7,5,4,2,1,1,1},%
+      {7,4,3,2,1,1},%
+      {5,2,1,1,1},%
+      {5,2,1,1,1},%
+      {4,2},%
+      {3,1},%
+      {2,1},%
+      {2},%
+      {2},%
+      {1},%
+      {1},%
+      {1},%
+      {1}} {
+    \foreach \h [count=\j from 0] in \row {
+      \filldraw[fill=black!22] (\i+1,\j,0)--++(0,1,0)--++(0,0,\h)--++(0,-1,0)--cycle;
+      \filldraw[fill=black!42] (\i,\j+1,0)--++(1,0,0)--++(0,0,\h)--++(-1,0,0)--cycle;
+      \foreach \k in {1,...,\h} \draw (\i+1,\j,\k)--++(0,1,0)--++(-1,0,0);
+      \filldraw[fill=black!7] (\i,\j,\h)--++(1,0,0)--++(0,1,0)--++(-1,0,0)--cycle;
+    }}
+\end{tikzpicture}
+\caption{A three-dimensional diagram of $1000$ boxes, with $25$, $23$ and $22$ boxes
+on the three axes. Replacing each box by a cube of side $1000^{-1/3}=1/10$
+gives a diagram of volume one.}
+\label{fig:scaling}
+\end{figure}
+
+Section~\ref{sec:effective} gives convergent bounds for $\varphi_\omega(\lambda)$
+using only diagrams of a fixed size $m$ and finitely many cell masses of $\omega$.
+The same bounds control the error in a finite Martin kernel in terms of the
+discrepancy of these masses.
+
+\subsection{About the proof}\label{ssec:idea}
+
+Suppose that $\Lambda$ and $\Lambda'$ are large diagrams with nearly the same
+frequencies. We have to show that uniformly random paths from $\varnothing$ to $\Lambda$
+and to $\Lambda'$ can hardly be distinguished during their first $l$ steps, although the
+diagrams themselves may look very different, like the cube and the long box above. The
+argument has four ingredients.
+
+\medskip\noindent\emph{Comparison at an intermediate level.} Let $\Lambda_m$ be the
+random diagram that the path to $\Lambda$ visits at level $m$. A simple correlation
+inequality (Corollary~\ref{cor:tv}) shows that if two diagrams $A$ and $B$ with $m$ boxes
+are given, then the first $l$ steps of uniformly random paths to $A$ and to $B$ have laws
+whose total variation distance is at most $l\abs{A\sd B}/2m$. It is therefore enough to
+find a level $m$, large but much smaller than $\abs\Lambda$ and $\abs{\Lambda'}$, at
+which $\Lambda_m$ and $\Lambda'_m$ differ in $o(m)$ boxes only. See
+Figure~\ref{fig:levels}.
+
+\medskip\noindent\emph{Separation of the faces.}
+A face $(J,a)$ of positive frequency contributes on the scale $m^{1/\abs J}$.
+To isolate this contribution we cut a diagram of size $n$ in $\N^r$ along
+$x_i=k$ and discard all order relations between the pieces. If $k=o(n^{1/r})$,
+the logarithm of the number of linear extensions changes by $o(n)$ uniformly
+over the diagrams. Together with concentration, this controls the change in
+expected box counts. Iteration over levels shows that the face frequencies
+vary little even when $m$ is much smaller than $n$.
+
+\medskip\noindent\emph{A flow on shapes.}
+Suppose a sequence of terminal diagrams has a macroscopic limit
+$D\subset(0,\infty)^r$ with $r\ge2$. For $0<u\le1$ let $R_uD$ denote the
+limiting shape when a fraction $u$ of the boxes is present. For bounded $D$,
+the arrival time $f$ maximises $\int_D\sigma(\nabla f)$, with a strictly
+concave entropy $\sigma$, in the spirit of Cohn, Kenyon and Propp
+\cite{CKP01}. For general $D$, truncation gives a local optimality property
+on bounded lower sets. The maps satisfy $R_uR_v=R_{uv}$, and a coupling
+argument gives the contraction property
+\begin{equation}\label{contr}
+  \abs{R_uD\sd R_uE}\le u\,\abs{D\sd E}.
+\end{equation}
+
+\medskip\noindent\emph{Forgetting the terminal shape.} Choose $m\to\infty$
+sufficiently slowly, as in Lemma~\ref{lem:slow}, with $m/\abs\Lambda\to0$.
+At levels $\floor{tm}$ the subsequential limits on a face of positive frequency
+form a trajectory $(D_t)_{t>0}$. Its volume is proportional to $t$ and
+$R_{s/t}D_t=D_s$ whenever $0<s<t$. The frequency estimates give tightness
+by showing that the volume of
+$t^{-1/r}D_t$ outside $(0,b)^r$ tends to zero uniformly in $t$ as $b\to\infty$.
+Theorem~\ref{thm:unique} gives exactly one tight trajectory with $\abs{D_1}=1$,
+namely $E_t=t^{1/r}\sE_r$.
+
+To see the idea, compare a normalised tight trajectory $(D_t)$ with $(E_t)$.
+By \eqref{contr}, $t^{-1}\abs{D_t\sd E_{t/c}}$ is nondecreasing in $t$ for
+each $c>0$. Tightness lets us pass to a rescaled limit at large times in which
+these distances are constant. The unions $D_t\cup E_{t/c}$ then form trajectories
+as well. If $T,S$ denote the two arrival times, every minimum $U_c=\min(T,cS)$
+therefore satisfies local entropy optimality. Averaging $U_{c-\delta}$ and
+$U_{c+\delta}$ gives an admissible competitor. Where the two branches meet
+with different gradients, strict concavity would give a gain of order $\delta$
+after integration in $c$, whereas optimality permits only $O(\delta^2)$.
+Thus $\nabla T=(T/S)\nabla S$ almost everywhere. Monotonicity of the ratio
+along coordinate lines and the volumes of the sublevel sets then force $T/S$
+to be constant.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\small,line cap=round]
+  \draw[-{Latex[length=2mm]}] (0,0)--(13.3,0);
+  \node[anchor=north] at (12.9,-0.08) {level};
+  \foreach \x/\t in {0.3/$0$,2.7/$l$,6.6/$m$,10.8/{$\abs\Lambda,\abs{\Lambda'}$}}
+    {\draw (\x,0.09)--(\x,-0.09) node[below] {\t};}
+  % the two paths
+  \draw[thick] (0.3,2.15)--(2.7,2.15) .. controls (5.2,2.15) and (5.6,2.22) .. (6.6,2.26)
+     .. controls (8.0,2.34) and (8.4,3.35) .. (9.7,3.55);
+  \draw[thick,dashed] (0.3,2.09)--(2.7,2.09) .. controls (5.2,2.09) and (5.6,2.02) .. (6.6,1.98)
+     .. controls (8.0,1.90) and (8.4,0.95) .. (9.7,0.82);
+  \node[left] at (0.25,2.12) {$\varnothing$};
+  % small diagram at level l
+  \begin{scope}[shift={(2.42,2.5)}]
+    \foreach \x/\y in {0/0,1/0,2/0,0/1,1/1,0/2}
+      {\draw[fill=black!10,line width=0.3pt] (0.19*\x,0.19*\y) rectangle ++(0.19,0.19);}
+  \end{scope}
+  % the two shapes at level m; the first one is the set E_2
+  \begin{scope}[shift={(6.05,2.62)}]
+    \draw[fill=black!10,line width=0.4pt] (0,0)--plot[smooth] coordinates {(1.240,0.000) (1.217,0.001) (1.153,0.008) (1.057,0.026) (0.937,0.060) (0.802,0.113) (0.661,0.187) (0.523,0.281) (0.395,0.395) (0.281,0.523) (0.187,0.661) (0.113,0.802) (0.060,0.937) (0.026,1.057) (0.008,1.153) (0.001,1.217) (0.000,1.240)}--cycle;
+    \draw[dashed,line width=0.5pt] plot[smooth] coordinates {(1.268,0.000) (1.238,0.001) (1.156,0.008) (1.033,0.025) (0.896,0.057) (0.773,0.109) (0.666,0.188) (0.546,0.294) (0.405,0.405) (0.274,0.510) (0.178,0.632) (0.111,0.791) (0.062,0.962) (0.027,1.104) (0.008,1.201) (0.001,1.257) (0.000,1.275)};
+  \end{scope}
+  \node[align=center] at (6.0,1.18) {\footnotesize $\Lambda_m$ and $\Lambda'_m$ differ\\[-2pt] \footnotesize in $o(m)$ boxes};
+  % terminal diagrams
+  \draw[fill=black!10,line width=0.4pt] (10.0,2.85) rectangle ++(1.45,1.45);
+  \node at (10.72,3.57) {$\Lambda$};
+  \draw[fill=black!10,line width=0.4pt,dashed] (10.0,0.6) rectangle ++(3.0,0.42);
+  \node at (11.5,0.81) {$\Lambda'$};
+\end{tikzpicture}
+\caption{Two large diagrams with the same frequencies, and random paths to them (the levels are not drawn to scale). At the
+intermediate level $m$ the random diagrams have asymptotically the same shape, whatever the terminal diagrams look like. By
+Corollary~\ref{cor:tv} the first $l$ steps of the two paths then have nearly the same law.}
+\label{fig:levels}
+\end{figure}
+
+The combination of a contraction in $L^1$ with rescaling is familiar from nonlinear
+diffusion equations, where it is used to show that solutions of the porous medium equation
+approach self-similar source solutions, see \cite{FK80,Vaz03}. In our situation there is no
+differential equation at hand that could be used to identify the limit. Its place is taken by
+the second difference in the parameter $c$.
+
+\subsection{Organisation and conventions}
+
+Section~\ref{sec:prelim} contains the elementary facts about frequencies and central
+measures. Section~\ref{sec:finite} deals with uniform linear extensions of finite partially
+ordered sets, and Section~\ref{sec:cut} with the cutting of diagrams. The entropy $\sigma$
+is studied in Section~\ref{sec:entropy}, the flow in Section~\ref{sec:flow}, and its
+trajectories in Section~\ref{sec:unique}. In Section~\ref{sec:levels} the results are put
+together to describe the random diagrams at intermediate levels. The theorems are proved
+in Section~\ref{sec:proofs}. Section~\ref{sec:effective} contains the effective bounds for
+$\varphi_\omega$, and Section~\ref{sec:open} some open problems.
+
+We use $\abs A$ for cardinality on finite sets and for Lebesgue measure on
+measurable regions in $\R^r$. A function on an ordered set is \emph{increasing}
+if $f(x)\le f(y)$ whenever $x\le y$. All logarithms are natural unless a base
+is indicated. The letter $C$ denotes a positive constant that may change
+from line to line, with subscripts indicating its dependence.
+
+\section{Paths, central measures and frequencies}\label{sec:prelim}
+
+\subsection{Paths and linear extensions}
+
+Let $P$ be a finite partially ordered set, or \emph{poset}. A \emph{linear extension} of
+$P$ is an ordering $x_1,\dots,x_n$ of its elements in which every element is preceded by
+all smaller ones. A \emph{down-set} of $P$ is a subset that contains with every element
+all smaller ones. Thus the diagrams are the finite down-sets of $\N^d$. A path from
+$\lambda$ to $\Lambda$ in $\Y^d$ adds the boxes of $\Lambda\setminus\lambda$ one by one, and
+it is the same thing as a linear extension of $\Lambda\setminus\lambda$ with the order
+induced from $\N^d$. In particular $e(\Lambda)$ is the number of paths from $\varnothing$ to
+$\Lambda$, often denoted by $\dim\Lambda$ in the literature on the Young graph.
+
+\subsection{Central measures}
+
+The set of infinite paths in $\Y^d$ that start at $\varnothing$ is compact and metrisable in
+the topology of coordinatewise convergence, since every level of the graph is finite. A
+central measure $\PP$ and its harmonic function $\varphi$ are related by
+\begin{equation}\label{cylinder}
+  \PP(\lambda_0=\kappa_0,\dots,\lambda_n=\kappa_n)=\varphi(\kappa_n)
+  \qquad\text{for every path }\varnothing=\kappa_0\nearrow\cdots\nearrow\kappa_n ,
+\end{equation}
+and by Kolmogorov's theorem every $\varphi\in\cH_d$ defines a central measure in this way.
+The correspondence is affine, and weak convergence of central measures is the same as
+pointwise convergence of harmonic functions.
+
+If $\PP$ is central and $\lambda_n$ is given, then the first $n$ steps form a uniformly
+random path from $\varnothing$ to $\lambda_n$. By the definition \eqref{kernel} of the Martin
+kernel this gives
+\begin{equation}\label{mean}
+  \varphi(\lambda)=\E\,K(\lambda,\lambda_n)\qquad(n\ge\abs\lambda),
+\end{equation}
+where $\E$ is the expectation with respect to $\PP$.
+
+\subsection{Points at infinity}
+
+For a nonempty set $J\subseteq[d]$, a point $a\in\N^{J^c}$ and $k\in\N$ let
+\begin{equation}\label{Hk}
+  H_k(J,a)=\bigl\{x\in\Nbar^d:\ x_i=a_i\ (i\notin J),\ \ x_i\ge k\ (i\in J)\bigr\}.
+\end{equation}
+These sets are open and closed in $\Nbar^d$, and for $k\to\infty$ they decrease to the
+point $(J,a)$. Together with the points of $\N^d$ they form a base of the topology, and
+the intersection of two of them is empty, or a point of $\N^d$, or again a set of the same
+kind. By the Stone--Weierstrass theorem the linear combinations of their indicator
+functions are dense in the space of continuous functions on $\Nbar^d$. If
+$\abs{\Lambda_j}\to\infty$, the measure $\nu_{\Lambda_j}$ gives mass at most
+$\abs{\Lambda_j}^{-1}\to0$ to each point of $\N^d$. Hence $\nu_{\Lambda_j}\to\omega$ if and only
+if
+\begin{equation}\label{weak}
+  \nu_{\Lambda_j}(H_k(J,a))\longrightarrow\omega(H_k(J,a))\qquad\text{for all }J,a,k .
+\end{equation}
+
+\begin{lemma}\label{lem:limits}
+Let $\Lambda_1,\Lambda_2,\dots$ be diagrams with $\abs{\Lambda_j}\to\infty$, and suppose that
+$\nu_{\Lambda_j}$ converges weakly to a probability measure $\nu$ on $\Nbar^d$. Then
+$\nu\in\Omega_d$.
+\end{lemma}
+
+\begin{proof}
+The points $x\in\N^d$ are open and closed, so $\nu(\{x\})=\lim\nu_{\Lambda_j}(\{x\})=0$. It
+follows that $\nu$ is carried by the countable set $\Nbar^d\setminus\N^d$, and that the
+masses $\omega_J(a)=\nu(\{(J,a)\})$ add up to one. Let $a\le b$ in $\N^{J^c}$. Subtracting
+$b_i-a_i$ from the $i$-th coordinate for all $i\notin J$, we map $\Lambda_j\cap H_k(J,b)$
+injectively into $\Lambda_j\cap H_k(J,a)$. Hence $\nu_{\Lambda_j}(H_k(J,a))\ge
+\nu_{\Lambda_j}(H_k(J,b))$. Letting $j\to\infty$ and then $k\to\infty$ we obtain
+$\omega_J(a)\ge\omega_J(b)$.
+\end{proof}
+
+\begin{lemma}\label{lem:realise}
+Let $\omega\in\Omega_d$. The sets $\Lambda_N(\omega)$ in \eqref{LambdaN} are diagrams, and as
+$N\to\infty$ we have $\abs{\Lambda_N(\omega)}/N\to1$ and $\nu_{\Lambda_N(\omega)}\to\omega$.
+\end{lemma}
+
+\begin{proof}
+Let $B_{J,a}$ be the box-shaped set in \eqref{LambdaN} that belongs to $(J,a)$, and let
+$\ell_{J,a}=\floor{(N\omega_J(a))^{1/\abs J}}$ be its side length. It is empty unless
+$\omega_J(a)\ge1/N$, so the union is finite. If $x\in B_{J,a}$ and $y\le x$, put
+$b=(y_i)_{i\notin J}$. Then $b\le a$, hence $\ell_{J,b}\ge\ell_{J,a}$ by the monotonicity of
+$\omega_J$, and $y\in B_{J,b}$. This shows that $\Lambda_N(\omega)$ is a diagram.
+
+We have $\abs{B_{J,a}}\le N\omega_J(a)$ and $\abs{B_{J,a}}/N\to\omega_J(a)$. Different sets
+$B_{J,a}$ and $B_{J,a'}$ with the same $J$ are disjoint. If $J\ne J'$, then a point of
+$B_{J,a}\cap B_{J',a'}$ is determined by its coordinates in $J\cap J'$, each of which takes at
+most $\min(\ell_{J,a},\ell_{J',a'})\le N^{1/\max(\abs J,\abs{J'})}$ values. Since
+$\abs{J\cap J'}<\max(\abs J,\abs{J'})$, the intersection has $o(N)$ points. Consequently, for every
+finite set $F$ of pairs $(J,a)$ the union of the $B_{J,a}$ with $(J,a)\in F$ has
+$N\sum_F\omega_J(a)+o(N)$ points, while the remaining sets contain at most
+$N(1-\sum_F\omega_J(a))$ points altogether. This proves the first limit relation. A uniformly
+random point of $B_{J,a}$ converges in law to $(J,a)$ when $\ell_{J,a}\to\infty$. Hence the
+second relation holds as well.
+\end{proof}
+
+\begin{corollary}\label{cor:compact}
+$\Omega_d$ is compact.
+\end{corollary}
+
+\begin{proof}
+A point $(J',a')$ at infinity belongs to $H_k(J,a)$ if and only if $J'\subseteq J$, $a'_i=a_i$
+for $i\notin J$, and $a'_i\ge k$ for $i\in J\setminus J'$. By the monotonicity of the functions
+$\omega_{J'}$, every $\omega\in\Omega_d$ therefore satisfies
+$\omega(H_k(J,a))\ge\omega(H_k(J,b))$ for all $k$ and all $a\le b$. Conversely, a probability
+measure on $\Nbar^d$ with these properties which vanishes on the points of $\N^d$ belongs to
+$\Omega_d$ by letting $k\to\infty$. Thus $\Omega_d$ is defined by conditions on the
+masses of sets that are open and closed, and it is a closed subset of the compact space of
+probability measures on $\Nbar^d$.
+\end{proof}
+
+\section{Uniform linear extensions of finite posets}\label{sec:finite}
+
+In this section $P$, $A$ and $B$ are finite posets. We collect what we need about their
+uniformly random linear extensions. We return to lattice points in Section~\ref{sec:cut}.
+
+\subsection{Uniform labellings}
+
+The \emph{order polytope} of $P$ is
+\[
+  \cO(P)=\bigl\{\tau\in[0,1]^P:\ \tau(x)\le\tau(y)\text{ whenever }x\le y\bigr\}.
+\]
+If $P$ has $n$ elements, then up to a null set $\cO(P)$ is the disjoint union of the $e(P)$
+simplices $\{\tau(x_1)<\cdots<\tau(x_n)\}$ that belong to the linear extensions
+$x_1,\dots,x_n$ of $P$. Its volume is therefore
+\begin{equation}\label{stanley}
+  V(P)=\frac{e(P)}{n!},
+\end{equation}
+a fact due to Stanley \cite{Sta86}. A \emph{uniform labelling} of $P$ is a random point
+$\tau$ with the uniform distribution on $\cO(P)$. The decomposition into simplices shows
+that, if we list the elements of $P$ in the order of increasing labels, we obtain a
+uniformly random linear extension, and that this linear extension is independent of the
+set of labels, which is distributed like $n$ independent uniform points of $[0,1]$. We
+think of $\tau(x)$ as the time at which $x$ arrives. If $P$ is a disjoint union
+of posets with no relations between them, its order polytope is a Cartesian product.
+The restrictions of a uniform labelling to these posets are therefore independent.
+
+For $0\le u\le1$ and $0\le m\le n$ let
+\[
+  P^{\le u}=\{x\in P:\tau(x)\le u\},\qquad
+  P_m=\{\text{the first $m$ elements of the uniform linear extension}\}.
+\]
+Both are random down-sets of $P$. The number of elements of $P^{\le u}$ has the binomial
+distribution with parameters $n$ and $u$, and given that this number is $m$, the set
+$P^{\le u}$ is distributed like $P_m$. If both are defined by the same linear extension, then
+\begin{equation}\label{timed}
+  \E\bigl\lvert P_m\sd P^{\le m/n}\bigr\rvert
+  =\E\bigl\lvert\abs{P^{\le m/n}}-m\bigr\rvert\le\tfrac12\sqrt n .
+\end{equation}
+
+We shall often use the following \emph{restart property}. Given $P_m=D$, the
+first $m$ elements form a uniform linear extension of the down-set $D$.
+In particular $P_l$ is distributed like $D_l$ for $l\le m$. For $u>0$, given
+$P^{\le u}=D$, the labels $\tau(x)/u$, $x\in D$, form a uniform labelling of $D$
+independent of the exterior labels. Thus $P^{\le uv}$ is distributed like
+$D^{\le v}$. This holds because $\{P^{\le u}=D\}$ is the event that
+$\tau\le u$ on $D$ and $\tau>u$ on $P\setminus D$, and on this event the inequalities between
+$D$ and $P\setminus D$ are satisfied automatically.
+
+\subsection{Monotonicity}
+
+If a poset is enlarged by elements that are not below any of the old ones, then the old
+elements tend to arrive earlier. We need this in a slightly more general form, with upper
+bounds on the labels.
+
+\begin{lemma}\label{lem:monotone}
+Let $A$ be a down-set of $B$ and let $v\colon B\to(0,1]$. Let $\tau^A$ and $\tau^B$ be
+uniformly distributed on $\{\tau\in\cO(A):\tau\le v\}$ and on $\{\tau\in\cO(B):\tau\le v\}$.
+Then $\tau^A$ and $\tau^B$ can be coupled such that $\tau^B(x)\le\tau^A(x)$ for all $x\in A$.
+\end{lemma}
+
+\begin{proof}
+The set $\{\tau\in\cO(A):\tau\le v\}$ is closed under pointwise maxima and minima.
+Therefore its uniform distribution satisfies the FKG inequality
+$\E[FG]\ge\E[F]\,\E[G]$ for bounded nondecreasing functions $F$ and $G$, see
+\cite{FKG71,Pre74}. For $\tau$ in this set let $g(\tau)$ be the volume of all extensions of
+$\tau$ to $B$, that is, of all $\tau'\in[0,1]^{B\setminus A}$ for which
+$(\tau,\tau')\in\cO(B)$ and $\tau'\le v$. Since $A$ is a down-set, no element of
+$B\setminus A$ is smaller than an element of $A$. The values of $\tau$ therefore enter the
+conditions on $\tau'$ only as lower bounds, and $g$ is nonincreasing. The law of the
+restriction of $\tau^B$ to $A$ has density $g/\E[g(\tau^A)]$ with respect to the law of
+$\tau^A$. For bounded nondecreasing $F$ the FKG inequality, applied to $F$ and $-g$, gives
+\[
+  \E\,F(\tau^B|_A)=\frac{\E[F(\tau^A)g(\tau^A)]}{\E[g(\tau^A)]}\le\E\,F(\tau^A).
+\]
+By Strassen's theorem \cite{Str65} this is equivalent to the existence of the coupling.
+\end{proof}
+
+\subsection{The first steps of a random linear extension}
+
+Let $x$ be a minimal element of a poset $P$ with $n$ elements. If $\tau(x)=0$, then the
+other labels are only subject to the conditions in $\cO(P\setminus\{x\})$. Hence the density
+of $\tau(x)$ at $0$ is
+\begin{equation}\label{density0}
+  \lim_{\eps\downarrow0}\frac{\PP(\tau(x)\le\eps)}{\eps}
+  =\frac{V(P\setminus\{x\})}{V(P)}
+  =n\,\frac{e(P\setminus\{x\})}{e(P)}
+  =n\,\PP(x\text{ is the first element}).
+\end{equation}
+Similarly, if $y$ is a maximal element of $P$, then $V(P\setminus\{y\})/V(P)$ is the density
+of $\tau(y)$ at $1$.
+
+For a poset $P$ with at least $l$ elements let $\mathcal Q_l(P)$ be the law of the first $l$ elements
+$(x_1,\dots,x_l)$ in a uniform linear extension of $P$. We write $(n)_l=n(n-1)\cdots(n-l+1)$.
+
+\begin{lemma}\label{lem:prefix}
+Let $A$ be a down-set of $B$, and let $1\le l\le\abs A$. For every sequence $(x_1,\dots,x_l)$ of
+distinct elements of $A$ the probabilities under $\mathcal Q_l(B)$ and $\mathcal Q_l(A)$ satisfy
+\[
+  \mathcal Q_l(B)(x_1,\dots,x_l)\ \ge\ \frac{(\abs A)_l}{(\abs B)_l}\;\mathcal Q_l(A)(x_1,\dots,x_l).
+\]
+\end{lemma}
+
+\begin{proof}
+Let $l=1$. If $x_1$ is not minimal in $A$, the right-hand side is zero. Otherwise $x_1$ is
+minimal in $B$ too, because $A$ is a down-set. By Lemma~\ref{lem:monotone} with $v=1$ we have
+$\PP(\tau^B(x_1)\le\eps)\ge\PP(\tau^A(x_1)\le\eps)$. We divide by $\eps$, let $\eps\to0$, and
+obtain the assertion from \eqref{density0}. For $l>1$ we may assume the
+right-hand side is positive. Given the first element $x_1$,
+the remaining ones form uniform linear extensions of $B\setminus\{x_1\}$ and of
+$A\setminus\{x_1\}$, respectively, and $A\setminus\{x_1\}$ is a down-set of
+$B\setminus\{x_1\}$. The assertion follows by induction.
+\end{proof}
+
+For the underlying correlation inequalities see Fishburn \cite{Fis84} and
+Chan and Pak \cite[Theorem~3.4]{CP23}. The prefix comparison also follows from
+Vignali \cite[Lemma~3.1]{Vig26a} by deleting maximal elements of $B\setminus A$
+one at a time. The factors multiply to
+$\prod_{j=\abs A+1}^{\abs B}(1-l/j)=(\abs A)_l/(\abs B)_l$.
+The coupling above also applies with label constraints, as needed in
+Section~\ref{sec:cut}. We use the prefix comparison in the following form.
+
+\begin{corollary}\label{cor:tv}
+Let $A$ and $B$ be down-sets of the same poset with $\abs A=\abs B=m$, and let $1\le l\le m$.
+Then the total variation distance of $\mathcal Q_l(A)$ and $\mathcal Q_l(B)$ is at most
+$\dfrac{l\,\abs{A\sd B}}{2m}$.
+\end{corollary}
+
+\begin{proof}
+Let $I=A\cap B$ and $s=m-\abs I=\abs{A\sd B}/2$. The bound is $ls/m$. If $\abs I<l$, then
+$ls\ge l(m-l+1)\ge m$ and there is nothing to prove. Otherwise $I$ is a down-set of $A$ and of
+$B$, and by Lemma~\ref{lem:prefix} both $\mathcal Q_l(A)$ and $\mathcal Q_l(B)$ are bounded from
+below by $(\abs I)_l/(m)_l$ times $\mathcal Q_l(I)$. Their distance is therefore at most
+$1-(\abs I)_l/(m)_l$. This is the probability that $l$ elements, drawn from a set of $m$ elements
+without replacement, do not all avoid a given subset with $s$ elements, and it is at most $ls/m$.
+\end{proof}
+
+\subsection{Contraction and concentration}
+
+\begin{lemma}\label{lem:contraction}
+Let $A$ and $B$ be finite down-sets of the same poset and $0\le u\le1$. The random sets
+$A^{\le u}$ and $B^{\le u}$ can be coupled such that
+\begin{equation}\label{contraction}
+  \E\bigl\lvert A^{\le u}\sd B^{\le u}\bigr\rvert\le u\,\abs{A\sd B}.
+\end{equation}
+If $A\subseteq B$, one can achieve in addition that $A^{\le u}\subseteq B^{\le u}$.
+\end{lemma}
+
+\begin{proof}
+If $A\subseteq B$, the coupling of Lemma~\ref{lem:monotone} with $v=1$ satisfies
+$A^{\le u}\subseteq B^{\le u}$, and since $\E\abs{P^{\le u}}=u\abs P$ for every $P$, equality
+holds in \eqref{contraction}. In general let $I=A\cap B$. We couple the labellings of $A$ and
+of $B$ to the same labelling of $I$, independently given the latter. Then
+$I^{\le u}\subseteq A^{\le u}\cap B^{\le u}$, and the left-hand side of \eqref{contraction} is at
+most $u\abs{A\setminus I}+u\abs{B\setminus I}$.
+\end{proof}
+
+A real function $F$ on the subsets of a finite set is called \emph{$1$-Lipschitz} if
+$\abs{F(D)-F(D')}\le\abs{D\sd D'}$. The basic examples are the weighted counts
+$F(D)=\sum_{x\in D}w(x)$ with weights $0\le w(x)\le1$.
+
+\begin{lemma}\label{lem:conc}
+Let $P$ have $n$ elements, let $F$ be a $1$-Lipschitz function on the subsets of $P$, and
+let $0\le u\le1$ and $0\le m\le n$. Then
+\begin{gather}
+  \log\E\exp\bigl\{\theta\bigl(F(P^{\le u})-\E F(P^{\le u})\bigr)\bigr\}
+  \le\tfrac12n\theta^2\qquad(\abs\theta\le1),\label{mgf}\\
+  \Var F(P^{\le u})\le nu,\qquad \Var F(P_m)\le4m .\label{var}
+\end{gather}
+\end{lemma}
+
+\begin{proof}
+We let time run backwards. Write $D_s=P^{\le e^{-s}}$ for $s\ge0$, taking
+the right-continuous version at jump times. Given $D_s=D$, the past up to $s$
+reveals only labels outside $D$ in addition to $D$ itself. By the restart
+property, even conditional on this past the labels in $D$ divided by $e^{-s}$
+form a uniform labelling of $D$. Hence $(D_s)$ is a Markov process starting
+at $P$ and losing one element at a time. During a short time $h$ a maximal
+element $y$ of $D$ is lost with probability
+$q(D,y)h+O(h^2)$, where $q(D,y)=V(D\setminus\{y\})/V(D)$ is the density at $1$ of the label of
+$y$. The sum of $q(D,y)$ over the maximal elements is $\abs D$, since this is the density at $1$
+of the largest of $\abs D$ independent uniform variables.
+
+We may assume that $u>0$. Let $t=\log(1/u)$, and for $0\le s\le t$ and a down-set $D$ let
+$g_s(D)=\E F(D^{\le e^{s-t}})$. By Lemma~\ref{lem:contraction},
+\[
+  \abs{g_s(D)-g_s(D\setminus\{y\})}\le e^{s-t}.
+\]
+The process $M_s=g_s(D_s)=\E[F(D_t)\mid D_s]$, $0\le s\le t$, is a martingale. It leads from
+$M_0=\E F(P^{\le u})$ to $M_t=F(P^{\le u})$, and its jumps
+$\Delta_y=g_s(D_s\setminus\{y\})-g_s(D_s)$ at time $s$ are bounded by $e^{s-t}\le1$. For every smooth
+function $G$ we have
+\[
+  \frac{\mathrm d}{\mathrm ds}\,\E\,G(M_s)
+  =\E\sum_yq(D_s,y)\bigl(G(M_s+\Delta_y)-G(M_s)-G'(M_s)\Delta_y\bigr),
+\]
+because the drift of $M_s$ between the jumps compensates the mean of the jumps. We use this
+twice. For $G(x)=(x-M_0)^2$ the sum equals $\sum_yq(D_s,y)\Delta_y^2\le\abs{D_s}e^{2(s-t)}$, and
+as $\E\abs{D_s}=ne^{-s}$ we get
+\[
+  \Var F(P^{\le u})\le\int_0^tne^{-s}e^{2(s-t)}\dd s=nu(1-u)\le nu .
+\]
+For $G(x)=e^{\theta(x-M_0)}$ with $\abs\theta\le1$ we use $e^z-1-z\le z^2$ for $\abs z\le1$ and
+$\abs{D_s}\le n$. The derivative of $\E\,G(M_s)$ is then at most $n\theta^2e^{2(s-t)}\,\E\,G(M_s)$, and
+an integration over $[0,t]$ yields \eqref{mgf}.
+
+Finally, let $P_m$ and $P^{\le m/n}$ be defined by the same linear extension. Then
+$P^{\le m/n}=P_b$, where $b$ is binomial with mean $m$ and variance at most $m$, and
+$\abs{F(P_m)-F(P_b)}\le\abs{b-m}$. This gives $\Var F(P_m)\le2\Var F(P_b)+2\,\E(b-m)^2\le4m$.
+\end{proof}
+
+\subsection{Forgetting relations}
+
+The next lemma will allow us to pass from a diagram to the disjoint union of its pieces.
+
+\begin{lemma}\label{lem:forget}
+Let $P$ be a poset with $n$ elements and let $P'$ be the same set with fewer relations, so that
+$\cO(P)\subseteq\cO(P')$. Let $\kappa=\log(V(P')/V(P))$. For every $1$-Lipschitz function $F$ and
+$0\le u\le1$,
+\begin{equation}\label{forget}
+  \bigl\lvert\E F(P^{\le u})-\E F(P'^{\le u})\bigr\rvert\le\sqrt{2n\kappa}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+A uniform labelling of $P$ is a uniform labelling of $P'$ conditioned on the
+event $\mathcal E$ that it satisfies the missing relations. This event has
+probability $e^{-\kappa}$. If $\kappa=0$, the two laws agree, which also
+covers $n=0$. Assume $\kappa>0$. Put $X=F(P'^{\le u})-\E F(P'^{\le u})$ and
+take $0<\theta\le1$. By Jensen's inequality and \eqref{mgf} for
+$P'$,
+\[
+  e^{\pm\theta\E[X\mid\mathcal E]}\le\E[e^{\pm\theta X}\mid\mathcal E]
+  \le e^\kappa\,\E\,e^{\pm\theta X}\le e^{\kappa+n\theta^2/2}.
+\]
+It follows that the left-hand side of \eqref{forget} is at most $\kappa/\theta+n\theta/2$. If $2\kappa\le n$,
+we take $\theta=\sqrt{2\kappa/n}$. If $2\kappa>n$, the bound is trivial, because the values of
+$F$ on two subsets of $P$ differ by at most $n<\sqrt{2n\kappa}$.
+\end{proof}
+
+\section{Cutting a diagram into pieces}\label{sec:cut}
+
+\subsection{The number of diagrams}
+
+\begin{lemma}\label{lem:number}
+Let $r\ge2$ and $m\ge1$. There are at most $\exp(2^rr!\,m^{1-1/r})$ diagrams in $\N^r$ with at
+most $m$ boxes.
+\end{lemma}
+
+For bounds on the number of multidimensional partitions, including the
+dependence on the dimension, see Oganesyan \cite{Oga24}. In dimension two
+the Hardy--Ramanujan formula \cite{HR18} gives precise asymptotics.
+We include a short argument for the explicit constant used below.
+
+\begin{proof}
+Let $N_r(m)$ count diagrams of size at most $m$, including $N_r(0)=1$. For $r=2$ the diagrams are partitions. Let $p(k)$ be the
+number of partitions of $k$. For every $t>0$ we have
+\[
+  N_2(m)=\sum_{k\le m}p(k)\le e^{tm}\sum_{k\ge0}p(k)e^{-tk}
+  =e^{tm}\prod_{\ell\ge1}\frac1{1-e^{-\ell t}} ,
+\]
+and the logarithm of the product is $\sum_{j\ge1}1/(j(e^{jt}-1))\le\pi^2/(6t)$. With $t=m^{-1/2}$ we
+obtain $\log N_2(m)\le3m^{1/2}$.
+
+Let $r\ge3$ and suppose that $\log N_{r-1}(m)\le A_{r-1}m^{1-1/(r-1)}$ for all $m$. Put
+$q=\ceil{m^{1/r}}\le2m^{1/r}$. A diagram $\lambda$ with at most $m$ boxes contains no box whose
+coordinates are all at least $q$, since below such a box there are at least $(q+1)^r>m$ boxes. Therefore
+$\lambda$ is determined by its layers $\{x\in\lambda:x_i=j\}$ with $1\le i\le r$ and
+$0\le j<q$, which are diagrams in $\N^{r-1}$. Fix $i$, and let $m_0,\dots,m_{q-1}$ be the sizes
+of the layers. There are at most $(m+1)^q$ possibilities for the sizes and, given the sizes, at
+most $\exp(A_{r-1}\sum_jm_j^{1-1/(r-1)})$ possibilities for the layers. By concavity,
+\[
+  \sum_{j<q}m_j^{1-1/(r-1)}\le q^{1/(r-1)}m^{1-1/(r-1)}\le\sqrt2\,m^{1-1/r},
+\]
+where an empty layer contributes zero. Since
+$\log(m+1)\le\log(2m)\le(3/e)(2m)^{1/3}<\tfrac32m^{1/3}$,
+we have $q\log(m+1)\le3m^{1-1/r}$. Combining the $r$ directions gives
+$\log N_r(m)\le A_rm^{1-1/r}$ with $A_r=r(\sqrt2 A_{r-1}+3)$.
+Starting with $A_2=3$, induction gives $A_r\le2^rr!$, since
+$3\le(2-\sqrt2)2^{r-1}(r-1)!$ for $r\ge3$.
+\end{proof}
+
+\subsection{The cost of a cut}
+
+Let $\Lambda\subset\N^r$ be a diagram with $n$ boxes, and cut it along a hyperplane $x_i=k$ into
+the two pieces
+\[
+  \Lambda^-=\{x\in\Lambda:x_i<k\},\qquad \Lambda^+=\{x\in\Lambda:x_i\ge k\}.
+\]
+The first is a diagram, the second a translate of a diagram. The ratio
+$V(\Lambda)/\bigl(V(\Lambda^-)V(\Lambda^+)\bigr)$ is the probability that independent uniform
+labellings of the two pieces satisfy all relations between them. It is at most one. We claim that
+it is not too small if $k$ is small compared with $n^{1/r}$.
+
+\begin{proposition}\label{prop:cut}
+Let $r\ge2$, let $\Lambda\subset\N^r$ be a diagram with $n\ge1$ boxes, and let $1\le i\le r$ and
+$k\ge1$ be integers. Then
+\begin{equation}\label{cut}
+  0\le\log\frac{V(\Lambda^-)\,V(\Lambda^+)}{V(\Lambda)}
+  \le C_r\,n\Bigl(\frac k{n^{1/r}}\Bigr)^{1/8},\qquad C_r=2+2^{r-1}(r-1)!\,.
+\end{equation}
+\end{proposition}
+
+The point of the estimate is that it holds for all diagrams, however long they may be in some
+directions. Already for $k=1$ and $r=2$ the number of relations between the first row and the rest can
+be proportional to $n$. An argument that loses a constant factor for each of these relations would
+therefore only give a bound of the trivial order $n$. We proceed as follows. By Lemma~\ref{lem:monotone} the labels of two
+consecutive layers $\{x_i=j\}$ and $\{x_i=j+1\}$ of $\Lambda$, considered separately, can be coupled
+in the right order. When $k=o(n^{1/r})$, a suitable rounding of the labels
+leaves only $e^{o(n)}$ possibilities for the first $K$ layers together. The
+coupling then gives probability at least $e^{-o(n)}$ that independent layers
+have their \emph{rounded} labels in the right order. A small shift of the
+original labels repairs the rounding errors.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\small,x=0.62cm,y=0.62cm]
+  % layers 0..13 with their heights
+  \foreach \j/\h in {0/7.4,1/6.3}
+    \draw[pattern=north east lines,pattern color=black!45] (\j,0) rectangle (\j+1,\h);
+  \foreach \j/\h in {2/5.5,3/4.9,4/4.5,5/4.0,6/3.7}
+    \draw[fill=black!7] (\j,0) rectangle (\j+1,\h);
+  \draw[fill=black!24] (7,0)--(7,3.1)--(8,3.1)--(8,2.7)--(9,2.7)--(9,2.4)--(10,2.4)--(10,1.8)--(11,1.8)--(11,1.5)
+     --(12,1.5)--(12,1.0)--(14,1.0)--(14,0.5)--(16,0.5)--(16,0)--cycle;
+  \draw[dashed] (0,3.1)--(7,3.1);
+  \draw[very thick] (7,0)--(7,3.1);
+  \node[right] at (7.05,3.55) {layer $S_K$};
+  \node at (10,1.0) {$H$};
+  \draw[-{Latex[length=2mm]}] (0,0)--(17,0) node[below] {$x_i$};
+  \draw[-{Latex[length=2mm]}] (0,0)--(0,8.2) node[left] {$\N^{r-1}$};
+  \node[below] at (0,-0.05) {$0$};
+  \draw (2,0.1)--(2,-0.12) node[below] {$k$};
+  \draw (7,0.1)--(7,-0.12) node[below] {$K$};
+  \draw[decorate,decoration={brace,amplitude=4pt,mirror}] (0,-0.95)--(1.95,-0.95) node[midway,below=5pt] {$\Lambda^-$};
+  \draw[decorate,decoration={brace,amplitude=4pt,mirror}] (2.05,-0.95)--(16,-0.95) node[midway,below=5pt] {$\Lambda^+$};
+\end{tikzpicture}
+\caption{The proof of Proposition~\ref{prop:cut}. The cut is made at $x_i=k$. The labels of the layers $S_j$ with $j<K$ are
+rounded. The layer $S_K$ bounds the labels in the columns below the dashed line after the shift in \eqref{repair}.}
+\label{fig:cut}
+\end{figure}
+
+\begin{proof}
+Put $b=k/n^{1/r}$. The first inequality holds because
+$\cO(\Lambda)\subseteq\cO(\Lambda^-)\times\cO(\Lambda^+)$. If we put all boxes of $\Lambda^-$ before
+those of $\Lambda^+$, we see that $e(\Lambda)\ge e(\Lambda^-)e(\Lambda^+)$, and hence by
+\eqref{stanley} the logarithm in \eqref{cut} is at most
+$\log\binom n{\abs{\Lambda^-}}\le n\log2$. This proves the proposition for $b\ge2^{-8}$. From now
+on let $b<2^{-8}$.
+
+\smallskip\noindent\emph{Notation.} Let
+\[
+  K=\bigl\lceil(kn^{1/r})^{1/2}\bigr\rceil,\qquad \eps=b^{1/4}<\tfrac14,\qquad
+  \delta=\eps/K .
+\]
+Since $kn^{1/r}\ge1$ and $(kn^{1/r})^{1/2}=b^{1/2}n^{1/r}$, we have $k\le K\le2b^{1/2}n^{1/r}$. We
+write a point of $\N^r$ as $(z,j)$, where $j$ is its $i$-th coordinate and $z\in\N^{r-1}$
+contains the others. The layers $S_j=\{z:(z,j)\in\Lambda\}$ are diagrams in $\N^{r-1}$ with
+$S_0\supseteq S_1\supseteq\cdots$. Let $H=\{x\in\Lambda:x_i\ge K\}$ as in Figure~\ref{fig:cut}. For
+$\tau\in\cO(H)$ we define a function $g_\tau$ on $S_0$ by $g_\tau(z)=\tau(z,K)$ for $z\in S_K$ and
+$g_\tau(z)=1$ otherwise. Finally, for a function $v\colon S_0\to[0,1]$ let $V(S_j;v)$ be the volume
+of the set of all $f\in\cO(S_j)$ with $f\le v$.
+
+\smallskip\noindent\emph{Step 1. An upper bound for $V(\Lambda^-)V(\Lambda^+)$.} We forget all
+relations between different layers $S_j$, $j<K$, and keep those within each layer. In $\Lambda^+$ we also
+retain the constraints from $S_K$ requiring each label at $(z,j)$
+with $k\le j<K$ and $z\in S_K$ to be at most
+$\tau(z,K)$. This gives
+\begin{equation}\label{cut1}
+  V(\Lambda^-)V(\Lambda^+)\le\int_{\cO(H)}\ \prod_{j<k}V(S_j;1)\prod_{k\le j<K}V(S_j;g_\tau)\dd\tau .
+\end{equation}
+We want the same upper bound on the labels in all layers. Let $v_\tau=\min(1,g_\tau+\eps)$. If
+$j<k$ and $f\in\cO(S_j)$, we multiply the values of $f$ on $S_K$ by $\eps$ and leave the other
+values unchanged. As $S_K$ is a down-set of $S_j$, the result is again in $\cO(S_j)$, and it is
+bounded by $v_\tau$. Hence $V(S_j;v_\tau)\ge\eps^{\abs{S_K}}V(S_j;1)$. For $k\le j<K$ we simply have
+$V(S_j;v_\tau)\ge V(S_j;g_\tau)$. Thus \eqref{cut1} implies
+\begin{equation}\label{cut2}
+  V(\Lambda^-)V(\Lambda^+)\le\eps^{-k\abs{S_K}}\int_{\cO(H)}\ \prod_{j<K}V(S_j;v_\tau)\dd\tau .
+\end{equation}
+
+\smallskip\noindent\emph{Step 2. Independent layers are ordered after rounding.} Fix
+$\tau\in\cO(H)$, and for $j<K$ let $f_j$ be uniformly distributed on
+$\{f\in\cO(S_j):f\le v_\tau\}$. We round $f_j$ to the function $[f_j]=\floor{f_j/\delta}$ with
+integer values. Let $N_j$ be the number of all increasing functions
+$S_j\to\{0,1,\dots,\floor{1/\delta}\}$, an upper bound for the number of values of $[f_j]$.
+We claim that, if $f_0,\dots,f_{K-1}$ are independent, then
+\begin{equation}\label{cut3}
+  \PP\bigl([f_j]\le[f_{j+1}]\text{ on }S_{j+1}\text{ for all }j<K-1\bigr)
+  \ge\prod_{j<K}\frac1{2KN_j}.
+\end{equation}
+To see this we first look at a different joint law of $f_0,\dots,f_{K-1}$. Since $S_{j+1}$ is a
+down-set of $S_j$, Lemma~\ref{lem:monotone} allows us to couple $f_j$ and $f_{j+1}$ such that
+$f_j\le f_{j+1}$ on $S_{j+1}$. These couplings of consecutive layers can be glued to a Markov chain
+$f_0,\dots,f_{K-1}$. In this coupling the event in \eqref{cut3} has probability one. For each $j$
+the probability that $[f_j]$ takes one of those values $w$ for which $\PP([f_j]=w)<1/(2KN_j)$ is
+less than $1/(2K)$. Hence, with probability at least $\frac12$, this happens for no $j<K$. In
+particular, there exist functions $w_0,\dots,w_{K-1}$ with $w_j\le w_{j+1}$ on $S_{j+1}$ and
+$\PP([f_j]=w_j)\ge1/(2KN_j)$ for all $j$. Now we return to independent $f_j$. The probability that
+$[f_j]=w_j$ for all $j$ is at least the right-hand side of \eqref{cut3}, and this event is
+contained in the event on the left-hand side.
+
+\smallskip\noindent\emph{Step 3. Repairing the rounding errors.} Let $\tau\in\cO(H)$, let
+$f_j\in\cO(S_j)$ with $f_j\le v_\tau$ for $j<K$, and assume that $[f_j]\le[f_{j+1}]$ on $S_{j+1}$
+for $j<K-1$. We define a labelling of $\Lambda$ by
+\begin{equation}\label{repair}
+  (z,j)\mapsto(1-2\eps)f_j(z)+j\delta\quad(j<K),\qquad
+  x\mapsto(1-2\eps)\tau(x)+2\eps\quad(x\in H),
+\end{equation}
+and check that it belongs to $\cO(\Lambda)$. Its values lie in $[0,1]$, because $K\delta=\eps$. The
+order is preserved within each layer and within $H$. If $z\in S_{j+1}$ and $j+1<K$, then
+$f_j(z)\le f_{j+1}(z)+\delta$, and therefore
+\[
+  (1-2\eps)f_j(z)+j\delta\le(1-2\eps)f_{j+1}(z)+(j+1)\delta .
+\]
+If $z\in S_K$, then $f_{K-1}(z)\le g_\tau(z)+\eps=\tau(z,K)+\eps$, and therefore
+\[
+  (1-2\eps)f_{K-1}(z)+(K-1)\delta\le(1-2\eps)\bigl(\tau(z,K)+\eps\bigr)+\eps
+  \le(1-2\eps)\tau(z,K)+2\eps .
+\]
+These relations generate the order of $\Lambda$. The map from $(\tau,f_0,\dots,f_{K-1})$ to the
+labelling \eqref{repair} is injective and multiplies volumes by $(1-2\eps)^n$. Together with
+\eqref{cut3} we obtain
+\begin{equation}\label{cut4}
+  V(\Lambda)\ge(1-2\eps)^n\prod_{j<K}\frac1{2KN_j}\int_{\cO(H)}\ \prod_{j<K}V(S_j;v_\tau)\dd\tau .
+\end{equation}
+
+\smallskip\noindent\emph{Step 4. The size of the loss.} By \eqref{cut2} and \eqref{cut4},
+\begin{equation}\label{loss}
+  \log\frac{V(\Lambda^-)V(\Lambda^+)}{V(\Lambda)}\le
+  n\log\frac1{1-2\eps}+k\abs{S_K}\log\frac1\eps+K\log(2K)+\sum_{j<K}\log N_j .
+\end{equation}
+Let $y=b^{1/8}<\frac12$. We bound the four terms by multiples of $ny$. Since $\eps=y^2<\frac14$,
+convexity gives $-\log(1-2\eps)\le4\eps\log2<3\eps$, so the first term
+is at most $\frac32ny$. Since $K\abs{S_K}\le n$ and $k/K\le b^{1/2}=y^4$,
+the second term is at most $2ny^4\log(1/y)\le\frac15ny$, using
+$2y^3\log(1/y)\le(\log2)/4$ for $0<y\le1/2$. We have
+$4b^{1/2}<1$, hence $\log(2K)\le\log n^{1/r}\le n^{1/r}$, and the third term is at most
+$2b^{1/2}n^{2/r}\le2ny^4\le\frac14ny$.
+
+It remains to estimate the numbers $N_j$. Let first $r\ge3$. An increasing function
+$w\colon S_j\to\{0,\dots,\floor{1/\delta}\}$ is determined by its sublevel sets $\{w<c\}$,
+$1\le c\le1/\delta$, which are diagrams in $\N^{r-1}$ with at most $\abs{S_j}$ boxes. By
+Lemma~\ref{lem:number}, with $A=2^{r-1}(r-1)!$, and by concavity,
+\[
+  \sum_{j<K}\log N_j\le\frac K\eps\,A\sum_{j<K}\abs{S_j}^{1-\frac1{r-1}}
+  \le\frac A\eps\,K^{\frac r{r-1}}n^{1-\frac1{r-1}}
+  \le\frac A\eps\,(2b^{1/2})^{\frac r{r-1}}n\le2Ab^{1/4}n\le A\,ny .
+\]
+In the last but one step we have used $2b^{1/2}<1$. Now let $r=2$. Then $S_j$ is an interval, and
+$N_j$ is the number of increasing sequences of length $\abs{S_j}$ with $M+1$ possible values, where
+$M=\floor{1/\delta}\le K/\eps$. Hence
+$N_j=\binom{\abs{S_j}+M}M\le\bigl(e(1+\abs{S_j}/M)\bigr)^M$. The right-hand side increases with $M$,
+and by concavity
+\[
+  \sum_{j<K}\log N_j\le\frac{K^2}\eps\log\Bigl(e\Bigl(1+\frac{\eps n}{K^2}\Bigr)\Bigr)
+  =nx\log\Bigl(e\Bigl(1+\frac1x\Bigr)\Bigr),\qquad x=\frac{K^2}{\eps n}\le4b^{3/4}=4y^6 .
+\]
+For $0<x\le1$ we have $\sqrt x\log(e(1+1/x))\le\sqrt x\log(2e/x)
+\le2\sqrt{2/e}<2$ by maximising the middle expression. This bounds the sum
+by $4ny^3\le ny$. In both cases the
+sum of the four terms in \eqref{loss} is at most $(2+2^{r-1}(r-1)!)\,ny$.
+\end{proof}
+
+The bound in \eqref{cut} increases with $n$ and, for given $n$ and $k$, also with $r$. In particular, a cut
+of width $k$ in a diagram with at most $n$ boxes and of dimension between $2$ and $d$ costs at most
+\begin{equation}\label{cutd}
+  C_d\,k^{1/8}n^{1-\frac1{8d}},
+\end{equation}
+where by the \emph{cost} we mean the logarithm in \eqref{cut}. If several cuts are made one after
+the other, the costs add up.
+
+\subsection{Stability of the frequencies}
+
+We return to diagrams $\Lambda\subset\N^d$. Let $(J,a)$ be a face and $r=\abs J$. Besides the section
+$\Lambda[J,a]$ defined in \eqref{section} we consider, for $k\in\N$, the sets
+\[
+  \Lambda[J,a;k]=\bigl\{z\in\Lambda[J,a]:\ z_i\ge k\text{ for all }i\in J\bigr\},
+\]
+which are translates of diagrams in $\N^J$. Clearly
+\begin{equation}\label{countnu}
+  \abs{\Lambda[J,a;k]}=\abs\Lambda\cdot\nu_\Lambda(H_k(J,a)).
+\end{equation}
+Recall that $\Lambda_m$ is the set of the first $m$ elements in a uniform linear extension of
+$\Lambda$, that is, the random diagram at level $m$ on the way to $\Lambda$. The next lemma says
+that $\Lambda_m$ has nearly the same frequencies as $\Lambda$ as soon as $m$ is large, however small
+$m$ may be in comparison with $\abs\Lambda$.
+
+\begin{lemma}\label{lem:stable}
+Let $(J,a)$ be a face, $r=\abs J$, and put $\alpha=\frac1{16}$ and $\beta=\frac1{16d}$. There is a
+constant $C$, depending only on $d$ and $a$, such that the following holds for every diagram
+$\Lambda\subset\N^d$ with $n\ge1$ boxes and every $k\in\N$.
+\begin{enumerate}[label=(\roman*)]
+\item For $1\le m\le n$,
+\[
+  \bigl\lvert\E\,\nu_{\Lambda_m}(H_k(J,a))-\nu_\Lambda(H_k(J,a))\bigr\rvert
+  \le C\Bigl(m^{-\beta}+\Bigl(\frac k{m^{1/r}}\Bigr)^{\alpha}\Bigr).
+\]
+\item Let $r\ge2$, let $0\le u\le1$ and $m=\floor{un}$, and let $P$ be the poset
+$\Lambda[J,a;k]$. For every function $w\colon P\to[0,1]$,
+\[
+  \Bigl\lvert\,\E\!\!\sum_{z\in\Lambda_m[J,a;k]}\!\!w(z)\;-\;\E\sum_{z\in P^{\le u}}w(z)\Bigr\rvert
+  \le C\,n\Bigl(n^{-\beta}+\Bigl(\frac k{n^{1/r}}\Bigr)^{\alpha}\Bigr).
+\]
+\end{enumerate}
+\end{lemma}
+
+Part (ii) is the precise form of the statement that the piece of $\Lambda$ on the face $(J,a)$
+evolves as if the rest of $\Lambda$ were absent.
+
+\begin{proof}
+When $r=1$ we first take $k=0$ and deal with positive $k$ at the end.
+We isolate the section $\Lambda[J,a]$ by at most $2(d-r)$ cuts. Let $i\notin J$. If $a_i\ge1$, we cut
+along $x_i=a_i$, keep the upper piece and translate it by $-a_i$ in direction $i$, so that it becomes
+a diagram. Then we cut along $x_i=1$ and keep the lower piece $x_i=0$, a diagram in
+one dimension less. Doing this for all $i\notin J$ we arrive at the diagram $\Lambda[J,a]$ in $\N^J$.
+Each cut is made in dimension at least $r+1\ge2$, with at most $n$ boxes
+and width at most $1+\sum_{i\notin J}a_i$. Put $P=\Lambda[J,a;k]$. If $r\ge2$
+and $k\ge1$, we isolate $P$ by $r$ further cuts along $x_i=k$, $i\in J$,
+keeping the upper pieces. For $k=0$ the whole section is $P$.
+
+Let $\Lambda'$ be the disjoint union of all pieces that arise, without relations between different
+pieces. By Proposition~\ref{prop:cut} and \eqref{cutd} we have
+\[
+  \kappa=\log\frac{V(\Lambda')}{V(\Lambda)}
+  \le C\Bigl(n^{1-\frac1{8d}}+n\Bigl(\frac k{n^{1/r}}\Bigr)^{1/8}\Bigr)
+\]
+with $C$ depending on $d$ and $a$. For the $1$-Lipschitz function
+$F(D)=\sum\{w(z):z\in P,\,(z,a)\in D\}$ Lemma~\ref{lem:forget} gives
+\begin{equation}\label{split}
+  \bigl\lvert\E F(\Lambda^{\le u})-\E F(\Lambda'^{\le u})\bigr\rvert\le\sqrt{2n\kappa}
+  \le C\,n\Bigl(n^{-\beta}+\Bigl(\frac k{n^{1/r}}\Bigr)^{\alpha}\Bigr).
+\end{equation}
+For (ii) the poset $P$ is a piece of $\Lambda'$, so the mean of
+$F(\Lambda'^{\le u})$ is the mean of $\sum w(z)$ over $z\in P^{\le u}$.
+Coupling the two prefixes by the same linear extension as in \eqref{timed},
+we have $\E\bigl\lvert\abs{\Lambda^{\le u}}-\floor{un}\bigr\rvert
+\le\sqrt{nu(1-u)}+1$. Thus replacing $\Lambda^{\le u}$ by $\Lambda_m$,
+$m=\floor{un}$, costs at most $\tfrac12\sqrt n+1$. This proves (ii).
+
+For (i) we first assume that $n/2\le m\le n$. Let $r\ge2$. We take $w=1$ and $u=m/n$. Then
+$\E\abs{P^{\le u}}=u\abs P$, and (ii) says that $\E\abs{\Lambda_m[J,a;k]}$ differs from
+$\frac mn\abs{\Lambda[J,a;k]}$ by at most the right-hand side of \eqref{split}. Dividing by $m$ we get
+(i). If $r=1$, we use only the cuts that isolate $\Lambda[J,a]$, and obtain (i) for $k=0$ in the same
+way. For general $k$ we observe that
+$\abs{\Lambda[J,a;k]}=\max(\abs{\Lambda[J,a]}-k,0)$ when $r=1$. Passing from $0$ to $k$ therefore changes both
+proportions by at most $k/m$, and $\min(1,2k/m)\le2(k/m)^\alpha$.
+
+For $m=n$ the claim is immediate. For $1\le m<n$ choose levels
+$m=m_0<m_1<\dots<m_q=n$ with $m_i=2^im$ for $i<q$ and $m_q\le2m_{q-1}$.
+Given $\Lambda_{m_{i+1}}=Q$, the diagram $\Lambda_{m_i}$ is distributed like
+$Q_{m_i}$. We apply the case already proved to $Q$ and take the mean over $Q$. The difference of
+$\E\,\nu_{\Lambda_{m_i}}(H_k(J,a))$ and $\E\,\nu_{\Lambda_{m_{i+1}}}(H_k(J,a))$ is thus at most
+$C\bigl(m_{i+1}^{-\beta}+(k/m_{i+1}^{1/r})^\alpha\bigr)$. The sum over $i$ is dominated by two
+geometric series, and (i) follows.
+\end{proof}
+
+\section{The entropy of a slope}\label{sec:entropy}
+
+In this section $r\ge2$. We study increasing functions $h$ on large cubes of $\Z^r$ that are
+close to a linear function $z\mapsto p\cdot z$, and measure their number by the volume of the set
+of such functions. The result is a function $\sigma(p)$, which will be the integrand in the
+variational principle of Section~\ref{sec:flow}. The values $h(z)$ are called heights.
+
+\subsection{Definition and first properties}
+
+For $p\in(0,\infty)^r$ and $m\ge2$ let $\Pi_m(p)$ be the set of all increasing functions $h$ on
+$\{0,\dots,m\}^r$ such that $h(z)=p\cdot z$ whenever some coordinate of $z$ is $0$ or $m$. It is a
+convex polytope in the space of the remaining $(m-1)^r$ heights. Let $F_m(p)$ be its volume.
+
+\begin{proposition}\label{prop:sigma}
+For every $p\in(0,\infty)^r$ the limit
+\begin{equation}\label{sigma}
+  \sigma(p)=\lim_{m\to\infty}m^{-r}\log F_m(p)
+\end{equation}
+exists. The function $\sigma$ is continuous, nondecreasing in each coordinate and strictly concave
+on $(0,\infty)^r$. Moreover,
+\begin{gather}
+  \sigma(cp)=\sigma(p)+\log c\qquad(c>0),\label{scaling}\\
+  \log\bigl(\tfrac12\min_ip_i\bigr)\le\sigma(p)\le1+\log\min_ip_i .\label{sigmabounds}
+\end{gather}
+\end{proposition}
+
+We put $\sigma(p)=-\infty$ if $p\in[0,\infty)^r$ has a coordinate equal to zero. By
+\eqref{sigmabounds}, $\sigma$ is then a concave function on $[0,\infty)^r$ which is continuous as a
+function with values in $[-\infty,\infty)$.
+
+In dimension two the heights along the diagonals $z_1-z_2=c$, $c\in\Z$,
+form a configuration of the bead model \cite{Bou09}. Sun \cite[Section~5.2]{Sun18}
+computed its entropy. For the square with affine boundary data, the formula
+follows directly from Johnston and Prochno \cite[Theorem~B]{JP24}. Our entropy
+is the negative of their surface tension, giving
+\begin{equation}\label{sun}
+  \sigma(p_1,p_2)=1+\log\Bigl(\frac{p_1+p_2}\pi\,\sin\frac{\pi p_1}{p_1+p_2}\Bigr)\qquad(r=2).
+\end{equation}
+We know of no such formula for $r\ge3$. The properties in
+Proposition~\ref{prop:sigma} suffice for our purposes. We explain after
+Lemma~\ref{lem:torus} how strict concavity follows from Sheffield's work
+on random surfaces \cite{She05}. Section~\ref{ssec:strict} gives a
+self-contained proof by conditional quantiles.
+
+\begin{proof}[Proof of Proposition~\ref{prop:sigma}, except for strict concavity]
+Let $p_*=\min_ip_i$. If we add to $p\cdot z$ arbitrary numbers $\xi_z$ with
+$\abs{\xi_z}\le\frac14p_*$ at the interior points of the cube, we obtain an increasing function. Hence
+$F_m(p)\ge(\frac12p_*)^{(m-1)^r}$. For the upper bound we only keep the inequalities along the
+$(m-1)^{r-1}$ lines in direction $i$. On each line there are $m-1$ unknown heights, which increase and
+lie in an interval of length $mp_i$. Therefore
+\begin{equation}\label{lines}
+  F_m(p)\le\Bigl(\frac{(mp_i)^{m-1}}{(m-1)!}\Bigr)^{(m-1)^{r-1}}.
+\end{equation}
+As $\log(m-1)!\ge(m-1)\log\frac{m-1}e$, both bounds together give \eqref{sigmabounds} as soon as the
+limit \eqref{sigma} exists.
+
+If $q_i\ge p_i$ for all $i$, then $h(z)\mapsto h(z)+(q-p)\cdot z$ maps $\Pi_m(p)$ into $\Pi_m(q)$. If
+$c>0$, then $h\mapsto ch$ maps $\Pi_m(p)$ onto $\Pi_m(cp)$. And since
+$(1-t)\Pi_m(p)+t\,\Pi_m(q)\subseteq\Pi_m((1-t)p+tq)$ for $0\le t\le1$, the function $\log F_m$ is
+concave by the Brunn--Minkowski inequality \cite{Gar02}. Once the limit is known to exist, it is
+therefore nondecreasing and concave and satisfies \eqref{scaling}. A finite concave function on an open set
+is continuous.
+
+To prove that the limit exists we compare a cube of side $N$ with cubes of a fixed side $m$. Let
+$0<\eta<1$. We divide $\{0,\dots,N\}^r$ into $\floor{N/m}^r$ cubes with vertex set of the form
+$w+\{0,\dots,m\}^r$, $w\in m\Z^r$, which have common faces, and a remainder. In the interior of
+each small cube we put
+\begin{equation}\label{shrink}
+  h(z)=p\cdot z+(1-\eta)\bigl(g(z-w)-p\cdot(z-w)\bigr)\qquad\text{with }g\in\Pi_m(p).
+\end{equation}
+At all other points $z$ inside the large cube we put $h(z)=p\cdot z+\xi_z$ with arbitrary
+$\abs{\xi_z}\le\frac14\eta p_*$, and on the boundary of the large cube $h(z)=p\cdot z$. For
+$\xi=0$ the increments of $h$ in direction $i$ are at least $\eta p_i$. It follows that $h$ is
+increasing for all admissible $\xi$, and $h\in\Pi_N(p)$. The number of points of the second kind is at most
+$C_r(N^r/m+mN^{r-1})$. This gives
+\[
+  \liminf_{N\to\infty}N^{-r}\log F_N(p)\ge m^{-r}\log F_m(p)+\log(1-\eta)-\frac{C_{r,p,\eta}}m .
+\]
+We take the upper limit of the right-hand side for $m\to\infty$ and then let $\eta\to0$. We see that the
+lower limit of $m^{-r}\log F_m(p)$ is not smaller than the upper limit. By the two bounds at the beginning
+of the proof the limit is finite.
+\end{proof}
+
+Convergence of finite concave functions to a finite limit on an open convex
+set is uniform on compact subsets \cite[Theorem~10.8]{Roc70}.
+Hence
+\begin{equation}\label{uniform}
+  m^{-r}\log F_m\longrightarrow\sigma\qquad\text{uniformly on compact subsets of }(0,\infty)^r .
+\end{equation}
+
+\subsection{Heights in a tube}
+
+In the variational principle we shall meet functions that are close to a linear one but have no
+prescribed boundary values. For $p\in[0,\infty)^r$ and $\rho>0$ let $G_m(p,\rho)$ be the volume of
+the set of all increasing functions $h$ on $\{1,\dots,m\}^r$ with $\abs{h(z)-p\cdot z}\le\rho m$ for
+all $z$.
+
+\begin{proposition}\label{prop:tube}
+For every $p\in[0,\infty)^r$,
+\begin{equation}\label{tube}
+  \lim_{\rho\downarrow0}\ \limsup_{m\to\infty}\ m^{-r}\log G_m(p,\rho)\le\sigma(p).
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Suppose first that $p_*=\min_ip_i>0$. Let $0<\eta<1$ and $\ell=\ceil{2\rho m/p_*}+1$. We surround
+$Q=\{1,\dots,m\}^r$ by the larger cube $Q'=\{1-\ell,\dots,m+\ell\}^r$. Let $h$ be one of the functions
+counted by $G_m(p,\rho)$, and put $h(w)=p\cdot w$ for the boundary points $w$ of $Q'$. We claim that
+$h$ is increasing on $Q\cup\partial Q'$. Let $z\in Q$ and $w\in\partial Q'$ with $z\le w$. Then no
+coordinate of $w$ equals $1-\ell$, so some coordinate equals $m+\ell$, and
+\[
+  h(w)-h(z)\ge p\cdot(w-z)-\rho m\ge p_*\ell-\rho m>0 .
+\]
+The case $w\le z$ is similar. Hence $h$ can be extended to an increasing function $\tilde h$ on $Q'$,
+for instance by the maximum of the values at smaller points of $Q\cup\partial Q'$. The function
+$z\mapsto p\cdot z+(1-\eta)(\tilde h(z)-p\cdot z)$ has increments at least $\eta p_i$ in direction
+$i$. Therefore we may add to it arbitrary numbers of absolute value at most $\frac14\eta p_*$ at the
+$s\le C_r\ell(m+2\ell)^{r-1}$ points of $Q'\setminus(Q\cup\partial Q')$ and obtain an element of
+$\Pi_{m+2\ell-1}(p)$, up to a translation. On $Q$ the construction is an injective affine map which
+multiplies volumes by $(1-\eta)^{m^r}$. By Fubini's theorem,
+\[
+  F_{m+2\ell-1}(p)\ge(1-\eta)^{m^r}\,G_m(p,\rho)\,(\tfrac12\eta p_*)^s .
+\]
+Here $\ell/m\to2\rho/p_*$ as $m\to\infty$. We take logarithms, divide by $m^r$ and let $m\to\infty$,
+then $\rho\to0$, and finally $\eta\to0$. This gives \eqref{tube}.
+
+If $p_i=0$, then the heights on each line in direction $i$ lie in an interval of length $2\rho m$. As
+in \eqref{lines}, $G_m(p,\rho)\le\bigl((2\rho m)^m/m!\bigr)^{m^{r-1}}\le(2e\rho)^{m^r}$, and the left-hand
+side of \eqref{tube} is $-\infty$.
+\end{proof}
+
+\subsection{Periodic heights}
+
+For the proof of strict concavity it is convenient to have translation invariance. Let
+$\Pi^{\mathrm{per}}_m(p)$ be the set of all increasing functions $h\colon\Z^r\to\R$ with
+\[
+  h(0)=0,\qquad h(z+me_i)=h(z)+mp_i\quad(z\in\Z^r,\ 1\le i\le r).
+\]
+Such a function is determined by its $m^r-1$ values at the points $z\ne0$ of $\{0,\dots,m-1\}^r$,
+and $\Pi^{\mathrm{per}}_m(p)$ is a convex polytope in the space of these heights. Let $Z_m(p)$ be its
+volume, and let $\E$ be the expectation with respect to its uniform distribution.
+
+\begin{lemma}\label{lem:torus}
+For $p\in(0,\infty)^r$ we have
+\begin{enumerate}[label=(\roman*),nosep]
+\item $\E\,h(z)=p\cdot z$ for every $z\in\Z^r$, and
+\item $m^{-r}\log Z_m(p)\to\sigma(p)$ as $m\to\infty$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) Let $w\in\Z^r$. The map $h\mapsto h(\,\cdot\,+w)-h(w)$ sends $\Pi^{\mathrm{per}}_m(p)$ to itself.
+In the coordinates $h(z)$ it is affine, and its linear part has finite order, because $w$ has finite
+order modulo $m\Z^r$. Therefore it preserves volumes, and $\E\,h(z+w)-\E\,h(w)=\E\,h(z)$ for all $z$ and $w$.
+Thus $z\mapsto\E\,h(z)$ is additive, and since its value at $me_i$ is $mp_i$, it is $z\mapsto p\cdot z$.
+
+(ii) Put $p_*=\min_i p_i$ and fix $0<\eta<1$. Extend $h\in\Pi_m(p)$
+periodically with tilt $p$ and replace it by $(1-\eta)h+\eta p\cdot z$.
+Every edge increment is now at least $\eta p_*$. At each residue class with
+a zero coordinate, except the origin modulo $m$, add an independent parameter
+in $[-\eta p_*/4,\eta p_*/4]$, repeated periodically. This preserves all
+inequalities and the pinning. There are $s=m^r-1-(m-1)^r$ such parameters.
+The interior coordinates recover the original interior heights, and the
+boundary coordinates recover the parameters. Consequently
+\[
+  Z_m(p)\ge (1-\eta)^{(m-1)^r}F_m(p)\,(\eta p_*/2)^s .
+\]
+Since $s=O_r(m^{r-1})$, taking $m\to\infty$ and then $\eta\downarrow0$
+gives $\liminf_m m^{-r}\log Z_m(p)\ge\sigma(p)$.
+
+For the converse we use the differential entropy $\mathrm{Ent}(X)=-\int f\log f$
+of a random vector $X$ with density $f$. Let $h$ be uniformly
+distributed on $\Pi^{\mathrm{per}}_m(p)$, so that its entropy is $\log Z_m(p)$. Let $X$ be the vector
+of the heights at those points of $\{0,\dots,m-1\}^r$, except the origin, that have a coordinate equal to
+$0$. They determine $h$ at all points $z$ of $\{0,\dots,m\}^r$ which have a coordinate equal to $0$ or
+$m$. Given $X$, the other heights in this cube are uniformly distributed on the polytope of all
+increasing functions with these boundary values. Let $\Phi(X)$ be the logarithm of its volume. By the
+chain rule for the entropy, $\log Z_m(p)=\mathrm{Ent}(X)+\E\,\Phi(X)$. The function $\Phi$ is concave
+by the Brunn--Minkowski inequality. By (i) the mean of the boundary values is $p\cdot z$, so Jensen's
+inequality gives $\E\,\Phi(X)\le\log F_m(p)$. Finally, $X$ has at most $rm^{r-1}$ components, each
+of which takes values in an interval of length $m(p_1+\dots+p_r)$, and the entropy of a vector is at
+most the sum of the entropies of its components. This gives $\mathrm{Ent}(X)\le C_{r,p}\,m^{r-1}\log m$ for
+large $m$, and (ii) follows.
+\end{proof}
+
+\smallskip\noindent\emph{Relation to surface tension.}
+On a positively oriented nearest-neighbour edge give an increment $s$ energy
+$V(s)=1+s$ for $s\ge0$ and $V(s)=+\infty$ otherwise. This convex positive
+potential tends to infinity at both ends and is simply attractive in the sense
+of \cite[Section~1.1.4]{She05}. On the torus with tilt $p$, the increments
+in direction $i$ sum to $m^rp_i$ by telescoping. The pinned partition function
+is therefore $\exp\{-m^r(r+\sum_i p_i)\}Z_m(p)$. By
+\cite[Corollary~6.1.5]{She05} and Lemma~\ref{lem:torus}(ii) the surface tension
+is $r+\sum_i p_i-\sigma(p)$. Every positive slope is interior to the domain
+of finite surface tension, since \eqref{sigmabounds} holds throughout the
+open positive orthant. Strict convexity in \cite[Theorem~8.6.2]{She05}
+thus gives strict concavity of $\sigma$.
+
+We also need bounds for single increments that do not depend on $m$. Let $w<z$ in $\Z^r$, and let
+$W=h(z)-h(w)$ under the uniform distribution on $\Pi^{\mathrm{per}}_m(p)$. Then $W\ge0$, and by
+Lemma~\ref{lem:torus} the mean of $W$ is $a=p\cdot(z-w)>0$.
+
+\begin{lemma}\label{lem:increment}
+We have $\PP(W<t)\le t/a$ for every $t>0$, and $\E\,W^2\le2a^2$.
+\end{lemma}
+
+\begin{proof}
+Let $S(t)=\PP(W\ge t)$. By the Brunn--Minkowski inequality $\log S$ is concave on the interval where
+$S>0$. Since $S(0)=1$, this implies $S(s+t)\le S(s)S(t)$ for $s,t\ge0$. Consequently
+\[
+  a=\int_0^\infty S(s)\dd s\le\sum_{k\ge0}t\,S(kt)\le t\sum_{k\ge0}S(t)^k=\frac t{1-S(t)},
+\]
+which is the first assertion (it is trivial if $S(t)=1$), and
+\[
+  \E\,W^2=2\int_0^\infty sS(s)\dd s=2\int_0^\infty\!\!\int_0^\infty S(s+t)\dd s\dd t
+  \le2\Bigl(\int_0^\infty S(s)\dd s\Bigr)^2=2a^2 .\qedhere
+\]
+\end{proof}
+
+\subsection{Strict concavity}\label{ssec:strict}
+
+We now show that $\sigma\bigl(\frac{p+q}2\bigr)=\frac12(\sigma(p)+\sigma(q))$ for $p,q\in(0,\infty)^r$
+implies $p=q$. As $\sigma$ is concave, this proves that it is strictly concave.
+
+The concavity of $\log Z_m$ follows from the Brunn--Minkowski inequality. In
+Knothe's proof of that inequality \cite{Kno57} one maps the first body to the second one coordinate by
+coordinate, and every coordinate contributes a nonnegative term to the deficit. If the deficit is
+$o(m^r)$, then most terms are nearly zero. We choose the order of the coordinates such that a positive
+fraction of them are \emph{single edges}, exposed when everything outside a surrounding block is
+known. For such an edge the vanishing of the term means that the conditional laws of the increment
+along the edge, for the slope $p$ and for the slope $q$, are translates of each other. But both laws
+are usually supported on intervals that start at zero, because an increasing function can be constant
+along an edge. Hence they coincide, and the mean increments $p_i$ and $q_i$ are equal.
+
+\medskip\noindent\emph{Step 1. The deficit as a sum.} Let $\mathcal L$ be a linear change of the
+$m^r-1$ height coordinates with determinant $\pm1$, to be chosen in Step~2. Let $X$ and $Y$ be
+uniformly distributed on the images of $\Pi^{\mathrm{per}}_m(p)$ and $\Pi^{\mathrm{per}}_m(q)$ under
+$\mathcal L$. We construct both from the same independent uniform variables $U_1,U_2,\dots$ in $(0,1)$
+by successive conditional quantiles. Given $X_1,\dots,X_{j-1}$, set $X_j=f_j(U_j)$, where $f_j$ is
+the quantile function of the conditional law of $X_j$, and similarly $Y_j=g_j(U_j)$. Here $f_j$
+depends on $U_1,\dots,U_{j-1}$ through $X_1,\dots,X_{j-1}$, and $g_j$ through $Y_1,\dots,Y_{j-1}$. The
+conditional density of $X_j$ is proportional to the volume of a section of a convex polytope. It is
+therefore positive and continuous in the interior of its support, and $f_j$ is continuously
+differentiable with $f_j'>0$. The substitution $x=f_j(v)$ shows that the conditional entropy of $X_j$
+is $\int_0^1\log f_j'(v)\dd v$, and the chain rule yields
+\[
+  \log Z_m(p)=\sum_j\E\log f_j'(U_j),\qquad \log Z_m(q)=\sum_j\E\log g_j'(U_j).
+\]
+Every initial subvector of $X$ or $Y$ has a bounded density on a compact
+set, obtained by integrating a bounded density over bounded fibres. Its entropy
+is finite, so each conditional entropy above is finite by subtraction.
+For the midpoint vector $(X+Y)/2$ the $j$-th coordinate is
+$(f_j+g_j)(U_j)/2$. Strict increase in $U_j$ allows us to recover the preceding
+uniform variables successively from the preceding midpoint coordinates.
+The conditional quantile derivative is therefore $(f'_j+g'_j)/2$. Its logarithm
+has integrable positive part because $\log^+ a\le a$ and the integral of each
+derivative over $(0,1)$ is a support length bounded by the diameter of the
+corresponding polytope. Its negative part is integrable by the arithmetic--geometric
+mean inequality and the preceding entropy computation. The chain rule now
+gives midpoint entropy $\sum_j\E\log((f'_j(U_j)+g'_j(U_j))/2)$.
+The midpoint lies in the image of $\Pi^{\mathrm{per}}_m((p+q)/2)$, so this
+entropy is at most the logarithm of the volume of that image. Therefore
+\begin{equation}\label{deficit}
+  \log Z_m\Bigl(\frac{p+q}2\Bigr)-\frac{\log Z_m(p)+\log Z_m(q)}2
+  \ \ge\ \sum_j\E\log\frac{f_j'(U_j)+g_j'(U_j)}{2\sqrt{f_j'(U_j)\,g_j'(U_j)}}\,.
+\end{equation}
+Every term on the right is nonnegative. If equality holds in the midpoint concavity of $\sigma$ at $p$
+and $q$, then by Lemma~\ref{lem:torus}(ii) the left-hand side is $o(m^r)$.
+
+\medskip\noindent\emph{Step 2. Isolated edges.} Fix a direction $i$ and an integer $R\ge3$. For large
+$m$ we choose at least $c_{r,R}\,m^r$ disjoint translates $B$ of the cube $\{-R,\dots,R\}^r$ inside
+$\{1,\dots,m-1\}^r$. Let $x_B$ be the centre of $B$ and $y_B=x_B+e_i$. The coordinates $\mathcal L$ are
+ordered as follows. First reveal the unpinned heights outside all block
+interiors. Next reveal the gaps $h(y_B)-h(x_B)$, one per block. Finally
+reveal the remaining interior heights except at $y_B$ in each block.
+Replacing $h(y_B)$ by its difference from $h(x_B)$ and permuting the
+coordinates gives determinant $\pm1$. See Figure~\ref{fig:block}.
+After the first group is fixed, each remaining nearest-neighbour constraint
+involves free heights from just one block. The conditional polytope is
+therefore a Cartesian product. Each block has the uniform law on the
+polytope $\Pi(\beta)$ of increasing extensions of its boundary values $\beta$.
+In particular the conditional gap quantile depends only on $\beta$, even
+after the earlier gaps have been exposed. We denote it by $f_\beta$ and put
+\[
+  \Theta(\beta,\beta',v)=\log\frac{f_\beta'(v)+f_{\beta'}'(v)}{2\sqrt{f_\beta'(v)f_{\beta'}'(v)}}\ge0 .
+\]
+Choose a block uniformly and independently of the heights. Translate it to
+the common reference cube $\{-R,\ldots,R\}^r$ and write $\beta_m,\beta'_m$
+for the two sets of boundary heights. Let $U$ be the uniform variable used
+for the gap in this block. It is
+independent of $(\beta_m,\beta_m')$. Keeping in \eqref{deficit} only the terms of the gaps, we get
+\begin{equation}\label{thetasmall}
+  \E\,\Theta(\beta_m,\beta_m',U)\longrightarrow0\qquad(m\to\infty).
+\end{equation}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\small,x=0.56cm,y=0.56cm]
+  \draw[black!20] (-4,-4) grid[step=1] (4,4);
+  \draw[black!60] (-4,-4) rectangle (4,4);
+  \foreach \i in {-3,...,3} \foreach \j in {-3,...,3} \fill[black!45] (\i,\j) circle (1.1pt);
+  % boundary points below y_B
+  \foreach \j in {-4,...,0} \node[fill=black,inner sep=1.7pt] at (-4,\j) {};
+  \foreach \i in {-3,...,1} \node[fill=black,inner sep=1.7pt] at (\i,-4) {};
+  % boundary points above x_B
+  \foreach \j in {0,...,4} \node[draw=black,fill=white,circle,inner sep=1.5pt] at (4,\j) {};
+  \foreach \i in {0,...,3} \node[draw=black,fill=white,circle,inner sep=1.5pt] at (\i,4) {};
+  % remaining boundary points
+  \foreach \p in {(-4,1),(-4,2),(-4,3),(-4,4),(-3,4),(-2,4),(-1,4),(2,-4),(3,-4),(4,-4),(4,-3),(4,-2),(4,-1)}
+    \fill[black!45] \p circle (1.1pt);
+  \draw[line width=2pt,blue!55!black] (0,0)--(1,0);
+  \fill[blue!55!black] (0,0) circle (2.4pt) (1,0) circle (2.4pt);
+  \node[above left,inner sep=3pt] at (0,0) {$x_B$};
+  \node[above right,inner sep=3pt] at (1,0) {$y_B$};
+  \draw[-{Latex[length=1.8mm]},shorten >=3pt,shorten <=4pt] (-4,0)--(0,0);
+  \draw[-{Latex[length=1.8mm]},shorten >=4pt,shorten <=4pt] (1,-4)--(1,0);
+  \node[left=3pt] at (-4,0) {$z^{(1)}$};
+  \node[below=3pt] at (1,-4) {$z^{(2)}$};
+\end{tikzpicture}
+\caption{A block $B$ for $r=2$, $R=4$ and $i=1$. The squares are the boundary points below $y_B$, the circles are the boundary
+points above $x_B$. If no height at a square exceeds a height at a circle, then $x_B$ and $y_B$ can be given the same height.}
+\label{fig:block}
+\end{figure}
+
+\medskip\noindent\emph{Step 3. Passage to the limit.} The function $\Theta$ does not change if a
+constant is added to $\beta$ or to $\beta'$. We may therefore normalise $\beta_m$ and $\beta_m'$ to be zero at one
+fixed point of $\partial B$. All boundary heights lie between those at the smallest and at the largest
+point of $B$, and by Lemma~\ref{lem:torus} the mean of the difference of these two does not depend on
+$m$. Hence the laws of $(\beta_m,\beta_m')$ are tight. Let $(\beta,\beta')$ be a limit
+in law along a subsequence. By Lemma~\ref{lem:increment} we have
+\[
+  \PP\bigl(\beta(z)-\beta(w)<t\bigr)\le\frac t{p\cdot(z-w)}\qquad(w<z\text{ in }\partial B,\ t>0),
+\]
+and similarly for $\beta'$ with $q$ in place of $p$. Consequently $\beta$ and $\beta'$ are almost surely
+\emph{strict}, that is, $\beta(w)<\beta(z)$ and $\beta'(w)<\beta'(z)$ for all $w<z$ in $\partial B$.
+
+We claim that $\Theta$ is continuous at all points $(\beta,\beta',v)$ with strict $\beta$ and $\beta'$
+and $0<v<1$. Let $\beta$ be strict. If we subtract a small multiple of $z_1+\dots+z_r$, then $\beta$
+remains increasing and can be extended to an increasing function on $B$. Adding the linear function
+again we obtain a strictly increasing extension of $\beta$. This shows that $\Pi(\beta)$ has nonempty interior. For
+$\gamma\in\R$ let $V(\beta,\gamma)$ be the volume of the slice $\{h\in\Pi(\beta):h(y_B)-h(x_B)=\gamma\}$ in
+the coordinates $h(z)$, $z\ne y_B$. The slice is given by finitely many linear inequalities. For
+$\gamma>0$ and strict $\beta$, an inequality in which no free coordinate occurs is a strict inequality
+between constants, and all other inequalities become equalities only on null sets. By dominated
+convergence $V$ is continuous at $(\beta,\gamma)$. The set of $\gamma$ with $V(\beta,\gamma)>0$ is an
+interval with end points $0\le\gamma_-(\beta)<\gamma_+(\beta)$. Hence the density
+$\gamma\mapsto V(\beta,\gamma)/\int V(\beta,\gamma')\dd\gamma'$ of the gap is positive and jointly continuous
+in $(\beta,\gamma)$ for $\gamma_-(\beta)<\gamma<\gamma_+(\beta)$, and it vanishes for
+$\gamma\notin[\gamma_-(\beta),\gamma_+(\beta)]$. It follows that the distribution function, the quantile
+function $f_\beta$ and its derivative $f_\beta'$, which is the reciprocal of the density at $f_\beta(v)$,
+depend continuously on $\beta$ for $0<v<1$. This proves the claim.
+
+By \eqref{thetasmall} and the claim, $\E\min(\Theta(\beta,\beta',U),1)=0$, where $U$ is independent of
+$(\beta,\beta')$. Hence, for almost all $(\beta,\beta')$, the derivatives $f_\beta'$ and $f_{\beta'}'$
+coincide on $(0,1)$. In other words, \emph{the laws of the gap for the boundary values $\beta$ and
+$\beta'$ are translates of each other}.
+
+\medskip\noindent\emph{Step 4. The left end point.} When is $\gamma_-(\beta)=0$? Suppose that
+\begin{equation}\label{edgezero}
+  \max\{\beta(z):z\in\partial B,\ z\le y_B\}\ \le\ \min\{\beta(w):w\in\partial B,\ w\ge x_B\}.
+\end{equation}
+Assign $x_B$ and $y_B$ the same height between the two sides of
+\eqref{edgezero}. Together with $\beta$ this gives consistent values, which
+extend to an increasing function on $B$ by assigning each remaining point the minimum of
+the prescribed heights weakly above it. Convex combinations of this function with an interior
+point of $\Pi(\beta)$ give interior points with arbitrarily small positive gaps.
+Thus $\gamma_-(\beta)=0$.
+
+Condition \eqref{edgezero} is likely to hold if $R$ is large. The maximum on the left is attained at
+one of the $r$ points $z^{(j)}$ that arise from $y_B$ by moving the $j$-th coordinate to the lower
+face of $B$ (Figure~\ref{fig:block}). Let $h\in\Pi(\beta)$ and $L>0$. If $h(y_B)-h(x_B)\le L$ and
+$h(y_B)-h(z^{(j)})\ge L$ for all $j$, then the left-hand side of \eqref{edgezero} is at most $h(x_B)$,
+and \eqref{edgezero} holds. The mean of $h(y_B)-h(x_B)$ is $p_i$, and the mean of
+$h(y_B)-h(z^{(j)})$ is at least $Rp_j$. By Markov's inequality and Lemma~\ref{lem:increment} the
+probability that \eqref{edgezero} fails for $\beta_m$ is at most
+\[
+  \frac{p_i}L+\sum_{j=1}^r\frac L{Rp_j}.
+\]
+The same bound holds for the limit $\beta$, because the failure of \eqref{edgezero} is an open
+condition, and an analogous one for $\beta'$. We take $L=\sqrt R$. Then, except on an event of
+probability at most $C_{p,q}R^{-1/2}$, both laws in Step~3 have the left end point zero. As they are
+translates of each other, they are equal.
+
+\medskip\noindent\emph{Step 5. Conclusion.} The random variables $f_{\beta_m}(U)$ are the selected gaps of $X$.
+Their mean is $p_i$, and their second moments are at most $2p_i^2$ by Lemma~\ref{lem:increment}. In the
+limit, continuity of the quantiles gives convergence in law. The second
+moment bound gives uniform integrability of the gaps, and lower
+semicontinuity bounds the limiting second moment. Thus
+$\E f_\beta(U)=p_i$ and $\E f_\beta(U)^2\le2p_i^2$, and similarly
+$\E f_{\beta'}(U)=q_i$ and $\E f_{\beta'}(U)^2\le2q_i^2$. Outside the exceptional event of Step~4 we have
+$f_\beta=f_{\beta'}$. By the Cauchy--Schwarz inequality
+\[
+  \abs{p_i-q_i}\le\E\bigl\lvert f_\beta(U)-f_{\beta'}(U)\bigr\rvert\le C_{p,q}\,R^{-1/4}.
+\]
+Here $R$ is arbitrarily large, so $p_i=q_i$. This holds for every $i$, and the proof of
+Proposition~\ref{prop:sigma} is complete.\hfill\qedsymbol
+
+\section{The backward flow}\label{sec:flow}
+
+We keep the dimension $r\ge2$ fixed and study random linear extensions of large diagrams in $\N^r$
+whose rescaled shapes converge.
+
+\subsection{Macroscopic diagrams}
+
+\begin{definition}
+A \emph{macroscopic diagram} is a measurable set $D\subset(0,\infty)^r$ of finite volume $\abs D$ such
+that $x\in D$ and $0<y\le x$ imply $y\in D$. Sets that differ by a null set are identified, and the
+distance of $D$ and $D'$ is $\abs{D\sd D'}$.
+\end{definition}
+
+For a diagram $\Lambda\subset\N^r$ and $M>0$ let
+$[\Lambda]_M=\bigcup_{z\in\Lambda}M^{-1}(z+(0,1]^r)$ be the macroscopic diagram in which every box is
+drawn as a cube of side $1/M$. Its volume is $M^{-r}\abs\Lambda$. We say that diagrams $\Lambda_j$
+\emph{converge to $D$ at the scales} $M_j\to\infty$ if $\abs{[\Lambda_j]_{M_j}\sd D}\to0$.
+
+We take boundaries and interiors relative to $(0,\infty)^r$. Each line
+parallel to $(1,\ldots,1)$ meets the boundary of a macroscopic diagram in at
+most one point, so the boundary is null. Passing to interiors gives representatives
+that preserve inclusion modulo null sets. Indeed, a point interior to one lower
+set has a neighbourhood of strictly larger points in it. If the second lower set
+contains the first almost everywhere, it contains some such point and hence a
+neighbourhood of the original point. The diagrams
+$\{z\in\N^r:M^{-1}(z+(0,1)^r)\subset D\}$ converge to $D$ at scale $M\to\infty$
+by dominated convergence. Thus every $D$ is a limit at any prescribed scales.
+If $Q=(0,L)^r$ is a cube, then the set $\cX(Q)$ of
+all increasing functions $Q\to[0,1]$, where functions that agree almost everywhere are identified, is
+compact in $L^1(Q)$. Indeed, on a grid of mesh $\delta$ the upper and lower step functions of an
+increasing function differ by $O(\delta)$ in $L^1$, as one sees by adding up the oscillations along
+diagonals. This proves total boundedness. For closedness, take a subsequence
+converging pointwise on a set of full measure. Its limit on that set preserves
+order and extends to $Q$ by taking the supremum over all points of the set
+weakly below the given point. Applying the same argument to indicators of
+complements gives compactness for lower sets contained in $Q$.
+
+We also need derivatives of increasing functions. Let $f$ be a bounded increasing function on an open set
+in $\R^r$. On every line parallel to $(1,\dots,1)$ it is monotone, and so it has a finite derivative along the
+line almost everywhere. At a point $x$ where this derivative exists we have
+$\abs{f(y)-f(x)}=O(\abs{y-x})$, since a small cube with centre $x$ lies between two points of the line. By
+Stepanov's theorem \cite[3.1.9]{Fed69}, $f$ is differentiable almost everywhere (see also \cite{CC87}). The
+gradient $\nabla f$ takes values in $[0,\infty)^r$. The function $f$ may have jumps or other singularities,
+which $\nabla f$ does not see. However, on each line in direction $e_i$ the derivative of $f$ in the sense
+of measures is at least the pointwise derivative times the Lebesgue measure, and hence
+\begin{equation}\label{singular}
+  -\int f\,\partial_i\phi\dd x\ \ge\ \int\phi\,\partial_if\dd x
+\end{equation}
+for all smooth $\phi\ge0$ with compact support. In particular $\int_Q\partial_if\dd x\le L^{r-1}$ for
+$f\in\cX(Q)$ and $Q=(0,L)^r$.
+
+\subsection{The variational principle}\label{ssec:vp}
+
+Let $Q=(0,L)^r$, let $D\subseteq Q$ be a macroscopic diagram with $\abs D>0$, and let $\Lambda_j$ be
+diagrams which converge to $D$ at the scales $M_j\to\infty$ and satisfy $[\Lambda_j]_{M_j}\subseteq Q$.
+With a labelling $\tau\in\cO(\Lambda_j)$ we associate its \emph{profile} $f_\tau\in\cX(Q)$, which has the
+value $\tau(z)$ on the cube $M_j^{-1}(z+(0,1]^r)$ for $z\in\Lambda_j$ and the value $1$ on
+$Q\setminus[\Lambda_j]_{M_j}$. The limits of profiles belong to the compact set
+\[
+  \cX_D=\{f\in\cX(Q):\ f=1\text{ almost everywhere on }Q\setminus D\}.
+\]
+For $\mathcal A\subseteq\cX(Q)$ let
+\[
+  \vol_j(\mathcal A)=M_j^{\abs{\Lambda_j}}\,\vol\{\tau\in\cO(\Lambda_j):f_\tau\in\mathcal A\}.
+\]
+The factor means that we pass from the labels $\tau$ to the heights $h=M_j\tau$, whose increments
+between neighbouring boxes are of order one. For $f\in\cX_D$ let $\cB_\eps(f)$ be the open ball of radius
+$\eps$ around $f$ in $L^1(Q)$, and let
+\[
+  \cI_D(f)=\int_D\sigma(\nabla f(x))\dd x .
+\]
+By \eqref{sigmabounds} the positive part of $\sigma(\nabla f)$ is at most $1+\partial_1f$, so that the
+integral is well defined with values in $[-\infty,\infty)$.
+
+\begin{proposition}\label{prop:ldp}
+For every $f\in\cX_D$,
+\[
+  \lim_{\eps\to0}\limsup_{j\to\infty}M_j^{-r}\log\vol_j(\cB_\eps(f))
+  =\lim_{\eps\to0}\liminf_{j\to\infty}M_j^{-r}\log\vol_j(\cB_\eps(f))=\cI_D(f).
+\]
+\end{proposition}
+
+For related variational principles see \cite{CKP01,She05,KMT20,CSW23} and,
+in dimension two, \cite{Sun18,JP24}. Here the heights have no uniform
+bound on nearest-neighbour increments, and $D$ can be any bounded macroscopic
+diagram. We give the proof for this setting. We write $M$
+and $\Lambda$ for $M_j$ and $\Lambda_j$.
+
+\begin{proof}[Proof of the upper bound]
+Let $q\ge L$ be an integer and $\delta=L/q\le1$. We divide $Q$ into the cubes
+$Q_t=\delta(t+(0,1)^r)$ with $t\in\{0,\dots,q-1\}^r$. With $m=\floor{\delta M}$ let the \emph{block}
+of index $t$ be the set $mt+\{0,\dots,m-1\}^r$ in $\N^r$, which at the scale $M$ fills $Q_t$ up to an error
+$O_q(1/M)$. All but $O_q(M^{r-1})$ boxes of $\Lambda$ are in one of these $q^r$ blocks. We forget the
+relations between different blocks. Let $v_t$ be the volume of the set of all restrictions to the block
+of index $t$ of functions $h=M\tau$ with $\tau\in\cO(\Lambda)$ and $f_\tau\in\cB_\eps(f)$. Then
+\[
+  \log\vol_j(\cB_\eps(f))\le\sum_t\log v_t+O_q(M^{r-1}\log M).
+\]
+To estimate $v_t$ we shall repeatedly use that the volume of the set of increasing sequences of length $b$
+in an interval of length $\ell$ is $\ell^b/b!\le(e\ell/b)^b$ for $b>0$.
+An empty line contributes a factor of one, and we use $0\log0=0$ and
+$\log0=-\infty$. There are three kinds of cubes $Q_t$.
+
+\smallskip\noindent\emph{Exterior cubes.} These are the cubes with $\abs{Q_t\cap D}=0$. The number $N_t$ of
+boxes of $\Lambda$ in such a block is $o(M^r)$. The function $b\mapsto b\log(eM/b)$ is concave. So,
+considering the $m^{r-1}$ lines of the block in direction $e_1$, we find
+$\log v_t\le N_t\log(eMm^{r-1}/N_t)=o(M^r)$.
+
+\smallskip\noindent\emph{Boundary cubes.} These are the cubes with $\abs{Q_t\cap D}>0$ for which
+$Q_t^*=\delta(t+(-1,2)^r)$ is not contained in $D$ up to a null set. If all coordinates of $t$ are positive
+and $\abs{Q_{t'}\cap D}>0$ for $t'=t+(2,\dots,2)$, then $Q_t^*\subset D$, since all points of $Q_t^*$ are
+smaller than all points of $Q_{t'}$. It follows that there are at most three boundary cubes on each diagonal
+$\{t+l(1,\dots,1)\}$, and at most $3rq^{r-1}$ altogether. As $b\mapsto b\log(eM/b)$ is increasing for
+$b\le M$, each of them contributes at most $\log v_t\le m^r\log(eM/m)$. Their total contribution to
+$\limsup_jM^{-r}\log\vol_j(\cB_\eps(f))$ is thus at most
+\[
+  3rq^{r-1}\delta^r\log\frac e\delta=3rL^{r-1}\,\delta\log\frac e\delta .
+\]
+
+\smallskip\noindent\emph{Interior cubes.} If $Q_t^*\subset D$, then for large $j$ all points of the block
+belong to $\Lambda$. Indeed, one missing cell would exclude an upper
+box of volume bounded below in $Q_t^*$, contradicting convergence to $D$.
+Let $x$ lie in a cell of the rescaled block and let $0<\zeta<\delta/2$.
+For large $M$ both cubes $x\pm(0,\zeta)^r$ lie in $Q_t^*$. If
+$f_\tau\in\cB_\eps(f)$, monotonicity gives
+\begin{equation}\label{averages}
+  f_\tau(x)\le\zeta^{-r}\int_{x+(0,\zeta)^r}f_\tau(y)\dd y
+  \le\zeta^{-r}\int_{x+(0,\zeta)^r}f(y)\dd y+\zeta^{-r}\eps ,
+\end{equation}
+and there is a similar lower bound with $x-(0,\zeta)^r$. This has two consequences. First, let
+$\Delta_t=\esssup_{Q_t^*}f-\essinf_{Q_t^*}f$. By \eqref{averages} the heights in the block lie in an interval
+of length $M(\Delta_t+2\zeta^{-r}\eps)$, and the bound for increasing sequences gives
+\begin{equation}\label{crude}
+  \limsup_{\eps\to0}\limsup_{j\to\infty}m^{-r}\log v_t\le1+\log\frac{\Delta_t}\delta .
+\end{equation}
+Secondly, let $f$ be differentiable at a point $x_0\in Q_t$, let $p=\nabla f(x_0)$, and suppose that
+$\abs{f(x)-f(x_0)-p\cdot(x-x_0)}\le\xi\delta$ on $Q_t^*$. Choosing first $\zeta$ and then $\eps$ sufficiently small,
+we deduce from \eqref{averages} that the heights in the block satisfy
+$\abs{h(z)-c-p\cdot z}\le3\xi m$ with a constant $c$, for all large $j$. Hence $v_t\le G_m(p,3\xi)$, and
+\begin{equation}\label{fine}
+  \limsup_{\eps\to0}\limsup_{j\to\infty}m^{-r}\log v_t\le\limsup_{m\to\infty}m^{-r}\log G_m(p,3\xi).
+\end{equation}
+
+\smallskip Let $g_\delta(x)$ be the left-hand side of \eqref{crude} if $x$ belongs to an interior cube
+$Q_t$, and $g_\delta(x)=0$ otherwise. Since $m^r/M^r\to\delta^r=\abs{Q_t}$, we have shown that
+\[
+  \lim_{\eps\to0}\limsup_{j\to\infty}M_j^{-r}\log\vol_j(\cB_\eps(f))
+  \le\int_Dg_\delta(x)\dd x+3rL^{r-1}\,\delta\log\frac e\delta
+\]
+for every $\delta=L/q$. Now let $q\to\infty$. Almost every $x\in D$ is an interior point of $D$ at which $f$ is
+differentiable. For small $\delta$ it lies in an interior cube, and the condition before \eqref{fine} holds
+with $x_0=x$ and some $\xi=\xi(\delta)\to0$. By Proposition~\ref{prop:tube},
+$\limsup_{\delta\to0}g_\delta(x)\le\sigma(\nabla f(x))$. To interchange the limit with the integral we need
+an upper bound. By \eqref{crude}, $g_\delta\le1+\log^+(\Delta_t/\delta)$ on $Q_t$. For the indices $t$ and
+$t+(3,\dots,3)$ the intervals between the essential infimum and the essential supremum of $f$ on $Q_t^*$
+have at most an end point in common. Therefore the sum of $\Delta_t$ over a diagonal is at most $3$, and
+\[
+  \sum_t\abs{Q_t}\,\frac{\Delta_t}\delta\le3rq^{r-1}\delta^{r-1}=3rL^{r-1}.
+\]
+Set $h_\delta=\Delta_t/\delta$ on the interior cubes and $h_\delta=0$
+elsewhere. For $A\ge1$ the function $(\log v)/v$ decreases on $[e^A,\infty)$,
+so
+\[
+  \int_{\{h_\delta>e^A\}}\log h_\delta
+      \le A e^{-A}\int_D h_\delta \le 3rL^{r-1}A e^{-A}.
+\]
+The positive parts of $g_\delta$ are uniformly integrable. Applying Fatou's
+lemma to $A-\min(g_\delta,A)$ and then letting $A\to\infty$ gives
+$\limsup_{\delta\to0}\int_D g_\delta\le\int_D\sigma(\nabla f)$.
+\end{proof}
+
+\begin{proof}[Proof of the lower bound]
+We begin with a smooth function. Let $v$ be a smooth function on a neighbourhood of $\overline Q$ with
+$0<v<1$ and $\partial_iv\ge c>0$ on $\overline Q$ for all $i$. We claim that, for every $\eps>0$,
+\begin{equation}\label{smooth}
+  \liminf_{j\to\infty}M_j^{-r}\log\vol_j\bigl(\cB_\eps(v1_D+1_{Q\setminus D})\bigr)
+  \ge\int_D\sigma(\nabla v)\dd x .
+\end{equation}
+Fix $m\ge2$ and $0<\eta<1$, and consider the cubes $w+\{0,\dots,m\}^r$ with $w\in m\N^r$. We call such a cube
+full if it is contained in $\Lambda$. In the interior of a full cube we put
+\[
+  h(z)=Mv(w/M)+p\cdot(z-w)+(1-\eta)\bigl(g(z-w)-p\cdot(z-w)\bigr),\qquad
+  p=\nabla v(w/M),\ \ g\in\Pi_m(p),
+\]
+and at all other points of $\Lambda$ we put $h(z)=Mv(z/M)+\xi_z$ with arbitrary $\abs{\xi_z}\le\frac18c\eta$.
+On a full cube $Mv(z/M)$ differs from $Mv(w/M)+p\cdot(z-w)$ by $O(m^2/M)$. Hence for large $M$ all
+increments of $h$ between neighbouring points are positive. They are at least $\eta c$ if both points are in
+the interior of the same full cube, at least $\eta c-\frac18c\eta-O(m^2/M)$ if one of them is, and at least
+$c-\frac14c\eta$ if none of them is. Moreover, $h/M$ differs from $v(\,\cdot\,/M)$ by $O(m/M)$. Consequently $h/M$ is a
+labelling of $\Lambda$ for large $M$, and its profile belongs to the ball in \eqref{smooth}, because
+$[\Lambda]_M\to D$.
+
+Let us compute the volume. In a full cube there are $(m-1)^r$ interior points. The number of remaining points of
+$\Lambda$ is at most $C_{r,L}(M^r/m+mM^{r-1})$, where the first term accounts for the faces of the cubes and the
+second one for the cubes that contain points of $\Lambda$ without being full, of which there are at most
+$C_{r,L}(M/m)^{r-1}$ by the counting of diagonals used above. Therefore
+\[
+  \log\vol_j\ge\sum_w\Bigl(\log F_m\bigl(\nabla v(w/M)\bigr)+m^r\log(1-\eta)\Bigr)
+  -C_{r,L}\Bigl(\frac{M^r}m+mM^{r-1}\Bigr)\Bigl\lvert\log\frac{c\eta}4\Bigr\rvert ,
+\]
+where $w$ runs through the lower corners of the full cubes. We divide by $M^r$ and let $j\to\infty$. The sum
+becomes an integral over $D$, because $\log F_m$ is continuous and $[\Lambda]_M\to D$, and we get the lower
+bound
+\[
+  \int_Dm^{-r}\log F_m(\nabla v)\dd x+\abs D\log(1-\eta)
+  -\frac{C_{r,L}}m\Bigl\lvert\log\frac{c\eta}4\Bigr\rvert .
+\]
+Letting $m\to\infty$ with the help of \eqref{uniform}, and then $\eta\to0$, we arrive at \eqref{smooth}.
+
+Now let $f\in\cX_D$ be arbitrary. We may assume that $\cI_D(f)>-\infty$, so that $\sigma(\nabla f)$ is integrable
+over $D$. We extend $f$ to an increasing function on $\R^r$ by $1$ on $(0,\infty)^r\setminus Q$ and by $0$ outside
+$(0,\infty)^r$. For $\rho>0$ let $\phi_\rho$ be a smooth probability density supported in $(-\rho,\rho)^r$. For
+$0<\eta<1$ consider
+\[
+  v=(1-\eta)\,f*\phi_\rho+\eta\,l,\qquad l(x)=\frac14+\frac{x_1+\dots+x_r}{2rL}.
+\]
+This function satisfies the assumptions made above. Let $D_\rho$ be the set of all $x\in D$ with
+$x+(-\rho,\rho)^r\subset D$. By \eqref{singular} we have $\nabla(f*\phi_\rho)\ge(\nabla f)*\phi_\rho$ on
+$D_\rho$. As $\sigma$ is nondecreasing and concave and satisfies \eqref{scaling},
+\[
+  \sigma(\nabla v)\ge\log(1-\eta)+\sigma\bigl((\nabla f)*\phi_\rho\bigr)
+  \ge\log(1-\eta)+\sigma(\nabla f)*\phi_\rho\qquad\text{on }D_\rho .
+\]
+On all of $D$ we have $\sigma(\nabla v)\ge\sigma(\eta\nabla l)$, a constant. As $\rho\to0$, the volume of
+$D\setminus D_\rho$ tends to zero, and $(1_D\sigma(\nabla f))*\phi_\rho\to1_D\sigma(\nabla f)$ in $L^1$. We obtain
+\[
+  \liminf_{\rho\to0}\int_D\sigma(\nabla v)\dd x\ge\cI_D(f)+\abs D\log(1-\eta).
+\]
+For each $\eps>0$ we can make $\int_D\abs{v-f}\dd x<\eps/2$ by taking first $\eta$ and then $\rho$ small.
+Applying \eqref{smooth} with radius $\eps/2$ and letting $\rho\to0$ and then $\eta\to0$ gives
+\[
+  \liminf_{j\to\infty}M_j^{-r}\log\vol_j(\cB_\eps(f))\ge\cI_D(f).\qedhere
+\]
+\end{proof}
+
+\subsection{The maximiser}
+
+\begin{proposition}\label{prop:max}
+The functional $\cI_D$ attains its maximum on $\cX_D$ at exactly one point $f_D$, and
+$\cI_D(f_D)>-\infty$. If $\tau_j$ is a uniform labelling of $\Lambda_j$, then $f_{\tau_j}\to f_D$ in
+$L^1(Q)$, in probability.
+\end{proposition}
+
+\begin{proof}
+If $\cB_{\eps'}(g)\subseteq\cB_\eps(f)$, then
+$\cI_D(g)\le\limsup_jM_j^{-r}\log\vol_j(\cB_\eps(f))$ by Proposition~\ref{prop:ldp}. The right-hand side tends to
+$\cI_D(f)$ as $\eps\to0$, and so $\cI_D$ is upper semicontinuous on the compact set $\cX_D$. By
+\eqref{sigmabounds}, Jensen's inequality and $\int_D\partial_1f\le L^{r-1}$ it is bounded from above by
+$\abs D(1+\log(L^{r-1}/\abs D))$. It is finite for the function that is linear with positive slope on $D$.
+Hence the maximum $I$ is attained and finite.
+
+Let $\mathcal N\subseteq\cX(Q)$ be an open set which contains all maximisers. By
+Proposition~\ref{prop:ldp} and compactness, the set $\cX_D\setminus\mathcal N$ is covered by finitely many balls
+$\cB$ with $\limsup_jM_j^{-r}\log\vol_j(\cB)<I$. Together with $\mathcal N$ they form an open set which contains
+$\cX_D$ and hence, since all limits of profiles are in $\cX_D$, the profiles of all labellings of
+$\Lambda_j$ for large $j$. On the other hand $\liminf_jM_j^{-r}\log\vol_j(\mathcal N)\ge I$. It follows that there
+is $\eta>0$ with
+\begin{equation}\label{concentrate}
+  \PP(f_{\tau_j}\notin\mathcal N)\le e^{-\eta M_j^r}\qquad\text{for all large }j .
+\end{equation}
+If we cover all of $\cX_D$ by balls $\cB$ with $\limsup_jM_j^{-r}\log\vol_j(\cB)\le I+s$, where $s>0$ is
+arbitrary, we see in the same way that
+\begin{equation}\label{total}
+  \lim_{j\to\infty}M_j^{-r}\log\vol_j(\cX(Q))=I .
+\end{equation}
+
+It remains to show that there is only one maximiser. Suppose that $f^1\ne f^2$ are two of them. Then there is a
+box $R\subset Q$ with $\int_Rf^1\ne\int_Rf^2$. Consider the random variables $X_j=\int_Rf_{\tau_j}\dd x$. By
+Proposition~\ref{prop:ldp} and \eqref{total}, for every $s>0$ both
+events $\{\abs{X_j-\int_Rf^i}<s\}$, $i=1,2$, have probabilities at least $e^{-o(M_j^r)}$. We show that this
+contradicts the concentration estimate of Lemma~\ref{lem:conc}. We have
+\[
+  X_j=\abs R-\int_0^1\bigl\lvert R\cap[\Lambda_j^{\le u}]_{M_j}\bigr\rvert\dd u ,
+\]
+and for every $u$ the quantity $M_j^r\abs{R\cap[\Lambda_j^{\le u}]_{M_j}}$ is a $1$-Lipschitz function of
+$\Lambda_j^{\le u}$. By the convexity of the exponential function and by \eqref{mgf},
+\[
+  \E\exp\bigl\{\theta M_j^r(X_j-\E X_j)\bigr\}\le e^{\abs{\Lambda_j}\theta^2/2}\qquad(\abs\theta\le1),
+\]
+and $\abs{\Lambda_j}\le(LM_j)^r$. Hence $\PP(\abs{X_j-\E X_j}\ge s)\le2e^{-c(s)M_j^r}$ with $c(s)>0$ for every
+$s>0$. For large $j$ the mean $\E X_j$ would therefore have to be within $2s$ of both numbers $\int_Rf^1$ and
+$\int_Rf^2$, which is impossible for small $s$.
+
+Now \eqref{concentrate} can be applied to small balls $\mathcal N=\cB_\eps(f_D)$, and the convergence in
+probability follows.
+\end{proof}
+
+We remark that the uniqueness of the maximiser does not follow from the strict concavity of $\sigma$ alone. This
+would only show that the gradients of two maximisers agree almost everywhere, while $\cI_D$ does not see the
+singular parts of the derivatives.
+
+\subsection{The flow}
+
+\begin{theorem}\label{thm:flow}
+For every $u\in(0,1]$ there is a map $R_u$ from the set of macroscopic diagrams to itself with the following
+properties.
+\begin{enumerate}[label=(\alph*)]
+\item If the diagrams $\Lambda_j$ converge to $D$ at the scales $M_j\to\infty$, then the random diagrams
+$\Lambda_j^{\le u}$ converge to $R_uD$ at the same scales, in probability.
+\item We have $R_1D=D$, $R_uD\subseteq D$, $\abs{R_uD}=u\abs D$ and $R_uR_vD=R_{uv}D$. If $D\subseteq E$, then
+$R_uD\subseteq R_uE$. For $c>0$ we have $R_u(cD)=c\,R_uD$. Finally,
+\begin{equation}\label{flowcontraction}
+  \abs{R_uD\sd R_uE}\le u\,\abs{D\sd E}.
+\end{equation}
+\item Let $\abs D>0$. There is an increasing function $f_D\colon D\to(0,1]$ such that
+$R_uD=\{x\in D:f_D(x)\le u\}$ for every $u$, up to a null set. If $B\subseteq D$ is a bounded macroscopic
+diagram, then $\int_B\sigma(\nabla f_D)\dd x$ is finite, and
+\begin{equation}\label{local}
+  \int_B\sigma(\nabla w)\dd x\le\int_B\sigma(\nabla f_D)\dd x
+\end{equation}
+for every increasing function $w\colon B\to[0,1]$ with $w\le f_D$ on $B$.
+\end{enumerate}
+\end{theorem}
+
+We call $(R_u)$ the \emph{backward flow}. It describes what is left of a macroscopic diagram when a uniformly
+random growth is followed backwards in time until only the fraction $u$ of the volume remains. The number
+$f_D(x)$ is the time at which $x$ arrives if $D$ is completed at time $1$. Property (c) is a local
+optimality statement for $f_D$ against smaller increasing functions on bounded
+lower subsets of $D$.
+
+\begin{proof}
+\emph{Bounded diagrams.} Suppose that $D$ is contained in a cube $Q$, and that $[\Lambda_j]_{M_j}\subseteq Q$ as
+well. If $\abs D=0$, put $R_uD=\varnothing$ and use
+$\abs{[\Lambda_j^{\le u}]_{M_j}}\le\abs{[\Lambda_j]_{M_j}}\to0$.
+Otherwise let $f_D$ be the maximiser of Proposition~\ref{prop:max}, put
+$R_1D=D$ and set $R_uD=\{x\in D:f_D(x)\le u\}$ for $u<1$. We have
+$[\Lambda_j^{\le u}]_{M_j}=\{f_{\tau_j}\le u\}$ for $u<1$, up to a null set. Since $f_{\tau_j}\to f_D$ in
+probability, this set converges to $R_uD$ in probability, provided that $\{f_D=u\}$ is a null set. This is
+true for all but countably many $u$. For such $u$ we get $\abs{R_uD}=u\abs D$, because
+$\abs{\Lambda_j^{\le u}}/\abs{\Lambda_j}\to u$ in probability. By monotonicity the last equation holds for all
+$u<1$. Taking the limit as $u\uparrow1$ also gives $\abs{\{x\in D:f_D(x)=1\}}=0$.
+Thus every level set of $f_D$ in $D$ is null. This proves (a) and the first
+three statements in (b) in the bounded case.
+
+Let $\Lambda_j\to D$ and $\Lambda_j'\to E$ at the same scales. The contraction property \eqref{flowcontraction}
+and, if we choose $\Lambda_j\subseteq\Lambda_j'$, the monotonicity of $R_u$ follow from
+Lemma~\ref{lem:contraction} by passing to the limit. The compatibility with dilations is clear, because
+$\Lambda_j\to D$ at the scales $M_j$ means that $\Lambda_j\to cD$ at the scales $M_j/c$. For the semigroup
+property we first extend (a) to random $\Lambda_j$ in the same cube which
+converge to $D$ in probability. With uniform labellings conditional on $\Lambda_j$,
+every subsequence has a further subsequence with $\Lambda_j\to D$ almost
+surely. Along this subsequence the conditional error probabilities tend to
+zero by (a), and hence so do their means by bounded convergence. By the restart property, given $\Lambda_j^{\le v}$, the set $\Lambda_j^{\le uv}$ is
+distributed like $(\Lambda_j^{\le v})^{\le u}$. Since $\Lambda_j^{\le v}\to R_vD$ in probability, we obtain
+$R_{uv}D=R_uR_vD$.
+
+\smallskip\noindent\emph{General diagrams.} For a macroscopic diagram $D$ let $D^{(L)}=D\cap(0,L)^r$. By
+\eqref{flowcontraction}, $\abs{R_uD^{(L)}\sd R_uD^{(L')}}\le u\abs{D^{(L)}\sd D^{(L')}}$, and the sets
+$R_uD^{(L)}$ increase with $L$. We define $R_uD$ as their union, taking
+nested representatives. The estimates in (b) pass to the limit, and the
+contraction estimate gives continuity for passing to the limit in the semigroup
+identity. Suppose $\Lambda_j\to D$ at scales $M_j$. Put $b_j=\ceil{LM_j}$ and
+$\Lambda_j^{(L)}=\Lambda_j\cap\{0,\ldots,b_j-1\}^r$. These are down-sets,
+$[\Lambda_j^{(L)}]_{M_j}=[\Lambda_j]_{M_j}\cap(0,b_j/M_j]^r$, and
+$\Lambda_j^{(L)}\to D^{(L)}$ at the same scales. In the coupling of
+Lemma~\ref{lem:contraction},
+\[
+  \E\bigl\lvert [\Lambda_j^{\le u}]_{M_j}
+        \sd [(\Lambda_j^{(L)})^{\le u}]_{M_j}\bigr\rvert
+  \le u\bigl\lvert[\Lambda_j]_{M_j}\setminus(0,b_j/M_j]^r\bigr\rvert
+  \longrightarrow u\abs{D\setminus D^{(L)}} .
+\]
+The bounded case followed by $L\to\infty$ proves (a). For $\abs D>0$, take
+nested representatives for the rational sublevels and put
+$f_D(x)=\inf\{u\in(0,1]\cap\mathbb Q:x\in R_uD\}$ on $D$, with empty infimum
+set to $1$. This function is increasing. A point in $R_uD$ satisfies
+$x_1\cdots x_r\le u\abs D$, so $f_D$ is positive. Nesting and the identity
+$\abs{R_uD}=u\abs D$ give $\{x\in D:f_D(x)\le u\}=R_uD$ up to null sets for
+every $u$. In the bounded case this recovers the previous function almost everywhere.
+
+\smallskip\noindent\emph{Optimality.} If an inequality $w\le f_D$ holds only
+almost everywhere, replacing $w$ by $\min(w,f_D)$ enforces it pointwise
+without changing the integral. First let $D$ be bounded. For an increasing
+$w\le f_D$ on $B\subseteq D$, the function equal to $w$ on $B$ and $f_D$
+on $Q\setminus B$ is increasing,
+because $B$ is a lower set, and it belongs to $\cX_D$. Comparing the values of $\cI_D$, and noting that
+$\sigma(\nabla f_D)$ is integrable over $D$, we obtain \eqref{local}. The case $\abs B=0$ is immediate. For general $D$ and $\abs B>0$ let $L$ be so large that
+$B\subseteq D^{(L)}$. The inclusions $R_uD^{(L)}\subseteq R_uD$ for rational $u$ give
+$f_{D^{(L)}}\ge f_D\ge w$ almost everywhere on $B$. Thus
+\eqref{local} holds with $f_{D^{(L)}}$ in place of $f_D$. As $L\to\infty$, the sublevel sets of $f_{D^{(L)}}$
+converge to those of $f_D$, and hence $f_{D^{(L)}}\to f_D$ in $L^1(B)$. The functional $f\mapsto\int_B\sigma(\nabla f)$
+is upper semicontinuous on increasing functions $B\to[0,1]$ by the proof of
+Proposition~\ref{prop:max} applied to $B$, extending the functions by $1$
+on the rest of a containing cube. Letting $L\to\infty$ we obtain \eqref{local} for $f_D$.
+
+It remains to see that the right-hand side of \eqref{local} is finite. The set $\{f_D\le f_D(x)\}$ has volume
+$f_D(x)\abs D$, and for almost every $x\in D$ it contains almost all points below $x$. Therefore
+\[
+  f_D(x)\ge\frac{x_1x_2\cdots x_r}{\abs D}\qquad\text{for almost every }x\in D .
+\]
+The function $w(x)=x_1\cdots x_r/\abs D$ is increasing. On the bounded set $B$ we have
+$\min_i\partial_iw\ge c\prod_i\min(1,x_i)$ with some $c>0$, and so $\sigma(\nabla w)$ is integrable over $B$ by
+\eqref{sigmabounds}. Now \eqref{local} gives a finite lower bound for $\int_B\sigma(\nabla f_D)$. It is bounded from
+above as in the proof of Proposition~\ref{prop:max}.
+\end{proof}
+
+\begin{remark}\label{rem:random}
+As we have seen in the proof, (a) remains true if the diagrams $\Lambda_j$ are themselves random and converge to $D$
+in probability, provided that the labelling is uniform given $\Lambda_j$.
+\end{remark}
+
+\section{Trajectories defined for all volumes}\label{sec:unique}
+
+Fix $r\ge2$. We prove uniqueness of the normalised tight trajectory of the
+backward flow and show why the tightness assumption is necessary.
+
+\subsection{The theorem}
+
+\begin{definition}
+A \emph{trajectory} is a family $(D_t)_{t>0}$ of macroscopic diagrams in $(0,\infty)^r$ with $\abs{D_1}>0$ and
+\begin{equation}\label{traj}
+  R_{s/t}D_t=D_s\qquad\text{for all }0<s<t .
+\end{equation}
+It is called \emph{tight} if $t^{-1}\bigl\lvert D_t\setminus(0,bt^{1/r})^r\bigr\rvert\to0$ as $b\to\infty$, uniformly
+in $t>0$.
+\end{definition}
+
+Since $\abs{R_uD}=u\abs D$, a trajectory satisfies $\abs{D_t}=t\abs{D_1}$. The sets $D_t$ increase with $t$. Tightness
+means that the normalised shapes $t^{-1/r}D_t$, which all have the volume $\abs{D_1}$, form a relatively compact
+family in the symmetric difference metric. If $(D_t)$ is a trajectory and $c>0$, then $(D_{ct})$ and $(c^{-1/r}D_{ct})$ are trajectories too.
+
+\begin{theorem}\label{thm:unique}
+For every $r\ge2$ there is exactly one tight trajectory with $\abs{D_1}=1$. It has the form $D_t=t^{1/r}\sE_r$ with a
+macroscopic diagram $\sE_r$ of volume one.
+\end{theorem}
+
+We first construct a self-similar trajectory. We then compare it with any
+tight trajectory of the same volume at time one. The role of tightness in the
+passage from large finite diagrams to trajectories is made explicit in
+Section~\ref{sec:levels}.
+
+\subsection{Existence}
+
+The following estimate prevents the diagrams from becoming very thin.
+
+\begin{lemma}\label{lem:slab}
+For every macroscopic diagram $D$ with $\abs D>0$, all $0<u\le1$, $1\le i\le r$ and $z>0$,
+\begin{equation}\label{slab}
+  \bigl\lvert R_uD\cap\{x_i<z\}\bigr\rvert\le u\,\bigl\lvert D\cap\{x_i<z\}\bigr\rvert
+  +C_r\abs D\Bigl(\frac z{\abs D^{1/r}}\Bigr)^{1/16}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Let $\Lambda\subset\N^r$ be a diagram with $n$ boxes, and cut it along $x_i=k$ into two pieces without relations between
+them. If $\Lambda'$ denotes the resulting poset, then the mean number of elements of $\Lambda'^{\le u}$ with $x_i<k$ is
+$u$ times the number of elements of $\Lambda$ with this property. By Proposition~\ref{prop:cut} and
+Lemma~\ref{lem:forget} the mean for $\Lambda^{\le u}$ exceeds it by at most $C_rn(k/n^{1/r})^{1/16}$. We apply this to
+diagrams which converge to $D$ at scales $M\to\infty$, with $k=\ceil{Mz}$ and $n\sim M^r\abs D$, and use
+Theorem~\ref{thm:flow}(a). Indeed, after division by $M^r$ the counts are
+bounded, and replacing the threshold $k/M$ by $z$ costs at most the volume
+of $D$ in the shrinking strip plus the symmetric difference error. Both
+terms tend to zero.
+\end{proof}
+
+\begin{proposition}\label{prop:exist}
+There is a macroscopic diagram $E$ with $\abs E=1$ and $R_uE=u^{1/r}E$ for all $u\in(0,1]$.
+\end{proposition}
+
+\begin{proof}
+For a macroscopic diagram $D$ of volume one let $A_uD=u^{-1/r}R_uD$. This is again a diagram of volume one. By
+Theorem~\ref{thm:flow}(b), $A_uA_v=A_{uv}$ and $\abs{A_uD\sd A_uD'}\le\abs{D\sd D'}$. Let
+$\beta_i(D,z)=\abs{D\cap\{x_i<z\}}$. From \eqref{slab} we get
+\begin{equation}\label{slabA}
+  \beta_i(A_uD,z)=u^{-1}\beta_i(R_uD,u^{1/r}z)\le\beta_i(D,u^{1/r}z)+C_ru^{-1}z^{1/16}.
+\end{equation}
+We are looking for a common fixed point of all maps $A_u$.
+
+\smallskip\noindent\emph{Step 1. A fixed point of one map.} Let $0<u<1$ and $L>1$. The set $\mathcal K_L$ of all
+macroscopic diagrams of volume one contained in $(0,L)^r$ can be identified with the set of all nonincreasing functions
+$(0,L)^{r-1}\to[0,L]$ with integral one, by describing $D$ through its height in direction $e_r$. This is a compact
+convex subset of $L^1((0,L)^{r-1})$, and the $L^1$-distance corresponds to $\abs{D\sd D'}$. Define a self-map of $\mathcal K_L$
+by assigning to $D$ the union of $A_uD\cap(0,L)^r$ and the cube $(0,c)^r$, where $c\in[0,1]$ is
+the smallest number for which the union has volume one. The map is continuous. Indeed, $A_uD\cap(0,L)^r$ depends
+continuously on $D$. If diagrams $G_j\to G$ have volume at most one, and if the numbers $c_j$ belonging to them converge
+to $c'$ along a subsequence, then $G\cup(0,c')^r$ has volume one. The same holds for the number $c$ that belongs to $G$,
+and as the sets $G\cup(0,c)^r$ and $G\cup(0,c')^r$ are nested, they coincide. By Schauder's theorem \cite{Sch30} the map
+has a fixed point $D_L$.
+
+The cube that is added covers at most the volume $z$ of a slab $\{x_i<z\}$. Hence \eqref{slabA} gives
+\[
+  \beta_i(D_L,z)\le\beta_i(D_L,u^{1/r}z)+C_ru^{-1}z^{1/16}+z .
+\]
+We iterate this inequality. As $\beta_i(D_L,z)\to0$ for $z\to0$, we obtain
+\begin{equation}\label{thin}
+  \beta_i(D_L,z)\le C_{r,u}\,z^{1/16}\qquad(0<z\le1)
+\end{equation}
+with a constant independent of $L$. The two geometric series have ratios
+$u^{1/(16r)}$ and $u^{1/r}$, respectively. A point $x$ of a macroscopic diagram of volume one satisfies
+$x_1\cdots x_r\le1$. If all its coordinates are at least $z$, they are at most $z^{1-r}$. Hence \eqref{thin} implies that
+$\abs{D_L\setminus(0,z^{1-r}]^r}\le rC_{r,u}z^{1/16}$ for all $L$. By compactness there is a sequence $L\to\infty$ along which
+$D_L$ converges to a diagram $D$ of volume one. Then $A_uD_L\to A_uD$. As also $\abs{A_uD}=1$, the volume of $A_uD_L$ outside
+$(0,L)^r$ tends to zero, and so does the volume that has been added. Therefore $A_uD=D$.
+
+\smallskip\noindent\emph{Step 2. A common fixed point.} For $j\ge1$ let $E_j$ be a fixed point of $A_{u_j}$ with
+$u_j=2^{-1/j}$. By the semigroup property it is also fixed by $A_{1/2}$. We iterate \eqref{slabA} with $u=\frac12$ and
+find that $\beta_i(E_j,z)\le C_rz^{1/16}$ for $0<z\le1$ and all $j$. As in Step~1 there is a subsequence with
+$E_j\to E$ and $\abs E=1$. Let $0<u<1$, and choose integers $k_j$ such that $u_j^{k_j}\to u$. Then
+$A_{u_j^{k_j}}E_j=E_j$. The map $A_v$ does not increase distances, and $A_vE$ depends continuously on $v$, because the sets
+$R_vE$ are nested with volume $v$ and dilations are continuous in $L^1$. Passing to the limit we obtain
+$A_uE=E$.
+\end{proof}
+
+We fix $E$ as in the proposition, and write $E_t=t^{1/r}E$. As $R_{s/t}E_t=t^{1/r}(s/t)^{1/r}E=E_s$, the family $(E_t)$ is
+a trajectory. It is tight, because $t^{-1/r}E_t$ does not depend on $t$.
+
+\subsection{Arrival times}
+
+Let $(D_t)$ be a tight trajectory. We claim that there is $b>0$ such that
+\begin{equation}\label{fills}
+  (0,bt^{1/r})^r\subset D_t\qquad\text{for all }t>0 .
+\end{equation}
+By tightness there is a number $b'$ such that more than half of the volume of $D_t$ lies in the cube $(0,b't^{1/r})^r$.
+In this cube the $r$ slabs $\{x_i<bt^{1/r}\}$ have a total volume of at most $rb\,b'^{\,r-1}t$. If $b$ is small enough,
+this is less than half of $\abs{D_t}$, so that $D_t$ contains points all of whose coordinates are at least $bt^{1/r}$.
+This proves \eqref{fills}.
+
+The sets $D_t$ thus increase to $(0,\infty)^r$. We choose them for rational $t$ as nested lower sets, and define the
+\emph{arrival time}
+\[
+  T(x)=\inf\{t\in\mathbb Q_{>0}:x\in D_t\},\qquad x\in(0,\infty)^r .
+\]
+This is a finite, positive and increasing function with $\{T\le t\}=D_t$ up to a null set. In particular
+\begin{equation}\label{volT}
+  \bigl\lvert\{T\le t\}\bigr\rvert=t\abs{D_1}\qquad(t>0).
+\end{equation}
+Comparing \eqref{traj} with Theorem~\ref{thm:flow}(c) we see that $T=t\,f_{D_t}$ almost everywhere on $D_t$, for every
+$t$. The optimality of $f_{D_t}$ gives the following property of $T$, in which $t$ no longer appears.
+
+\begin{lemma}\label{lem:opt}
+Let $T$ be the arrival time of a tight trajectory and let $Q=(0,L)^r$. Then $\sigma(\nabla T)$ is integrable over $Q$,
+and
+\begin{equation}\label{opt}
+  \int_Q\sigma(\nabla W)\dd x\le\int_Q\sigma(\nabla T)\dd x
+\end{equation}
+for every increasing function $W\colon Q\to[0,\infty)$ with $W\le T$.
+\end{lemma}
+
+\begin{proof}
+By \eqref{fills} we have $Q\subset D_t$ for large $t$. Now apply Theorem~\ref{thm:flow}(c) to $D_t$, with $B=Q$ and
+$w=W/t\le f_{D_t}$. By \eqref{scaling}, passing from $f_{D_t}$ to $T=tf_{D_t}$ and from $w$ to $W$ adds
+$\abs Q\log t$ to both integrals.
+\end{proof}
+
+In particular $\sigma(\nabla T)>-\infty$ almost everywhere, and hence all partial derivatives of $T$ are positive almost
+everywhere. For the trajectory $(E_t)$ we denote the arrival time by $S$. Since $E_t=t^{1/r}E$, we can define it by
+$S(x)=\inf\{t>0:x\in t^{1/r}E\}$, and we have
+\begin{equation}\label{homog}
+  S(cx)=c^rS(x)\qquad(c>0).
+\end{equation}
+If $(1-\eps)x\le y\le(1+\eps)x$, then $(1-\eps)^rS(x)\le S(y)\le(1+\eps)^rS(x)$ by monotonicity and \eqref{homog}. This
+shows that $S$ is locally Lipschitz continuous on $(0,\infty)^r$.
+
+\subsection{Looking from far away}
+
+Let $(D_t)$ be a tight trajectory with $\abs{D_1}=1$. For $c>0$ and $s<t$ we have $D_s=R_{s/t}D_t$ and
+$E_{s/c}=R_{s/t}E_{t/c}$. By the contraction property \eqref{flowcontraction} the function
+\[
+  t\longmapsto\frac1t\,\bigl\lvert D_t\sd E_{t/c}\bigr\rvert
+\]
+is nondecreasing. It is bounded by $1+1/c$, and so it has a finite limit $\ell(c)$ for $t\to\infty$.
+
+Now choose $t_j\to\infty$ such that $t_j^{-1/r}D_{t_jt}$ converges for every rational $t>0$. This is possible by tightness
+and a diagonal argument. Write $D_t^*$ for the limit of volume $t$. As the sets are nested, the convergence extends
+to all $t>0$, and by the continuity of $R_u$ the limits $(D^*_t)$ form a tight trajectory. Since
+$t_j^{-1/r}E_{t_jt/c}=E_{t/c}$, we have
+\begin{equation}\label{constant}
+  \frac1t\,\bigl\lvert D_t^*\sd E_{t/c}\bigr\rvert
+  =\lim_{j\to\infty}\frac1{t_jt}\,\bigl\lvert D_{t_jt}\sd E_{t_jt/c}\bigr\rvert=\ell(c)
+  \qquad\text{for all }t>0\text{ and }c>0 .
+\end{equation}
+
+Up to this point we have only used the contraction property. The next observation is what makes the argument work.
+
+\begin{lemma}\label{lem:union}
+For every $c>0$ the unions $D_t^*\cup E_{t/c}$, $t>0$, form a tight trajectory.
+\end{lemma}
+
+\begin{proof}
+By \eqref{constant} the volume of the union is
+\[
+  \tfrac12\bigl(\abs{D_t^*}+\abs{E_{t/c}}+\abs{D_t^*\sd E_{t/c}}\bigr)=\tfrac12\bigl(1+\tfrac1c+\ell(c)\bigr)\,t ,
+\]
+a constant multiple of $t$. Let $s<t$. By the monotonicity of the flow,
+\[
+  R_{s/t}\bigl(D_t^*\cup E_{t/c}\bigr)\ \supseteq\ R_{s/t}D_t^*\cup R_{s/t}E_{t/c}=D_s^*\cup E_{s/c}.
+\]
+The left-hand side has the volume $\frac st\abs{D_t^*\cup E_{t/c}}=\abs{D_s^*\cup E_{s/c}}$. Hence both sides are equal, and
+\eqref{traj} holds for the unions. The union of two tight families is tight.
+\end{proof}
+
+From now on let $T$ be the arrival time of $(D_t^*)$. The arrival time of $(E_{t/c})_{t>0}$ is $cS$, and that of the
+trajectory in the lemma is
+\[
+  U_c=\min(T,cS).
+\]
+We conclude from Lemma~\ref{lem:opt} that \emph{for every $c>0$ the function $U_c$ has the optimality property
+\eqref{opt}}.
+
+\subsection{A maximiser has no crease}\label{ssec:crease}
+
+If $T$ and $cS$ cross with different gradients, the minimum $U_c$ has a
+crease. The competitor in Figure~\ref{fig:crease} lowers the minimum near
+the crossing. To use strict concavity without any regularity assumption on
+the crossing set, we compare the minima at $c-\delta$ and $c+\delta$ and
+integrate in $c$.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\small,x=5.6cm,y=1.75cm]
+  % T(s)=0.4+1.6s,  cS(s)=1.2+0.5s,  (c-d)S=0.78 cS,  (c+d)S=1.22 cS
+  \fill[black!9] (0.443,0.35) rectangle (1.0747,2.75);
+  \draw[-{Latex[length=2mm]}] (-0.08,0.35)--(1.72,0.35);
+  \draw[black!55] (0,0.4)--(1.42,2.672) node[above,black] {$T$};
+  \draw[black!55] (0,1.2)--(1.6,2.0) node[right,black] {$cS$};
+  \draw[dashed] (0.443,1.1088)--(1.6,1.56) node[right] {$U_{c-\delta}$};
+  \draw[dashed] (0.7273,1.5636)--(1.0747,2.1195)--(1.6,2.44) node[right] {$U_{c+\delta}$};
+  \draw[line width=1.5pt] (0,0.4)--(0.7273,1.5636)--(1.6,2.0);
+  \draw[line width=1.5pt,blue!60!black] (0.443,1.1088)--(1.0747,1.7374);
+  \node[blue!60!black] at (0.93,1.46) {$W$};
+  \node at (0.17,0.98) {$U_c$};
+  \draw[black!55] (0.443,0.42)--(0.443,0.28) (1.0747,0.42)--(1.0747,0.28);
+  \node[below] at (0.443,0.30) {$T=(c-\delta)S$};
+  \node[below] at (1.0747,0.30) {$T=(c+\delta)S$};
+\end{tikzpicture}
+\caption{The functions $T$ and $cS$ along a line. The minimum $U_c=\min(T,cS)$ (thick) has a crease where they cross. The mean
+$W$ of $U_{c-\delta}$ and $U_{c+\delta}$ agrees with $U_c$ outside the grey strip. In the strip it is smaller, and its slope lies
+between those of $T$ and $cS$.}
+\label{fig:crease}
+\end{figure}
+
+\begin{proposition}\label{prop:gradient}
+We have $\nabla T=\dfrac TS\,\nabla S$ almost everywhere in $(0,\infty)^r$.
+\end{proposition}
+
+\begin{proof}
+Fix a cube $Q=(0,L)^r$ and a smooth function $\psi\ge0$ with compact support in $(0,\infty)$. Let
+\[
+  G(c)=\int_Q\sigma(\nabla U_c)\dd x .
+\]
+Use the jointly measurable field equal to $\nabla T$ on $\{T\le cS\}$ and
+to $c\nabla S$ on $\{T>cS\}$, choosing positive values on the null set where
+one of the two gradients fails to exist or has a zero component. For each fixed
+$c$ this represents $\nabla U_c$ almost everywhere. Indeed, at a tie between
+differentiable branches with unequal gradients their minimum is not differentiable,
+and $U_c$ is increasing. By \eqref{scaling} the integrand is almost everywhere
+either $\sigma(\nabla T)$ or $\sigma(\nabla S)+\log c$. Lemma~\ref{lem:opt} thus
+makes $G$ measurable and bounded on compact subsets of $(0,\infty)$.
+
+For fixed $x$ the function $c\mapsto U_c(x)=\min(T(x),cS(x))$ is concave. Therefore, for $0<\delta<c$,
+\[
+  W=\tfrac12\bigl(U_{c-\delta}+U_{c+\delta}\bigr)\le U_c ,
+\]
+and $W$ is an increasing function. We may use it in \eqref{opt} and obtain $\int_Q\sigma(\nabla W)\le G(c)$. With the
+notation
+\[
+  \mathcal J(p,q)=\sigma\Bigl(\frac{p+q}2\Bigr)-\frac{\sigma(p)+\sigma(q)}2\ \ge0
+\]
+we obtain
+\[
+  \int_Q\mathcal J\bigl(\nabla U_{c-\delta},\nabla U_{c+\delta}\bigr)\dd x
+  \le G(c)-\tfrac12\bigl(G(c-\delta)+G(c+\delta)\bigr).
+\]
+Extend $\psi$ by zero to $\R$ and choose $0<a<b$ with
+$\operatorname{supp}\psi\subset[a,b]$. For $0<\delta<a/2$, multiply by
+$\psi(c)$ and integrate. Changing variables in the two shifted terms gives
+\begin{equation}\label{gain}
+  \int\psi(c)\int_Q\mathcal J\bigl(\nabla U_{c-\delta},\nabla U_{c+\delta}\bigr)\dd x\dd c
+  \le\int G(c)\Bigl(\psi(c)-\frac{\psi(c-\delta)+\psi(c+\delta)}2\Bigr)\dd c\le C\delta^2,
+\end{equation}
+where the first integral is restricted to $c\in[a,b]$ and the second is
+over $c>0$. The last estimate follows from Taylor's theorem for $\psi$ and
+the boundedness of $G$ on $[a/2,b+a/2]$.
+
+Write $\varrho=T/S$. In the strip $\abs{c-\varrho(x)}<\delta$ we have
+$(c-\delta)S(x)<T(x)<(c+\delta)S(x)$. Thus at points of differentiability of
+both branches, $U_{c-\delta}=(c-\delta)S$ and $U_{c+\delta}=T$ locally.
+Use nonnegativity and Tonelli's theorem to restrict the left-hand side of
+\eqref{gain} to this strip. Substituting $c=\varrho(x)+\delta v$ and
+dividing by $\delta$ gives
+\[
+  \int_Q\int_{-1}^1\psi(\varrho+\delta v)\,
+  \mathcal J\bigl((\varrho+\delta v-\delta)\nabla S,\nabla T\bigr)\dd v\dd x\le C\delta .
+\]
+Here the integrand is defined to be zero whenever $\varrho+\delta v$ lies
+outside $[a,b]$. On the remaining set $\varrho+\delta v-\delta\ge a/2$.
+Both gradients have positive components almost everywhere and $\mathcal J$
+is continuous on $(0,\infty)^r\times(0,\infty)^r$. Fatou's lemma gives
+\[
+  2\int_Q\psi(\varrho)\,\mathcal J\bigl(\varrho\nabla S,\nabla T\bigr)\dd x=0 .
+\]
+Strict concavity gives $\nabla T=\varrho\nabla S$ almost everywhere on
+$Q\cap\{\psi(\varrho)>0\}$. Use $L=1,2,\ldots$ and a countable family of
+test functions positive on $[1/j,j]$, $j\ge2$, to conclude.
+\end{proof}
+
+For fixed $x$ the interval of $c$ on which the two minima select different
+branches has length $2\delta$ once $\delta<\varrho(x)$. A positive limiting
+concavity gap there on a set of positive volume would give an integrated gain
+of order $\delta$ for a suitable $\psi$. Optimality bounds the gain by
+$O(\delta^2)$ in \eqref{gain}.
+
+\subsection{Proof of Theorem~\ref{thm:unique}}
+
+Existence follows from Proposition~\ref{prop:exist}. For uniqueness we keep
+the notation of the last two subsections. Proposition~\ref{prop:gradient}
+annuls the absolutely continuous part of the derivative of $T/S$. We must
+still control its singular part.
+
+Consider a line in direction $e_i$. On this line $T$ is nondecreasing, and $1/S$ is locally Lipschitz continuous. For almost
+every line the relation of Proposition~\ref{prop:gradient} holds almost everywhere on the line. By the product rule the
+derivative of $\varrho=T/S$ on the line, in the sense of measures, is
+\[
+  \frac{\mathrm dT}S-\frac{T\,\partial_iS}{S^2}\dd x_i
+  =\frac{\partial_iT\dd x_i+\mathrm dT^{\mathrm{sing}}}S-\frac{T\,\partial_iS}{S^2}\dd x_i
+  =\frac{\mathrm dT^{\mathrm{sing}}}S\ \ge0 ,
+\]
+where $\mathrm dT^{\mathrm{sing}}$ denotes the singular part of $\mathrm dT$.
+Hence on almost every such line $\varrho$ agrees almost everywhere with a
+nondecreasing function. Change the coordinates of $x$ into those of $y\ge x$
+one at a time, using the intermediate points
+$(y_1,\ldots,y_j,x_{j+1},\ldots,x_r)$. By Fubini's theorem almost every pair
+uses good lines and avoids the exceptional sets at all endpoints. Thus
+\begin{equation}\label{rhomono}
+  \varrho(x)\le\varrho(y)\qquad\text{for almost all pairs }x\le y .
+\end{equation}
+We also need $\varrho(x)\le\varrho(cx)$ for almost every $x$ at each fixed
+$c>1$. Apply the same line argument to
+$(cx_1,\ldots,cx_j,x_{j+1},\ldots,x_r)$, $0\le j\le r$.
+Each endpoint map is an invertible diagonal linear map, and the transverse
+coordinates of each segment are obtained by an invertible diagonal change
+of the corresponding $r-1$ coordinates. The exceptional sets again have
+measure zero.
+
+Fix $c>1$. By \eqref{homog}, $T(x)\le c^{-r}T(cx)$ almost everywhere.
+By \eqref{volT} the two functions have the same sublevel volumes,
+\[
+  \bigl\lvert\{x:c^{-r}T(cx)\le t\}\bigr\rvert=c^{-r}\bigl\lvert\{y:T(y)\le c^rt\}\bigr\rvert=t
+  =\bigl\lvert\{x:T(x)\le t\}\bigr\rvert .
+\]
+For each rational $t>0$ these nested sublevel sets agree up to a null set.
+Taking all such $t$ shows that the two functions agree almost everywhere. Hence $\varrho(cx)=\varrho(x)$ for almost every $x$, and we may use this for $c=2,3,4,\dots$ simultaneously. For almost
+all $x$ and $y$ we now choose an integer $c$ such that $x\le cy$ and $y\le cx$, and obtain from \eqref{rhomono}
+\[
+  \varrho(x)\le\varrho(cy)=\varrho(y)\le\varrho(cx)=\varrho(x).
+\]
+Hence $\varrho$ is constant almost everywhere, $T=\varrho S$. Since $\abs{\{T\le t\}}=t=\abs{\{S\le t\}}$, the constant is one, and
+$D_t^*=E_t$ for all $t$.
+
+We have proved that $\ell(1)=0$. But $\ell(1)$ is the limit, as $t\to\infty$, of the nondecreasing function
+$t^{-1}\abs{D_t\sd E_t}\ge0$ for the trajectory $(D_t)$ from which we started. Therefore this function vanishes identically, and
+$D_t=E_t$ for all $t>0$. The theorem holds with $\sE_r=E$.\hfill\qedsymbol
+
+\begin{remark}[The role of tightness]\label{rem:nontight}
+For $r\ge2$ there also exist normalised trajectories that are not tight.
+Let $N$ be a positive integer and set
+\[
+ B_N=(0,1)^{r-1}\times(0,N),\qquad
+ D^{(N)}_t=R_{t/N}B_N\quad(0<t\le N).
+\]
+These sets have volume $t$. For $z>0$ put
+$a_i^{(N)}(t,z)=t^{-1}\abs{D^{(N)}_t\cap\{x_i<z\}}$.
+For $t\le v\le\min(2t,N)$ the semigroup property and \eqref{slab} give
+\[
+ a_i^{(N)}(t,z)\le a_i^{(N)}(v,z)+2C_r(z/v^{1/r})^{1/16}.
+\]
+Double the time successively, stopping at $N$ with a last ratio at most two.
+Since $a_i^{(N)}(N,z)\le z$, summing the geometric series and the last
+term yields
+\[
+ a_i^{(N)}(t,z)\le z+C'_r(z/t^{1/r})^{1/16}.
+\]
+At each fixed $t$ this bounds the relative volume in the coordinate slabs
+uniformly in $N\ge t$. Outside those slabs every coordinate is at most
+$tz^{1-r}$, since $x_1\cdots x_r\le t$ on $D^{(N)}_t$. Local compactness
+and $z\downarrow0$ therefore give relative compactness in symmetric
+difference at each fixed time.
+
+Pass to a common subsequence for all positive rational $t$. Nesting and
+$\abs{D^{(N)}_t\sd D^{(N)}_s}=\abs{t-s}$ extend the limits to every $t>0$.
+Contraction passes $R_{s/t}D^{(N)}_t=D^{(N)}_s$ to the limit, giving a
+trajectory $(D_t)$ with $\abs{D_t}=t$. Since $D^{(N)}_t\subseteq B_N$, we
+still have $x_1\le1$ on $D_t$ up to null sets. For every fixed $b>0$,
+\[
+ \bigl\lvert t^{-1/r}D_t\cap(0,b)^r\bigr\rvert
+ \le t^{-1/r}b^{r-1}\longrightarrow0\qquad(t\to\infty).
+\]
+Thus compactness at each fixed time does not imply tightness of the
+rescaled trajectory. The uniform estimate needed for growing diagrams
+is proved in \eqref{tightsection}.
+\end{remark}
+
+\medskip
+In dimension one everything is elementary. The macroscopic diagrams are the intervals $(0,c)$ with $c\ge0$, the flow is
+$R_u(0,c)=(0,uc)$ by the law of large numbers, and with $\sE_1=(0,1]$ the family $(t\sE_1)$ is the only trajectory with
+$\abs{D_1}=1$. For all $r\ge1$ we let $0\cdot\sE_r=\varnothing$, so that $s^{1/r}\sE_r$ is defined for every $s\ge0$ and has
+volume $s$.
+
+\section{Random diagrams at intermediate levels}\label{sec:levels}
+
+We return to $\N^d$ and combine the results of the last sections. Let $\Lambda_1,\Lambda_2,\dots$ be diagrams in $\N^d$
+with frequencies $\omega\in\Omega_d$, and let $N_j=\abs{\Lambda_j}$. We write $\Lambda_{j,m}=(\Lambda_j)_m$ for the random
+diagram at level $m$ on a uniformly random path from $\varnothing$ to $\Lambda_j$. The goal is to describe the shape of
+$\Lambda_{j,m}$ along each face $(J,a)$ when $m$ is large but small compared with $N_j$.
+
+\subsection{The choice of the level}
+
+That $\Lambda_j$ has frequencies $\omega$ means that $\nu_{\Lambda_j}(H_k(J,a))\to\omega(H_k(J,a))$ for every \emph{fixed}
+$k$. We need to know the proportion of boxes on the face $(J,a)$ at a distance of order $m^{1/r}$ from the smaller faces,
+and for this $m$ must not be too large.
+
+\begin{lemma}\label{lem:slow}
+There are integers $m_j\to\infty$ with $m_j/N_j\to0$ such that
+\begin{equation}\label{slow}
+  \nu_{\Lambda_j}(H_{m_j}(J,a))\longrightarrow\omega_J(a)\qquad\text{for all }(J,a).
+\end{equation}
+If this holds for $(m_j)$, it also holds for every sequence of integers $m_j'\to\infty$ with $m_j'\le m_j$. In particular,
+one sequence $(m_j)$ can be chosen for any two given sequences of diagrams with frequencies $\omega$.
+\end{lemma}
+
+\begin{proof}
+List the faces, repeating the sole face when $d=1$. For every integer $l\ge1$
+there is an index $j_l$ such that for all $j\ge j_l$ we have
+$N_j\ge l^2$ and $\abs{\nu_{\Lambda_j}(H_l(J,a))-\omega(H_l(J,a))}\le1/l$ for the first $l$ faces. We may assume that
+$j_1<j_2<\cdots$, and put $m_j=l$ for $j_l\le j<j_{l+1}$. Since $\omega(H_l(J,a))\to\omega_J(a)$ as $l\to\infty$,
+\eqref{slow} holds, and $m_j\le N_j^{1/2}$.
+
+If $m_j'\le m_j$, then $\nu_{\Lambda_j}(H_{m_j'}(J,a))\ge\nu_{\Lambda_j}(H_{m_j}(J,a))$. On the other hand, if $m_j'\to\infty$,
+then for every fixed $k$ we have $\nu_{\Lambda_j}(H_{m_j'}(J,a))\le\nu_{\Lambda_j}(H_k(J,a))$ for large $j$, and the
+right-hand side converges to $\omega(H_k(J,a))$, which is close to $\omega_J(a)$ for large $k$.
+\end{proof}
+
+The condition $m_j/N_j\to0$ alone does not suffice. A rectangle of side
+lengths $L$ and $2^L$ in $\N^2$ has limiting bulk frequency one. Yet for
+$m_L=L^3$ we have $m_L/(L2^L)\to0$, while the first coordinate of the
+rescaled diagram at level $m_L$ is bounded by $L/\sqrt{m_L}=L^{-1/2}$.
+Its local limit in the open quadrant is empty.
+
+\subsection{The shape along a face}
+
+\begin{proposition}\label{prop:levels}
+Let $m_j\to\infty$ be integers with $m_j/N_j\to0$ and \eqref{slow}. Let $(J,a)$ be a face, $r=\abs J$, and $t>0$. Then the
+random sets
+\[
+  \bigl[\Lambda_{j,\floor{tm_j}}[J,a]\bigr]_{M_j},\qquad M_j=m_j^{1/r},
+\]
+converge locally in $(0,\infty)^r$ to $(t\,\omega_J(a))^{1/r}\,\sE_r$, in probability.
+\end{proposition}
+
+It is essential that the statement holds for all $t>0$. This is where the assumption $m_j/N_j\to0$ is used, and it is the reason
+why the limits, as $t$ varies, form a trajectory that is defined for all volumes.
+
+\begin{proof}
+We fix the face and put $\omega_0=\omega_J(a)$ and $H_k=H_k(J,a)$. For $t>0$ let
+$\Gamma_j(t)=\Lambda_{j,\floor{tm_j}}[J,a]$, a random diagram in $\N^r$. By \eqref{countnu},
+\[
+  \bigl\lvert\{z\in\Gamma_j(t):z_i\ge k\text{ for all }i\}\bigr\rvert=\floor{tm_j}\;\nu_{\Lambda_{j,\floor{tm_j}}}(H_k).
+\]
+At the scale $M_j$ a box of $\Gamma_j(t)$ has the volume $1/m_j$.
+
+\smallskip\noindent\emph{Step 1. Deterministic subsequential limits.}
+For a compact box $C\subset(0,\infty)^r$ the volume of
+$C\cap[\Gamma_j(t)]_{M_j}$ is $1/m_j$ times a count with weights in $[0,1]$.
+By Lemma~\ref{lem:conc} its variance is at most $4t/m_j$. Starting with
+any subsequence, pass to a further one along which the means converge for
+every rational $t>0$ and every compact box with rational corners.
+Chebyshev's inequality gives convergence in probability for each of these
+volumes. On each bounded box the lower sets form a compact space in the
+symmetric difference metric. Their volumes on rational subboxes are continuous
+and separate points, so the map taking a lower set to these volumes has a
+continuous inverse on its compact image. Exhausting the orthant by boxes gives
+local convergence in probability to deterministic lower sets $D_t$, nested
+in $t$ with $\abs{D_t}\le t$. We identify them independently of the subsequence.
+
+\smallskip\noindent\emph{Step 2. The mass near the smaller faces.} By Lemma~\ref{lem:stable}(i) and \eqref{var} we have, for
+every fixed $k$,
+\begin{equation}\label{fixedk}
+  \frac1{m_j}\bigl\lvert\{z\in\Gamma_j(t):z_i\ge k\text{ for all }i\}\bigr\rvert\longrightarrow t\,\omega(H_k)
+  \qquad\text{in probability.}
+\end{equation}
+For $r=1$ take $k=0$. Since $\Gamma_j(t)$ is an interval and
+$\omega(H_0)=\omega_0$, its rescaled length converges in probability to
+$t\omega_0$ for every $t>0$. Let now $r\ge2$. For $z>0$
+consider the threshold $k_j=\ceil{zM_j}$. By Lemma~\ref{lem:stable}(i), applied at level $\floor{tm_j}$, the mean of the
+left-hand side of \eqref{fixedk} with $k=k_j$ differs from $t\,\nu_{\Lambda_j}(H_{k_j})$ by at most
+$C\,t(z/t^{1/r})^{1/16}+o(1)$. Since $k_j\to\infty$ and $k_j\le m_j$ for large $j$, Lemma~\ref{lem:slow} gives
+$\nu_{\Lambda_j}(H_{k_j})\to\omega_0$. For $x\in[\Gamma_j(t)]_{M_j}$ the
+lower-set property gives $x_1\cdots x_r\le t$. Thus the part with all
+coordinates at least $z$ lies in a fixed compact box. The lattice threshold
+amounts to cutting at $k_j/M_j$, whose difference from $z$ is at most $1/M_j$.
+The resulting volume error is $O_{r,t,z}(1/M_j)$ inside this box. Local
+convergence and the volume bound $t$ allow passage to expectations, giving
+\begin{equation}\label{tightsection}
+  \Bigl\lvert\,\bigl\lvert D_t\cap[z,\infty)^r\bigr\rvert-t\omega_0\Bigr\rvert
+  \le C\,t\Bigl(\frac z{t^{1/r}}\Bigr)^{1/16}\qquad(z>0).
+\end{equation}
+For $z\to0$ this yields
+\begin{equation}\label{volD}
+  \abs{D_t}=t\,\omega_0 .
+\end{equation}
+If $\omega_0=0$, all the rational-time limits are empty up to null sets,
+and comparison with any larger rational time gives the result for real times.
+Assume $\omega_0>0$. We put $z=\eps t^{1/r}$ in \eqref{tightsection}. The part of $t^{-1/r}D_t$ outside
+$[\eps,\infty)^r$ has at most the volume $C\eps^{1/16}$, and the other part is contained in the cube of side $\eps^{1-r}$. This
+shows that the family $(D_t)$ is tight.
+
+\smallskip\noindent\emph{Step 3. The limits are related by the flow.} Let $0<s<t$ be rational and $u=s/t$. We claim that
+\begin{equation}\label{flowclaim}
+  D_s=R_uD_t .
+\end{equation}
+The diagrams $\Gamma_j(t)$ converge to $D_t$ only locally. Near the coordinate hyperplanes of $\N^r$ they may contain a positive
+proportion of the boxes, which belong to faces of smaller dimension and are invisible in the limit. We remove these boxes by a fixed
+threshold. For $k\in\N$ let $\Gamma_j^k(t)=\{z\in\N^r:z+(k,\dots,k)\in\Gamma_j(t)\}$. This is a diagram whose size is the number
+counted in \eqref{fixedk}. As $k/M_j\to0$, it converges locally to $D_t$ at the scale $M_j$, just like $\Gamma_j(t)$. But now we
+also control the total volume. From \eqref{fixedk} and \eqref{volD} we obtain
+\begin{equation}\label{almost}
+  \lim_{j\to\infty}\E\bigl\lvert[\Gamma_j^k(t)]_{M_j}\sd D_t\bigr\rvert=t\bigl(\omega(H_k)-\omega_0\bigr),
+\end{equation}
+since the total volumes converge in probability to $t\omega(H_k)$ and are
+bounded by $t$. For the intersections with $D_t$, first use local convergence
+on $[1/L,L]^r$ and then let $L\to\infty$. The omitted volume is bounded
+by $\abs{D_t\setminus[1/L,L]^r}\to0$. Hence the mean intersection volume
+converges to $t\omega_0$.
+
+Now condition on $\Lambda_{j,\floor{tm_j}}$. By the restart property, $\Lambda_{j,\floor{sm_j}}$ is a random diagram on the way to
+$\Lambda_{j,\floor{tm_j}}$. Let $C\subset(0,\infty)^r$ be a compact box.
+For fixed $k$ all cells meeting $C$ lie beyond the cut for large $j$. Apply
+Lemma~\ref{lem:stable}(ii) conditionally with weights equal to the fraction of
+each cell lying in $C$, and divide by $m_j$. The error is $o(1)$.
+Translating the window by $(k,\ldots,k)/M_j$ costs $O_C(k/M_j)$ in volume,
+and $\floor{u\floor{tm_j}}$ differs from $\floor{sm_j}$ by at most one.
+Thus the means of the volumes of $C\cap[\Gamma_j(s)]_{M_j}$ and
+$C\cap[(\Gamma_j^k(t))^{\le u}]_{M_j}$ differ by $o(1)$, with a uniform
+labelling conditional on $\Gamma_j^k(t)$. Compare this last diagram with
+deterministic diagrams $\Xi_j$ converging to $D_t$ at scales $M_j$.
+By Lemma~\ref{lem:contraction} and \eqref{almost}, in the corresponding coupling,
+\[
+  \limsup_{j\to\infty}\,\E\,\bigl\lvert[(\Gamma_j^k(t))^{\le u}]_{M_j}\sd[\Xi_j^{\le u}]_{M_j}\bigr\rvert
+  \le u\,t\bigl(\omega(H_k)-\omega_0\bigr),
+\]
+while $\Xi_j^{\le u}$ converges to $R_uD_t$ by Theorem~\ref{thm:flow}(a). It follows that
+\[
+  \bigl\lvert\,\abs{C\cap D_s}-\abs{C\cap R_uD_t}\,\bigr\rvert\le u\,t\bigl(\omega(H_k)-\omega_0\bigr).
+\]
+The right-hand side tends to zero as $k\to\infty$. Hence the intersections of $D_s$ and of $R_uD_t$ with every box $C$ have the
+same volume, and \eqref{flowclaim} follows.
+
+\smallskip\noindent\emph{Step 4. Conclusion.}
+Nesting and \eqref{volD} give $\abs{D_t\sd D_s}=\omega_0\abs{t-s}$ at rational
+times. This extends the family uniquely to all $t>0$. Since
+$\abs{R_uD\sd R_vD}=\abs{u-v}\abs D$ by nesting, \eqref{flowcontraction}
+extends \eqref{flowclaim} to all real times. The bound \eqref{tightsection}
+also passes to the limit, giving tightness. The trajectory
+$(D_{t/\omega_0})_{t>0}$ has $\abs{D_{1/\omega_0}}=1$. By
+Theorem~\ref{thm:unique} it is
+$(t^{1/r}\sE_r)_{t>0}$, that is, $D_t=(t\omega_0)^{1/r}\sE_r$. Since the limit does not depend on the subsequence, this proves the
+proposition for rational $t$. For real $t$ we use that $\Gamma_j(t)$ lies between $\Gamma_j(t')$ and $\Gamma_j(t'')$ if $t'<t<t''$.
+\end{proof}
+
+\begin{corollary}\label{cor:agree}
+Let $(\Lambda_j)$ and $(\Lambda_j')$ be sequences of diagrams with the same frequencies $\omega$, and let $(m_j)$ satisfy the
+assumptions of Proposition~\ref{prop:levels} for both of them. Let the random diagrams $A_j=\Lambda_{j,m_j}$ and
+$B_j=\Lambda'_{j,m_j}$ be independent. Then
+\[
+  \frac1{m_j}\,\E\,\abs{A_j\sd B_j}\longrightarrow0 .
+\]
+\end{corollary}
+
+\begin{proof}
+Let $\eps>0$. We choose a finite set $\mathcal F$ of faces with $\sum_{(J,a)\in\mathcal F}\omega_J(a)\ge1-\eps$, and for each of them a
+compact box $C_{J,a}\subset(0,\infty)^J$ such that the volumes of $\omega_J(a)^{1/\abs J}\sE_{\abs J}\setminus C_{J,a}$ add up to at
+most $\eps$. Let $\mathcal R_{J,a}$ be the set of all $x\in\N^d$ with $x_i=a_i$ for $i\notin J$ whose coordinates in $J$, divided by
+$m_j^{1/\abs J}$, form a point of $C_{J,a}$. If $j$ is large, the sets $\mathcal R_{J,a}$ with $(J,a)\in\mathcal F$ are pairwise
+disjoint. Two with the same $J$ have different fixed coordinates. If
+$J\ne J'$, some coordinate is fixed in one of
+the two sets and tends to infinity in the other. By Proposition~\ref{prop:levels} with $t=1$, applied to both sequences,
+\[
+  \frac1{m_j}\,\abs{A_j\cap B_j\cap\mathcal R_{J,a}}\longrightarrow
+  \bigl\lvert C_{J,a}\cap\omega_J(a)^{1/\abs J}\,\sE_{\abs J}\bigr\rvert
+\]
+in probability. Cells intersecting the boundary of $C_{J,a}$ contribute
+$O(m_j^{-1/\abs J})$ to the scaled volume, so the use of lattice corners in
+$\mathcal R_{J,a}$ does not affect this limit. Summing over $\mathcal F$ we see that $\liminf_j\E\abs{A_j\cap B_j}/m_j\ge1-2\eps$. As $\abs{A_j}=\abs{B_j}=m_j$ and
+$\eps$ is arbitrary, the assertion follows.
+\end{proof}
+
+\section{Proofs of the main theorems}\label{sec:proofs}
+
+\subsection{Proof of Theorem~\ref{thm:main}(i)}
+
+Let $(\Lambda_j)$ and $(\Lambda'_j)$ be two sequences of diagrams with the same frequencies $\omega$, and let $l\ge1$. Recall that
+$\mathcal Q_l(\Lambda)$ is the law of the first $l$ boxes in a uniform linear extension of $\Lambda$. We choose the levels $m_j$ by Lemma~\ref{lem:slow}, simultaneously for both sequences. By the restart property,
+$\mathcal Q_l(\Lambda_j)$ is the mean of $\mathcal Q_l(A_j)$, where $A_j=\Lambda_{j,m_j}$, and similarly
+$\mathcal Q_l(\Lambda'_j)=\E\,\mathcal Q_l(B_j)$ with $B_j=\Lambda'_{j,m_j}$. By Corollary~\ref{cor:tv} and
+Corollary~\ref{cor:agree},
+\[
+  d_{\mathrm{TV}}\bigl(\mathcal Q_l(\Lambda_j),\mathcal Q_l(\Lambda_j')\bigr)
+  \le\E\,d_{\mathrm{TV}}\bigl(\mathcal Q_l(A_j),\mathcal Q_l(B_j)\bigr)
+  \le\frac l{2m_j}\,\E\,\abs{A_j\sd B_j}\longrightarrow0 .
+\]
+We may apply this to two arbitrary subsequences of one sequence. Hence $(\mathcal Q_l(\Lambda_j))_j$ is a Cauchy sequence, and it has a
+limit, which is the same for all sequences with frequencies $\omega$. The kernel $K(\lambda,\Lambda_j)$ with $\abs\lambda=l$ is the
+probability that the first $l$ boxes are $x_1,\dots,x_l$, where $x_1,\dots,x_l$ is a fixed linear extension of $\lambda$. This proves that the
+limit \eqref{phi} exists and depends only on $\omega$ and $\lambda$.
+
+The function $\varphi_\omega$ belongs to $\cH_d$. Indeed, $K(\,\cdot\,,\Lambda)$ is nonnegative, equal to $1$ at $\varnothing$, and it
+satisfies the harmonicity relation in \eqref{harmonic} for all $\lambda$ with $\abs\lambda<\abs\Lambda$. Every $\lambda$ has only finitely
+many successors, so the relation passes to the limit. By \eqref{cylinder} the corresponding central measure $\PP_\omega$ satisfies
+\begin{equation}\label{approx}
+  \PP_\omega\bigl((\lambda_0,\dots,\lambda_l)\in\mathcal A\bigr)
+  =\lim_{j\to\infty}\PP\bigl((\Lambda_{j,0},\dots,\Lambda_{j,l})\in\mathcal A\bigr)
+\end{equation}
+for every set $\mathcal A$ of paths of length $l$.
+
+\subsection{Proof of Theorem~\ref{thm:main}(iii)}
+
+Let $(\Lambda_j)$ have frequencies $\omega$, for instance $\Lambda_j=\Lambda_j(\omega)$. We fix a face $(J,a)$ and $k\in\N$ and write
+$H_k=H_k(J,a)$. In Lemma~\ref{lem:stable}(i) and in \eqref{var} we take $\Lambda=\Lambda_j$ with fixed $m$ and let $j\to\infty$. By
+\eqref{approx} the results are
+\begin{equation}\label{lln}
+  \bigl\lvert\E_\omega\nu_{\lambda_m}(H_k)-\omega(H_k)\bigr\rvert
+  \le C\Bigl(m^{-\beta}+\Bigl(\frac k{m^{1/r}}\Bigr)^\alpha\Bigr),\qquad
+  \Var_\omega\nu_{\lambda_m}(H_k)\le\frac4m .
+\end{equation}
+By Chebyshev's inequality and the Borel--Cantelli lemma, $\nu_{\lambda_m}(H_k)\to\omega(H_k)$ almost surely along the squares $m=l^2$. The
+number $m\,\nu_{\lambda_m}(H_k)$ of boxes in $H_k$ is nondecreasing in $m$, and $(l+1)^2/l^2\to1$. Therefore the convergence holds along all
+integers. This is true almost surely for all of the countably many choices of $J$, $a$ and $k$. By \eqref{weak} it means that
+$\nu_{\lambda_n}\to\omega$ almost surely.
+
+\subsection{Proof of Theorem~\ref{thm:main}(ii)}
+
+\emph{The map $\omega\mapsto\varphi_\omega$ is injective and continuous.} By (iii) the measure $\PP_\omega$ determines $\omega$. Let
+$\omega_j\to\omega$ in $\Omega_d$, and let $\lambda$ be a diagram. By Lemma~\ref{lem:realise} and part (i) we can choose for every $j$ a
+diagram $\Lambda_j$ with $\abs{\Lambda_j}\ge j$ such that $\nu_{\Lambda_j}$ has distance at most $1/j$ from $\omega_j$, in a metric for
+the weak topology, and $\abs{K(\lambda,\Lambda_j)-\varphi_{\omega_j}(\lambda)}\le1/j$. Then $(\Lambda_j)$ has frequencies $\omega$. By (i) we have
+$K(\lambda,\Lambda_j)\to\varphi_\omega(\lambda)$, and hence $\varphi_{\omega_j}(\lambda)\to\varphi_\omega(\lambda)$.
+
+\smallskip\noindent\emph{The integral representation.} Let $\varphi\in\cH_d$, and let $\PP$ be the corresponding central measure. The laws of
+the random measures $\nu_{\lambda_n}$ are probability measures on the compact space of all probability measures on $\Nbar^d$. Along a
+subsequence $n_j$ they converge weakly to some $\pi$. By Lemma~\ref{lem:limits} $\pi$ is carried by $\Omega_d$. We claim that for every
+$\lambda$
+\begin{equation}\label{repr}
+  \E\,K(\lambda,\lambda_{n_j})\longrightarrow\int_{\Omega_d}\varphi_\omega(\lambda)\,\pi(\mathrm d\omega).
+\end{equation}
+By Skorokhod's theorem we may realise the random measures $\nu_{\lambda_{n_j}}$ on one probability space such that they converge almost
+surely, to a random element $\omega$ of $\Omega_d$ with law $\pi$. As $\lambda_{n_j}$ is determined by $\nu_{\lambda_{n_j}}$, part (i) gives
+$K(\lambda,\lambda_{n_j})\to\varphi_\omega(\lambda)$ almost surely, and \eqref{repr} follows by bounded convergence. By \eqref{mean} the
+left-hand side of \eqref{repr} is $\varphi(\lambda)$ as soon as $n_j\ge\abs\lambda$. This proves
+$\varphi=\int\varphi_\omega\,\pi(\mathrm d\omega)$.
+
+\smallskip\noindent\emph{Uniqueness.} Suppose that $\varphi=\int\varphi_\omega\,\pi(\mathrm d\omega)$ with some probability measure $\pi$ on
+$\Omega_d$. Then $\PP=\int\PP_\omega\,\pi(\mathrm d\omega)$. By (iii) the limit of $\nu_{\lambda_n}$ exists $\PP$-almost surely, and its law is
+$\pi$. Thus $\pi$ is determined by $\varphi$.
+
+\smallskip\noindent\emph{Extreme points.} We have seen that $\pi\mapsto\int\varphi_\omega\,\pi(\mathrm d\omega)$ is an affine bijection from the
+set of probability measures on $\Omega_d$ onto $\cH_d$. The extreme points of the first set are the unit masses. Consequently the extreme points of
+$\cH_d$ are the functions $\varphi_\omega$, $\omega\in\Omega_d$. The map $\omega\mapsto\varphi_\omega$ is a continuous bijection from a
+compact space onto this set, hence a homeomorphism. This completes the proof of Theorem~\ref{thm:main}.\hfill\qedsymbol
+
+\subsection{Proof of Theorem~\ref{thm:shape}}
+
+For $r\ge2$ let $\sE_r$ be the macroscopic diagram of Theorem~\ref{thm:unique}, and let $\sE_1=(0,1]$. Let $\omega\in\Omega_d$, and let
+$(\lambda_n)$ be a random path with law $\PP_\omega$. Fix a face $(J,a)$ and put $r=\abs J$ and $\omega_0=\omega_J(a)$.
+
+\smallskip\noindent\emph{Convergence in probability.} Let $n\ge1$. By \eqref{approx} and Lemma~\ref{lem:realise} we can choose $N=N(n)$ so
+large that the law of $\lambda_n$ under $\PP_\omega$ has total variation distance at most $1/n$ from the law of the random diagram at level
+$n$ on the way to $\Lambda^{(n)}=\Lambda_N(\omega)$, and that moreover $\abs{\Lambda^{(n)}}\ge n^2$ and
+\[
+  \bigl\lvert\nu_{\Lambda^{(n)}}(H_n(J',a'))-\omega(H_n(J',a'))\bigr\rvert\le\frac1n
+\]
+for the first $n$ faces $(J',a')$ in the list used in Lemma~\ref{lem:slow}. The diagrams $\Lambda^{(n)}$ have frequencies $\omega$. Indeed,
+$\nu_{\Lambda_N(\omega)}\to\omega$ as $N\to\infty$, and we may assume that $N(n)\to\infty$. The levels $m_n=n$ satisfy \eqref{slow}, and by
+Proposition~\ref{prop:levels} with $t=1$ the sets $n^{-1/r}\lambda_n[J,a]$ converge locally to $\omega_0^{1/r}\sE_r$, in probability.
+
+\smallskip\noindent\emph{Almost sure convergence.} Let $C\subset(0,\infty)^r$ be a box with rational corners, and let $X_n$ be the volume of
+$C\cap n^{-1/r}\lambda_n[J,a]$. As in \eqref{lln} the variance of $X_n$ is at most $4/n$, and by the first part
+$\E_\omega X_n\to\abs{C\cap\omega_0^{1/r}\sE_r}$. As before, it follows that $X_n$ converges almost surely to this number along the squares $n=l^2$. Let
+$l^2\le n\le(l+1)^2$. Then $\lambda_{l^2}\subseteq\lambda_n\subseteq\lambda_{(l+1)^2}$, and since the volumes of
+$n^{1/r}C\sd l^{2/r}C$ and of $n^{1/r}C\sd(l+1)^{2/r}C$ are $o(n)$, the convergence holds along all $n$. Almost surely this is true for all
+boxes with rational corners simultaneously. Lower sets whose intersections with all such boxes have converging volumes converge locally, by
+compactness. This proves the first assertion.
+
+\smallskip\noindent\emph{The Plancherel measure.} Let $J=[d]$ and $\omega_0=1$. The sets $n^{-1/d}\lambda_n$ and $\sE_d$ all have volume one. For
+a compact set $C\subset(0,\infty)^d$ with $\abs{\sE_d\setminus C}\le\eps$ local convergence gives
+$\liminf_n\abs{n^{-1/d}\lambda_n\cap\sE_d}\ge\abs{\sE_d\cap C}\ge1-\eps$. Hence $\abs{n^{-1/d}\lambda_n\sd\sE_d}\to0$ almost surely.
+
+\smallskip\noindent\emph{Dimension two.} The Plancherel measure of the Young graph is central, and its rows and columns have frequency zero, so it is
+$\Pl_2$ by Theorem~\ref{thm:plancherel}. By the theorem of Vershik and Kerov \cite{VK77} and Logan and Shepp \cite{LS77} the sets
+$n^{-1/2}\lambda_n$ converge in probability to the set in \eqref{VKLS}, which has area one. This set is therefore $\sE_2$.\hfill\qedsymbol
+
+\begin{corollary}\label{cor:axes}
+Let $d\ge2$ and let $L_i(n)=\abs{\lambda_n[\{i\},0]}$ be the number of
+boxes on the $i$-th coordinate axis, including the origin. Under $\Pl_d$,
+almost surely for every $i$,
+\[
+ \liminf_{n\to\infty}\frac{L_i(n)}{n^{1/d}}>0,
+ \qquad L_i(n)=O\bigl(n^{1-1/(16d)}\bigr).
+\]
+\end{corollary}
+
+\begin{proof}
+The lower set $\sE_d$ has volume one and hence contains a box $[b,2b]^d$
+for some $b>0$. By Theorem~\ref{thm:shape}, almost surely the scaled diagram
+meets this box for all sufficiently large $n$. A cell meeting the box forces
+at least $b n^{1/d}$ boxes on each axis by downward closure.
+
+Put $\beta=1/(16d)$. The cell $H_0(\{i\},0)$ has mass zero for the bulk
+parameter. By \eqref{lln}, $\E_{\Pl_d}L_i(n)\le Cn^{1-\beta}$ and
+$\Var_{\Pl_d}L_i(n)\le4n$. Chebyshev's inequality gives
+\[
+ \Pl_d\{L_i(n)>(C+1)n^{1-\beta}\}\le4n^{-1+2\beta}.
+\]
+These bounds are summable along $n=2^j$. The Borel--Cantelli lemma and
+monotonicity of $L_i(n)$ between consecutive powers of two give the upper
+bound simultaneously for all axes.
+\end{proof}
+
+\section{Computable bounds for \texorpdfstring{$\varphi_\omega$}{the extreme functions}}\label{sec:effective}
+
+The compactness argument in Theorem~\ref{thm:unique} yields no rate for the
+limit in Theorem~\ref{thm:main}(i). We can nevertheless enclose the limiting
+value in intervals whose endpoints are computable from finitely many cell
+masses. By \eqref{mean}, $\varphi_\omega(\lambda)$ is the mean of
+$K(\lambda,\lambda_m)$ under $\PP_\omega$. The estimates of Section~\ref{sec:cut}
+control the discrepancy between the cell masses of $\lambda_m$ and $\omega$.
+Penalising this discrepancy allows us to optimise over all diagrams of size
+$m$ without deciding any exact inequalities between real numbers.
+
+Fix $d\ge2$. For $l\ge1$ partition each copy of $\Nbar$ into the singletons
+$0,\ldots,l-1$ and the tail $\{l,l+1,\ldots,\infty\}$. Let $\mathcal P_l$ be
+the resulting partition of $\Nbar^d$ into $(l+1)^d$ cells. For probability
+measures $\mu,\nu$ on $\Nbar^d$ set
+\[
+ \Delta_l(\mu,\nu)=\sum_{H\in\mathcal P_l}\abs{\mu(H)-\nu(H)},\qquad
+ \Delta_l(\Lambda,\nu)=\Delta_l(\nu_\Lambda,\nu)
+\]
+for every nonempty diagram $\Lambda$.
+For $m\ge1$ we put $l=l(m)=1+\floor{\log_2 m}$ and
+\[
+  \delta_m=\Bigl(200\,d\,\sqrt{2^dd!}\;(l+1)^{d+1}\,m^{-\frac1{16d}}\Bigr)^{1/2}.
+\]
+Clearly $\delta_m\to0$ as $m\to\infty$.
+
+\begin{theorem}\label{thm:effective}
+Let $\omega\in\Omega_d$, let $\lambda$ be a diagram, and let $m\ge\max(1,\abs\lambda)$. With $l=l(m)$ let
+\begin{align*}
+  \varphi_m^-&=\min_{\abs\Lambda=m}\Bigl(K(\lambda,\Lambda)+\frac{\Delta_l(\Lambda,\omega)}{\delta_m}\Bigr)-\delta_m,\\
+  \varphi_m^+&=\max_{\abs\Lambda=m}\Bigl(K(\lambda,\Lambda)-\frac{\Delta_l(\Lambda,\omega)}{\delta_m}\Bigr)+\delta_m,
+\end{align*}
+where $\Lambda$ runs through the diagrams with $m$ boxes. Then $\varphi_m^-\le\varphi_\omega(\lambda)\le\varphi_m^+$ for all $m$, and both
+bounds converge to $\varphi_\omega(\lambda)$ as $m\to\infty$.
+\end{theorem}
+
+Suppose the cell masses are uniformly computable, meaning that one algorithm
+given $l$, a cell $H\in\mathcal P_l$ and a precision $k$ approximates
+$\omega(H)$ within $2^{-k}$. The diagrams of size $m$ can be enumerated
+inside $\{0,\ldots,m-1\}^d$, and the integers in \eqref{kernel} can be
+computed by the recursion $e(P)=\sum_{y\text{ maximal}}e(P\setminus\{y\})$
+for nonempty $P$. Thus the two finite extrema can be enclosed by rational
+intervals using outward rounding. At step $m$, compute a lower enclosure
+for $\varphi_m^-$ and an upper one for $\varphi_m^+$, each with error at
+most $1/m$. Stop when their difference is below the prescribed tolerance.
+Convergence guarantees termination and requires no monotonicity of the bounds.
+The procedure is mainly of theoretical interest, as $\delta_m$ decays very
+slowly.
+
+The theorem follows from an estimate for the mean of $\Delta_l$.
+
+\begin{lemma}\label{lem:effective}
+For $m\ge1$ and $l=l(m)$ we have
+\[
+ \E\,\Delta_l(\Lambda_m,\nu_\Lambda)\le\delta_m^2
+   \quad(\abs\Lambda\ge m),\qquad
+ \E_\omega\,\Delta_l(\lambda_m,\omega)\le\delta_m^2
+   \quad(\omega\in\Omega_d).
+\]
+\end{lemma}
+
+\begin{proof}
+We go through the proof of Lemma~\ref{lem:stable} and keep track of the constants. Let $\beta=\frac1{16d}$ and $a_d=\sqrt{2^dd!}$. A cell of
+$\mathcal P_l$ which is not a point of $\N^d$ has the form $H=H_l(J,a)$ with $a\in\{0,\dots,l-1\}^{J^c}$. Let $\Lambda$ be a diagram
+with $n$ boxes and $n/2\le m\le n$. At most $2d$ cuts of widths at most $l$ are needed to isolate the part of $\Lambda$ in $H$, or
+in $H_0(J,a)$ if $\abs J=1$. By \eqref{cutd} their total cost is $\kappa\le2dC_d\,l^{1/8}n^{1-2\beta}$ with $C_d=2+2^{d-1}(d-1)!$. We
+have $dC_d=2d+2^{d-1}d!\le a_d^2$, and hence $\sqrt{2n\kappa}\le2a_dl\,n^{1-\beta}$. As in the proof of Lemma~\ref{lem:stable},
+\eqref{forget} and \eqref{timed} lead to
+\[
+  \Bigl\lvert\E\abs{\Lambda_m\cap H}-\frac mn\abs{\Lambda\cap H}\Bigr\rvert\le2a_dl\,n^{1-\beta}+\tfrac12\sqrt n+2l,
+\]
+where the last term is only needed for $\abs J=1$. We divide by $m\ge n/2$ and use $a_d\ge\sqrt8$ to obtain
+\[
+  \bigl\lvert\E\,\nu_{\Lambda_m}(H)-\nu_\Lambda(H)\bigr\rvert\le(4a_d+5)\,l\,n^{-\beta}\le6a_dl\,n^{-\beta}.
+\]
+For arbitrary $m\le n$ we sum over the levels $m_0<\dots<m_q$ as before. Because of
+$\sum_{i\ge0}2^{-i\beta}=(1-2^{-\beta})^{-1}\le2/\beta=32d$ the result is
+\[
+  \bigl\lvert\E\,\nu_{\Lambda_m}(H)-\nu_\Lambda(H)\bigr\rvert\le192\,d\,a_dl\,m^{-\beta}\qquad(1\le m\le n).
+\]
+By \eqref{var}, the standard deviation of $\nu_{\Lambda_m}(H)$ is at most
+$2m^{-1/2}$. Adding this to the bound on the bias gives
+$\E\abs{\nu_{\Lambda_m}(H)-\nu_\Lambda(H)}\le200\,d\,a_dl\,m^{-\beta}$.
+For a singleton in $\N^d$ both masses lie in $[0,1/m]$. Summing over all
+$(l+1)^d$ cells proves the first inequality. For the second, take terminal
+diagrams with frequencies $\omega$ and let their sizes tend to infinity at
+fixed $m$. Each cell is open and closed, and \eqref{approx} gives convergence
+of the laws on the finite set of diagrams of size $m$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:effective}]
+By \eqref{mean} and Lemma~\ref{lem:effective},
+\[
+  \E_\omega\Bigl(K(\lambda,\lambda_m)+\frac{\Delta_l(\lambda_m,\omega)}{\delta_m}\Bigr)\le\varphi_\omega(\lambda)+\delta_m .
+\]
+The minimum over all diagrams with $m$ boxes is at most the mean, and so $\varphi_m^-\le\varphi_\omega(\lambda)$. In the same way
+$\varphi_m^+\ge\varphi_\omega(\lambda)$.
+
+Let $\Lambda^{(m)}$ be a diagram at which the minimum in the definition of $\varphi_m^-$ is attained. Since
+$\varphi_m^-\le\varphi_\omega(\lambda)\le1$, we have $\Delta_l(\Lambda^{(m)},\omega)\le\delta_m(1+\delta_m)\to0$. Every set $H_k(J,a)$ is a union of
+cells of $\mathcal P_l$ as soon as $l\ge k$ and $l>a_i$ for every $i\notin J$. Hence the diagrams $\Lambda^{(m)}$ have frequencies $\omega$, and by
+Theorem~\ref{thm:main}(i)
+\[
+  \varphi_\omega(\lambda)\ge\varphi_m^-\ge K(\lambda,\Lambda^{(m)})-\delta_m\longrightarrow\varphi_\omega(\lambda).
+\]
+The upper bounds are treated in the same way.
+\end{proof}
+
+\begin{corollary}\label{cor:finitekernel}
+Let $\omega\in\Omega_d$, $\abs\Lambda\ge m\ge\max(1,\abs\lambda)$ and
+$l=l(m)$. With the bounds of Theorem~\ref{thm:effective},
+\[
+ \bigl\lvert K(\lambda,\Lambda)-\varphi_\omega(\lambda)\bigr\rvert
+ \le \varphi_m^+-\varphi_m^-+\frac{\Delta_l(\Lambda,\omega)}{\delta_m}.
+\]
+\end{corollary}
+
+\begin{proof}
+The triangle inequality and Lemma~\ref{lem:effective} give
+$\E\Delta_l(\Lambda_m,\omega)\le\delta_m^2+\Delta_l(\Lambda,\omega)$.
+The restart property gives $\E K(\lambda,\Lambda_m)=K(\lambda,\Lambda)$.
+Using $\Lambda_m$ in the two extrema and taking expectations therefore gives
+\[
+ \varphi_m^--\frac{\Delta_l(\Lambda,\omega)}{\delta_m}
+ \le K(\lambda,\Lambda)\le
+ \varphi_m^++\frac{\Delta_l(\Lambda,\omega)}{\delta_m}.
+\]
+Now use $\varphi_m^-\le\varphi_\omega(\lambda)\le\varphi_m^+$.
+\end{proof}
+
+For the cube $Q_L=\{0,\ldots,L-1\}^d$ and the bulk parameter $\omega_{[d]}=1$,
+only the cell with all coordinates at least $l$ has positive $\omega$-mass. Thus
+\[
+ \Delta_l(Q_L,\omega)=2\bigl(1-(1-l/L)_+^d\bigr)\le 2dl/L ,
+ \qquad x_+=\max(x,0).
+\]
+Given $\eps>0$, first find $m$ for which $\varphi_m^+-\varphi_m^-<\eps/2$
+using the enclosures above. For every $L$ with $L^d\ge m$ and
+$L>4dl/(\eps\delta_m)$, Corollary~\ref{cor:finitekernel} then bounds the
+kernel error by $\eps$.
+
+\section{Open problems}\label{sec:open}
+
+\subsection*{The shapes in dimension three and higher}
+
+For $r\ge3$ we characterise $\sE_r$ through $R_u\sE_r=u^{1/r}\sE_r$.
+Its geometry and the rate at which finite diagrams approach it remain open.
+
+\begin{enumerate}[label=\textbf{\arabic*.},leftmargin=*]
+\item \emph{Is $\sE_r$ bounded for $r\ge3$?} A related question is whether
+the axis lengths under $\Pl_r$ are of order $n^{1/r}$ almost surely, as they
+are for $r=2$. Corollary~\ref{cor:axes} gives the lower bound at this scale
+and a sublinear upper bound. Even boundedness of $\sE_r$ would leave open
+the control of thin extensions of negligible rescaled volume.
+\item \emph{Is there a formula for $\sigma$ in dimension three?}
+See also Johnston and Prochno \cite[Question~3.7]{JP24} for the
+higher-dimensional problem. Formula~\eqref{sun} covers dimension two.
+For a related variational problem in three dimensions, see the dimer model
+in \cite{CSW23}.
+\item \emph{How fast do the kernels converge for cubes?}
+Corollary~\ref{cor:finitekernel} separates a finite discrepancy from the
+width of a computable interval. The argument for cubes gives a computable threshold, but a simple
+asymptotic bound in terms of the side length would be useful. No rate depending only on size holds over arbitrary
+sequences with a given limiting frequency. For example, take the union of
+two axis segments from the origin in $\N^2$, with $N$ boxes in total and
+$b_N=o(N)$ boxes beyond the origin on the second axis. The limiting mass
+is one on the first axis. For $\lambda=\{0,e_2\}$ the kernel is $b_N/(N-1)$
+by uniform interleaving of the two chains after the origin. This tends to
+zero arbitrarily slowly for a suitable choice of $b_N$.
+\end{enumerate}
+
+\subsection*{Other graphs}
+
+\begin{enumerate}[label=\textbf{\arabic*.},leftmargin=*,start=4]
+\item \emph{For which posets do ideal densities determine ergodic central
+measures?} A natural first class consists of infinite posets with finite
+principal down-sets and finitely many down-sets at each finite level
+\cite{Ver16,Vig26a}. Without the latter hypothesis central measures may
+fail to exist \cite{BL12}. The proof here uses the product structure of
+the faces of $\N^d$ and the availability of translations and dilations.
+\item \emph{For which nontrivial edge weights on $\Y^d$, $d\ge3$, can the
+boundary be determined?} Exclude weights of the form
+$w(\lambda,\mu)=c_\mu/c_\lambda$ with $c_\lambda>0$, since their product
+along any path depends only on the endpoints. On $\Y^2$ the weights from
+Jack polynomials interpolate between the theorems of Thoma and Kingman
+\cite{KOO98}.
+\item \emph{Do the parameters have an algebraic interpretation?}
+The graph $\Y^d$ is the Bratteli diagram of an approximately finite-dimensional
+$C^*$-algebra. Theorem~\ref{thm:main} lists its extreme tracial states. For
+$d=2$ the algebra is the group $C^*$-algebra of $S(\infty)$, obtained as
+the inductive limit of the finite group algebras $\mathbb C[S(n)]$.
+For $d\ge3$ can the groups generated by involutions in \cite{Ver21} give a
+representation-theoretic interpretation of the face frequencies?
+\end{enumerate}
+
+\ifdim\dimexpr\pagegoal-\pagetotal\relax<465pt
+  \newpage
+\fi
+\section*{Declaration of generative AI use}
+
+The author developed much of the mathematical argument through conversations with ChatGPT (OpenAI). In particular, ChatGPT developed the following two arguments with limited input from the author. The first is the step in the proof of strict concavity that removes the translation ambiguity in the limiting conditional laws of the gap $h(x_B+e_i)-h(x_B)$. After the block boundaries are exposed, the vanishing normalised Knothe deficit in \eqref{deficit} forces the two laws to be translates. Both supports start at zero except on an event of probability $O_{p,q}(R^{-1/2})$, so the Cauchy--Schwarz inequality gives $\abs{p_i-q_i}=O_{p,q}(R^{-1/4})$ (Proposition~\ref{prop:sigma}, Section~\ref{ssec:strict}). The second is the comparison of $U_c=\min(T,cS)$ with $(U_{c-\delta}+U_{c+\delta})/2$. Transferring the second difference in $c$ to a smooth test function bounds the integrated entropy gain by $O(\delta^2)$. After restriction to the strip $\abs{c-T/S}<\delta$ and division by $\delta$, Fatou's lemma and strict concavity give $\nabla T=(T/S)\nabla S$ almost everywhere (Proposition~\ref{prop:gradient}, equation~\eqref{gain}).
+
+ChatGPT also assisted in checking the author's other arguments and in simplifying them. Claude (Anthropic) was used to check and improve the exposition. The author directed the research, reviewed and verified the mathematical arguments, and takes full responsibility for the manuscript.
+
+\clearpage
+\begingroup
+\small
+\begin{thebibliography}{CSW23}
+\setlength{\itemsep}{3pt plus 1pt minus 1pt}
+\setlength{\parsep}{0pt}
+\setlength{\parskip}{0pt}
+
+\bibitem[AY23]{AY23}
+A.~Amanov and D.~Yeliussizov, MacMahon's statistics on higher-dimensional partitions,
+\emph{Forum Math. Sigma} \textbf{11} (2023), e63, 1--23.
+
+\bibitem[BG15]{BG15}
+A.~Bufetov and V.~Gorin, Stochastic monotonicity in Young graph and Thoma theorem, \emph{Int. Math. Res. Not. IMRN} \textbf{2015},
+no.~23, 12920--12940.
+
+\bibitem[BL11]{BL11}
+G.~Brightwell and M.~Luczak, Order-invariant measures on causal sets, \emph{Ann. Appl. Probab.} \textbf{21} (2011), 1493--1536.
+
+\bibitem[BL12]{BL12}
+G.~Brightwell and M.~Luczak, Order-invariant measures on fixed causal sets, \emph{Combin. Probab. Comput.} \textbf{21} (2012),
+330--357.
+
+\bibitem[BO17]{BO17}
+A.~Borodin and G.~Olshanski, \emph{Representations of the infinite symmetric group}, Cambridge Studies in Advanced Mathematics
+\textbf{160}, Cambridge University Press, Cambridge, 2017.
+
+\bibitem[Bou09]{Bou09}
+C.~Boutillier, The bead model and limit behaviors of dimer models, \emph{Ann. Probab.} \textbf{37} (2009), 107--142.
+
+\bibitem[CC87]{CC87}
+Y.~Chabrillac and J.-P.~Crouzeix, Continuity and differentiability properties of monotone real functions of several real variables,
+\emph{Math. Programming Stud.} \textbf{30} (1987), 1--16.
+
+\bibitem[CKP01]{CKP01}
+H.~Cohn, R.~Kenyon and J.~Propp, A variational principle for domino tilings, \emph{J. Amer. Math. Soc.} \textbf{14} (2001), 297--346.
+
+\bibitem[CP23]{CP23}
+S.~H.~Chan and I.~Pak, Multivariate correlation inequalities for $P$-partitions, \emph{Pacific J. Math.} \textbf{323} (2023), 223--252.
+
+\bibitem[CSW23]{CSW23}
+N.~Chandgotia, S.~Sheffield and C.~Wolfram, Large deviations for the 3D dimer model, to appear in \emph{Ast\'erisque},
+\href{https://arxiv.org/abs/2304.08468}{arXiv:2304.08468}.
+
+\bibitem[DV17]{DV17}
+V.~Duzhin and N.~Vasilyev, Modeling of an asymptotically central Markov process on 3D Young graph, \emph{Math. Comput. Sci.}
+\textbf{11} (2017), 315--328.
+
+\bibitem[Edr52]{Edr52}
+A.~Edrei, On the generating functions of totally positive sequences II, \emph{J. Analyse Math.} \textbf{2} (1952), 104--109.
+
+\bibitem[Fed69]{Fed69}
+H.~Federer, \emph{Geometric measure theory}, Grundlehren der mathematischen Wissenschaften \textbf{153}, Springer, New York, 1969.
+
+\bibitem[Fis84]{Fis84}
+P.~C.~Fishburn, A correlational inequality for linear extensions of a poset, \emph{Order} \textbf{1} (1984), 127--137.
+
+\bibitem[FK80]{FK80}
+A.~Friedman and S.~Kamin, The asymptotic behavior of gas in an $n$-dimensional porous medium, \emph{Trans. Amer. Math. Soc.}
+\textbf{262} (1980), 551--563.
+
+\bibitem[FKG71]{FKG71}
+C.~M.~Fortuin, P.~W.~Kasteleyn and J.~Ginibre, Correlation inequalities on some partially ordered sets, \emph{Comm. Math. Phys.}
+\textbf{22} (1971), 89--103.
+
+\bibitem[Gar02]{Gar02}
+R.~J.~Gardner, The Brunn--Minkowski inequality, \emph{Bull. Amer. Math. Soc. (N.S.)} \textbf{39} (2002), 355--405.
+
+\bibitem[GK00]{GK00}
+F.~M.~Goodman and S.~V.~Kerov, The Martin boundary of the Young--Fibonacci lattice, \emph{J. Algebraic Combin.} \textbf{11} (2000),
+17--48.
+
+\bibitem[GO06]{GO06}
+A.~Gnedin and G.~Olshanski, Coherent permutations with descent statistic and the boundary problem for the graph of zigzag diagrams,
+\emph{Int. Math. Res. Not.} \textbf{2006}, Art. ID 51968.
+
+\bibitem[HR18]{HR18}
+G.~H.~Hardy and S.~Ramanujan, Asymptotic formulae in combinatory analysis, \emph{Proc. London Math. Soc. (2)} \textbf{17} (1918),
+75--115.
+
+\bibitem[JP24]{JP24}
+S.~G.~G.~Johnston and J.~Prochno, The macroscopic shape of Gelfand--Tsetlin patterns and free probability,
+preprint, 2024, \href{https://arxiv.org/abs/2410.10754}{arXiv:2410.10754}.
+
+\bibitem[Kin78]{Kin78}
+J.~F.~C.~Kingman, Random partitions in population genetics, \emph{Proc. Roy. Soc. London Ser.~A} \textbf{361} (1978), 1--20.
+
+\bibitem[KMT20]{KMT20}
+A.~Krieger, G.~Menz and M.~Tassy, Deducing a variational principle with minimal a priori assumptions, \emph{Electron. J. Combin.}
+\textbf{27} (2020), no.~4, Paper 4.1.
+
+\bibitem[Kno57]{Kno57}
+H.~Knothe, Contributions to the theory of convex bodies, \emph{Michigan Math. J.} \textbf{4} (1957), 39--52.
+
+\bibitem[KOO98]{KOO98}
+S.~Kerov, A.~Okounkov and G.~Olshanski, The boundary of the Young graph with Jack edge multiplicities, \emph{Int. Math. Res. Not.}
+\textbf{1998}, no.~4, 173--199.
+
+\bibitem[LS77]{LS77}
+B.~F.~Logan and L.~A.~Shepp, A variational problem for random Young tableaux, \emph{Adv. Math.} \textbf{26} (1977), 206--222.
+
+\bibitem[Mat19]{Mat19}
+K.~Matveev, Macdonald-positive specializations of the algebra of symmetric functions: Proof of the Kerov conjecture, \emph{Ann. of
+Math. (2)} \textbf{189} (2019), 277--316.
+
+\bibitem[Oga24]{Oga24}
+K.~Oganesyan, Bounds for the number of multidimensional partitions, \emph{European J. Combin.}
+\textbf{120} (2024), 103982.
+
+\bibitem[Oko94]{Oko94}
+A.~Yu.~Okounkov, Thoma's theorem and representations of the infinite bisymmetric group, \emph{Funct. Anal. Appl.} \textbf{28} (1994),
+100--107.
+
+\bibitem[Pre74]{Pre74}
+C.~J.~Preston, A generalization of the FKG inequalities, \emph{Comm. Math. Phys.} \textbf{36} (1974), 233--241.
+
+\bibitem[Roc70]{Roc70}
+R.~T.~Rockafellar, \emph{Convex analysis}, Princeton Mathematical Series \textbf{28}, Princeton University Press, Princeton, 1970.
+
+\bibitem[Sch30]{Sch30}
+J.~Schauder, Der Fixpunktsatz in Funktionalr\"aumen, \emph{Studia Math.} \textbf{2} (1930), 171--180.
+
+\bibitem[She05]{She05}
+S.~Sheffield, \emph{Random surfaces}, Ast\'erisque \textbf{304}, Soc. Math. France, Paris, 2005.
+
+\bibitem[Sta86]{Sta86}
+R.~P.~Stanley, Two poset polytopes, \emph{Discrete Comput. Geom.} \textbf{1} (1986), 9--23.
+
+\bibitem[Str65]{Str65}
+V.~Strassen, The existence of probability measures with given marginals, \emph{Ann. Math. Statist.} \textbf{36} (1965), 423--439.
+
+\bibitem[Sun18]{Sun18}
+W.~Sun, Dimer model, bead model and standard Young tableaux: finite cases and limit shapes, preprint, 2018,
+\href{https://arxiv.org/abs/1804.03414}{arXiv:1804.03414}.
+
+\bibitem[Tar18]{Tar18}
+P.~Tarrago, Zigzag diagrams and Martin boundary, \emph{Ann. Probab.} \textbf{46} (2018), 2562--2620.
+
+\bibitem[Tho64]{Tho64}
+E.~Thoma, Die unzerlegbaren, positiv-definiten Klassenfunktionen der abz\"ahlbar unendlichen, symmetrischen Gruppe, \emph{Math. Z.}
+\textbf{85} (1964), 40--61.
+
+\bibitem[Vaz03]{Vaz03}
+J.~L.~V\'azquez, Asymptotic behaviour for the porous medium equation posed in the whole space, \emph{J. Evol. Equ.} \textbf{3} (2003),
+67--118.
+
+\bibitem[Ver74]{Ver74}
+A.~M.~Vershik, Description of invariant measures for the actions of some infinite-dimensional groups, \emph{Soviet Math. Dokl.}
+\textbf{15} (1974), 1396--1400.
+
+\bibitem[Ver16]{Ver16}
+A.~M.~Vershik, Asymptotic theory of path spaces of graded graphs and its applications, \emph{Jpn. J. Math.} \textbf{11} (2016),
+151--218.
+
+\bibitem[Ver19]{Ver19}
+A.~M.~Vershik, Three theorems on the uniqueness of the Plancherel measure from different viewpoints, \emph{Proc. Steklov Inst. Math.}
+\textbf{305} (2019), 63--77.
+
+\bibitem[Ver21]{Ver21}
+A.~M.~Vershik, Groups generated by involutions, numberings of posets, and central measures, \emph{Russian Math. Surveys} \textbf{76}
+(2021), 729--731.
+
+\bibitem[Ver22]{Ver22}
+A.~M.~Vershik, One-dimensional central measures on numberings of ordered sets, \emph{Funct. Anal. Appl.} \textbf{56} (2022), 251--256.
+
+\bibitem[Vig26a]{Vig26a}
+B.~Vignali, Limits of uniform linear extensions are extremal: proof of conjectures of Brightwell--Luczak and Vershik,
+\href{https://hexagonmath.org/2612.07270v1}{preprint}, 2026,
+\href{https://doi.org/10.5281/zenodo.25607296}{doi:10.5281/zenodo.25607296}.
+
+\bibitem[Vig26b]{Vig26b}
+B.~Vignali, Who is born first? Limit shapes for uniform linear extensions of sprinkled causal sets, preprint,
+2026, \href{https://hexagonmath.org/2612.03908v2}{Hexagon:2612.03908v2}.
+
+\bibitem[VK77]{VK77}
+A.~M.~Vershik and S.~V.~Kerov, Asymptotics of the Plancherel measure of the symmetric group and the limiting form of Young tableaux,
+\emph{Soviet Math. Dokl.} \textbf{18} (1977), 527--531.
+
+\bibitem[VK81]{VK81}
+A.~M.~Vershik and S.~V.~Kerov, Asymptotic theory of characters of the symmetric group, \emph{Funct. Anal. Appl.} \textbf{15} (1981),
+246--255.
+
+\end{thebibliography}
+\endgroup
+
+\end{document}

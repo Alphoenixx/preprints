@@ -1,0 +1,1483 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1.05in]{geometry}
+\usepackage{microtype}
+\usepackage{tikz}
+\usepackage[bookmarksnumbered=true,bookmarksopen=true,bookmarksopenlevel=1]{hyperref}
+\definecolor{paperlink}{RGB}{15,41,91}
+\hypersetup{colorlinks=true,linkcolor=paperlink,citecolor=paperlink,urlcolor=paperlink,
+  pdftitle={Two conjectures of Koolen and Bang on geometric distance-regular graphs},
+  pdfkeywords={distance-regular graph, smallest eigenvalue, Delsarte clique, net, classical parameters}}
+\setlength{\parindent}{1.25em}
+\setcounter{secnumdepth}{2}
+\setlength{\emergencystretch}{1em}
+\clubpenalty=10000
+\widowpenalty=10000
+\raggedbottom
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+
+\newcommand{\Lns}{\mathcal L}
+\newcommand{\Pls}{\mathcal P}
+\newcommand{\ph}{\varphi}
+\newcommand{\R}{\mathbb R}
+\newcommand{\bs}{\boldsymbol}
+\newcommand{\br}[1]{[#1]_q}
+\newcommand{\arxivref}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\Bil}{Bil}
+
+\title{Two conjectures of Koolen and Bang\\on geometric distance-regular graphs}
+\author{(author: see paper.pdf)\\[4pt]
+   \small Department of Computer Science and Engineering\\
+   \small Government College of Engineering and Ceramic Technology, Kolkata, India}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We prove two conjectures of Koolen and Bang on geometric distance-regular graphs.
+For every integer~$m\ge 2$, all but finitely many distance-regular graphs of
+diameter at least three with~$c_2\ge 2$ and smallest eigenvalue at least~$-m$
+are Johnson, Grassmann, Hamming or bilinear forms graphs. In a geometric distance-regular
+graph, let~$a$ count the neighbours of~$x$ on~$L$ when the vertex~$x$ and
+the line~$L$ are at distance one. For fixed smallest eigenvalue, we show that
+$c_2$ is either~$a^2$ or~$a(a+1)$ with only finitely many exceptions, even
+in diameter two. In the case~$c_2=a(a+1)$ and diameter at least three,
+we show that a point at distance two from a line of size~$w$ has only
+$o(w)$ nearest points on it as~$w$ grows with the smallest eigenvalue fixed.
+This forces intersecting lines to lie in nets. Incidence counts and eigenvalue
+multiplicities then give two recurrences that determine the intersection numbers.
+\end{abstract}
+
+\begingroup\small
+\noindent\textbf{Keywords.} Distance-regular graph, smallest eigenvalue, Delsarte clique,
+net, classical parameters.
+
+\noindent\textbf{2020 Mathematics Subject Classification.} 05E30, 05C50.\par
+\endgroup
+
+\section{Introduction}
+
+How large can a distance-regular graph be if its smallest eigenvalue is bounded below?
+For fixed diameter~$D$, both the Johnson graphs~$J(v,D)$, $v\ge 2D$, and the Hamming
+graphs~$H(D,s)$ have smallest eigenvalue~$-D$, yet their orders grow without bound.
+Over a fixed finite field~$\mathbb F_q$, the Grassmann graphs~$J_q(v,D)$, $v\ge 2D$,
+and the bilinear forms graphs~$\Bil(D\times e,q)$, $e\ge D$, have smallest eigenvalue
+$-(1+q+\cdots+q^{D-1})$, independently of~$v$ and~$e$~\cite[Chapter~9]{BCN}.
+
+Let~$c_2$ denote the number of common neighbours of two vertices at distance two.
+We show that the four families above exhaust the possibilities of unbounded order
+when~$D\ge 3$ and~$c_2\ge 2$, even when the diameter is allowed to vary.
+
+\begin{theorem}\label{thm:main}
+For every integer~$m\ge 2$ there exists an integer~$N(m)$ with the following property.
+Let~$\Gamma$ be a distance-regular graph with diameter~$D\ge 3$, $c_2\ge 2$ and smallest
+eigenvalue at least~$-m$. If~$|V(\Gamma)|>N(m)$, then~$\Gamma$ is a Johnson graph, a Grassmann
+graph, a Hamming graph or a bilinear forms graph.
+\end{theorem}
+
+The restriction on~$c_2$ is essential. Even cycles of length at least eight have
+$c_2=1$ and smallest eigenvalue~$-2$. The restriction on the diameter separates
+the problem from the theory of strongly regular graphs. In diameter two,
+Neumaier~\cite{Neumaier} showed that, for a fixed integer~$m\ge 2$, all but finitely
+many strongly regular graphs with connected complement and smallest eigenvalue~$-m$
+are Steiner graphs or Latin square graphs.
+
+\subsection{The geometric case}
+
+The point graphs of Bose's partial geometries~\cite{Bose} suggest an approach
+to larger diameters.
+In a distance-regular graph of valency~$k$ and smallest eigenvalue~$-r$, a clique
+has size at most~$1+k/r$~\cite{Delsarte}. A clique attaining this bound is a
+\emph{Delsarte clique}. A noncomplete distance-regular graph is \emph{geometric}
+if it has a family of Delsarte cliques, called \emph{lines}, covering each edge
+exactly once~\cite{Godsil,KB}. All four families in Theorem~\ref{thm:main} are geometric.
+
+Koolen and Bang~\cite[Theorem~1.3]{KB} proved the finiteness of the nongeometric
+exceptions in Theorem~\ref{thm:main}. They conjectured the classification for
+geometric graphs with fixed smallest eigenvalue~\cite[Conjecture~7.4]{KB}.
+This is also Problem~22 in the survey of van Dam, Koolen and Tanaka~\cite{DKT}.
+We prove the geometric assertion and a related finiteness conjecture
+\cite[Conjecture~7.3]{KB}, stated here as Corollary~\ref{cor:73}.
+
+For smallest eigenvalue~$-3$, the geometric case was settled by
+Bang~\cite{Bang13} and Bang and Koolen~\cite[Theorem~1.4]{BK}, using
+Gavrilyuk and Makhnev's exclusion of the array~$\{45,30,7\,|\,1,2,27\}$~\cite{GM}.
+Koolen, Yu, Liang, Choi and Markowsky~\cite{KYLCM} classified the nongeometric
+graphs with~$D\ge 3$ and smallest eigenvalue at least~$-3$.
+For general~$r$, Bang~\cite{Bang18} proved~$D\le r$ for geometric graphs
+containing an induced~$K_{2,1,1}$. Kivva~\cite[Theorems~1.2 and~1.4]{Kivva}
+gave sufficient spectral and local conditions for a geometric graph to be
+a Johnson or a Hamming graph.
+
+We use two parameters that describe distances to lines~\cite{BHK,KB}.
+Write~$\ph_i$ for the number of nearest points on a line to a vertex at
+distance~$i$ from it. For vertices~$x,y$ at distance~$i\ge 1$, let~$\tau_i$
+be the number of lines through~$y$ at distance~$i-1$ from~$x$.
+Then~$c_2=\tau_2\ph_1$ and~$\ph_1\le\tau_2$.
+For~$D\ge 3$ and~$c_2\ge 2$, Koolen and Bang~\cite[Corollary~7.2]{KB}
+settled the equality case up to finitely many exceptions. Lv and
+Koolen~\cite[Theorem~32]{LK2} showed that equality characterizes the
+Johnson and Grassmann graphs. We treat~$\ph_1<\tau_2$.
+
+Our first conclusion, Corollary~\ref{cor:73}, says that for fixed~$r$
+there are only finitely many graphs with~$\tau_2\ge\ph_1+2$, even
+allowing~$D=2$. Thus, apart from finitely many exceptions, the two
+factors of~$c_2=\tau_2\ph_1$ are equal or consecutive. This also holds
+when~$c_2=1$, since then both factors are one.
+
+\subsection{Outline of the proof}
+
+Fix~$r$ and let the line size~$w=1+k/r$ grow. We prove Theorem~\ref{thm:parameters}
+in three steps.
+
+\emph{From lines to nets.}
+If~$\ph_2$ were a positive fraction of~$w$ along a subsequence, the graph would
+have only~$O(w^2)$ vertices and hence only~$O(w)$ lines. In
+Section~\ref{sec:small} we use the spectrum of the line intersection graph
+to exclude this possibility. Thus~$\ph_2=o(w)$. In Section~\ref{sec:els}
+we show that this estimate forces any two intersecting lines to lie in a
+unique net. For~$\ph_1\ge 2$ we adapt the subgraph construction of Lv and
+Koolen~\cite[Theorem~26]{LK1}. For~$\ph_1=1$ we use the triangle removal lemma
+to show that the nets are grids. At this point the proof of
+Conjecture~7.3 is complete.
+
+\emph{From nets to a recurrence.}
+Fix a vertex at distance~$i$ from a net. In Sections~\ref{sec:plane}
+and~\ref{sec:arithmetic} we show that exactly~$\ph_i$ lines in each parallel
+class are nearest to it. The possible counts are affine functions of~$w$
+once earlier parameters are fixed. Each increasing candidate has a negative
+zero, yet its value must divide the value of a polynomial with only positive
+zeros. Polynomial division excludes these candidates for large~$w$, giving
+$\tau_{i+1}=1+\tau_i\ph_i/\ph_{i-1}$.
+
+\emph{From multiplicities to the intersection numbers.}
+Only three eigenspaces can occur in the image of the entrywise square of the
+projection for the second largest eigenvalue (Section~\ref{sec:spectrum}).
+Comparing entries gives~$\tau_{i+1}=1+\ph_1\tau_i$. Hence~$\ph_i=\ph_1^i$,
+giving classical parameters. Section~\ref{sec:classification} completes the
+proof using results of Metsch~\cite{Metsch} and Lv and Koolen~\cite{LK1}.
+
+\section{Geometric distance-regular graphs}\label{sec:setup}
+
+\subsection{Intersection numbers and standard sequences}
+
+All graphs are finite, simple and undirected. Write~$x\sim y$ for adjacency,
+$d(x,y)$ for distance in~$\Gamma$,
+$\Gamma_i(x)$ for the set of vertices at distance~$i$ from~$x$, and~$\Gamma(x)=\Gamma_1(x)$. For
+a nonempty set~$S$ of vertices, $d(x,S)=\min_{y\in S}d(x,y)$. The covering radius of~$S$ is the
+maximum of~$d(x,S)$ over all~$x$.
+
+A connected graph~$\Gamma$ of diameter~$D$ is \emph{distance-regular} if, for any two
+vertices~$x,y$ at distance~$i$, the numbers
+\begin{equation*}
+ c_i=|\Gamma_{i-1}(x)\cap\Gamma(y)|,\qquad b_i=|\Gamma_{i+1}(x)\cap\Gamma(y)|
+\end{equation*}
+depend only on~$i$. Here~$\Gamma_{-1}(x)=\Gamma_{D+1}(x)=\varnothing$. In particular, $\Gamma$
+has valency~$k=b_0$. We put~$a_i=k-b_i-c_i$ and~$k_i=|\Gamma_i(x)|$. By counting edges between
+consecutive distance sets we have
+\begin{equation}\label{eq:sizes}
+ k_0=1,\qquad k_i b_i=k_{i+1}c_{i+1}\quad(0\le i<D)\,.
+\end{equation}
+Thus~$k_i$ is independent of~$x$ and is positive for~$0\le i\le D$.
+
+Let~$A$ be the adjacency matrix of~$\Gamma$ and put~$n=|V(\Gamma)|$.
+Let~$A_i$ be its distance-$i$ matrix, so that~$A_0=I$ and~$A_1=A$. Since
+\begin{equation*}
+ AA_i=b_{i-1}A_{i-1}+a_iA_i+c_{i+1}A_{i+1}
+\end{equation*}
+with terms outside the range omitted, the span of~$A_0,\ldots,A_D$ contains
+$I$ and is closed under multiplication by~$A$. Conversely, as~$c_{i+1}>0$
+for~$i<D$, the same recurrence expresses each~$A_i$ as a polynomial in~$A$.
+The matrices have disjoint supports, so they form a basis of~$\R[A]$.
+Since~$A$ is symmetric, it has exactly~$D+1$ distinct eigenvalues.
+The orthogonal projection~$E_\theta$ onto an eigenspace of dimension~$f$ belongs to~$\R[A]$, and
+its diagonal entries are all~$f/n$ by the trace. We write
+\begin{equation*}
+ (E_\theta)_{xy}=\frac{f}{n}u_{d(x,y)}(\theta)\,.
+\end{equation*}
+The \emph{standard sequence} $u_i=u_i(\theta)$ satisfies
+\begin{equation}\label{eq:cos}
+ u_0=1,\qquad u_1=\frac{\theta}{k},\qquad
+ c_i u_{i-1}+a_i u_i+b_i u_{i+1}=\theta u_i\quad(1\le i\le D)
+\end{equation}
+by~$AE_\theta=\theta E_\theta$. We omit the last term when~$i=D$. In particular, $u_D\ne 0$,
+since otherwise successive applications of~\eqref{eq:cos} would give~$u_0=0$.
+
+The tridiagonal matrix with rows~$(c_i,a_i,b_i)$ in positions~$i-1,i,i+1$ has all~$D+1$
+eigenvalues of~$A$. Conjugating it by~$\diag(\sqrt{k_0},\ldots,\sqrt{k_D})$ and
+using~\eqref{eq:sizes}, we obtain a symmetric matrix~$T_\Gamma$ with
+\begin{equation}\label{eq:T}
+ (T_\Gamma)_{ii}=a_i,\qquad (T_\Gamma)_{i,i+1}=(T_\Gamma)_{i+1,i}=\sqrt{b_i c_{i+1}}\,.
+\end{equation}
+
+\subsection{Points and lines}
+
+Suppose that~$\Gamma$ is geometric with respect to a family~$\Lns$ of Delsarte cliques. We call
+the vertices \emph{points} and the members of~$\Lns$ \emph{lines}. Two distinct lines meet in at
+most one point. If~$-r$ is the smallest eigenvalue, each line has~$w=1+k/r$ points. The lines
+through a point partition its neighbourhood after we delete the point itself. Hence there are
+exactly~$r$ such lines and~$r$ is an integer.
+
+We recall why the distances to a line are regular~\cite{BHK,KB}.
+For~$u_i=u_i(-r)$ we have~$u_1=-1/(w-1)$. If~$\bs 1_L$ denotes the
+characteristic vector of a line~$L$, then
+\[
+ \bs 1_L^{\mathsf T}E_{-r}\bs 1_L
+ =\frac{\rank E_{-r}}{n}\,w\bigl(1+(w-1)u_1\bigr)=0.
+\]
+Since~$E_{-r}$ is an orthogonal projection, $E_{-r}\bs 1_L=0$. Equivalently,
+\[
+ \sum_{y\in L}u_{d(x,y)}=0 \qquad(x\in V(\Gamma)).
+\]
+As~$u_D\ne 0$, no point is at distance~$D$ from~$L$. Conversely, for any
+$y\in L$ and~$x\in\Gamma_D(y)$ we have~$d(x,L)\ge D-1$. The covering radius
+of~$L$ is therefore~$D-1$, and all distances up to~$D-1$ occur along a
+shortest path to~$L$.
+
+Suppose~$d(x,L)=i$ and let~$h=|\Gamma_i(x)\cap L|$. Since~$L$ is a clique,
+the other~$w-h$ points of~$L$ are at distance~$i+1$ from~$x$. Thus
+\[
+ h u_i+(w-h)u_{i+1}=0.
+\]
+Whenever~$u_i\ne 0$, this forces~$h<w$ and~$u_{i+1}\ne 0$, since~$h>0$.
+The ratio~$u_{i+1}/u_i$ then determines~$h$ uniquely. Starting at~$u_0=1$
+gives, by induction, a number~$\ph_i=h$ depending only on~$i$ for~$0\le i<D$.
+This is~$\psi_i$ in the notation of Koolen and Bang~\cite{KB}. Moreover,
+\[
+ 1=\ph_0\le\ph_1\le\cdots\le\ph_{D-1}<w.
+\]
+Indeed, if~$d(x,L)=i+1$ and~$y$ is the next point on a shortest path
+from~$x$ to~$L$, then~$\Gamma_i(y)\cap L\subseteq\Gamma_{i+1}(x)\cap L$.
+
+For~$d(x,y)=i\ge 1$, let~$\tau_i$ denote the number of lines through~$y$ at distance~$i-1$
+from~$x$. Each of these lines contains~$\ph_{i-1}$ neighbours of~$y$ in~$\Gamma_{i-1}(x)$. In
+particular, $\tau_i=c_i/\ph_{i-1}$ is well defined. Each of the other lines through~$y$
+contains~$w-\ph_i$ neighbours of~$y$ in~$\Gamma_{i+1}(x)$ if~$i<D$. With~$\tau_0=0$ we
+have~\cite[Lemma~4.1]{KB}
+\begin{equation}\label{eq:geo}
+ \begin{aligned}
+ c_i&=\tau_i\ph_{i-1} &&(1\le i\le D)\,,\\
+ b_i&=(r-\tau_i)(w-\ph_i) &&(0\le i<D)\,.
+ \end{aligned}
+\end{equation}
+Here~$\tau_1=1$ and~$\tau_i<r$ for~$i<D$ since~$b_i>0$.
+Also~$\tau_D=r$, since every line has covering radius~$D-1$.
+
+For~$D\ge 2$ and~$c_2\ge 2$, Koolen and Bang~\cite[Lemma~4.2 and Proposition~4.3]{KB}
+proved that
+\begin{equation}\label{eq:bounds}
+ \ph_1\le\tau_2,\qquad D<r^2.
+\end{equation}
+For the first inequality, take~$x,y$ at distance two and a line through~$y$
+containing a neighbour of~$x$. The~$\ph_1$ neighbours of~$x$ on this line
+determine distinct lines through~$x$ at distance one from~$y$.
+
+\subsection{The parameter theorem}
+
+For a positive integer~$q$ put~$\br 0=0$ and~$\br i=1+q+\cdots+q^{i-1}$
+for~$i\ge 1$. In particular, $\br i=i$ when~$q=1$.
+
+\begin{theorem}\label{thm:parameters}
+For every integer~$r\ge 2$ there exists~$w_0(r)$ such that the following holds. Let~$\Gamma$ be
+a geometric distance-regular graph of diameter~$D\ge 3$ with smallest eigenvalue~$-r$ and line
+size~$w>w_0(r)$. If~$q=\ph_1<\tau_2$, then
+\begin{equation}\label{eq:target}
+ \ph_i=q^i\quad(0\le i<D),\qquad \tau_i=\br i\quad(0\le i\le D)\,.
+\end{equation}
+\end{theorem}
+
+The values of~$\ph_i$ in~\eqref{eq:target} have a simple interpretation in the two remaining
+families~\cite[Chapter~9]{BCN}. A line in~$H(D,s)$ is obtained by prescribing all but one
+coordinate. Given a vertex~$x$, we get the unique nearest point on the line by taking the free
+coordinate equal to the corresponding coordinate of~$x$.
+
+In~$\Bil(D\times e,q)$ the vertices are the~$D\times e$ matrices over~$\mathbb F_q$. Two
+matrices are adjacent when their difference has rank one. Thus distance is the rank of the
+difference, since a matrix of rank~$i$ is a sum of~$i$ matrices of rank one and of no fewer.
+Fix all but the first row. The resulting matrices form one line in the
+geometry whose lines are the cosets of the spaces
+$\{uv^{\mathsf T}:v\in\mathbb F_q^e\}$ for nonzero~$u\in\mathbb F_q^D$.
+Indeed, a rank-one difference determines its column space uniquely.
+If the last~$D-1$ rows of the difference from~$x$ have rank~$i$, the minimum
+rank is attained precisely when the first row of the difference belongs to
+their row space. There are~$q^i$ choices for this row. For the general formula
+in a geometric graph with classical parameters and~$b\ge 2$, see~\cite[Lemma~11]{LK1}.
+
+\paragraph{Reduction to an unbounded sequence.}
+Fix~$r$ and consider any sequence of geometric distance-regular graphs
+with smallest eigenvalue~$-r$, $D\ge 3$, $\ph_1<\tau_2$ and~$w\to\infty$.
+It suffices to obtain~\eqref{eq:target} along an infinite subsequence.
+Indeed, if Theorem~\ref{thm:parameters} failed, we could choose the entire
+sequence to consist of counterexamples.
+
+Since~$\ph_1<\tau_2$, we have
+$c_2=\tau_2\ph_1\ge 2$. By~\eqref{eq:bounds} and~$\tau_i\le r$, we may pass
+to a subsequence on which~$D$, all the~$\tau_i$ and~$\ph_1$ are fixed.
+For the next two sections write
+\[
+ a=\ph_1,\qquad t=\tau_2,\qquad 1\le a<t<r.
+\]
+Thus~$c_2=at$ and~$a_1=w-2+(r-1)(a-1)$. The numbers~$\ph_2,\ldots,\ph_{D-1}$
+may still vary. Throughout Sections~\ref{sec:small}--\ref{sec:spectrum}, limits
+refer to this sequence or a specified subsequence. We may discard finitely
+many terms at any stage.
+
+\section{The line intersection graph}\label{sec:small}
+
+Our first aim is to show that~$\ph_2/w\to 0$. Suppose instead that~$\ph_2\ge\varepsilon w$ for
+some~$\varepsilon>0$ along a subsequence. Then~$k_2=O(w^2)$ and, for~$2\le i<D$,
+\begin{equation*}
+ \frac{k_{i+1}}{k_i}=\frac{(r-\tau_i)(w-\ph_i)}{\tau_{i+1}\ph_i}\le\frac r\varepsilon\,,
+\end{equation*}
+since~$\ph_i\ge\ph_2$. Hence~$n=O(w^2)$. In this case there are only~$O(w)$ lines,
+although each line meets~$(r-1)w$ others. Bang and Koolen~\cite[Section~3]{BK}
+used the spectrum of the line intersection graph for~$D=3$ and~$c_2=2$.
+Here we first show that quadratic order forces~$D=3$. We then use the
+projection onto the kernel of the incidence matrix to rule out quadratic
+order for every~$1\le a<t<r$.
+
+Let~$B$ be the incidence matrix of points and lines and let~$X$ be the adjacency matrix of the
+graph on~$\Lns$ in which two distinct lines are adjacent if they meet. Writing~$v=|\Lns|$, we
+have
+\begin{equation}\label{eq:dual}
+ BB^{\mathsf T}=A+rI,\qquad B^{\mathsf T}B=X+wI,\qquad v=\frac{rn}{w}\,.
+\end{equation}
+The graph on~$\Lns$ is connected, since~$\Gamma$ is connected. Its valency~$d$ and the
+number~$\lambda$ of common neighbours of two adjacent vertices are
+\begin{equation}\label{eq:lineval}
+ d=(r-1)w,\qquad \lambda=r-2+(w-1)(a-1)\,.
+\end{equation}
+Indeed, if~$L\cap M=\{x\}$, there are~$r-2$ other lines through~$x$. Each of the~$w-1$ points
+of~$L\setminus\{x\}$ has~$a-1$ neighbours in~$M\setminus\{x\}$. The lines joining these adjacent
+pairs are distinct and account for all the remaining common neighbours.
+
+\begin{lemma}\label{lem:quadratic}
+If~$n=O(w^2)$ along a subsequence, then~$D=3$ and along that subsequence
+\begin{equation}\label{eq:size}
+ \frac{\ph_2}{w}\longrightarrow\frac{t-1}{t},\qquad
+ \frac{n}{w^2}\longrightarrow\frac{(r-1)^2}{a(t-1)}\,.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+The Gram matrices~$BB^{\mathsf T}$ and~$B^{\mathsf T}B$ in~\eqref{eq:dual} have the same nonzero
+eigenvalues with the same multiplicities. Thus the eigenvalues of~$X$ other than~$d$ are~$-w$
+on~$\ker B$ and~$\theta+r-w$ for the eigenvalues~$\theta\notin\{k,-r\}$ of~$A$.
+
+For any eigenvalue~$\theta\ne k$ of~$A$, the principal submatrix of~$(n/f)E_\theta$ on a line is
+\begin{equation*}
+ (1-\theta/k)I+(\theta/k)J\,,
+\end{equation*}
+where~$J$ denotes the all-ones matrix. Since this matrix has rank at least~$w-1$, the
+multiplicity~$f$ is at least~$w-1$. On the other hand, $\tr X^2=vd=O(w^2)$. Thus,
+writing~$e=\dim\ker B$, we have
+\begin{equation*}
+ ew^2+(w-1)(\theta+r-w)^2\le vd\qquad(\theta\notin\{k,-r\})\,.
+\end{equation*}
+In particular,
+\begin{equation}\label{eq:slopes}
+ e=O(1),\qquad \theta/w\longrightarrow 1\qquad(\theta\notin\{k,-r\})\,.
+\end{equation}
+
+We compare~\eqref{eq:slopes} with the spectrum of~$T_\Gamma/w$.
+On a further subsequence we may assume that~$\ph_i/w\to\omega_i$ for~$0\le i<D$.
+By~\eqref{eq:geo} and~\eqref{eq:T}, the matrices~$T_\Gamma/w$ then converge
+entrywise. Since~$c_1$ and~$c_2$ are fixed, the first two off-diagonal entries
+tend to zero. The indices~$0$ and~$1$ therefore give singleton blocks with
+entries~$0$ and~$1$. The extreme eigenvalues tend to~$0$ and~$r$, and the
+other~$D-1$ eigenvalues tend to~$1$. By continuity, the block on indices
+$2,\ldots,D$ has eigenvalues~$r$ once and~$1$ with multiplicity~$D-2$.
+
+If~$\omega_2=0$, then~$a_2/w\to t$ and~$\sqrt{b_2c_3}/w\to 0$. Thus~$t$ would be an eigenvalue
+of this block, contrary to~$1<t<r$. If~$\omega_{D-1}=1$, its last diagonal entry would
+be~$r(1-\omega_{D-1})=0$, contrary to positive definiteness. As the~$\omega_i$ are
+nondecreasing, we obtain
+\begin{equation*}
+ \lim\frac{\sqrt{b_i c_{i+1}}}{w}
+ =\sqrt{(r-\tau_i)(1-\omega_i)\tau_{i+1}\omega_i}>0\qquad(2\le i<D)\,.
+\end{equation*}
+An eigenvector of this tridiagonal block is therefore determined by its first coordinate. The
+block is symmetric, so its eigenvalues are simple. In particular, $D-2=1$.
+
+For~$D=3$ the trace of the block is
+\begin{equation*}
+ t+(r-t)\omega_2+r(1-\omega_2)=r+1\,,
+\end{equation*}
+whence~$\omega_2=(t-1)/t$. By~\eqref{eq:sizes} and~\eqref{eq:geo},
+\begin{equation*}
+ \frac{k_2}{w^2}\longrightarrow\frac{r(r-1)}{ta},\qquad
+ \frac{k_3}{k_2}\longrightarrow\frac{r-t}{r(t-1)}\,.
+\end{equation*}
+Substituting in~$n=1+k+k_2+k_3$ gives~\eqref{eq:size}. The limits are independent of the choice
+of the convergent subsequence.
+\end{proof}
+
+The possible eigenvalue~$-w$ of~$X$ requires separate consideration. The
+estimate~\eqref{eq:slopes} bounds its multiplicity, but even one occurrence would
+contribute~$-1$ to~$\tr((X/w)^3)$.
+
+\begin{lemma}\label{lem:kernel}
+Under the hypothesis of Lemma~\ref{lem:quadratic}, for all sufficiently large~$w$ we have~$\ker
+B=0$ and
+\begin{equation}\label{eq:kernel}
+ r(a-1)=a(t-1)\,.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+By~\eqref{eq:slopes}, the nonnegative integer~$e=\dim\ker B$ is bounded.
+We prove that every value occurring infinitely often is zero. Fix a
+subsequence on which~$e$ is constant, and let~$P$ denote the orthogonal
+projection onto~$\ker B$. Since the line intersection graph is connected,
+its principal eigenspace consists of the constant vectors. By~\eqref{eq:slopes},
+\begin{equation}\label{eq:proj}
+ \frac Xw=(r-1)\frac Jv-P+R,\qquad \|R\|_{\mathrm{op}}\longrightarrow 0\,,
+\end{equation}
+where~$\|R\|_{\mathrm{op}}$ is the largest absolute value of an eigenvalue of~$R$.
+
+We claim that~$e\le r-1$. First observe that~$P$ has constant diagonal. In fact, $P$ is a
+polynomial in~$B^{\mathsf T}B$, and for~$j\ge 1$ we have
+\begin{equation*}
+ (B^{\mathsf T}B)^j=B^{\mathsf T}(A+rI)^{j-1}B\,.
+\end{equation*}
+The diagonal entry indexed by~$L$ is the sum of the entries of~$(A+rI)^{j-1}$
+on~$L\times L$. These entries depend only on distance. Each line contributes
+$w$ ordered pairs at distance zero and~$w(w-1)$ at distance one. Thus~$P$
+has constant diagonal, necessarily~$P_{LL}=e/v$ by the trace.
+
+Suppose that~$e>r-1$. The columns of~$P$ have Gram matrix~$P^{\mathsf T}P=P$, so each has
+squared norm~$e/v$. Normalizing these columns in the~$e$-dimensional space~$\ker B$, we obtain
+unit vectors~$z_L$ with~$P_{LM}=(e/v)\langle z_L,z_M\rangle$.
+
+Choose~$\delta>0$ such that~$e(1-\delta)>r-1$. By compactness, the unit sphere in~$\R^e$ can be
+covered by a fixed number~$s$ of sets in each of which any two vectors have inner product at
+least~$1-\delta$. One of these sets contains the vectors indexed by a set~$S$ of at least~$v/s$
+lines. For its characteristic vector~$\bs 1_S$ we have
+\begin{equation*}
+ \bs 1_S^{\mathsf T}P\bs 1_S
+ =\frac ev\sum_{L,M\in S}\langle z_L,z_M\rangle
+ \ge \frac ev(1-\delta)|S|^2\,.
+\end{equation*}
+By~\eqref{eq:proj} and the nonnegativity of the entries of~$X$,
+\begin{equation*}
+ 0\le\frac{\bs 1_S^{\mathsf T}X\bs 1_S}{w|S|}
+ \le\bigl(r-1-e(1-\delta)\bigr)\frac{|S|}{v}+\|R\|_{\mathrm{op}}\,.
+\end{equation*}
+The right hand side is negative for large~$w$. This proves the claim.
+
+We next count closed walks of length three in the graph on~$\Lns$. By~\eqref{eq:lineval} there
+are~$vd\lambda$ such walks. In~\eqref{eq:proj} the three summands act on mutually orthogonal
+subspaces, and
+\begin{equation*}
+ |\tr R^3|\le\|R\|_{\mathrm{op}}\tr R^2
+ \le\|R\|_{\mathrm{op}}\,vd/w^2=o(1)\,.
+\end{equation*}
+Consequently, by~\eqref{eq:size},
+\begin{equation*}
+ (r-1)^3-e=\lim\frac{vd\lambda}{w^3}
+ =\frac{r(r-1)^3(a-1)}{a(t-1)}\,.
+\end{equation*}
+If~$e>0$, then~$a(t-1)-r(a-1)$ is a positive integer, so
+\begin{equation*}
+ e\ge\frac{(r-1)^3}{a(t-1)}>r-1
+\end{equation*}
+as~$a<t<r$. This contradiction proves that~$e=0$, and~\eqref{eq:kernel} follows.
+\end{proof}
+
+It remains to exploit the integrality of the number of lines. When~$D=3$
+and~$\ker B=0$, the line intersection graph is strongly regular. Its
+parameters give a divisibility condition incompatible with~$w\to\infty$.
+
+\begin{proposition}\label{prop:order}
+Along the sequence of Section~\ref{sec:setup} we have
+\begin{equation*}
+ n/w^2\longrightarrow\infty\qquad\text{and}\qquad \ph_2=o(w)\,.
+\end{equation*}
+\end{proposition}
+
+\begin{proof}
+Otherwise, by the observation at the beginning of this section, we may pass to a subsequence
+with~$n=O(w^2)$. Lemmas~\ref{lem:quadratic} and~\ref{lem:kernel} give~$D=3$ and~$\ker B=0$ for
+large~$w$. As~$A$ has four distinct eigenvalues, it follows from~\eqref{eq:dual} that~$X$ has
+exactly three. If~$\sigma,\sigma'$ are its two nonprincipal eigenvalues, then
+\[
+ (X-\sigma I)(X-\sigma'I)=\frac{(d-\sigma)(d-\sigma')}{v}J.
+\]
+The graph is not complete, since it has three distinct eigenvalues. Comparing
+entries indexed by disjoint lines gives a constant positive number~$\mu$ of
+common neighbours.
+
+Each line meeting both of two disjoint lines joins the ends of exactly one edge between them,
+and conversely. A point on either line has either zero or~$a$ neighbours on the other. Thus
+exactly~$\mu/a$ points of either line have a neighbour on the other.
+
+Fix a line~$M$ and a point~$x$ at distance one from~$M$. We count pairs~$(L,y)$ such that
+\begin{equation*}
+ x\in L,\quad L\cap M=\varnothing,\quad y\in M\cap\Gamma_2(x),\quad d(y,L)=1\,.
+\end{equation*}
+Precisely~$a$ lines through~$x$ meet~$M$. For each of the other~$r-a$ lines~$L$, the~$\mu/a$
+points of~$M$ with a neighbour on~$L$ include all~$a$ neighbours of~$x$ on~$M$. This
+leaves~$\mu/a-a$ choices for~$y$. Conversely, for each of the~$w-a$ choices of~$y$, the~$t$
+lines through~$x$ at distance one from~$y$ include all~$a$ lines meeting~$M$. Hence
+\begin{equation*}
+ (r-a)(\mu/a-a)=(w-a)(t-a)\,.
+\end{equation*}
+By~\eqref{eq:kernel}, $a(t-a)=(r-a)(a-1)$, and thus~$\mu=(a-1)w+a$.
+
+Consider walks of length two from a fixed line~$L$ to lines disjoint from~$L$. Each of the~$d$
+neighbours of~$L$ has exactly~$d-1-\lambda$ neighbours disjoint from~$L$. Hence
+\begin{equation*}
+ \mu(v-d-1)=d(d-1-\lambda)=(r-1)(r-a)w(w-1)\,.
+\end{equation*}
+Since~$(a-1)w\equiv-a$ and~$(a-1)(w-1)\equiv 1-2a\pmod\mu$, multiplication by~$(a-1)^2$ gives
+\begin{equation*}
+ \mu\mid (r-1)(r-a)a(2a-1)\,.
+\end{equation*}
+But~\eqref{eq:kernel} and~$t>1$ imply~$a\ge 2$. Hence~$\mu\to\infty$, whereas the integer on the
+right is fixed and positive. This proves the proposition.
+\end{proof}
+
+\section{Nets through two intersecting lines}\label{sec:els}
+
+For two points~$x,y$ at distance two put
+\[
+ [x,y]=\{M\in\Lns:x\in M,\ d(y,M)=1\}.
+\]
+Thus~$|[x,y]|=t$. The \emph{equal line set property} of Lv and
+Koolen~\cite[Section~6]{LK1} is the implication
+\begin{equation}\label{eq:els}
+ d(x,L)=1,\quad y,z\in L\cap\Gamma_2(x)
+ \quad\Longrightarrow\quad [x,y]=[x,z].
+\end{equation}
+
+\begin{lemma}[{\cite[Theorem~27]{LK2}}]\label{lem:els}
+If~$w-a>(r-t+1)(\ph_2-a)$, then~\eqref{eq:els} holds.
+\end{lemma}
+
+\begin{proof}
+We give the counting argument of Lv and Koolen in our notation.
+Suppose~\eqref{eq:els} fails. Write~$S=L\cap\Gamma_2(x)$,
+$I=[x,y]\cap[x,z]$ and~$s=|I|\le t-1$. Each~$v\in S$ has at
+least~$t-s$ lines in~$[x,v]\setminus I$.
+
+Fix a line~$M$ through~$x$ outside~$I$. Choose~$y'\in\{y,z\}$
+such that~$M\notin[x,y']$. Then~$d(y',M)=2$, so~$\ph_2<w$ gives
+a point~$u\in M$ with~$d(u,y')=3$. Since~$y'\in L$ and~$d(x,L)=1$,
+we have~$d(u,L)=2$. All~$a$ neighbours of~$x$ on~$L$ are at distance
+two from~$u$. So is every~$v\in S$ for which~$M\in[x,v]$, since such
+a point has a neighbour on~$M$. There are at most~$\ph_2-a$ such~$v$.
+
+Counting pairs~$(v,M)$ with~$v\in S$ and~$M\in[x,v]\setminus I$ now gives
+\[
+ (w-a)(t-s)\le (r-s)(\ph_2-a).
+\]
+As~$(r-s)/(t-s)=1+(r-t)/(t-s)\le r-t+1$, this contradicts the hypothesis.
+\end{proof}
+
+Proposition~\ref{prop:order} gives~$\ph_2=o(w)$, so we may henceforth
+assume~\eqref{eq:els}. We next describe the incidence structure that
+will arise in both cases~$a\ge 2$ and~$a=1$.
+
+\begin{definition}\label{def:net}
+A \emph{net} of order~$w$ and degree~$q+1$ consists of~$w^2$ points and~$q+1$ parallel classes
+of lines. Each class partitions the points into~$w$ lines of size~$w$, and any two lines from
+different classes meet in one point. We call such a net a \emph{plane} in~$\Gamma$ if its lines
+belong to~$\Lns$ and two of its points are adjacent in~$\Gamma$ precisely when they are on a
+common line of the net.
+\end{definition}
+
+In particular, any line of~$\Lns$ containing two points of a plane is a line of that plane, by
+uniqueness of the line on an edge. A point of a plane off a given line of the plane has
+exactly~$q$ neighbours on that line, one for each of the other parallel classes.
+
+\begin{proposition}\label{prop:nets}
+For all sufficiently large~$w$, we have~$t=a+1$. With~$q=a$ there is a family~$\Pls$ of planes
+of order~$w$ and degree~$q+1$ in~$\Gamma$ such that each pair of distinct intersecting lines is
+in exactly one member of~$\Pls$, and each pair of points at distance two is in exactly one
+member of~$\Pls$.
+\end{proposition}
+
+\subsection{Strongly regular subgraphs}
+
+For~$a\ge 2$, Lv and Koolen~\cite[Theorem~36]{LK2} already exclude
+$t\ge a+2$ under the inequality in Lemma~\ref{lem:els}. We give the
+short calculation that also identifies the net and applies in diameter
+two in the proof of Corollary~\ref{cor:73}.
+
+\begin{lemma}\label{lem:pg}
+Consider a finite point graph of diameter two with lines of size~$w$,
+with~$t$ lines through each point and a unique line on every edge.
+Suppose every point off a line has exactly~$a$ neighbours on it,
+where~$1\le a<t$. If~$t>a+1$, then
+\begin{equation}\label{eq:pgdiv}
+ w+t-a-1\ \mid\ t(t-1)(t-a-1)(t-a)\,.
+\end{equation}
+If~$t=a+1$, the points and lines form a net.
+\end{lemma}
+
+\begin{proof}
+The valency is~$k'=t(w-1)$. Counting edges from a line to its complement
+gives~$a(v'-w)=w(t-1)(w-1)$, where~$v'$ is the number of vertices. For adjacent points there
+are~$w-2$ common neighbours on their line and~$a-1$ on each other line through the first point.
+For nonadjacent points there are~$a$ on each of the~$t$ lines through the first point. Thus
+\begin{equation*}
+ v'=w+\frac{w(t-1)(w-1)}a,\qquad
+ \lambda'=w-2+(t-1)(a-1),\qquad \mu'=ta\,.
+\end{equation*}
+Counting walks of length two gives~$Z^2=(k'-\mu')I+(\lambda'-\mu')Z+\mu'J$ for the adjacency
+matrix~$Z$. On the orthogonal complement of the constants this becomes
+\begin{equation*}
+ (Z-(w-1-a)I)(Z+tI)=0\,.
+\end{equation*}
+If~$f$ is the multiplicity of~$w-1-a$, taking the trace gives
+\begin{equation*}
+ 0=t(w-1)+f(w-1-a)-t(v'-1-f),\qquad
+ f=\frac{t(t-1)w(w-1)}{a(w+t-a-1)}\,.
+\end{equation*}
+Since~$f$ is an integer, $w+t-a-1$ divides~$t(t-1)w(w-1)$. Substituting
+$w\equiv -(t-a-1)$ modulo~$w+t-a-1$ gives~\eqref{eq:pgdiv}.
+
+Suppose~$t=a+1$. Then~$v'=w^2$, and through each point off a line~$L$ exactly one line is
+disjoint from~$L$. It follows that any two distinct lines disjoint from~$L$ are disjoint from
+each other. Thus equality or disjointness is an equivalence relation on the lines. Each class
+partitions the point set and has~$w$ members. Since every point lies on~$t$ lines, there are~$t$
+classes.
+\end{proof}
+
+We now give the part of the construction of Lv and Koolen
+\cite[Lemma~25 and Theorem~26]{LK1} needed here. We use~$w>2a$, which
+holds for all sufficiently large~$w$. For distinct collinear points~$u,v$
+write~$L(u,v)$ for their line.
+
+\begin{proof}[Proof of Proposition~\ref{prop:nets} for $a\ge 2$]
+Fix~$x,y$ at distance two. Put
+\[
+ T=[x,y],\qquad Z=\{z\in\Gamma_2(x):[x,z]=T\},\qquad
+ \Sigma(x,y)=\Bigl(\bigcup_{L\in T}L\Bigr)\cup Z.
+\]
+We regard~$\Sigma(x,y)$ as a point set with the induced graph. For~$z\in Z$
+and~$M\in[z,x]$, we have~$M\subseteq\Sigma(x,y)$. Indeed, each neighbour
+of~$x$ on~$M$ lies on a line of~$T$, and every other point of~$M$ belongs
+to~$Z$ by~\eqref{eq:els}.
+
+\emph{Adjacent points of~$Z$.}
+If~$u,v\in Z$ are adjacent, then~$d(x,L(u,v))=1$. Otherwise, take any
+$M\in[u,x]$. We have~$v\notin M$, so~$v$ has exactly~$a$ neighbours on~$M$,
+one of which is~$u$. As~$u\notin\Gamma(x)$, some~$z\in M\cap\Gamma(x)$
+is nonadjacent to~$v$. But~$L(x,z)\in T=[x,v]$. Applying~\eqref{eq:els}
+to~$v$ and~$L(x,z)$ gives~$[v,z]=[v,x]$. Since~$u$ is adjacent to~$z$,
+the line~$L(u,v)$ belongs to~$[v,z]$, a contradiction.
+
+\emph{Nonadjacent points of~$Z$.}
+Let~$u,v\in Z$ be distinct and nonadjacent. We claim that every
+$M\in[u,x]$ has a neighbour of~$v$. If none of the~$a$ points of
+$M\cap\Gamma(x)$ is adjacent to~$v$, choose two of them, $z_1,z_2$.
+This is where we use~$a\ge 2$. For~$j=1,2$, the line~$L(x,z_j)$ is
+in~$T=[x,v]$, so~$d(v,z_j)=2$ and~$[v,z_j]=[v,x]$ by~\eqref{eq:els}.
+The preceding paragraph, with~$v$ as base point in place of~$x$,
+shows that~$M=L(z_1,z_2)$ has distance one from~$v$. This proves the
+claim. Thus~$d(u,v)=2$ and~$[u,x]\subseteq[u,v]$. Both sets have size~$t$,
+so they are equal.
+
+\emph{Changing the base point.}
+These observations give~$\Sigma(x,y)=\Sigma(y,x)$. To see the inclusion
+from left to right, take~$u\in\Sigma(x,y)$. The points~$x,y$ themselves
+belong to both sets, so assume~$u\notin\{x,y\}$. If~$u$ is adjacent to~$y$, then~$L(u,y)\in[y,x]$,
+by the adjacent case above when~$u\in Z$ and directly when~$u\sim x$.
+If~$u$ is nonadjacent to~$y$ and lies in~$Z\setminus\{y\}$, the
+nonadjacent case gives~$[y,u]=[y,x]$. If instead~$u\sim x$, the same
+equality follows from~\eqref{eq:els} on~$L(x,u)$. Interchanging~$x,y$
+proves the reverse inclusion.
+
+Write~$\Sigma=\Sigma(x,y)$. For every~$u\in\Sigma$ we have
+$\Sigma=\Sigma(u,z)$ for some~$z$ at distance two from~$u$. For~$u=x$
+this is immediate, and for~$u\in Z$ use~$\Sigma(x,u)=\Sigma(x,y)$
+and symmetry. Suppose~$u\in\Sigma\cap\Gamma(x)$. Choose~$M\in[y,x]$
+missing~$u$, possible since~$t>1$. At most~$2a$ points of~$M$ are
+adjacent to~$x$ or~$u$. Since~$w>2a$, some~$z\in M$ is adjacent to
+neither. Then~$z\in Z$, and~$d(u,z)=2$ because~$L(x,u)\in[x,z]$.
+Consequently
+\[
+ \Sigma=\Sigma(x,z)=\Sigma(z,x)=\Sigma(z,u)=\Sigma(u,z).
+\]
+Here the middle equality~$\Sigma(z,x)=\Sigma(z,u)$ follows because~$u$
+belongs to~$\Sigma(z,x)$ at distance two from~$z$.
+
+\emph{The induced geometry.}
+With any~$u\in\Sigma$ as base point, the definition shows that its
+neighbours in~$\Sigma$ are precisely the other points of~$t$ lines
+through~$u$ contained in~$\Sigma$. Any nonadjacent pair~$u,v$ in~$\Sigma$ has distance
+two and satisfies~$\Sigma=\Sigma(u,v)$. All common neighbours belong
+to~$\Sigma$, since each lies on a line of~$[u,v]$.
+In particular, if we take all distinct sets~$\Sigma(x,y)$ as~$\Pls$,
+every distance-two pair belongs to exactly one member.
+
+If~$u\in\Sigma$ lies off a line~$L\subseteq\Sigma$ and has no neighbour
+on~$L$, then all points of~$L$ lie in the same set~$Z$ relative to
+the base point~$u$. The adjacent case applied to two of them contradicts
+$d(u,L)>1$. Thus every point off a line in~$\Sigma$ has exactly~$a$
+neighbours on it. Lemma~\ref{lem:pg} now applies. If~$t>a+1$, the
+fixed positive integer on the right of~\eqref{eq:pgdiv} would have
+unbounded divisors. Hence~$t=a+1$, and each member of~$\Pls$ is a plane.
+
+Finally, let distinct lines~$L,M$ meet in~$x$. Choose~$y\in L\setminus\{x\}$.
+Since~$a<w$, some~$z\in M$ is nonadjacent to~$y$. The plane~$\Sigma(y,z)$
+contains their common neighbour~$x$ and hence both lines. Any other
+plane of~$\Pls$ containing the two lines would contain the same pair
+$y,z$, proving uniqueness (cf.~\cite[Lemma~29]{LK2}).
+\end{proof}
+
+\subsection{Grids}\label{sec:grid}
+
+Throughout this subsection assume~$a=1$. Each local graph is a disjoint
+union of~$r$ cliques of order~$w-1$. We use~\eqref{eq:els} to study the
+edges between disjoint lines. We say that two disjoint
+lines are \emph{matched} if the edges between them form a perfect matching.
+
+\begin{lemma}\label{lem:matching}
+If there are at least two edges between two disjoint lines, then the lines are matched. For each
+point~$y$ at distance one from a line~$L$, exactly~$t-1$ lines through~$y$ are matched to~$L$.
+\end{lemma}
+
+\begin{proof}
+Let~$xy$ and~$zy'$ be two edges between~$L$ and~$M$, with~$x,z\in L$ and~$y,y'\in M$.
+Since~$a=1$, the edges between~$L$ and~$M$ form a matching. In particular, $z\ne x$
+and~$d(y,z)=2$. We have~$M\in[y,z]$, so by~\eqref{eq:els} we have~$M\in[y,u]$ for every~$u\in
+L\setminus\{x\}$. Hence every point of~$L$ has a neighbour on~$M$. As~$|L|=|M|$, the matching is
+perfect.
+
+Now let~$x$ be the unique neighbour of~$y$ on~$L$, and fix~$z\in L\setminus\{x\}$. Of the~$t$
+lines in~$[y,z]$, only the line on~$x,y$ meets~$L$. Each of the other~$t-1$ lines has two edges
+to~$L$, namely~$yx$ and an edge ending at~$z$. Conversely, every line through~$y$ matched to~$L$
+belongs to~$[y,z]$.
+\end{proof}
+
+We next show why more than one such matching through~$y$ is impossible when~$w$ is large. We use
+the triangle removal lemma of Ruzsa and Szemer\'edi~\cite{RS} in the following form (see
+also~\cite[Theorem~1]{Fox}). A graph on~$N$ vertices with~$o(N^3)$ triangles can be made
+triangle-free by deleting~$o(N^2)$ edges.
+
+\begin{lemma}\label{lem:triangle}
+If~$a=1$, then~$t=2$ for all sufficiently large~$w$.
+\end{lemma}
+
+\begin{proof}
+Fix a line~$L$. There are~$w(r-1)(w-1)$ points at distance one from~$L$, since each has a unique
+neighbour on~$L$. By Lemma~\ref{lem:matching}, counting incidences at these points gives exactly
+\begin{equation*}
+ \frac{w(r-1)(w-1)(t-1)}w=(r-1)(w-1)(t-1)
+\end{equation*}
+lines matched to~$L$. Let~$Y$ be the intersection graph of these lines
+together with the~$(r-1)w$ lines other than~$L$ meeting~$L$. Thus
+$N=|V(Y)|=(r-1)\bigl(w+(w-1)(t-1)\bigr)=\Theta(w)$.
+
+Three pairwise intersecting lines must pass through a common point. Otherwise the intersection
+of two of them would have two neighbours on the third, contrary to~$a=1$. Consequently, each
+edge of~$Y$ belongs to at most~$r-2$ triangles, and~$Y$ has~$O(N^2)$ triangles.
+
+Suppose~$t\ge 3$. At each point~$y$ at distance one from~$L$, choose two lines through~$y$
+matched to~$L$. Together with the line joining~$y$ to its neighbour on~$L$, they form a triangle
+in~$Y$. The triangles chosen at distinct points are edge-disjoint, since an edge of~$Y$
+determines the point of intersection of its two lines. We would therefore have to delete at
+least~$w(r-1)(w-1)$ edges to destroy all triangles. This contradicts the triangle removal lemma,
+as~$N=\Theta(w)$ and~$w\to\infty$. Since~$t>a=1$, the result follows.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:nets} for $a=1$]
+Let~$L,H$ be distinct lines meeting in~$x_1$ and choose~$y_1\in H\setminus\{x_1\}$.
+By Lemmas~\ref{lem:matching} and~\ref{lem:triangle}, there is a unique line~$M$ through~$y_1$
+matched to~$L$. Write the matching as~$x_jy_j$ for~$1\le j\le w$, with~$x_j\in L$ and~$y_j\in
+M$. Let~$H_j$ denote the line on~$x_j,y_j$, so that~$H_1=H$.
+
+The lines~$H_j$ are distinct, since a line through two of the~$x_j$
+would be~$L$. They are pairwise disjoint, since an intersection point
+would be off~$L$ and have two neighbours on~$L$. Moreover, $H_j$ and~$H_k$
+are matched for~$j\ne k$, by Lemma~\ref{lem:matching} applied to the
+edges~$x_jx_k$ and~$y_jy_k$. Take the~$H_j$ as the columns of the grid.
+
+To see that these matchings give the rows, let~$u\in H_1\setminus\{x_1,y_1\}$. For each~$j\ne
+1$, let~$u_j$ be its matched neighbour on~$H_j$. We have~$u_j\ne x_j$, since~$x_j$ is already
+matched to~$x_1$. The only neighbours of~$u$ and~$u_j$ on~$L$ are~$x_1$ and~$x_j$, respectively.
+Thus the line on~$u,u_j$ misses~$L$, and it has the two edges~$ux_1$ and~$u_jx_j$ to~$L$. By
+Lemma~\ref{lem:matching} it is matched to~$L$. There is only one such line through~$u$, so it
+contains all the~$u_j$ (Figure~\ref{fig:grid}).
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small,line cap=round]
+  \foreach \s/\j in {0/1,2.15/2,5.6/w}{
+    \draw (\s,-.35) -- (\s,2.55) node[above] {$H_{\j}$};
+    \fill (\s,2.2) circle (1.7pt) node[above right] {$x_{\j}$};
+    \fill (\s,0) circle (1.7pt) node[below right] {$y_{\j}$};
+  }
+  \draw (-.46,2.2) node[left] {$L$} -- (6.06,2.2);
+  \draw (-.46,0) node[left] {$M$} -- (6.06,0);
+  \draw[thick,dashed] (-.46,1.1) -- (6.06,1.1);
+  \foreach \s/\v in {0/u,2.15/u_2,5.6/u_w}{
+    \fill (\s,1.1) circle (1.7pt) node[above right] {$\v$};
+  }
+  \node at (3.95,1.65) {$\cdots$};
+  \node at (3.95,.55) {$\cdots$};
+\end{tikzpicture}
+\caption{Three columns of the grid. The dashed line is the unique line through~$u$ matched to~$L$.}
+\label{fig:grid}
+\end{figure}
+
+Each matching from~$H_1$ to~$H_j$ sends~$x_1$ to~$x_j$ and~$y_1$ to~$y_j$. Hence as~$u$ varies
+over the remaining~$w-2$ points of~$H_1$, $u_j$ runs through the remaining~$w-2$ points of~$H_j$
+exactly once. Together with~$L$ and~$M$, the resulting rows partition the union of the columns.
+Each row meets each column once. Between two columns the rows account for all~$w$ edges of their
+perfect matching, so the grid is induced.
+
+In any grid containing~$L$ and~$H$, take~$L$ as a row. The columns match the row through~$y_1$
+to~$L$, so this row must be~$M$. The columns are therefore the lines on the matched pairs of~$L$
+and~$M$. The row through every other point of~$H_1$ is likewise forced
+by Lemma~\ref{lem:matching}, so the grid is unique.
+
+Finally, a shortest path of length two gives two intersecting lines and hence a grid containing
+its endpoints. Every grid containing these endpoints contains both their common neighbours
+in~$\Gamma$, since the grid itself supplies two and~$c_2=2$. It therefore contains the lines of
+the chosen path. Taking all the resulting grids as~$\Pls$ proves the proposition.
+\end{proof}
+
+\subsection{The finiteness conjecture}
+
+Proposition~\ref{prop:nets} suffices to settle Conjecture~7.3
+of Koolen and Bang~\cite{KB}. Their formulation assumes that the
+complement is connected. We can dispense with this assumption.
+
+\begin{corollary}\label{cor:73}
+For each integer~$r\ge 2$, there are only finitely many geometric distance-regular graphs of
+diameter at least two with smallest eigenvalue~$-r$ and~$\ph_1\le\tau_2-2$.
+\end{corollary}
+
+\begin{proof}
+Here~$c_2=\tau_2\ph_1\ge 3$, so~$D<r^2$ by~\eqref{eq:bounds}.
+If graphs of diameter at least three satisfying the hypotheses had
+unbounded line size, we could choose a sequence as in
+Section~\ref{sec:setup}. Proposition~\ref{prop:nets} would give
+$\tau_2=\ph_1+1$ along a subsequence, a contradiction.
+
+For~$D=2$, every point off a line has~$\ph_1$ neighbours on it,
+since the line has covering radius one. Apply Lemma~\ref{lem:pg}
+with~$t=r=\tau_2$ and~$a=\ph_1\le r-2$. We obtain
+\[
+ w\le r(r-1)(r-a-1)(r-a)-(r-a-1).
+\]
+In either case, $w$ is bounded in terms of~$r$. So are the valency
+$k=r(w-1)$ and the diameter, and hence the order.
+\end{proof}
+
+We return to the sequence of Section~\ref{sec:setup}. To prove
+Conjecture~7.4 we must determine the parameters beyond distance two.
+
+\section{Distances from a plane}\label{sec:plane}
+
+From now on write~$q=\ph_1$. By Proposition~\ref{prop:nets}, $\tau_2=q+1$
+and~$c_2=q(q+1)$. Fix the family~$\Pls$ of planes given by that proposition.
+We shall count the nearest lines in each parallel class of a plane.
+The first step is a zero-sum identity for planes, analogous to the one
+for lines in Section~\ref{sec:setup}.
+
+Fix a point~$y$ on a line~$L$. Each plane on~$L$ contains exactly~$q$ other lines through~$y$.
+Since each of the~$r-1$ other lines through~$y$ determines a unique plane with~$L$, the number
+of planes on~$L$ is~$\rho=(r-1)/q$. Counting incident pairs of lines and planes through~$y$, we
+find that the number of planes through~$y$ is~$\nu=r\rho/(q+1)$.
+
+Let~$C$ be the incidence matrix of points and planes. Two adjacent points
+are together in the~$\rho$ planes on their line, and two points at distance
+two are together in one plane. No plane contains points at distance greater
+than two, since lines of different classes through the two points meet. Hence
+\begin{equation}\label{eq:cc}
+ CC^{\mathsf T}=A_2+\rho A+\nu I
+ =\frac{(A+rI)(A-(w-r)I)}{q(q+1)}\,.
+\end{equation}
+For the second equality we used~$c_2 A_2=A^2-a_1 A-kI$, with~$a_1=w-2+(r-1)(q-1)$ and~$k=r(w-1)$.
+
+\begin{lemma}\label{lem:planeeig}
+For sufficiently large~$w$, $w-r$ is an eigenvalue of~$\Gamma$. If~$u_i=u_i(w-r)$, then, for
+each plane~$\pi$ and each point~$x$,
+\begin{equation}\label{eq:zerosum}
+ \sum_{y\in\pi}u_{d(x,y)}=0\,.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+The positive semidefinite matrix~$A+rI$ has trace~$nr$ and largest eigenvalue~$rw$. Its rank is
+at least~$n/w$. On the other hand, there are~$n\nu/w^2$ planes, each with~$w^2$ points, so
+\begin{equation*}
+ \rank(CC^{\mathsf T})\le \frac{n\nu}{w^2}<\frac n w\le \rank(A+rI)
+\end{equation*}
+as soon as~$w>\nu$. By~\eqref{eq:cc}, on an eigenspace of~$A$ other than that for~$-r$, the
+product can vanish only if the eigenvalue is~$w-r$. The strict inequality proves that this
+eigenvalue occurs. For~$E=E_{w-r}$ we have~$(EC)(EC)^{\mathsf T}=0$, whence~$EC=0$.
+The~$(x,\pi)$-entry of this last equation gives~\eqref{eq:zerosum}.
+\end{proof}
+
+Throughout this section, put~$u_i=u_i(w-r)$. A line at distance~$i$
+from~$x$ contributes
+\[
+ F_i=\ph_i u_i+(w-\ph_i)u_{i+1}\qquad(0\le i<D)
+\]
+to~\eqref{eq:zerosum} when we partition the plane into lines of one
+parallel class. We need the two endpoint values
+\begin{equation}\label{eq:F}
+ F_0=\frac{w}{r},\qquad F_{D-1}=\frac{wu_D}{r}\ne 0.
+\end{equation}
+The first follows from~$u_1=(w-r)/k$. For the second, take~$y$ at
+distance~$D$ from~$x$. All~$r$ lines through~$y$ have distance~$D-1$
+from~$x$. Summing over them counts~$y$ exactly~$r$ times and each
+neighbour of~$y$ once. By~\eqref{eq:cos} this gives
+$rF_{D-1}=ru_D+(w-r)u_D=wu_D$.
+
+\begin{lemma}\label{lem:nearest}
+Every plane has covering radius~$D-2$. If~$d(x,\pi)=i$, each parallel class of~$\pi$ contains
+exactly~$h_i$ lines at distance~$i$ from~$x$ and~$w-h_i$ lines at distance~$i+1$ from~$x$,
+where~$h_i$ depends only on~$i$. Moreover,
+\[
+ h_0=1,\qquad 1\le h_i<w\qquad(0\le i\le D-2).
+\]
+\end{lemma}
+
+\begin{proof}
+No point is at distance more than~$D-1$ from a plane, since the plane contains a line.
+If~$d(x,\pi)=D-1$, then every line of~$\pi$ is at distance~$D-1$ from~$x$. Summing over one
+parallel class in~\eqref{eq:zerosum}, we obtain~$wF_{D-1}=0$, a contradiction. Conversely,
+for~$y\in\pi$ choose~$x\in\Gamma_D(y)$. Since~$\pi$ has diameter two, $d(x,\pi)\ge D-2$. Thus
+the covering radius is~$D-2$, and every distance from~$0$ to~$D-2$ occurs along a shortest path
+to~$\pi$.
+
+Let~$d(x,\pi)=i$ and choose a nearest point~$z$ of~$\pi$. Each line of~$\pi$ contains~$z$ or a
+neighbour of~$z$, so its distance from~$x$ is~$i$ or~$i+1$. In any parallel class, let~$h$ be
+the number of lines at distance~$i$. The line through~$z$ is one of them, and~\eqref{eq:zerosum}
+gives
+\begin{equation*}
+ h F_i+(w-h)F_{i+1}=0\,.
+\end{equation*}
+If~$F_i\ne 0$, then~$h<w$ and~$F_{i+1}\ne 0$, since~$h>0$.
+The ratio~$F_{i+1}/F_i=-h/(w-h)$ determines~$h$ uniquely. Starting
+with~$F_0=w/r$ in~\eqref{eq:F}, induction gives the required numbers~$h_i$.
+At~$i=0$ just one line in the class contains~$x$.
+\end{proof}
+
+We next fix a line and vary the plane. If~$d(x,L)=i$, a plane on~$L$ has distance~$i-1$ or~$i$
+from~$x$, since every point of the plane is on~$L$ or has a neighbour on~$L$. Let~$p_i$ count
+the planes on~$L$ at distance~$i-1$ from~$x$, with~$p_0=0$.
+
+\begin{lemma}\label{lem:closer}
+The number~$p_i$ is independent of the choice of~$x,L$ at distance~$i$. We have
+\begin{equation}\label{eq:p}
+ q p_i h_{i-1}=\tau_i\ph_i\quad(1\le i<D),\qquad
+ p_{D-1}=\rho,\qquad p_i<\rho\quad(0\le i\le D-2)\,.
+\end{equation}
+For~$0\le i\le D-2$ we also have
+\begin{equation}\label{eq:aff}
+ (r-\tau_{i+1})(w-\ph_i)=q(\rho-p_i)(w-h_i).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Suppose~$i\ge 1$. We count the lines~$M$ which meet~$L$ and are at distance~$i-1$ from~$x$. The
+point of intersection must be one of the~$\ph_i$ nearest points of~$L$. Through each of these
+points there are~$\tau_i$ choices for~$M$.
+
+On the other hand, each~$M$ determines with~$L$ a unique plane, necessarily at distance~$i-1$
+from~$x$. In each such plane, all the lines of the~$q$ classes other than the class of~$L$
+meet~$L$. In each of these classes exactly~$h_{i-1}$ lines have distance~$i-1$ from~$x$. This
+proves~$q p_i h_{i-1}=\tau_i\ph_i$ and hence the asserted independence.
+
+At distance~$D-1$, every plane on~$L$ is closer than~$L$ by
+Lemma~\ref{lem:nearest}. For~$0\le i\le D-2$, choose a plane~$\pi$ and
+a point~$x$ at distance~$i$ from~$\pi$, and then a nearest line~$L$
+of~$\pi$. This plane is not counted by~$p_i$. This proves~\eqref{eq:p}.
+
+For~\eqref{eq:aff}, count the lines~$M$ that meet~$L$ and satisfy
+$d(x,M)=i+1$.
+The intersection point lies among the~$w-\ph_i$ points of~$L$ at
+distance~$i+1$. Through each there are~$r-\tau_{i+1}$ choices for~$M$.
+A plane on~$L$ at distance~$i-1$ contributes no such lines, by
+Lemma~\ref{lem:nearest}. Each of the remaining~$\rho-p_i$ planes
+contributes~$w-h_i$ lines in each of the~$q$ classes other than the
+class of~$L$. Each~$M$ occurs in just one of these planes, proving
+\eqref{eq:aff}.
+\end{proof}
+
+\section{The number of nearest lines}\label{sec:arithmetic}
+
+We now show that the number of nearest lines in a parallel class equals
+the number of nearest points on a line at the same distance. For~$i=0$
+this says~$h_0=\ph_0=1$. At~$i=1$, equation~\eqref{eq:p} gives~$p_1=1$.
+Since~$q\rho=r-1$ and~$\tau_2=q+1$, equation~\eqref{eq:aff} reduces to
+\[
+ (r-q-1)(w-q)=(r-q-1)(w-h_1).
+\]
+Thus~$h_1=q=\ph_1$ as~$r>\tau_2$. At larger distances we have to rule
+out the possibility that~$h_i$ grows with~$w$.
+
+Solving~\eqref{eq:aff} for~$h_i$ gives
+\begin{equation}\label{eq:eta}
+ h_i=\ph_i+\eta_i(w-\ph_i),\qquad
+ \eta_i=1-\frac{r-\tau_{i+1}}{q(\rho-p_i)}
+ \qquad(0\le i\le D-2).
+\end{equation}
+By~\eqref{eq:p}, $p_i<\rho$ in this range, and~$\tau_{i+1}<r$,
+so~$\eta_i<1$. Once~$\ph_i$ and~$p_i$ are fixed, $h_i$ is an affine
+function of~$w$.
+
+\paragraph{Counting incident triples.}
+Fix a point~$x$. Let~$s_i(x)$ count the planes at distance~$i$ from~$x$.
+We count triples~$(y,L,\pi)$ satisfying
+\[
+ y\in L\subseteq\pi,\qquad d(x,y)=d(x,L)=d(x,\pi)=i.
+\]
+Starting with~$y$, we have~$k_i$ choices for the point, then~$r-\tau_i$
+choices for the line and~$\rho-p_i$ for the plane. Starting with~$\pi$,
+each of its~$q+1$ classes offers~$h_i$ nearest lines, each containing
+$\ph_i$ nearest points. Hence
+\begin{equation}\label{eq:div}
+ h_i s_i(x)=\frac{(r-\tau_i)(\rho-p_i)}{(q+1)\ph_i}\,k_i
+ \qquad(0\le i\le D-2).
+\end{equation}
+In particular, $s_i(x)$ is independent of~$x$. By~\eqref{eq:sizes}
+and~\eqref{eq:geo},
+\begin{equation}\label{eq:ell}
+ k_i=\prod_{j=0}^{i-1}\frac{(r-\tau_j)(w-\ph_j)}{\tau_{j+1}\ph_j}
+ \qquad(0\le i\le D),
+\end{equation}
+where the empty product is one. The crucial point is that every zero of
+this polynomial in~$w$ is positive once the parameters at smaller
+distances have been fixed.
+
+\begin{proposition}\label{prop:rec}
+For all sufficiently large~$w$ along our sequence, the numbers
+$\ph_0,\ldots,\ph_{D-1}$ are constant and
+\begin{equation}\label{eq:rec}
+ h_i=\ph_i\quad(0\le i\le D-2),\qquad
+ \tau_{i+1}=1+\tau_i\frac{\ph_i}{\ph_{i-1}}\quad(1\le i<D).
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Start with~$h_0=\ph_0=1$. Suppose~$1\le i<D$, the parameters
+$\ph_0,\ldots,\ph_{i-1}$ are fixed and~$h_{i-1}=\ph_{i-1}$.
+By~\eqref{eq:p},
+\begin{equation}\label{eq:step}
+ \ph_i=\frac{q p_i}{\tau_i}\ph_{i-1}.
+\end{equation}
+Thus there are at most~$\rho$ possible pairs~$(p_i,\ph_i)$, since
+$1\le p_i\le\rho$.
+
+First suppose~$i\le D-2$. Consider any pair occurring infinitely often
+and restrict temporarily to those terms. Then~$\eta_i$ is fixed
+by~\eqref{eq:eta}. Since~$h_i\ge 1$ and~$w\to\infty$, we have~$\eta_i\ge 0$.
+If~$\eta_i>0$, the polynomial
+\[
+ H(W)=\eta_i W+(1-\eta_i)\ph_i
+\]
+has a strictly negative zero, since~$\eta_i<1$. On substituting
+\eqref{eq:ell} into~\eqref{eq:div} and replacing~$w$ by~$W$, the right
+side becomes a polynomial~$P(W)$ that is a positive rational multiple of
+\[
+ \prod_{j=0}^{i-1}(W-\ph_j).
+\]
+Consequently the remainder~$\delta$ in~$P=QH+\delta$ over~$\mathbb Q$
+is a nonzero constant. As~$H(w)=h_i$, we obtain
+\[
+ s_i(x)=Q(w)+\frac{\delta}{h_i}.
+\]
+Choose a positive integer~$M$ with~$MQ\in\mathbb Z[W]$. Then
+$M(s_i(x)-Q(w))$ is an integer, yet it equals~$M\delta/h_i$, which is
+nonzero and tends to zero. This contradiction proves~$\eta_i=0$.
+
+It follows that every pair occurring infinitely often has~$h_i=\ph_i$
+and, by~\eqref{eq:aff}, $q p_i=\tau_{i+1}-1$. This determines~$p_i$
+uniquely and fixes~$\ph_i$ by~\eqref{eq:step}. All other pairs occur
+only finitely often, completing the induction step.
+
+At~$i=D-1$ there is no~$h_i$ to determine. We already have
+$q p_{D-1}=q\rho=r-1=\tau_D-1$, so~\eqref{eq:step} fixes~$\ph_{D-1}$
+as well. Substituting~$q p_i=\tau_{i+1}-1$ in~\eqref{eq:step} gives
+the recurrence throughout the stated range.
+\end{proof}
+
+\section{Multiplicities and classical parameters}\label{sec:spectrum}
+
+It remains to show that~$\ph_i/\ph_{i-1}=q$ for~$1\le i<D$. By Proposition~\ref{prop:rec} it
+suffices to prove~$\tau_{i+1}=1+q\tau_i$. We shall obtain this last relation from the entrywise
+square of the projection onto the eigenspace for the second largest eigenvalue. This eigenspace
+has dimension of order~$w$, so the entrywise square has rank~$O(w^2)$. We shall see that only
+three eigenspaces have dimension small enough to occur in its image.
+
+\subsection{The multiplicities}
+
+Discarding finitely many terms as in Proposition~\ref{prop:rec}, we may take
+all the~$\ph_i$ to be fixed. Since~$\ph_i\ge\ph_{i-1}$, equation~\eqref{eq:rec}
+gives
+\begin{equation*}
+ 0=\tau_0<\tau_1<\cdots<\tau_D=r\,.
+\end{equation*}
+By~\eqref{eq:ell}, $k_i=\Theta(w^i)$ for~$0\le i\le D$ and~$n=\Theta(w^D)$.
+Also, $c_i$ is fixed, $b_i/w\to r-\tau_i$ and~$a_i/w\to\tau_i$,
+including~$i=D$ since~$b_D=0$ and~$\tau_D=r$. The matrix~$T_\Gamma/w$
+in~\eqref{eq:T} therefore tends to~$\diag(\tau_0,\ldots,\tau_D)$.
+
+For this calculation it is convenient to number the eigenvalues in \emph{increasing} order,
+say~$-r=\xi_0<\xi_1<\cdots<\xi_D=k$. Then~$\xi_j/w\to\tau_j$. We denote the multiplicity
+of~$\xi_j$ by~$f_j$ and put~$u_i^{(j)}=u_i(\xi_j)$.
+
+\begin{lemma}\label{lem:mult}
+For~$0\le i,j\le D$ we have
+\begin{equation}\label{eq:lim}
+ U_i^{(j)}:=\lim_{w\to\infty}u_i^{(j)}
+ =\prod_{s=0}^{i-1}\frac{\tau_j-\tau_s}{r-\tau_s}\,.
+\end{equation}
+Moreover, $f_j=\Theta(w^{D-j})$ for~$0\le j\le D$.
+\end{lemma}
+
+\begin{proof}
+We have~$u_0^{(j)}=1$ and~$u_1^{(j)}=\xi_j/k\to\tau_j/r$. Dividing the recurrence
+in~\eqref{eq:cos} by~$w$, we solve successively for~$u_{i+1}^{(j)}$. Since~$b_i/w\to r-\tau_i>0$
+for~$i<D$, the limits exist and satisfy
+\begin{equation*}
+ (r-\tau_i)U_{i+1}^{(j)}=(\tau_j-\tau_i)U_i^{(j)}\,.
+\end{equation*}
+This gives~\eqref{eq:lim}. In particular, $U_j^{(j)}>0$ and~$U_i^{(j)}=0$ for~$i>j$.
+
+To estimate the multiplicities we need a rate of decay for~$i>j$.
+For~$j<D$ we use~\eqref{eq:cos} in reverse order. Set~$g_{D+1}=0$
+and define successively for~$i=D,D-1,\ldots,j+1$
+\begin{equation*}
+ g_i=\frac{c_i}{\xi_j-a_i-b_i g_{i+1}}\,.
+\end{equation*}
+At~$i=D$ the denominator divided by~$w$ tends to~$\tau_j-r\ne 0$ if~$j<D$. At each preceding
+step, since~$g_{i+1}=O(w^{-1})$, the denominator divided by~$w$ tends to~$\tau_j-\tau_i\ne 0$.
+Thus all the~$g_i$ are well defined for large~$w$ and are~$O(w^{-1})$. Substituting back
+into~\eqref{eq:cos}, starting at~$i=D$, gives
+\begin{equation*}
+ u_i^{(j)}=g_i u_{i-1}^{(j)},\qquad u_i^{(j)}=O(w^{j-i})\quad(i>j)\,.
+\end{equation*}
+
+Comparing diagonal entries in~$E_{\xi_j}^2=E_{\xi_j}$ gives Biggs'
+multiplicity formula~\cite[Theorem~2.8]{DKT},
+\begin{equation}\label{eq:mult}
+ \frac n{f_j}=\sum_{i=0}^D k_i\bigl(u_i^{(j)}\bigr)^2\,.
+\end{equation}
+The term with~$i=j$ is asymptotic to~$k_j\bigl(U_j^{(j)}\bigr)^2$,
+which has order~$w^j$. For~$i<j$ the terms are~$O(w^i)$ and for~$i>j$
+they are~$O(w^{2j-i})$. Thus~$n/f_j=\Theta(w^j)$, as required.
+\end{proof}
+
+\subsection{The entrywise square}\label{sec:finish}
+
+Let~$M_j=(n/f_j)E_{\xi_j}$, so~$(M_j)_{xy}=u_{d(x,y)}^{(j)}$.
+In particular, $M_D=J$. Denote entrywise multiplication by~$\circ$.
+The next lemma uses the absolute bound for association schemes
+\cite[Proposition~2.10]{DKT}. We include the rank argument.
+
+\begin{lemma}\label{lem:square}
+For all sufficiently large~$w$ we have
+\begin{equation}\label{eq:square}
+ M_{D-1}\circ M_{D-1}=\gamma_0 J+\gamma_1 M_{D-1}+\gamma_2 M_{D-2}\,,
+\end{equation}
+where~$\gamma_0,\gamma_1,\gamma_2$ are nonnegative, sum to one and satisfy
+$\gamma_0=1/f_{D-1}$.
+\end{lemma}
+
+\begin{proof}
+Write~$M_{D-1}$ as the Gram matrix of unit vectors~$v_x$ in~$\R^{f_{D-1}}$.
+Its entrywise square is the Gram matrix of the symmetric tensors
+$v_x\otimes v_x$. Thus it is positive semidefinite and has rank at most
+$\binom{f_{D-1}+1}{2}=O(w^2)$ by Lemma~\ref{lem:mult}.
+
+On the other hand, its entries depend only on distance, so it belongs to~$\R[A]$. It acts as a
+scalar on each eigenspace of~$A$. A nonzero scalar on the eigenspace for~$\xi_j$ would give rank
+at least~$f_j$. For~$j\le D-3$ this is impossible for large~$w$, since~$f_j=\Theta(w^{D-j})$.
+This proves~\eqref{eq:square}. Positivity gives the signs of the coefficients,
+and comparison of diagonal entries gives their sum. The row sum on the left
+is~$n/f_{D-1}$ by~\eqref{eq:mult}. On the right, both nonprincipal
+projections annihilate the constants, so this sum is~$n\gamma_0$.
+\end{proof}
+
+It remains to read off the recurrence for~$\tau_i$ from~\eqref{eq:square}.
+We first determine the limiting coefficients, then compare the entries
+at consecutive distances.
+
+\begin{proof}[Proof of Theorem~\ref{thm:parameters}]
+Put
+\begin{equation*}
+ U_i=U_i^{(D-1)},\qquad V_i=U_i^{(D-2)},\qquad
+ T=\tau_{D-1},\qquad S=\tau_{D-2}\,.
+\end{equation*}
+By~\eqref{eq:lim}, $1=U_0>U_1>\cdots>U_{D-1}>U_D=0$. Write~$z=U_{D-1}$. We also
+have~$V_{D-1}=V_D=0$ and~$V_i>0$ for~$i\le D-2$.
+
+By Lemmas~\ref{lem:mult} and~\ref{lem:square},
+$\gamma_0=1/f_{D-1}\to 0$. At distance~$D-1$, the term with~$\gamma_2$
+in~\eqref{eq:square} tends to zero, since~$0\le\gamma_2\le 1$
+and~$V_{D-1}=0$. Thus~$\gamma_1\to z^2/z=z$ and~$\gamma_2\to 1-z$.
+Taking limits at distance~$i$ gives
+\begin{equation}\label{eq:quad}
+ (1-z)V_i=U_i(U_i-z)\qquad(0\le i\le D)\,.
+\end{equation}
+
+For~$0\le i\le D-2$, both~$U_i-z$ and~$U_{i+1}$ are positive. Dividing~\eqref{eq:quad} at~$i+1$
+by the identity at~$i$ and using~\eqref{eq:lim}, we have
+\begin{equation*}
+ \frac{U_{i+1}-z}{U_i-z}
+ =\frac{V_{i+1}}{V_i}\frac{U_i}{U_{i+1}}
+ =\frac{S-\tau_i}{T-\tau_i}\,.
+\end{equation*}
+Thus there are two expressions for the difference~$U_i-U_{i+1}$. The first follows by
+subtracting this ratio from one and the second follows directly from~\eqref{eq:lim}. They give
+\begin{equation*}
+ \frac{T-S}{T-\tau_i}(U_i-z)
+ = U_i-U_{i+1}
+ =\frac{r-T}{r-\tau_i}U_i
+ =\frac{r-T}{T-\tau_i}U_{i+1}\,.
+\end{equation*}
+On cancelling the common denominator we obtain
+\begin{equation}\label{eq:linearU}
+ U_{i+1}=\frac{T-S}{r-T}(U_i-z)\qquad(0\le i\le D-1)\,,
+\end{equation}
+where the last instance holds since~$U_{D-1}=z$ and~$U_D=0$.
+
+It follows from~\eqref{eq:linearU} that consecutive differences have constant ratio. Evaluating
+this ratio by~\eqref{eq:lim} yields
+\begin{equation}\label{eq:ratio}
+ \frac{T-S}{r-T}
+ =\frac{U_{i+1}-U_{i+2}}{U_i-U_{i+1}}
+ =\frac{U_{i+1}}{U_i}\frac{r-\tau_i}{r-\tau_{i+1}}
+ =\frac{T-\tau_i}{r-\tau_{i+1}}\qquad(0\le i\le D-2)\,.
+\end{equation}
+At~$i=0$ this ratio is~$T/(r-1)$. Equating the last expression in~\eqref{eq:ratio} to~$T/(r-1)$,
+we find
+\begin{equation*}
+ \tau_{i+1}=1+\frac{r-1}{T}\tau_i\qquad(0\le i\le D-2)\,.
+\end{equation*}
+This holds also at~$i=D-1$ by the definitions of~$T$ and~$r$. Since~$D\ge 3$, we can take~$i=1$
+to obtain~$(r-1)/T=\tau_2-1=q$. Consequently~$\tau_i=\br i$ for~$0\le i\le D$. Comparing
+with~\eqref{eq:rec}, we have~$\ph_i=q\ph_{i-1}$ for~$1\le i<D$.
+
+Since~$\ph_0=1$, we have~$\ph_i=q^i$ for~$0\le i<D$. The parameters
+were fixed before we took limits, so these equalities hold exactly for
+all sufficiently late terms of the chosen subsequence. This proves
+Theorem~\ref{thm:parameters}.
+\end{proof}
+
+\begin{example}\label{ex:D3}
+For~$D=3$ one can see the contributions of the two recurrences explicitly.
+At the last distance, equation~\eqref{eq:p} gives only
+\begin{equation*}
+ r-1=q p_2=\frac{(q+1)\ph_2}{q}\,.
+\end{equation*}
+Here~$T=q+1$ and~$S=1$, so~\eqref{eq:ratio} at~$i=0$ reads
+\begin{equation*}
+ \frac{q}{r-q-1}=\frac{q+1}{r-1}\,.
+\end{equation*}
+Thus~$r=q^2+q+1$ and~$\ph_2=q^2$. The resulting intersection array is
+\begin{equation*}
+ \bigl\{r(w-1),\ (r-1)(w-q),\ q^2(w-q^2)
+ \,\bigm|\,1,\ q(q+1),\ rq^2\bigr\}\,.
+\end{equation*}
+For~$q=1$ this is the intersection array of~$H(3,w)$.
+\end{example}
+
+\section{Proof of the classification}\label{sec:classification}
+
+We recall that a distance-regular graph has \emph{classical parameters}~$(D,b,\alpha,\beta)$ if,
+with~$[i]_b=1+b+\cdots+b^{i-1}$ and~$[0]_b=0$, its intersection numbers satisfy
+\begin{align*}
+ c_i&=[i]_b\bigl(1+\alpha[i-1]_b\bigr) &&(1\le i\le D)\,,\\
+ b_i&=([D]_b-[i]_b)(\beta-\alpha[i]_b) &&(0\le i<D)\,.
+\end{align*}
+For~$b\ge 2$ and~$D\ge 3$, Metsch~\cite[Corollary~1.3]{Metsch} bounded
+$\beta$ outside the Grassmann and bilinear forms families. For fixed~$b$
+and~$\alpha$ his general bound is quadratic in~$[D]_b$, and already linear
+when~$\alpha=b-1$ or~$\alpha=b$. Lv and Koolen~\cite[Theorem~1]{LK1}
+obtained a linear bound for general~$\alpha$. Their theorem also lists
+the possibilities for~$b=1$. We use the following consequence for~$D\ge 3$.
+Outside the four families in Theorem~\ref{thm:main}, $\beta$ is bounded
+in terms of~$D,b,\alpha$ whenever~$b\ge 1$. Indeed, the additional graphs
+in the list are Doob graphs, halved cubes and the Gosset graph, all of
+bounded valency for fixed~$D$, and~$k=[D]_b\beta$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+A graph with disconnected complement has diameter at most two. Indeed, vertices in different
+components of the complement are adjacent, and two vertices in the same component have a common
+neighbour in any other component. Thus~$\Gamma$ has connected complement,
+and~\cite[Theorem~1.3]{KB} gives only finitely many nongeometric graphs satisfying our
+hypotheses for fixed~$m$.
+
+Now suppose~$\Gamma$ is geometric. As~$\Gamma$ is connected and noncomplete,
+each point lies on at least two lines. Hence~$2\le r\le m$ and~$D<r^2$
+by~\eqref{eq:bounds}. A bound on~$w$ bounds both~$k=r(w-1)$ and~$D$,
+and therefore bounds the order by~$1+k+\cdots+k^D$.
+
+If~$\ph_1=\tau_2$, then~$c_2=\ph_1^2\ge 2$, so~$\ph_1\ge 2$.
+By~\cite[Corollary~7.2]{KB}, the order is bounded in terms of~$r$
+outside the Johnson, folded Johnson and Grassmann families. The folded
+Johnson graph listed in~\cite[Theorem~7.1]{KB} is the antipodal quotient
+of~$J(4D,2D)$, whose order is bounded since~$D<r^2$. This suffices here.
+In fact, Lv and Koolen~\cite[Theorem~32]{LK2} show that only the Johnson
+and Grassmann graphs occur in this equality case.
+
+It remains to consider~$\ph_1<\tau_2$ and~$w>w_0(r)$. Set~$q=\ph_1$.
+Theorem~\ref{thm:parameters} gives~$r=\br D$ and, by~\eqref{eq:geo},
+\[
+ c_i=\br i q^{i-1}\quad(1\le i\le D),\qquad
+ b_i=(\br D-\br i)(w-q^i)\quad(0\le i<D).
+\]
+Since~$q^i=1+(q-1)\br i$, these are classical parameters
+$(D,q,q-1,w-1)$. Only finitely many pairs~$(D,q)$ occur, since
+$D<r^2$ and~$1\le q<\tau_2<r\le m$. The bound on~$\beta=w-1$ above
+now bounds the order outside the four families in terms of~$m$ alone.
+\end{proof}
+
+\paragraph{Identifying the family in the strict case.}
+For~$D\ge 3$, fixed~$r$ and sufficiently large~$w$, the parameter~$q=\ph_1<\tau_2$
+also determines which of the four families occurs. Indeed, $c_2=q(q+1)$
+lies strictly between~$q^2$ and~$(q+1)^2$. The Johnson and Grassmann graphs
+have square~$c_2$, whereas~$H(D,s)$ has~$c_2=2$ and~$\Bil(D\times e,b)$
+has~$c_2=b(b+1)$~\cite[Chapter~9]{BCN}. Thus for~$q=1$ the graph is~$H(D,w)$.
+For~$q\ge 2$ it follows that~$q$ is a prime power and the graph is
+$\Bil(D\times e,q)$ for some~$e\ge D$, with~$w=q^e$.
+\pdfbookmark[1]{Declarations}{declarations}
+\section*{Declaration of generative AI use}
+
+The author developed much of the mathematics in conversations with
+\mbox{ChatGPT} (\mbox{OpenAI}). The tool developed two arguments with limited
+input from the author.
+
+The first is the proof of Lemma~\ref{lem:kernel}. A spherical cap argument
+with the normalized columns of~$P$ gives~$\dim\ker B\le r-1$.
+The count of closed walks of length three in the line intersection graph
+then forces~$\ker B=0$.
+
+The second is the derivation of~$\tau_{i+1}=1+q\tau_i$ in the proof of
+Theorem~\ref{thm:parameters}. Lemma~\ref{lem:square} restricts the entrywise square
+of~$M_{D-1}$ to three terms. Comparing their limiting entries at consecutive
+distances gives a constant ratio of successive differences~$U_i-U_{i+1}$.
+
+ChatGPT also assisted in checking and simplifying arguments. The author
+used Claude (\mbox{Anthropic}) to review and improve the exposition. During
+revision, the author used OpenAI Codex (GPT-6) to check proofs and
+references, adapt the argument of Lv and Koolen in Section~\ref{sec:els},
+simplify the incidence counts, and revise the text and typesetting. The author directed the research, reviewed and verified
+the original arguments and takes full responsibility for the content,
+accuracy, originality and integrity of the manuscript,
+including all material developed with AI assistance.
+
+\clearpage
+\pdfbookmark[1]{References}{references}
+\begin{thebibliography}{99}
+\small
+\setlength{\itemsep}{.65em plus .15em minus .1em}
+\setlength{\rightskip}{0pt plus 1.5em}
+
+\bibitem{Bang13}
+S.~Bang, \href{https://doi.org/10.1016/j.laa.2012.07.021}{Geometric distance-regular graphs
+without 4-claws}, \emph{Linear Algebra Appl.} \textbf{438} (2013), 37--46.
+
+\bibitem{Bang18}
+S.~Bang, \href{https://doi.org/10.1016/j.disc.2017.08.036}{Diameter bounds for geometric
+distance-regular graphs}, \emph{Discrete Math.} \textbf{341} (2018), 253--260.
+
+\bibitem{BHK}
+S.~Bang, A.~Hiraki and J.~H.~Koolen, \href{https://doi.org/10.1016/j.ejc.2005.04.015}{Delsarte
+clique graphs}, \emph{European J. Combin.} \textbf{28} (2007), 501--516.
+
+\bibitem{BK}
+S.~Bang and J.~H.~Koolen, \href{https://doi.org/10.1016/j.ejc.2013.06.044}{On geometric
+distance-regular graphs with diameter three}, \emph{European J. Combin.} \textbf{36} (2014),
+331--341.
+
+\bibitem{Bose}
+R.~C.~Bose, \href{https://doi.org/10.2140/pjm.1963.13.389}{Strongly regular graphs, partial
+geometries and partially balanced designs}, \emph{Pacific J. Math.} \textbf{13} (1963),
+389--419.
+
+\bibitem{BCN}
+A.~E.~Brouwer, A.~M.~Cohen and A.~Neumaier,
+\href{https://doi.org/10.1007/978-3-642-74341-2}{\emph{Distance-Regular Graphs}},
+Ergebnisse der Mathematik und ihrer Grenzgebiete (3), vol.~18, Springer-Verlag, Berlin, 1989.
+
+\bibitem{DKT}
+E.~R.~van Dam, J.~H.~Koolen and H.~Tanaka,
+\href{https://doi.org/10.37236/4925}{Distance-regular graphs},
+\emph{Electron. J. Combin.} (2016), Dynamic Survey DS22, 1--156.
+
+\bibitem{Delsarte}
+P.~Delsarte, \href{https://hdl.handle.net/2078.5/58922}{An algebraic approach to
+the association schemes of coding theory}, \emph{Philips Res. Rep. Suppl.}
+\textbf{10} (1973), 1--97.
+
+\bibitem{Fox}
+J.~Fox, \href{https://doi.org/10.4007/annals.2011.174.1.17}{A new proof of the graph removal
+lemma}, \emph{Ann. of Math.} (2) \textbf{174} (2011), 561--579.
+
+\bibitem{GM}
+A.~L.~Gavrilyuk and A.~A.~Makhnev,
+\href{https://doi.org/10.1515/dma-2013-016}{Distance-regular graph with the intersection
+array \mbox{$\{45,30,7;1,2,27\}$} does not exist},
+\emph{Discrete Math. Appl.} \textbf{23} (2013), 225--244.
+
+\bibitem{Godsil}
+C.~D.~Godsil, Geometric distance-regular covers, \emph{New Zealand J. Math.} \textbf{22} (1993),
+31--38.
+
+\bibitem{Kivva}
+B.~Kivva, \href{https://doi.org/10.1016/j.jctb.2021.07.003}{A characterization of Johnson and
+Hamming graphs and proof of Babai's conjecture}, \emph{J. Combin. Theory Ser.~B} \textbf{151}
+(2021), 339--374.
+
+\bibitem{KB}
+J.~H.~Koolen and S.~Bang, \href{https://doi.org/10.1016/j.jctb.2010.04.006}{On distance-regular
+graphs with smallest eigenvalue at least~$-m$}, \emph{J. Combin. Theory Ser.~B} \textbf{100}
+(2010), 573--584.
+
+\bibitem{KYLCM}
+J.~H.~Koolen, K.~Yu, X.~Liang, H.~Choi and G.~Markowsky,
+\href{https://doi.org/10.1016/j.ejc.2024.104118}{Non-geometric distance-regular graphs of
+diameter at least~$3$ with smallest eigenvalue at least~$-3$}, \emph{European J. Combin.}
+\textbf{126} (2025), 104118.
+
+\bibitem{LK1}
+C.~Lv and J.~H.~Koolen, \href{https://doi.org/10.1016/j.jcta.2026.106196}{Bounding the
+parameter~$\beta$ of a distance-regular graph with classical parameters}, \emph{J. Combin.
+Theory Ser.~A} \textbf{222} (2026), 106196. Theorem numbering follows
+\arxivref{2410.22994v2}.
+
+\bibitem{LK2}
+C.~Lv and J.~H.~Koolen, On the characterization of geometric distance-regular graphs,
+preprint (2026), \arxivref{2601.10330v1},
+\href{https://doi.org/10.48550/arXiv.2601.10330}{doi:10.48550/arXiv.2601.10330}.
+
+\bibitem{Metsch}
+K.~Metsch, \href{https://doi.org/10.1006/eujc.1998.0280}{On a characterization of bilinear forms
+graphs}, \emph{European J. Combin.} \textbf{20} (1999), 293--306.
+
+\bibitem{Neumaier}
+A.~Neumaier, \href{https://doi.org/10.1007/BF01222774}{Strongly regular graphs with smallest
+eigenvalue~$-m$}, \emph{Arch. Math. (Basel)} \textbf{33} (1979), 392--400.
+
+\bibitem{RS}
+I.~Z.~Ruzsa and E.~Szemer\'edi, Triple systems with no six points carrying three
+triangles, in A.~Hajnal and V.~T.~S\'os (eds.), \emph{Combinatorics} (Keszthely, 1976),
+vol.~II, Colloq. Math. Soc. J\'anos Bolyai, vol.~18, North-Holland, Amsterdam, 1978, 939--945.
+
+\end{thebibliography}
+
+\end{document}

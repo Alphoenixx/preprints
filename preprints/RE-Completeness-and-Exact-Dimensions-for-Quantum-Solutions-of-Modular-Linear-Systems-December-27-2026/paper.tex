@@ -1,0 +1,1478 @@
+\documentclass[11pt,letterpaper]{article}
+% Self-contained review copy. Build with latexmk -pdf, pdfLaTeX, or Tectonic.
+% All text, the vector figure, and the bibliography are in this source.
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1.04in,headheight=14pt,headsep=17pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{microtype}
+\usepackage{tikz}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+  pdftitle={RE-completeness and exact dimensions for quantum solutions of modular linear systems},
+  pdfsubject={Quantum constraint satisfaction and computability},
+  pdfkeywords={quantum linear systems, undecidability, finite-dimensional representations}
+}
+\newcommand{\shorttitle}{Quantum solutions of modular linear systems}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[C]{\small\scshape\shorttitle}
+\fancyhead[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\setlength{\emergencystretch}{1.2em}
+\setlength{\parindent}{1.25em}
+\setlength{\parskip}{0pt}
+\setlength{\abovedisplayshortskip}{4pt plus 2pt minus 1pt}
+\setcounter{secnumdepth}{2}
+\clubpenalty=8000
+\widowpenalty=8000
+\displaywidowpenalty=8000
+\raggedbottom
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\F}{\mathbb F}
+\newcommand{\C}{\mathbb C}
+\newcommand{\V}{\mathcal V}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\trp}{\mathsf T}
+\newcommand{\QL}{\mathsf{QuantumLin}}
+\newcommand{\Lin}{\mathbf{Lin}}
+\newcommand{\Pos}{\mathbb Z_{>0}}
+\newcommand{\Mat}{\mathcal M}
+\DeclareMathOperator{\GL}{GL}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\Dims}{Dim}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\hexp}[1]{\href{https://hexagonmath.org/#1}{Hexagon:#1}}
+
+\title{\vspace{-2.1em}\Large\bfseries RE-completeness and exact dimensions for\\
+quantum solutions of modular linear systems}
+\author{(author: see paper.pdf)\thanks{Department of Computer Science and Engineering,
+Government College of Engineering and Ceramic Technology, Kolkata, India.}}
+\date{}
+\begin{document}
+\maketitle
+\vspace{-1.6em}
+\begin{abstract}
+\noindent
+A quantum solution of a modular linear system assigns each variable a unitary of order dividing the modulus.
+Within each equation the unitaries commute and satisfy a prescribed product identity.
+For every fixed modulus at least two, deciding whether a finite-dimensional quantum solution exists is complete for the recursively enumerable sets under computable many-one reductions.
+This resolves the decision problem for odd moduli.
+Hardness persists for ternary sums with zero pins and at most three constraints per variable, even under the promise that the system is classically inconsistent and admits a quantum solution on a separable Hilbert space.
+For any prime divisor $q$ of the modulus we reduce a matrix problem over the field of order $q$ to quantum solvability.
+If the least matrix size is $r$, the finite dimensions of the output are exactly the positive multiples of $q^{(2^q+4)r}$.
+To recover the matrices, we use iterated commutators and two factorizations whose polynomial last columns differ by $t^q-t$ times a coordinate vector.
+The dimension formula follows by comparing a permutation action with the action on simultaneous eigenspaces in an arbitrary solution.
+
+\medskip
+\noindent\textbf{Key words.} quantum constraint satisfaction, linear system games, undecidability, finite-dimensional representations
+
+\smallskip
+\noindent\textbf{MSC 2020.} 03D25, 68Q17, 81P45
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+
+Fix an integer $p\geq 2$.
+Classical solvability over $\Z/p\Z$ is decidable in polynomial time by Smith normal form.
+One can instead assign a unitary to each variable, requiring commutation only within an equation.
+A one-dimensional solution recovers a classical assignment.
+Allowing larger dimensions changes both which systems are solvable and whether solvability can be decided.
+
+For $p=2$, Slofstra proved undecidability of the finite-dimensional problem~\cite[Corollary~4]{Slofstra}.
+For odd $p$, even the existence of a classically inconsistent system with a finite-dimensional quantum solution was established only recently~\cite{Ciardo,Frembs,DBZ}.
+Ciardo~\cite[Section~6]{Ciardo} asked about the complexity of deciding quantum solvability for general moduli.
+We prove RE-completeness for each fixed $p$, including the ternary language used in that question.
+We also give a reduction that determines the full set of finite dimensions from the least size of a matrix solution over a prime field.
+
+\subsection{Problems and results}
+
+Write $\omega_p=\exp(2\pi i/p)$. We use arbitrary integer representatives in exponents.
+
+\begin{definition}\label{def:solution}
+Let~$Ax=b$ be a system of~$m$ linear equations in~$n$ variables over~$\Z/p\Z$.
+A \emph{quantum solution of dimension $d$} consists of unitaries $X_1,\ldots,X_n$ on a nonzero complex Hilbert space of dimension $d$, possibly infinite, with $X_j^p=I$ for all $j$ and, for each row $i$,
+\begin{equation*}
+  X_jX_k=X_kX_j\quad\text{whenever }A_{ij},A_{ik}\ne 0\,,
+  \qquad
+  \prod_{j=1}^n X_j^{A_{ij}}=\omega_p^{b_i}I\,.
+\end{equation*}
+\end{definition}
+
+For a system $\mathcal S$, let $\Dims_p(\mathcal S)\subseteq\Pos$ consist of its finite solution dimensions.
+The problem $\QL_p$ asks whether $\Dims_p(\mathcal S)$ is nonempty.
+We consider exact solutions throughout.
+Write RE for the class of recursively enumerable sets.
+The constraint language $\Lin_p$ has domain $\Z/p\Z$, the unary relation $C_0=\{0\}$, and the ternary relations
+\[
+  R_b=\{(x,y,z):x+y+z=b\}\qquad (b\in\Z/p\Z).
+\]
+A zero pin $C_0(x)$ requires $X_x=I$. A constraint $R_b(x,y,z)$ requires $X_xX_yX_z=\omega_p^b I$ and pairwise commutation, even for repeated entries.
+The reduction below uses distinct variables in every ternary constraint.
+By the spectral correspondence in Section~\ref{subsec:ternary}, the finite-dimensional problem for this language is precisely the existence problem for a perfect quantum strategy in the associated homomorphism game.
+
+\begin{theorem}[Decision problem]\label{thm:main}
+For every fixed $p\geq 2$, $\QL_p$ is complete for the recursively enumerable sets under computable many-one reductions.
+The same holds for instances over $\Lin_p$ using only $C_0,R_0,R_1$, with exactly one $R_1$ constraint, three distinct variables per ternary constraint, and at most three constraints per variable.
+\end{theorem}
+
+\begin{theorem}[Promise problem]\label{thm:promise}
+Both assertions of Theorem~\ref{thm:main} hold under the joint promise that the instance has no classical solution and has a quantum solution on a separable Hilbert space, possibly infinite-dimensional.
+\end{theorem}
+
+Here completeness under a promise means that an algorithm recognizes the yes instances on the promised domain and that each recursively enumerable set reduces to the problem by a total computable map whose outputs always satisfy the promise.
+A no instance in the promise admits solutions only in infinite dimension. A countable direct sum gives a separable infinite-dimensional solution even on yes instances.
+
+\begin{corollary}\label{cor:bound}
+For fixed $p\geq2$ no computable function of $m+n$ bounds the least finite solution dimension on all yes instances.
+This holds even for the promised instances over $\Lin_p$.
+\end{corollary}
+
+The quantitative result concerns the instances constructed in the reduction.
+For a prime $q$, a matrix system $\Mat$ over $\F_q$ consists of homogeneous linear relations and equations $M_aM_b=M_c$ among square matrices of a common size, with one distinguished matrix required to be the identity.
+Write $r(\Mat)$ for the smallest positive size of a solution, with $r(\Mat)=\infty$ if there is none.
+
+\begin{theorem}[Exact dimensions]\label{thm:spectrum}
+Fix $p\geq2$ and a prime divisor $q$ of $p$.
+Put $\ell_q=2^q+4$.
+There is an effective transformation from matrix systems $\Mat$ over $\F_q$ to instances $\mathcal S$ over $\Lin_p$ satisfying the restrictions in Theorem~\ref{thm:main} and the promise in Theorem~\ref{thm:promise}, with
+\begin{equation}\label{eq:spectrum}
+ \Dims_p(\mathcal S)=
+ \begin{cases}
+   \varnothing & \text{if }r(\Mat)=\infty,\\
+   q^{\ell_q r(\Mat)}\,\Pos & \text{otherwise}.
+ \end{cases}
+\end{equation}
+For fixed $p,q$ the transformation takes polynomial time.
+\end{theorem}
+
+For example, take the system consisting only of the identity letter.
+It has least size one.
+For $p=q=3$ its image has least dimension $3^{12}=531441$, and every positive multiple of this number occurs.
+
+\subsection{Relation to earlier work}
+
+The Mermin--Peres square~\cite{Mermin,Peres} illustrates the gap between classical and quantum solvability modulo two.
+Cleve and Mittal~\cite{CM} related binary operator solutions to perfect quantum strategies.
+Cleve, Liu, and Slofstra~\cite{CLS} formulated the distinction between unrestricted and finite-dimensional solutions in terms of a central element of the solution group.
+In the family used for Slofstra's undecidability proof~\cite[Theorem~3(c)]{Slofstra}, perfect commuting-operator and perfect finite-dimensional strategies exist on exactly the same instances.
+In Theorem~\ref{thm:promise} all outputs have unrestricted solutions.
+Binary undecidability transfers to every even modulus by~\eqref{eq:lift}.
+We use the same construction for odd and even moduli.
+
+Qassim and Wallman~\cite{QW} proved obstructions at odd modulus, including one for generalized Pauli operators.
+Slofstra and Zhang~\cite{SZ} constructed classically inconsistent systems with operator solutions for every modulus, allowing infinite dimension.
+In finite dimension, Ciardo~\cite{Ciardo} constructed examples for every modulus, and van Dobben de Bruyn, van Dobben de Bruyn, and Zeman~\cite{DBZ} constructed magic rectangles at odd primes.
+Frembs~\cite[Theorem~6]{Frembs} determined when \emph{some} inconsistent system modulo $p$ admits a solution in dimension $d$.
+The criterion is $d\geq3$ and $\gcd(p,d)>1$.
+In $\QL_p$ one fixes the system and asks for some $d$.
+
+Ciardo, Joubert, and Mottet~\cite{CJM} proved undecidability for quantum constraint satisfaction over odd cycles and for Siggers clauses.
+Culf and Mastel~\cite{CuM} proved RE-completeness results for entangled constraint satisfaction with a gap in value.
+Taller and Vidick~\cite{TV} proved RE-hardness of approximating the quantum value of a linear constraint system game with imperfect completeness.
+We ask whether a perfect finite-dimensional solution exists.
+Our reduction gives no bound separating the value of a no instance from one.
+
+\subsection{How the reduction works}
+
+An obstruction explains why odd primes present a problem.
+Suppose a system with a finite-dimensional solution forced $XY=\omega_q YX$ in every finite-dimensional solution.
+Transposing all variables preserves the equations because the factors in each row commute.
+Applying the same relation to the transposed solution and transposing back gives $YX=\omega_q XY$.
+Thus $\omega_q^2=1$, which is impossible at an odd prime~$q$.
+See also~\cite[Theorem~5]{QW}.
+
+Instead we compare two matrix products.
+In a block unitriangular group, choose three distinct indices $i,j,k$ in that order.
+The commutator of elementary blocks in positions $(i,j)$ and $(j,k)$ carries their ordered product in position $(i,k)$.
+By using two different intermediate indices, we can test equality of two such products using only equations among commuting variables.
+In the reverse direction an arbitrary solution has no specified block form.
+Iterated commutators generate an elementary abelian group, and prefixing a letter to a word defines a linear operator on a space of tuples from this group.
+
+To encode $M_aM_b=M_c$ we compare $M_aM_b$ with $M_c M_\eta$, where $M_\eta$ is the identity.
+The recovered operators therefore satisfy $T_aT_b=T_cT_\eta$.
+We prove $T_\eta^{q-1}=I$, which permits normalization.
+Proposition~\ref{prop:sharp} shows that this exponent is optimal.
+We use the construction of~\cite[Construction~3.4]{DBZ} for products of commuting elements.
+The distinction between $t^q$ and $t$ as formal polynomials also occurs at the end of~\cite[Section~6]{DBZ}.
+Here we realize it in a prescribed coordinate as the difference of the last columns of two polynomial matrix products.
+An action on commutators converts this difference into a period relation.
+Finally, conjugation moves simultaneous eigenspaces in families of equal dimension.
+The size of each family gives the divisibility in~\eqref{eq:spectrum}, and a permutation representation attains the bound.
+
+Section~\ref{sec:source} treats the matrix problem and the promise.
+Section~\ref{sec:rows} encodes the equations and attains the dimension bound.
+Sections~\ref{sec:recover}--\ref{sec:period} recover the operators using the polynomial action of Section~\ref{sec:polynomial}.
+Section~\ref{sec:dimensions} proves the divisibility statement.
+Section~\ref{sec:finish} completes the reductions and the complexity proofs.
+
+We use column vectors and write $[X,Y]=XYX^{-1}Y^{-1}$.
+
+\section{Matrix equations over a prime field}\label{sec:source}
+
+Fix a prime~$q$ and put~$K=\F_q$.
+Let~$S$ be a finite alphabet with a distinguished letter~$\eta$.
+A system of matrix equations on~$S$ consists of finitely many relations of the forms
+\begin{equation}\label{eq:input}
+  \sum_{s\in S}\alpha_s M_s=0
+  \qquad\text{and}\qquad
+  M_aM_b=M_c\,,
+\end{equation}
+where~$\alpha_s\in K$ and~$a,b,c\in S$.
+We ask whether there exist an integer~$r\geq 1$ and matrices~$M_s\in K^{r\times r}$ satisfying these relations and~$M_\eta=I_r$.
+The order of the factors in a product matters.
+
+We denote such a system by $\Mat$.
+In Section~\ref{subsec:promise} we also allow endomorphisms of a nonzero $K$-vector space of arbitrary dimension, with $M_\eta$ acting as the identity.
+Any finite list of noncommutative polynomial equations can be put in the form~\eqref{eq:input} by introducing a letter for each intermediate product or linear combination and writing constants as multiples of $M_\eta$.
+Evaluating these letters and forgetting them are inverse operations on solutions in each size.
+In particular, all the equations apart from the designation of the identity letter hold when every letter is zero.
+
+\subsection{An equation test for a nonzero matrix}
+
+For the hardness proof we give a self-contained adaptation of the nonzero test and counter simulation in the preprint contributed by Ganz~\cite[Lemmas~4.1--4.3 and Theorem~4.8]{Ganz}.
+We retain only the part of the simulation needed for existence.
+In particular, we omit the extra relations that control the exact dimension of a computation in that construction.
+
+\begin{lemma}\label{lem:nonzero}
+For a square matrix expression $M$ one can impose $M\ne0$ by polynomial equations with auxiliary variables.
+In each positive finite size a given assignment extends to these equations if and only if $M\ne0$.
+\end{lemma}
+\begin{proof}
+Require $S_0$ to be invertible, using a variable for its inverse, and impose
+\begin{equation}\label{eq:test}
+ \begin{aligned}
+   AX^2&=X^2A,\\
+   S_0X-X^2S_0&=P_1 M R_1,\\
+   (AX-XA)B_0-I&=P_2 M R_2.
+ \end{aligned}
+\end{equation}
+If $M=0$, then~\eqref{eq:test} makes $X$ and $X^2$ similar.
+The vector space of matrices commuting with $X$ is contained in the one for $X^2$.
+Similarity gives equality of their finite dimensions, so these spaces coincide.
+Thus $AX=XA$, contradicting the last equation in positive size.
+
+Suppose $M\ne0$ in size $d$.
+Choose a column $u$ and a row $f$ with $fMu=1$.
+Every matrix of rank at most one has the form $ab^{\trp}=(af)M(ub^{\trp})$, allowing $a=0$.
+It suffices to make both differences on the left of the last two equations have rank at most one.
+
+Let $Xe_i=e_{i+1}$ for $1\leq i<d$ and $Xe_d=0$.
+Let $S_0$ send the ordered basis to the odd-indexed vectors in increasing order followed by the even-indexed vectors in increasing order.
+Then $S_0XS_0^{-1}$ agrees with $X^2$ except possibly on the last odd-indexed vector.
+Hence $S_0X-X^2S_0$ has rank at most one.
+Put $Ae_i=a_i e_i$, where the $a_i$ alternate between zero and one.
+This gives $AX^2=X^2A$.
+Set
+\[
+  B_0e_1=0,\qquad B_0e_{i+1}=(a_{i+1}-a_i)^{-1}e_i\quad(1\leq i<d).
+\]
+Now $(AX-XA)B_0$ is the projection onto the span of $e_2,\ldots,e_d$ along $e_1$.
+The last difference has rank one.
+These choices also work in size one and in characteristic two.
+\end{proof}
+
+\subsection{A reduction from a two-counter program}
+
+\begin{proposition}\label{prop:matrix}
+For every fixed prime $q$, existence of a positive finite matrix solution of $\Mat$ over $\F_q$ is RE-complete under computable many-one reductions.
+\end{proposition}
+
+\begin{proof}
+Enumerating the sizes and, within each size, all tuples of matrices proves membership.
+For hardness use a deterministic program with two nonnegative counters, both initially zero.
+Each instruction either increments one counter and changes state, or branches on one counter, leaving zero unchanged and decrementing a positive value.
+There is a halt state with no outgoing instruction.
+We use programs that reach it only with both counters zero.
+
+Halting in this form is RE-complete by the deterministic two-counter simulation~\cite[preprint, Theorem~2.3(a)]{Sapir}.
+A finite initial string of increments prepares the prescribed input.
+Complementary tests at a state combine into a single branch.
+An unspecified outcome can be sent to an infinite loop.
+For a zero test requiring the positive value to be preserved, restore the decremented unit by an extra increment.
+Two loops draining the counters before entry to the halt state enforce the final condition.
+These transformations are effective.
+
+Introduce a matrix $Q_s$ for every state $s$, a matrix $D$, and two pairs $(A_1,Z_1)$ and $(A_2,Z_2)$.
+Require each matrix of the first pair to commute with each matrix of the second pair.
+For a configuration $(s,x,y)$ set
+\[
+ W(s,x,y)=Q_s A_1^x Z_1 A_2^y Z_2,\qquad
+ W_*=W(s_{\rm start},0,0).
+\]
+Impose $DW_*=0$ and $W_*\ne0$, using Lemma~\ref{lem:nonzero}. For an increment of counter $i$ at $s$ with successor $s'$ impose
+\begin{equation}\label{eq:inc}
+  Q_s=DQ_{s'}A_i.
+\end{equation}
+For a branch on counter $i$ with zero successor $s_0$ and positive successor $s_+$ impose
+\begin{equation}\label{eq:dec}
+  Q_s Z_i=DQ_{s_0}Z_i,\qquad Q_s A_i=DQ_{s_+}.
+\end{equation}
+There is no instruction equation at the halt state.
+
+Let $W_n$ be the word for the configuration after $n$ steps.
+Whenever the next step exists, $W_n=DW_{n+1}$.
+Indeed, move the tested counter's block next to $Q_s$ by the cross commutations.
+An increment inserts an $A_i$.
+A branch sees either $Z_i$ at zero or a leading $A_i$ at a positive value, in which case it removes that factor.
+In all three cases the untouched block is preserved.
+
+In any solution of positive finite size choose $v$ with $W_*v\ne0$ and write $w_n=W_nv$.
+Then $w_0\ne0$, $Dw_0=0$, and $Dw_{n+1}=w_n$.
+These vectors are independent.
+Applying $D^j$ to a dependence whose largest nonzero coefficient has index $j$ leaves that coefficient times $w_0$.
+Thus an infinite run excludes every finite solution.
+
+Conversely, suppose the program halts after $T$ steps.
+Take the direct sum of a space with basis $e_0,\ldots,e_T$ and a space with basis $f_{x,y}$ for $0\leq x,y\leq T$.
+Call these the clock and grid spaces.
+Set $De_0=0$ and $De_j=e_{j-1}$ for $1\leq j\leq T$, and let $D$ vanish on the grid.
+On the grid, $A_i$ increases coordinate $i$ by one, sending a vector to zero if it would leave the grid, and $Z_i$ projects onto coordinate value zero in position $i$.
+These four operators vanish on the clock space.
+They have the required cross commutations.
+Set $Q_s$ to zero on the clock space and define
+\[
+ Q_s f_{x,y}=
+ \begin{cases}
+ e_{T-h} &\text{if the run from $(s,x,y)$ first halts after $h\leq T$ steps}\\[-1pt]
+         &\text{with both counters zero},\\
+ 0       &\text{otherwise}.
+ \end{cases}
+\]
+These prescriptions are unambiguous by determinism.
+
+For a successor inside the grid, $D$ turns the value for $h$ remaining steps into the value for $h+1$ steps, killing $e_0$ when $h=T$.
+This proves~\eqref{eq:inc} on all columns below the upper boundary.
+At that boundary an increment would give a coordinate $T+1$, which cannot be cleared in $T$ steps.
+Both sides vanish.
+The first equation of~\eqref{eq:dec} follows by restricting to the zero columns with $Z_i$.
+For the second, on a column with coordinate $k<T$, the left side starts the branch at $k+1$ and the right side starts the successor at $k$.
+At $k=T$ the left side vanishes, and clearing the successor's counter takes at least $T$ steps, so $D$ kills its value.
+All instruction equations vanish on the clock space.
+Finally, $W_*$ maps $f_{0,0}$ to $e_0$ and kills all other basis vectors.
+This gives the two initial conditions, and Lemma~\ref{lem:nonzero} supplies the auxiliary matrices.
+Converting to~\eqref{eq:input} completes the reduction.
+\end{proof}
+
+\begin{remark}
+A related route to undecidability uses finite quotients.
+In the regular action of a finite group, the permutation matrix $W$ of a nonidentity element of order $h$ satisfies $\operatorname{rank}(W-I)=d-d/h\geq d/2$ in degree $d$, in any characteristic.
+Thus the two summands in $\sum_{j=1}^2 P_j(W-I)R_j=I$ can be taken to be complementary diagonal projections of ranks $\lfloor d/2\rfloor$ and $\lceil d/2\rceil$, by row and column reduction.
+This test also appears in~\cite[Lemma~11.3]{GanzPrime}.
+To apply Slobodskoi's result~\cite{Slobodskoi} in the form of~\cite[Theorem~2.1]{BW}, impose the group relators and inverse equations and take $W$ to be the given word.
+Over a finite field any matrix solution gives a finite image in which $W\ne I$.
+The regular action above gives the converse.
+Proposition~\ref{prop:matrix} uses a direct reduction from halting to obtain the stated completeness.
+\end{remark}
+
+\subsection{Forcing an unrestricted solution}\label{subsec:promise}
+
+\begin{lemma}\label{lem:promise}
+From $\Mat$ one can construct a matrix system $\Mat^+$ with exactly the same positive finite solution sizes and with a solution by endomorphisms of a countably infinite-dimensional $K$-vector space.
+\end{lemma}
+\begin{proof}
+Write $E$ for the old identity matrix variable and remove the requirement $E=I$.
+Keep every old relation in~\eqref{eq:input}, using $E$ wherever the old identity letter occurred.
+Introduce a fresh identity letter and four new matrices, and impose
+\begin{equation}\label{eq:split}
+  A_0 B_0=I,\qquad A_1 B_1=I,\qquad A_0 B_1=E,\qquad E^2=E,
+\end{equation}
+where $I$ denotes the new identity letter.
+In finite size both pairs consist of invertible matrices.
+Hence $E$ is an invertible idempotent and equals $I$.
+Conversely, a finite solution extends in the same size by taking all four new matrices equal to $I$.
+
+On a space with basis $(e_n)_{n\geq0}$ define, for $i,j\in\{0,1\}$,
+\[
+ B_j e_n=e_{2n+j},\qquad A_i e_{2n+j}=\delta_{ij} e_n.
+\]
+Then $A_i B_j=\delta_{ij}I$.
+Assign zero to every old letter, including $E$.
+All old equations hold because they have the form~\eqref{eq:input}.
+In particular an old inverse equation now has right-hand side $E=0$.
+The new relations~\eqref{eq:split} hold as well.
+\end{proof}
+
+\section{Encoding matrix products by linear equations}\label{sec:rows}
+
+We now construct a linear system over~$K$ from an arbitrary instance of~\eqref{eq:input}.
+We apply the construction to $\Mat^+$ in Section~\ref{sec:finish}.
+In a suitable off-diagonal block, multiplication of unipotent matrices amounts to addition of the blocks.
+If we use two consecutive blocks, their product occurs in a third block.
+We first explain how to compare two such products using only commutations.
+
+\subsection{Two paths of length two}\label{subsec:paths}
+
+Let~$V_i=K^r$ for each index~$i$ in a finite index set and write~$E_{ij}=e_i e_j^{\trp}$ for a matrix unit.
+Given matrices~$M_s\in K^{r\times r}$, define operators on~$\bigoplus_i V_i$ by
+\begin{equation}\label{eq:model}
+  X_{ij}(s)=I+E_{ij}\otimes M_s\qquad (i\ne j)\,.
+\end{equation}
+For fixed~$i,j$ the off-diagonal parts have pairwise zero products. In particular,
+\begin{equation*}
+  \prod_{s\in S}X_{ij}(s)^{\alpha_s}
+  =I+E_{ij}\otimes\sum_{s\in S}\alpha_sM_s\,.
+\end{equation*}
+Thus linear relations among the~$M_s$ give linear equations in the variables represented by~$X_{ij}(s)$.
+
+Suppose next that we want to express~$M_aM_b=M_{a'}M_{b'}$. For four distinct indices~$i,j,k,\ell$, write
+\begin{equation}\label{eq:two-products}
+  I+N=X_{ij}(a)X_{ik}(a')^{-1}\,,
+  \qquad I+N'=X_{j\ell}(b)X_{k\ell}(b')\,.
+\end{equation}
+The two factors in each product commute.
+We may regard~$N'$ as a map from~$V_\ell$ to~$V_j\oplus V_k$, and~$N$ as a map from there to~$V_i$.
+Figure~\ref{fig:paths} shows the two contributions to~$NN'$.
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[>=stealth,line width=1pt]
+  \node (source) at (0,0) {$V_\ell$};
+  \node (upper) at (3,0.93) {$V_j$};
+  \node (lower) at (3,-0.93) {$V_k$};
+  \node (target) at (6,0) {$V_i$};
+  \draw[->] (source) -- node[above] {$M_b$} (upper);
+  \draw[->] (upper) -- node[above] {$M_a$} (target);
+  \draw[->] (source) -- node[below] {$M_{b'}$} (lower);
+  \draw[->] (lower) -- node[below] {$-M_{a'}$} (target);
+\end{tikzpicture}
+\caption{The two paths from $V_\ell$ to $V_i$ contribute $M_aM_b$ and $-M_{a'}M_{b'}$ to the same block.}
+\label{fig:paths}
+\end{figure}
+
+In the other order the product vanishes. Hence
+\begin{equation}\label{eq:paths}
+  NN'=E_{i\ell}\otimes(M_aM_b-M_{a'}M_{b'})\,,
+  \qquad N'N=0\,.
+\end{equation}
+It follows that~$I+N$ and~$I+N'$ commute precisely when the two matrix products agree. For an equation~$M_aM_b=M_c$ we take~$(a',b')=(c,\eta)$.
+
+Placing all four variables in a single row would require, among other things, that~$X_{ij}(a)$ commute with~$X_{j\ell}(b)$.
+This would give~$M_aM_b=0$.
+Instead we give each product in~\eqref{eq:two-products} its own variable and ask that the two new variables commute.
+
+\subsection{The linear system}
+
+We use multiplicative notation for the rows, as in Definition~\ref{def:solution}.
+For example, we can require two variables~$X,Y$ to commute by adjoining a variable~$Z$ and the row~$XYZ^{-1}=I$.
+Conversely, if~$X$ and~$Y$ commute then~$(XY)^q=I$, so we may take~$Z=XY$.
+If a variable occurs more than once in a row, we may first replace the occurrences by distinct copies and equate each copy to the original variable in a separate row.
+This convention keeps all required commutations even when coefficients would cancel.
+For example, it applies to the row for $F(g)F(g)=F(g^2)$ below when $q=2$.
+
+An arbitrary quantum solution need not come with a block decomposition as in~\eqref{eq:model}.
+To recover the role of~$M_\eta=I_r$, we include a fixed collection of rows depending only on~$q$.
+We use the construction of van Dobben de Bruyn, van Dobben de Bruyn and Zeman~\cite[Construction~3.4]{DBZ} for the following finite group.
+We use only the commuting-product rows, which are defined at every prime.
+
+Let~$L$ be a set of~$\ell_q=2^q+4$ indices and put~$B=\{0\}\sqcup L$.
+We add a final coordinate~$*$ and work on~$K^B\oplus K e_*$.
+The indices in~$L$ will be called internal.
+In Section~\ref{sec:period} we will need a block of size~$2^q$ and four indices outside it.
+Set
+\begin{equation*}
+  H=\left\{
+    \begin{pmatrix}A&u\\0&1\end{pmatrix}
+    \ \middle|\ A\in\GL(K^B),\ Ae_0=e_0,\ u\in K^B
+  \right\}.
+\end{equation*}
+We write~$\widehat A=\diag(A,1)$ and~$\tau(u)=I+u e_*^{\trp}$, identifying~$K^B$ with the columns whose last entry is zero.
+Thus~$g=\tau(u)\widehat A$ for the displayed element of~$H$.
+The translation~$\tau(e_0)$ is central in~$H$.
+
+For each~$g\in H$ with~$g^q=I$ we introduce a variable~$F(g)$. With~$\zeta=\exp(2\pi i/q)$ we impose
+\begin{equation}\label{eq:F}
+  F(I)=I\,,\qquad F(\tau(e_0))=\zeta I\,,\qquad
+  F(g)F(h)=F(gh)\quad\text{if }gh=hg\,.
+\end{equation}
+Here~$g,h$ range over the domain of~$F$.
+If they commute, then~$(gh)^q=I$, and their images commute by the row defining~$F(gh)$.
+In particular, we can multiply the images of any family of pairwise commuting elements in the domain.
+We do not assume that~$F$ extends to a representation of~$H$.
+
+Put~$u_i=F(\tau(e_i))$ for~$i\in B$. For~$i\in B$, $j\in L$, $i\ne j$ and~$s\in S$ we take variables~$x_{ij}(s)$, with the identification
+\begin{equation*}
+  x_{ij}(\eta)=F(I+E_{ij})\,.
+\end{equation*}
+In what follows, the indices range over all choices for which the indicated variables are defined. We require
+\begin{align}
+  [x_{ij}(s),x_{k\ell}(t)]&=I &&\text{if }j\ne k,\ i\ne\ell\,,\label{eq:xx}\\
+  [x_{ij}(s),u_k]&=I &&\text{if }j\ne k\,,\label{eq:xu}\\
+  [x_{ij}(s)x_{ik}(s)^{-1},u_j u_k]&=I &&\text{if }i,j,k\text{ are distinct}\,.\label{eq:base}
+\end{align}
+For each linear equation in~\eqref{eq:input} and each~$i,j$ we include the row
+\begin{equation}\label{eq:lin}
+  \prod_{s\in S}x_{ij}(s)^{\alpha_s}=I\,.
+\end{equation}
+
+The remaining rows correspond to pairs of words of length two. We use the list
+\begin{equation}\label{eq:words}
+\begin{aligned}
+   ab&=ab &&(a,b\in S)\,,\\
+   a\eta&=\eta a &&(a\in S)\,,\\
+   ab&=c\eta &&(M_aM_b=M_c\text{ in the input})\,.
+\end{aligned}
+\end{equation}
+For every~$ab=a'b'$ on this list and all distinct~$i,j,k,\ell$ with~$i\in B$ and~$j,k,\ell\in L$, we impose
+\begin{equation}\label{eq:diamond}
+  [x_{ij}(a)x_{ik}(a')^{-1},\,x_{j\ell}(b)x_{k\ell}(b')]=I\,.
+\end{equation}
+In particular, even~$ab=ab$ gives a condition on four different variables.
+We will use it to show that an iterated commutator is independent of the intermediate index~$j$ or~$k$ in Figure~\ref{fig:paths}.
+
+Explicitly, the three rows for~\eqref{eq:diamond}, with fresh variables~$U,V,W$, are
+\begin{equation*}
+  x_{ij}(a)x_{ik}(a')^{-1}=U\,,\qquad
+  x_{j\ell}(b)x_{k\ell}(b')=V\,,\qquad UV=W\,.
+\end{equation*}
+The same convention applies to~\eqref{eq:base}.
+By~\eqref{eq:xx} and~\eqref{eq:F}, the factors within each named product already commute.
+Write $\mathcal L=\mathcal L(\Mat)$ for the resulting linear system.
+The list of rows is finite and computable from~\eqref{eq:input}, since we can enumerate~$H$ and test all the matrix identities used in~\eqref{eq:F}.
+
+For fixed $q$, the number of rows and variables contributed by~\eqref{eq:F} is a constant.
+With sparse rows, the rest takes $O_q(|S|^2+N)$ symbols for input relations of total length $N$, counting each variable reference as one symbol.
+The quadratic term covers all pairs of letters in~\eqref{eq:xx} and~\eqref{eq:words}.
+In particular the construction is polynomial in the ordinary bit encoding.
+The constant depends on $q$ through the enumeration of $H$.
+
+\subsection{From matrices to unitaries}\label{subsec:forward}
+
+The regular representation argument of~\cite[Appendix~A]{QW} works in arbitrary dimension.
+For finite matrices we use a second permutation action to attain the dimension in~\eqref{eq:spectrum}.
+
+\begin{lemma}\label{lem:forward}
+Suppose $\Mat$ has a solution by endomorphisms of a nonzero $K$-space $U$, with $M_\eta=I_U$.
+Then $\mathcal L$ has a quantum solution on a separable Hilbert space.
+If $\dim_K U=r<\infty$, it has a quantum solution of dimension $q^{r|L|}$.
+\end{lemma}
+
+\begin{proof}
+On the algebraic tensor product $(K^B\oplus K e_*)\otimes_K U$ take the invertible maps
+\begin{equation*}
+  F(g)\longmapsto g\otimes I_U\,,\qquad
+  x_{ij}(s)\longmapsto I+E_{ij}\otimes M_s\,.
+\end{equation*}
+The assignments agree for~$s=\eta$, and all the matrices have order dividing~$q$.
+For the second family this follows from~$E_{ij}^2=0$ and~$\operatorname{char}K=q$.
+For the moment we use~$z=\tau(e_0)\otimes I_U$ in place of~$\zeta I$.
+
+The relations~\eqref{eq:xx} and~\eqref{eq:xu} hold since the off-diagonal parts have zero product in both orders. In~\eqref{eq:base} those parts are
+\begin{equation*}
+  (E_{ij}-E_{ik})\otimes M_s
+  \qquad\text{and}\qquad
+  (E_{j*}+E_{k*})\otimes I_U\,.
+\end{equation*}
+Their product is zero by cancellation in the~$(i,*)$-block, and the reverse product is zero as well.
+The linear relations give~\eqref{eq:lin} by addition of blocks.
+Since~$M_\eta=I_U$, the matrices satisfy every equality in~\eqref{eq:words}, so~\eqref{eq:paths} gives~\eqref{eq:diamond}.
+The auxiliary variables are assigned the products they name.
+
+Let $G$ be the group generated by these maps.
+The zeroth block column and the last block row of each generator agree with those of the identity.
+Hence $g(z-I)=z-I=(z-I)g$ for every $g\in G$.
+Thus $z$ is central and has order $q$, since $U\ne0$.
+The group is countable because the list of generators is finite.
+In its complex left regular representation on $\ell^2(G)$ the vector
+\[
+  \sum_{j=0}^{q-1}\zeta^{-j}\delta_{z^j}
+\]
+is a nonzero $\zeta$-eigenvector of $z$.
+The entire $\zeta$-eigenspace is invariant under $G$, and restricting to it gives all rows, including $F(\tau(e_0))=\zeta I$.
+
+Now let $\dim_K U=r<\infty$. Fix $a\ne0$ in $U$. The group permutes the set
+\[
+ \Omega=\{(v_i)_{i\in B\sqcup\{*\}}\in U^{B\sqcup\{*\}}:v_*=a\}.
+\]
+For each $b\in U$, let $\sigma_b$ add $b$ to $v_0$ and fix all other entries.
+These permutations commute with $G$ by the zeroth block column condition, and $z$ acts as $\sigma_a$.
+Choose a $K$-linear functional $\theta$ on $U$ such that $\theta(a)=1$.
+In the permutation representation on $\C^\Omega$, restrict to the simultaneous eigenspace on which $\sigma_b$ acts by $\zeta^{\theta(b)}$ for every $b$.
+It is $G$-invariant and $z$ acts there by $\zeta$.
+Each free translation orbit contributes one dimension.
+Indeed, for an orbit representative $v$, the coefficient at $v$ determines the coefficients throughout the orbit, and a spanning vector is
+\[
+ \sum_{b\in U}\zeta^{-\theta(b)}\delta_{\sigma_b v}.
+\]
+The dimension is therefore $|\Omega|/|U|=q^{r(|B|-1)}=q^{r|L|}$.
+\end{proof}
+
+\section{Recovering matrices from a quantum solution}\label{sec:recover}
+
+Suppose that~$\mathcal L$ has a quantum solution on~$\C^d$, with~$d\geq 1$.
+We use the same symbols for the variables and their values.
+To see where to look for a vector space over~$K$, consider the block matrices of Sections~\ref{subsec:paths} and~\ref{subsec:forward}.
+For every~$r\times r$ matrix~$P$ we have
+\begin{equation*}
+  [I+E_{ij}\otimes M_s,\,I+E_{j*}\otimes P]
+  =I+E_{i*}\otimes M_sP\,.
+\end{equation*}
+Thus we can multiply~$P$ on the left by~$M_s$ by taking a commutator.
+Starting with~$P=I_r$, we can put the product corresponding to any word in any off-diagonal block of the last column.
+The resulting matrices all commute.
+We shall prove the corresponding facts directly from the rows of~$\mathcal L$.
+
+\subsection{Iterated commutators}
+
+We will use the following observation in comparing two choices of the intermediate index.
+Suppose that~$A$ commutes with~$A'$ and~$V$, and that~$U$ commutes with~$V$ and~$A'$.
+Then
+\begin{equation}\label{eq:compare}
+  [A{A'}^{-1},UV]=I \quad\Longrightarrow\quad [A,U]=[A',V]\,.
+\end{equation}
+Indeed, since~$A{A'}^{-1}={A'}^{-1}A$, the hypothesis gives~$A(UV)A^{-1}=A'(UV){A'}^{-1}$. Expanding, we get
+\begin{equation*}
+  [A,U]UV=(AUA^{-1})V=U(A'V{A'}^{-1})=[A',V]UV\,,
+\end{equation*}
+where we used the fact that~$U$ commutes with both~$A'$ and~$V$.
+
+For~$i\in B$ and a word~$w$ in~$S$, we wish to define~$u_i(w)$ recursively by
+\begin{equation}\label{eq:rec}
+  u_i(\eps)=u_i\,,\qquad u_i(sw)=[x_{ij}(s),u_j(w)]\qquad(j\in L,\ j\ne i)\,,
+\end{equation}
+where~$\eps$ denotes the empty word.
+Although the definition involves words of arbitrary length, all the commutations we need follow from the finite list of rows.
+
+\begin{lemma}\label{lem:comm}
+The elements~$u_i(w)$ in~\eqref{eq:rec} are independent of the choices of intermediate indices.
+They commute pairwise and satisfy~$u_i(w)^q=I$.
+Moreover, for every~$s\in S$ and every word~$w$,
+\begin{equation}\label{eq:cross}
+  [x_{h\ell}(s),u_i(w)]=I\qquad\text{if } \ell\ne i\,.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+We prove all the assertions simultaneously by induction on the maximum length of the words.
+For the empty word the translations commute by~\eqref{eq:F}, and~\eqref{eq:cross} is~\eqref{eq:xu}.
+Suppose the assertions hold through length~$n$.
+
+\emph{Independence of the index.}
+Let~$|w|=n$ and let~$j,k\in L\setminus\{i\}$ be distinct. We apply~\eqref{eq:compare} with
+\begin{equation*}
+  A=x_{ij}(s)\,,\quad A'=x_{ik}(s)\,,\quad U=u_j(w)\,,\quad V=u_k(w)\,.
+\end{equation*}
+The four required commutations hold by~\eqref{eq:xx} and the induction hypothesis.
+It remains to show that~$A{A'}^{-1}$ commutes with~$UV$.
+If~$w=\eps$, this is exactly~\eqref{eq:base}.
+
+Otherwise write~$w=tw'$ and choose~$\ell\in L\setminus\{i,j,k\}$. We have
+\begin{equation}\label{eq:join}
+  [x_{j\ell}(t)x_{k\ell}(t),u_\ell(w')]=u_j(w)u_k(w)\,.
+\end{equation}
+Indeed, in the identity~$[XY,Z]=X[Y,Z]X^{-1}[X,Z]$, the commutator~$[Y,Z]$ here is~$u_k(w)$.
+It commutes with~$X=x_{j\ell}(t)$ by~\eqref{eq:cross} at length~$n$, and with~$[X,Z]=u_j(w)$ by induction.
+Now~$A{A'}^{-1}$ commutes with the first argument of~\eqref{eq:join} by the row~\eqref{eq:diamond} for~$st=st$, and with the second by~\eqref{eq:cross}.
+It therefore commutes with~$UV$.
+By~\eqref{eq:compare} the two choices give the same value of~$u_i(sw)$.
+
+\emph{Commutation with the original variables.}
+To prove~\eqref{eq:cross} for~$u_i(sw)$, let~$\ell\ne i$.
+We are now free to choose~$j\in L\setminus\{i,h,\ell\}$ in~\eqref{eq:rec}.
+For any~$t\in S$, the element~$x_{h\ell}(t)$ commutes with~$x_{ij}(s)$ since~$\ell\ne i$ and~$h\ne j$.
+It also commutes with~$u_j(w)$ since~$\ell\ne j$.
+Thus it commutes with their commutator.
+
+\emph{Pairwise commutation and orders.}
+First compare~$u_i(sw)$ with~$u_k(v)$ for~$|v|\leq n$.
+Choosing~$j\in L\setminus\{i,k\}$, we see that~$x_{ij}(s)$ commutes with~$u_k(v)$ by~\eqref{eq:cross}, and~$u_j(w)$ commutes with~$u_k(v)$ by induction.
+This proves commutation between new and old words.
+If~$|v|=n+1$, the same choice of~$j$ works.
+We have just proved that~$u_j(w)$ commutes with~$u_k(v)$, and~\eqref{eq:cross} now holds through length~$n+1$.
+
+Finally,
+\begin{equation*}
+  u_i(sw)u_j(w)=x_{ij}(s)u_j(w)x_{ij}(s)^{-1}\,.
+\end{equation*}
+The factors on the left commute. Taking~$q$th powers and using~$u_j(w)^q=I$ gives~$u_i(sw)^q=I$, as required.
+\end{proof}
+
+\subsection{Left multiplication on a space of tuples}\label{subsec:tuples}
+
+Let~$C$ be the group generated by the~$u_i(w)$.
+By Lemma~\ref{lem:comm}, it is a vector space over~$K$, with addition given by multiplication and scalar multiplication by taking powers.
+We continue to use multiplicative notation for its elements.
+The commuting unitaries in~$C$ are simultaneously diagonalizable, and each diagonal entry is a~$q$th root of unity.
+Thus~$|C|\leq q^d$.
+This estimate uses no finiteness assumption on the group generated by all the variables.
+
+Each~$X=x_{ij}(s)$ normalizes~$C$.
+Indeed, it fixes~$u_k(w)$ under conjugation for~$k\ne j$, and conjugates~$u_j(w)$ to~$u_i(sw)u_j(w)$.
+Thus~$XCX^{-1}\subseteq C$, with equality by finiteness.
+Since~$C$ is abelian, the map
+\begin{equation}\label{eq:delta}
+  C\longrightarrow C\,,\qquad z\longmapsto [X,z]=(XzX^{-1})z^{-1}
+\end{equation}
+is linear over~$K$.
+
+The commutator in~\eqref{eq:rec} changes the coordinate~$j$ to~$i$. This is why we keep all the coordinates of a word together. Put
+\begin{equation*}
+  v(w)=(u_i(w))_{i\in B}\,,\qquad
+  \V=\Span_K\{v(w):w\text{ a word in }S\}\subseteq C^B\,.
+\end{equation*}
+The space~$\V$ is finite-dimensional, and~$v(\eps)$ is nonzero since its zeroth entry is~$\zeta I$.
+
+\begin{proposition}\label{prop:prefix}
+For each~$s\in S$ the assignment~$T_s v(w)=v(sw)$ defines a linear operator on~$\V$.
+For every linear relation in~\eqref{eq:input} and every equality~$ab=a'b'$ in~\eqref{eq:words}, respectively, we have
+\begin{equation}\label{eq:hom}
+  \sum_{s\in S}\alpha_s T_s=0\,,\qquad T_aT_b=T_{a'}T_{b'}\,.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+For each~$i\in B$ fix any~$j(i)\in L\setminus\{i\}$. On~$C^B$ the map whose~$i$th coordinate is
+\begin{equation*}
+  (z_k)_{k\in B}\longmapsto [x_{i\,j(i)}(s),z_{j(i)}]
+\end{equation*}
+is linear by~\eqref{eq:delta}.
+By~\eqref{eq:rec} it maps~$v(w)$ to~$v(sw)$.
+Its restriction to~$\V$ is the required operator, independently of all the choices.
+
+Fix~$i$ and~$j\in L\setminus\{i\}$.
+Each~$x_{ij}(s)$ conjugates~$u_j(w)$ to~$u_i(sw)u_j(w)$ and commutes with every~$u_i(tw)$.
+Applying these conjugations successively, we obtain
+\begin{equation*}
+  \left[\prod_{s\in S}x_{ij}(s)^{\alpha_s},u_j(w)\right]
+    =\prod_{s\in S}u_i(sw)^{\alpha_s}\,.
+\end{equation*}
+By~\eqref{eq:lin} the left side is~$I$. In additive notation, the identities for all~$i$ say that~$\sum_s\alpha_s v(sw)=0$.
+
+For the product relation, choose~$k,\ell\in L$ so that~$i,j,k,\ell$ are distinct.
+Expanding as in~\eqref{eq:join}, now with possibly different letters~$b,b'$, gives
+\begin{equation*}
+  [x_{j\ell}(b)x_{k\ell}(b'),u_\ell(w)]=u_j(bw)u_k(b'w)\,.
+\end{equation*}
+By~\eqref{eq:diamond} and~\eqref{eq:cross}, the element~$x_{ij}(a)x_{ik}(a')^{-1}$ commutes with both arguments on the left.
+Hence~\eqref{eq:compare} gives
+\begin{equation*}
+  u_i(abw)=[x_{ij}(a),u_j(bw)]=[x_{ik}(a'),u_k(b'w)]=u_i(a'b'w)\,.
+\end{equation*}
+The two assertions in~\eqref{eq:hom} follow since the vectors~$v(w)$ span~$\V$.
+\end{proof}
+
+In particular,~$T_\eta$ commutes with all the~$T_s$, and for every input equation~$M_aM_b=M_c$ we have
+\begin{equation}\label{eq:scaled}
+  T_aT_b=T_cT_\eta\,.
+\end{equation}
+If~$T_\eta$ is invertible we can divide each~$T_s$ by~$T_\eta$.
+The relations in~\eqref{eq:hom} alone would allow all the~$T_s$ to be zero.
+We next use the rows~\eqref{eq:F} to prove the stronger identity~$T_\eta^{q-1}=I_{\V}$.
+
+\section{A polynomial in the last column}\label{sec:polynomial}
+
+The vectors of Section~\ref{subsec:tuples} are all obtained by applying products of the~$T_s$ to~$v(\eps)$.
+Since~$T_\eta$ commutes with each~$T_s$, it suffices to prove~$T_\eta^{q-1}v(\eps)=v(\eps)$.
+For a single coordinate this means
+\begin{equation}\label{eq:target}
+  u_i(\eta^{q-1})=u_i(\eps)\,.
+\end{equation}
+We shall keep track of the length of a word in~$\eta$ by a formal variable~$t$. For a polynomial column~$f=\sum_{n\geq 0} t^n f_n\in K[t]^B$ define
+\begin{equation}\label{eq:lambda}
+  \Lambda(f)=\prod_{n\geq 0}\prod_{i\in B} u_i(\eta^n)^{(f_n)_i}\,.
+\end{equation}
+Here~$\eta^0=\eps$.
+By Lemma~\ref{lem:comm}, this is a homomorphism from the additive group of~$K[t]^B$ to~$C$.
+For a constant column~$v$ we have~$\Lambda(v)=F(\tau(v))$ by~\eqref{eq:F}.
+
+In this notation~\eqref{eq:target} asks whether~$(t^{q-1}-1)e_i$ belongs to~$\ker\Lambda$.
+Multiplication by~$t$ gives~$(t^q-t)e_i$, a polynomial column which vanishes at every point of~$K$.
+We will obtain this latter column as the difference of the last columns of two matrix products.
+The division by $t$ will take place in $K[t]^B$ before applying $\Lambda$.
+We never assume that its kernel is closed under division by $t$.
+
+\subsection{Conjugation by a square-zero perturbation}
+
+For~$A\in\GL(K^B)$, we call a coordinate~$h\in L$ \emph{unused by~$A$} if both row~$h$ and column~$h$ of~$A-I$ are zero.
+We first show how an unused coordinate allows us to compute a commutator.
+
+For~$v\in K^B$ with~$v_h=0$ and~$h\in L$, put~$R_h(v)=I+v e_h^{\trp}$ on~$K^B$.
+We have~$R_h(v)e_0=e_0$ and~$(R_h(v)-I)^2=0$.
+Splitting the column into its entries gives
+\begin{equation*}
+  F(\widehat{R_h(v)})=\prod_{j\in B\setminus\{h\}}x_{jh}(\eta)^{v_j}\,.
+\end{equation*}
+By~\eqref{eq:rec}, each~$x_{jh}(\eta)$ contributes the commutator~$u_j(\eta^{n+1})$ with~$u_h(\eta^n)$.
+Every factor in the product commutes with every such contribution by~\eqref{eq:cross}.
+Consequently, for~$n\geq 0$,
+\begin{equation}\label{eq:raise}
+  [F(\widehat{R_h(v)}),\Lambda(t^n e_h)]=\Lambda(t^{n+1}v)\,.
+\end{equation}
+
+We will also need a consequence for fixed vectors.
+Suppose~$\widehat A\in H$, $A^q=I$, and~$h,\ell\in L$ are distinct coordinates unused by~$A$.
+If~$Av=v$ and~$v_h=0$, then
+\begin{equation}\label{eq:fixed}
+  [F(\widehat A),\Lambda(t^n v)]=I\qquad(n\geq 0)\,.
+\end{equation}
+We induct on $n$ simultaneously for all such ordered pairs $(h,\ell)$ and vectors $v$.
+For~$n=0$, the matrices~$\widehat A$ and~$\tau(v)$ commute since~$Av=v$.
+For~$n>0$, write~$\Lambda(t^n v)$ as the commutator in~\eqref{eq:raise} with exponent~$n-1$.
+The first argument commutes with~$F(\widehat A)$ by~\eqref{eq:F}, since~$Av=v$ and~$e_h^{\trp}A=e_h^{\trp}$.
+For the second argument apply induction to~$e_h$, interchanging~$h$ and~$\ell$.
+Indeed,~$Ae_h=e_h$ and the~$\ell$th entry of~$e_h$ is zero.
+This proves~\eqref{eq:fixed}.
+
+\begin{lemma}\label{lem:action}
+Let~$A=I+N$ on~$K^B$, where~$N^2=0$ and~$Ne_0=0$. If at least four internal coordinates are unused by~$A$, then for every~$f\in K[t]^B$,
+\begin{equation}\label{eq:action}
+  F(\widehat A)\Lambda(f)F(\widehat A)^{-1}=\Lambda((I+tN)f)\,.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Both sides are homomorphisms of the additive group of polynomial columns.
+Since~$K$ is a prime field, the columns~$t^n e_i$ generate this group.
+Fix one such column.
+We compare the action of~$A$ on~$e_i$ with that of a matrix with just one modified column.
+Choose distinct~$h,\ell,m\in L$, all unused by~$A$ and different from~$i$.
+Set
+\begin{equation*}
+  v=Ne_i\,,\qquad R=R_h(v)\,,\qquad
+  Y=F(\widehat A)\,,\qquad Z=F(\widehat R)\,.
+\end{equation*}
+The~$h$th row of~$N$ is zero, so~$v_h=0$ as required in the definition of~$R_h(v)$.
+Since~$Nv=N^2e_i=0$ and~$e_h^{\trp}N=0$, the products of~$N$ and~$v e_h^{\trp}$ vanish in both orders.
+In particular~$A$ and~$R$ commute.
+We chose~$R$ so that
+\begin{equation*}
+  A(e_i+e_h)=e_i+e_h+v=R(e_i+e_h)\,.
+\end{equation*}
+Thus~$AR^{-1}$ fixes~$e_i+e_h$. It has order dividing~$q$ and leaves~$\ell,m$ unused, since~$v_\ell=v_m=0$. By~\eqref{eq:F} and~\eqref{eq:fixed},
+\begin{equation*}
+  YZ^{-1}=F(\widehat{AR^{-1}})
+  \quad\text{commutes with}\quad
+  \Lambda(t^n e_i)\Lambda(t^n e_h)\,.
+\end{equation*}
+Also,~$Y$ commutes with~$\Lambda(t^n e_h)$ by~\eqref{eq:fixed} using~$\ell,m$, and~$Z$ commutes with~$\Lambda(t^n e_i)$ by~\eqref{eq:cross}.
+We can therefore apply~\eqref{eq:compare} and then~\eqref{eq:raise} to obtain
+\begin{equation*}
+  [Y,\Lambda(t^n e_i)]=[Z,\Lambda(t^n e_h)]=\Lambda(t^{n+1}Ne_i)\,.
+\end{equation*}
+Multiplying on the right by~$\Lambda(t^n e_i)$ gives~\eqref{eq:action}.
+\end{proof}
+
+\subsection{Products of affine matrices}
+
+Write~$\pi(g)=\widehat A$ for~$g=\tau(u)\widehat A\in H$. This is a group homomorphism. For a list~$\mathbf g=(g_1,\ldots,g_s)$ in~$H$, define
+\begin{equation}\label{eq:deform}
+  P_{\mathbf g}(t)=\prod_{j=1}^s\bigl(I+t(g_j-I)\bigr)\,,
+  \qquad
+  P_{\mathbf g}(t)e_*=e_*+t\,p_{\mathbf g}(t)\,,
+\end{equation}
+where products are in the indicated order.
+The second equality defines~$p_{\mathbf g}\in K[t]^B$, since the constant term of~$P_{\mathbf g}$ is~$I$ and its last row is~$e_*^{\trp}$.
+In the next lemma each~$g_j$ satisfies~$(g_j-I)^2=0$, so~$g_j^q=I$ and~$F(g_j)$ is defined.
+
+\begin{lemma}\label{lem:column}
+Suppose~$(g_j-I)^2=0$ for every~$j$, and at least four internal coordinates are unused by the linear part of each~$g_j$. Then
+\begin{equation}\label{eq:column}
+  F(g_1)\cdots F(g_s)
+  =\Lambda(p_{\mathbf g})\,F(\pi(g_1))\cdots F(\pi(g_s))\,.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Consider a single factor~$g=\tau(u)\widehat A$ with~$A=I+N$. In block form,
+\begin{equation*}
+  g-I=\begin{pmatrix}N&u\\0&0\end{pmatrix}\,,
+  \qquad
+  (g-I)^2=\begin{pmatrix}N^2&Nu\\0&0\end{pmatrix}\,.
+\end{equation*}
+Thus~$N^2=0$ and~$Au=u$. In particular,~$\tau(u)$ and~$\widehat A$ commute, so~$F(g)=\Lambda(u)F(\widehat A)$. By Lemma~\ref{lem:action},
+\begin{equation}\label{eq:affine}
+  F(g)\Lambda(f)F(\pi(g))^{-1}=\Lambda\bigl(u+(I+tN)f\bigr)\,.
+\end{equation}
+The same polynomial column occurs in the matrix product
+\begin{equation*}
+  \bigl(I+t(g-I)\bigr)\binom{tf}{1}
+  =\binom{t\bigl(u+(I+tN)f\bigr)}{1}\,.
+\end{equation*}
+Starting with~$f=0$ and applying the factors from~$g_s$ back to~$g_1$, we obtain~$p_{\mathbf g}$ by~\eqref{eq:deform}.
+Iterating~\eqref{eq:affine} in that order gives
+\begin{equation*}
+  F(g_1)\cdots F(g_s) F(\pi(g_s))^{-1}\cdots F(\pi(g_1))^{-1}
+  =\Lambda(p_{\mathbf g})\,,
+\end{equation*}
+as claimed.
+\end{proof}
+
+The proof used commutation only within the decomposition of each~$g_j$.
+In particular, we can use~\eqref{eq:column} even when we cannot combine the left side into a single value of~$F$.
+
+\section{Two factorizations and the identity letter}\label{sec:period}
+
+For a matrix~$g$ with~$(g-I)^2=0$ we have~$I+a(g-I)=g^a$ for~$a\in K$, using any integer representative of~$a$.
+Thus a factorization of a matrix into commuting factors of this type gives a polynomial interpolation of its powers.
+Two such interpolations agree at every element of~$K$.
+If both have degree less than~$q$, they must agree as polynomials as well.
+
+We shall compare a product of~$q$ factors with a product of~$q-1$ factors.
+The longer product has the form~$VD$, where~$D$ is a product of~$q-1$ commuting factors.
+We require $V$ to commute with the product $D$ alone, which suffices both for taking powers and for applying~\eqref{eq:F}.
+To obtain the shorter product we arrange that~$VD$ is conjugate to~$D$.
+
+\subsection{A conjugacy on a truncated polynomial algebra}
+
+Fix~$i\in B$.
+Choose a block of~$2^q$ coordinates containing~$*$ and~$i$.
+If~$i\ne 0$, we leave~$0$ outside the block.
+At most~$2^q-1$ internal coordinates are used, so at least four remain available for Lemma~\ref{lem:action}.
+Identify the coordinate vectors of this block with the square-free monomials of
+\begin{equation*}
+  R=K[z_1,\ldots,z_{q-1},y]/(z_1^2,\ldots,z_{q-1}^2,y^2)
+\end{equation*}
+in such a way that~$e_*=1$ and~$e_i=z_1\cdots z_{q-1}y$.
+The last coordinate of a vector in the block is then its constant term.
+We extend invertible maps of the block by the identity and their differences from the identity by zero.
+
+Let~$L_f$ denote multiplication by~$f$ on~$R$. Put
+\begin{equation}\label{eq:D}
+  D_j=I+L_{z_j}\,,\qquad D=\prod_{j=1}^{q-1}D_j\,,\qquad
+  x=\prod_{j=1}^{q-1}(1+z_j)-1\,.
+\end{equation}
+By~\eqref{eq:D}, the~$D_j$ commute, each satisfies~$(D_j-I)^2=0$, and~$D$ acts on~$R$ by multiplication by~$1+x$.
+We want to change~$1+x$ to~$(1+x)(1+y)$ by a substitution.
+We first identify a direct summand on which we can use~$x,y$ as generators.
+
+Let~$P$ be the average of all permutations of the variables~$z_1,\ldots,z_{q-1}$, each fixing~$y$.
+As~$(q-1)!$ is invertible in~$K$, this is a projection onto the invariant subalgebra~$R_0$.
+We claim that
+\begin{equation}\label{eq:invariant}
+  K[X,Y]/(X^q,Y^2)\ \xrightarrow{\ \sim\ }\ R_0\,,
+  \qquad X\longmapsto x\,,\quad Y\longmapsto y\,.
+\end{equation}
+In fact the monomials form~$2q$ orbits, classified by the number of~$z_j$'s present and by the presence or absence of~$y$.
+Thus~$\dim_K R_0=2q$.
+On the other hand,
+\begin{equation}\label{eq:top}
+  x^q=0\,,\qquad x^{q-1}=(q-1)!\,z_1\cdots z_{q-1}\ne 0\,.
+\end{equation}
+Indeed, any product of~$q$ monomials of positive degree in the~$z_j$ repeats a variable.
+For a nonzero contribution to~$x^{q-1}$ we must take one linear term from each factor, using each variable once.
+This gives the factorial in~\eqref{eq:top}.
+
+If~$\sum_{j=0}^{q-1}c_jx^j=0$ and~$k$ is the least index with~$c_k\ne0$, multiplication by~$x^{q-1-k}$ gives~$c_kx^{q-1}=0$, a contradiction.
+Hence~$1,x,\ldots,x^{q-1}$ are linearly independent.
+Their multiples by~$y$ are independent as well, in a different~$y$-degree.
+These~$2q$ invariant vectors form a basis of~$R_0$, proving~\eqref{eq:invariant}.
+
+Both~$L_y$ and~$D$ commute with~$P$, since~$y$ and~$x$ are invariant. Put
+\begin{equation*}
+  V=I+L_yP\,.
+\end{equation*}
+Then~$(V-I)^2=0$ and~$VD=DV$.
+On~$R_0$ the operator~$V$ acts by multiplication by~$1+y$, and on~$\ker P$ it acts as the identity.
+In particular the desired change of variables only has to be carried out on~$R_0$.
+
+For instance, when~$q=3$ the space~$\ker P$ has basis~$z_1-z_2$ and~$(z_1-z_2)y$.
+On this space~$D$ is the identity, whereas multiplication by~$1+y$ adds the second basis vector to the first.
+The projection in the definition of~$V$ leaves the action of~$D$ on this summand unchanged.
+
+\begin{lemma}\label{lem:conj}
+There is a matrix~$J\in H$ acting as the identity outside the chosen block such that~$JDJ^{-1}=VD$.
+Moreover,~$D_1,\ldots,D_{q-1},V$ all belong to~$H$.
+\end{lemma}
+
+\begin{proof}
+On~$R_0$ define~$J$ by the substitution
+\begin{equation*}
+  x\longmapsto (1+x)(1+y)-1\,,\qquad y\longmapsto y\,.
+\end{equation*}
+The image of~$x$ has~$q$th power~$(1+x^q)(1+y^q)-1=0$, so this is well defined by~\eqref{eq:invariant}.
+Replacing~$1+y$ by~$1-y$ gives the inverse, since~$y^2=0$.
+We extend~$J$ by the identity on~$\ker P$.
+For~$f\in R_0$ we have
+\begin{equation*}
+  JDJ^{-1}f=J\bigl((1+x)J^{-1}f\bigr)=(1+x)(1+y)f=VDf\,.
+\end{equation*}
+On~$\ker P$ both~$JDJ^{-1}$ and~$VD$ equal~$D$, since~$D$ preserves~$\ker P$.
+
+It remains to check the two distinguished coordinates.
+Each of~$D_j,V,J$ preserves the constant term.
+For~$J$ this follows from the substitution and the fact that every vector in~$\ker P$ has zero constant term.
+If~$i\ne0$, the coordinate~$0$ is outside the block.
+If~$i=0$, then~$e_0$ is the top monomial.
+It is fixed by each~$D_j$ and by~$V$, and by~\eqref{eq:top} it is a nonzero scalar multiple of~$x^{q-1}y$.
+Since
+\begin{equation*}
+  J(x^{q-1}y)=(x+y+xy)^{q-1}y=x^{q-1}y\,,
+\end{equation*}
+it is also fixed by~$J$. This proves membership in~$H$ in both cases.
+\end{proof}
+
+\subsection{The period of the commutators}
+
+Set~$D'_j=JD_jJ^{-1}$. The~$D'_j$ commute with one another and satisfy~$(D'_j-I)^2=0$. We use the two lists
+\begin{equation*}
+  \mathbf g=(V,D_1,\ldots,D_{q-1})\,,
+  \qquad \mathbf h=(D'_1,\ldots,D'_{q-1})\,.
+\end{equation*}
+By Lemma~\ref{lem:conj}, their products are equal in~$H$.
+We need to know both what this equality implies for~$F$ and what changes when we introduce~$t$.
+
+\begin{proposition}\label{prop:period}
+For each~$i\in B$ we have~$u_i(\eta^{q-1})=u_i(\eps)$. Consequently~$T_\eta^{q-1}=I_{\V}$.
+\end{proposition}
+
+\begin{proof}
+Use the block chosen for~$i$.
+Since~$D$ is a product of commuting elements of order dividing~$q$ and~$V$ commutes with~$D$, we can apply~\eqref{eq:F} successively to obtain
+\begin{equation}\label{eq:twoF}
+  F(V)\prod_{j=1}^{q-1}F(D_j)
+  =F(V)F(D)=F(VD)=\prod_{j=1}^{q-1}F(D'_j)\,.
+\end{equation}
+The last equality uses the commutation of the~$D'_j$ and the identity~$\prod_j D'_j=VD$ in~$H$.
+Here $V$ need not commute with the individual $D_j$.
+We have used~$J$ only to construct the matrices~$D'_j$ over~$K$.
+No assumption about the effect of conjugation on~$F$ is needed.
+
+Since~$\pi$ is a homomorphism, the same commutations and equalities hold after applying~$\pi$ to every matrix argument in~\eqref{eq:twoF}.
+All factors in the two lists differ from the identity by square-zero maps and act within our chosen block.
+Thus their linear parts leave at least four internal coordinates unused, as required in Lemma~\ref{lem:column}.
+Applying it to both sides of~\eqref{eq:twoF} and cancelling the common product on the right gives
+\begin{equation}\label{eq:ker}
+  \Lambda(p_{\mathbf g}-p_{\mathbf h})=I\,.
+\end{equation}
+
+We now compute the difference as a formal polynomial. For every~$a\in K$,
+\begin{equation*}
+  P_{\mathbf g}(a)=V^a\prod_j D_j^a
+  =V^a D^a=(VD)^a=\prod_j (D'_j)^a=P_{\mathbf h}(a)\,.
+\end{equation*}
+The degrees of~$P_{\mathbf g}$ and~$P_{\mathbf h}$ are at most~$q$ and~$q-1$, respectively. The coefficient of~$t^q$ in~$P_{\mathbf g}(t)e_*$ is
+\begin{equation*}
+  (V-I)(D_1-I)\cdots(D_{q-1}-I)e_*
+  =L_yP(z_1\cdots z_{q-1})=e_i\,,
+\end{equation*}
+since~$z_1\cdots z_{q-1}$ is invariant.
+Every entry of~$(P_{\mathbf g}(t)-P_{\mathbf h}(t))e_*$ vanishes at all~$q$ elements of~$K$, so is divisible by~$\prod_{a\in K}(t-a)=t^q-t$.
+The degree bound and the leading coefficient now give
+\begin{equation*}
+  t\bigl(p_{\mathbf g}(t)-p_{\mathbf h}(t)\bigr)
+  =\bigl(P_{\mathbf g}(t)-P_{\mathbf h}(t)\bigr)e_*
+  =(t^q-t)e_i\,.
+\end{equation*}
+Dividing in~$K[t]$ and using~\eqref{eq:ker} and~\eqref{eq:lambda}, we find
+\begin{equation*}
+  I=\Lambda\bigl((t^{q-1}-1)e_i\bigr)=u_i(\eta^{q-1})u_i(\eps)^{-1}\,.
+\end{equation*}
+This proves~\eqref{eq:target} for every coordinate, including~$0$.
+
+It follows that~$T_\eta^{q-1}v(\eps)=v(\eps)$.
+For~$w=s_1\cdots s_n$ we have~$v(w)=T_{s_1}\cdots T_{s_n}v(\eps)$.
+Each factor commutes with~$T_\eta$ by~\eqref{eq:hom}, so~$T_\eta^{q-1}$ fixes the spanning set of all~$v(w)$.
+\end{proof}
+
+\subsection{Normalization and sharpness}
+
+The argument includes $q=2$.
+In that case $R=K[z_1,y]/(z_1^2,y^2)$, $P=I$, and the two lists have lengths two and one.
+The substitution still has the indicated inverse because $(1+y)(1-y)=1$ in characteristic two as well.
+Proposition~\ref{prop:period} then gives $T_\eta=I$.
+
+\begin{corollary}\label{cor:normal}
+The operators of Proposition~\ref{prop:prefix} yield a solution of $\Mat$ on the nonzero finite-dimensional $K$-space $\V$.
+\end{corollary}
+\begin{proof}
+Put $M_s=T_sT_\eta^{-1}$, which is defined by Proposition~\ref{prop:period}.
+We have $M_\eta=I_{\V}$.
+Right multiplication by $T_\eta^{-1}$ in the linear relations of~\eqref{eq:hom} gives the required linear equations.
+Since $T_\eta$ commutes with $T_b$, equation~\eqref{eq:scaled} gives
+\[
+  M_a M_b=T_aT_bT_\eta^{-2}=T_cT_\eta^{-1}=M_c
+\]
+for every product relation. Choosing a basis gives the matrix solution.
+\end{proof}
+
+\begin{proposition}\label{prop:sharp}
+If $\Mat$ has a positive finite solution, then for each $c\in K^\times$ there is a finite-dimensional quantum solution of $\mathcal L$ for which $T_\eta=cI_{\V}$.
+In particular, $q-1$ is the least positive exponent that works in Proposition~\ref{prop:period} for all such solutions.
+\end{proposition}
+\begin{proof}
+Start with the finite group construction of Lemma~\ref{lem:forward}.
+Raise the group value of every variable to its $c$th power.
+This preserves every homogeneous row, since its entries commute, and sends $z$ to $z^c$.
+Restrict the left regular representation to the $\zeta^{c^{-1}}$-eigenspace of $z$, which is nonzero because $z$ has order $q$.
+The scalar row now holds as well.
+
+For $w=s_1\cdots s_n$ write $M_w=M_{s_1}\cdots M_{s_n}$, with $M_\eps=I$. Before restriction the word $u_i(w)$ is represented by
+\[
+       I+c^{n+1} E_{i*}\otimes M_w.
+\]
+This follows by induction from~\eqref{eq:rec}, since taking the next commutator contributes a factor $cM_s$ on the left.
+Hence $u_i(\eta w)=u_i(w)^c$, and the same identity holds after restriction.
+Thus $T_\eta v(w)=c\,v(w)$ on a spanning set.
+Since $K^\times$ is cyclic of order $q-1$, choosing a generator proves sharpness.
+\end{proof}
+
+\section{The finite dimensions of the encoded system}\label{sec:dimensions}
+
+Lemma~\ref{lem:forward} constructs a solution from any matrix solution of size $r$ in dimension $q^{r|L|}$.
+To prove the converse divisibility, the size of $\V$ alone is insufficient.
+Each zeroth coordinate of a simultaneous character will yield a matrix solution whose size controls the divisibility.
+
+\subsection{Conjugation on simultaneous eigenspaces}
+
+For $i\in B$, let $Y_i\colon\V\to C$ be the coordinate homomorphism, so that $Y_i(v(w))=u_i(w)$.
+Decompose a given quantum solution space $\C^d$ for $\mathcal L$ into simultaneous eigenspaces of the $Y_i(v)$.
+Every character of the additive group of $\V$ is of the form $v\mapsto\zeta^{\mu(v)}$ for a unique $\mu\in\V^*=\operatorname{Hom}_K(\V,K)$, since $K$ is a prime field.
+Thus we have
+\[
+ \C^d=\bigoplus_{\lambda\in(\V^*)^B}\mathcal H_\lambda,\qquad
+ \mathcal H_\lambda=
+ \{\xi:Y_i(v)\xi=\zeta^{\lambda_i(v)}\xi\text{ for all }i\in B,\ v\in\V\}.
+\]
+Call a label $\lambda$ present if $\mathcal H_\lambda\ne0$. Every present label satisfies
+\begin{equation}\label{eq:zerochar}
+   \lambda_0(v(\eps))=1,
+\end{equation}
+because $u_0=\zeta I$.
+
+For $X=x_{ij}(s)$, equations~\eqref{eq:rec} and~\eqref{eq:cross} give
+\[
+  X Y_j(v)X^{-1}=Y_i(T_s v)Y_j(v),\qquad
+  X Y_k(v)X^{-1}=Y_k(v)\quad (k\ne j).
+\]
+It suffices to check these equalities on the spanning vectors $v(w)$, since the maps on both sides are homomorphisms.
+Therefore $X^{-1}$ maps $\mathcal H_\lambda$ onto $\mathcal H_{\lambda'}$ for the change
+\begin{equation}\label{eq:shear}
+  \lambda'_j=\lambda_j+\lambda_i T_s,\qquad
+  \lambda'_k=\lambda_k\quad(k\ne j).
+\end{equation}
+Here $\lambda_i T_s$ means $\lambda_i\circ T_s$.
+Indeed, apply $Y_j(v)$ to $X^{-1}\xi$ and use the displayed conjugation.
+Conjugating in the reverse direction subtracts the same term, since $i\ne j$.
+These changes preserve the dimension of every eigenspace.
+
+For a word $w=s_1\cdots s_n$ set $T_w=T_{s_1}\cdots T_{s_n}$, with $T_\eps=I$. Fix the zeroth coordinate $\nu$ of a present label and define
+\begin{equation}\label{eq:orbitspace}
+ W_\nu=\Span_K\{\nu T_w:w\in S^*\}\ \subseteq\ \V^*,\qquad k_\nu=\dim_K W_\nu.
+\end{equation}
+
+\begin{lemma}\label{lem:orbit}
+Among labels with zeroth coordinate $\nu$, the present tuples $(\lambda_j)_{j\in L}$ form a union of cosets of $W_\nu^L$ in $(\V^*)^L$.
+The eigenspace dimensions are constant on each coset.
+\end{lemma}
+\begin{proof}
+For every nonempty word $w$ and each $j\in L$ we can add $\nu T_w$ to $\lambda_j$ and leave all other coordinates unchanged.
+For a single letter this is~\eqref{eq:shear} with $i=0$.
+Assume it for $w$, fix $s\in S$, and choose $h\in L\setminus\{j\}$.
+Perform the following four operations in order, writing $\mu=\nu T_w$ and denoting the original $h$th and $j$th coordinates by $\alpha$ and $\beta$.
+\[
+\begin{aligned}
+ (\alpha,\beta)
+   &\longmapsto(\alpha+\mu,\beta)\\
+   &\longmapsto(\alpha+\mu,\beta+(\alpha+\mu)T_s)\\
+   &\longmapsto(\alpha,\beta+(\alpha+\mu)T_s)\\
+   &\longmapsto(\alpha,\beta+\mu T_s).
+\end{aligned}
+\]
+The first and third operations are inverse changes on $h$ given by induction.
+The second and fourth use~\eqref{eq:shear} with source $h$ and target $j$, with opposite signs.
+The combined change adds $\nu T_{ws}$ to $\lambda_j$.
+
+By Proposition~\ref{prop:period}, $T_{\eta^{q-1}}=I$, so the empty word is covered as well.
+Repetition realizes every scalar multiple over $K=\F_q$.
+We can therefore add an arbitrary element of $W_\nu$ independently to each internal coordinate.
+Every step is a bijection of eigenspaces, proving both assertions.
+\end{proof}
+
+\subsection{A matrix solution from a single character}
+
+\begin{lemma}\label{lem:dual}
+For each $\nu$ occurring as above, $\Mat$ has a matrix solution of size $k_\nu\geq1$.
+\end{lemma}
+\begin{proof}
+By~\eqref{eq:zerochar}, $\nu\ne0$, and $\nu\in W_\nu$.
+The space $W_\nu$ is stable under right composition with each $T_s$ by~\eqref{eq:orbitspace}.
+It is stable under $T_\eta^{-1}=T_\eta^{q-2}$ as well, hence under each $M_s=T_sT_\eta^{-1}$ of Corollary~\ref{cor:normal}.
+
+On $W_\nu^*$ define $N_s$ by $(N_s f)(\mu)=f(\mu M_s)$ for $\mu\in W_\nu$.
+This dualization preserves the desired order of multiplication.
+Indeed, for a relation $M_aM_b=M_c$,
+\[
+ (N_aN_b f)(\mu)=(N_b f)(\mu M_a)
+   =f((\mu M_a)M_b)=f(\mu M_c)=(N_cf)(\mu).
+\]
+The linear relations follow by linearity of $f$, and $N_\eta=I$. The space has dimension $k_\nu$.
+\end{proof}
+
+\begin{proposition}\label{prop:exact}
+Write $\mathcal L(\Mat)$ for the system of Section~\ref{sec:rows}.
+Its set of finite solution dimensions is empty if $r(\Mat)=\infty$ and is $q^{|L|r(\Mat)}\Pos$ otherwise.
+\end{proposition}
+\begin{proof}
+If a finite solution exists, Corollary~\ref{cor:normal} gives $r=r(\Mat)<\infty$.
+Fix a present zeroth coordinate $\nu$.
+By Lemma~\ref{lem:orbit}, each coset contributes its common eigenspace dimension times $|W_\nu|^{|L|}=q^{k_\nu |L|}$ to $d$.
+Lemma~\ref{lem:dual} gives $k_\nu\geq r$.
+Thus every contribution is divisible by $q^{r|L|}$, even when $k_\nu$ varies with $\nu$.
+Summing first over cosets and then over $\nu$ proves divisibility.
+Conversely, Lemma~\ref{lem:forward} applied in size $r$ attains the divisor itself.
+Orthogonal direct sums give every positive multiple.
+\end{proof}
+
+\section{Fixed moduli, ternary constraints, and decidability}\label{sec:finish}
+
+\subsection{Changing the modulus}
+
+Let $q$ be a prime divisor of $p$ and write $h=p/q$.
+We recall the change of modulus from the proof of~\cite[Theorem~1.3]{DBZ}.
+Given $Ax=b$ over $\F_q$, choose representatives $0,\ldots,q-1$ for the entries of $A$ and $b$.
+Over $\Z/p\Z$ take
+\begin{equation}\label{eq:lift}
+ Ax=hb,\qquad qx_j=0\quad(1\leq j\leq n),
+\end{equation}
+omitting the last $n$ equations if $p=q$.
+Row supports in $A$ are unchanged.
+The extra equations impose $X_j^q=I$, which implies $X_j^p=I$, and $\omega_p^h=\omega_q$.
+Thus exactly the same operator assignments work on any given Hilbert space.
+This argument also applies when $q^2$ divides $p$.
+
+\subsection{The ternary language and quantum homomorphisms}\label{subsec:ternary}
+
+\begin{lemma}\label{lem:ternary}
+For fixed $p\geq2$, any system over $\Z/p\Z$ can be transformed in polynomial time to an instance over $\Lin_p$ satisfying the restrictions of Theorem~\ref{thm:main}.
+On each nonzero complex Hilbert space every solution extends to the new instance, and every new solution restricts to an original one.
+\end{lemma}
+\begin{proof}
+We write the constraints additively, interpreting a sum of commuting variables as a product of unitaries.
+Provide three distinct new variables $o_0,o_1,o_2$ pinned to zero by $C_0$.
+For each row, first impose
+\[
+                    x+y+z_{xy}=0
+\]
+for every unordered pair of distinct variables in its support, with a fresh third variable for each pair.
+This enforces the full commutation required by the original equation.
+Conversely, if $X$ and $Y$ commute, $(XY)^{-1}$ supplies the third variable.
+
+Expand the coefficients of the row using representatives $0,\ldots,p-1$ to obtain a list $x_1,\ldots,x_k$ with repetitions.
+Let $\sigma_0=o_0$.
+For each $a=1,\ldots,k$ introduce two fresh variables $t_a,\sigma_a$ and require
+\[
+  \sigma_{a-1}+x_a+t_a=0,\qquad t_a+o_1+\sigma_a=0.
+\]
+Finish with $\sigma_k+o_1+o_2=b$ for the given right-hand side $b$. When $k=0$ the last constraint simply tests $b=0$.
+
+If $S_a$ and $X_a$ represent $\sigma_a$ and $x_a$, the two rows at step $a$ force $S_a=S_{a-1}X_a$.
+Conversely, given the original solution, take the partial products and their inverses for $\sigma_a$ and $t_a$, respectively.
+They commute as required and have order dividing $p$ by commutation on the original support.
+The final constraint gives exactly the original product.
+Distinct copies of the zero pin keep the slots distinct even in characteristic two.
+There are at most quadratically many pair constraints in the support size and at most $p-1$ occurrences per nonzero coefficient.
+
+We can also restrict the right-hand sides to zero and one, as suggested for the language in~\cite[Section~2]{Ciardo}.
+Pin a fresh variable $u$ to one by $u+o_1+o_2=1$.
+For a row of right-hand side $b$, let $c\in\{0,\ldots,p-1\}$ represent $-b$.
+Append $c$ copies of $u$ to the list before forming partial sums and set the final right-hand side to zero.
+The unitary for $u$ is the scalar $\omega_p I$, so the new occurrences commute with every partial product.
+Only the pin for $u$ uses $R_1$.
+
+Finally, for a variable with $k\geq2$ occurrences, use a different copy at each occurrence, retaining the original as the first copy.
+For consecutive copies $v_i,v_{i+1}$ impose
+\[
+  v_i+z+o=0,\qquad z+v_{i+1}+o'=0,
+\]
+with a fresh $z$ and fresh zero pins $o,o'$ for this pair.
+These rows force the copies to agree, and equal copies extend by taking $z$ to be their inverse in multiplicative notation.
+Apply the splitting simultaneously to all variables of the preceding instance, including its pins.
+Each copy occurs once in an old constraint and at most twice in the new ones.
+Each new auxiliary variable occurs at most twice, counting its unary constraint if present.
+The splitting preserves the single $R_1$ constraint and distinctness within every triple.
+It adds only linearly many constraints.
+\end{proof}
+
+To relate this statement to the usual quantum constraint satisfaction problem, let $P_{x,a}$ be the spectral projection of $X_x$ for eigenvalue $\omega_p^a$, for $a\in\Z/p\Z$.
+Thus
+\[
+ X_x=\sum_a\omega_p^a P_{x,a},\qquad
+ P_{x,a}=\frac1p\sum_{j=0}^{p-1}\omega_p^{-aj}X_x^j.
+\]
+For each variable the projections are pairwise orthogonal and sum to $I$.
+Projections for variables occurring together commute by the second formula.
+For a constraint $R_b(x,y,z)$ the required product is equivalent to
+\[
+    P_{x,a}P_{y,c}P_{z,e}=0\qquad\text{whenever }a+c+e\ne b.
+\]
+Indeed, the joint projections sum to $I$, and the product acts on each of their ranges by $\omega_p^{a+c+e}$.
+A zero pin is equivalent to $P_{x,0}=I$.
+Conversely, these projector conditions recover a quantum solution by the first formula.
+This proves the correspondence with projective quantum homomorphisms on the same space, including tuples with repeated entries when interpreted as constraints.
+In finite dimension the existence of such a homomorphism is equivalent to the existence of a perfect quantum strategy for the homomorphism game~\cite[Theorem~7]{ABdSZ}.
+Our dimension statements concern the operator assignments, equivalently the projective homomorphisms.
+
+\subsection{Proofs of the main results}
+
+\begin{proof}[Proof of Theorem~\ref{thm:spectrum}]
+Starting with $\Mat$, form $\Mat^+$ by Lemma~\ref{lem:promise}, construct $\mathcal L(\Mat^+)$ over $\F_q$, lift by~\eqref{eq:lift}, and apply Lemma~\ref{lem:ternary}.
+The matrix step preserves every positive finite size.
+Proposition~\ref{prop:exact} gives~\eqref{eq:spectrum} since $|L|=\ell_q$.
+Both final transformations preserve the solution dimensions.
+The infinite-dimensional model in Lemma~\ref{lem:promise} gives a separable Hilbert space solution by Lemma~\ref{lem:forward}, and that solution also survives both transformations.
+Dimension one is excluded by~\eqref{eq:spectrum}, so no classical solution exists.
+All steps are polynomial in the input size for fixed $p$ and $q$.
+\end{proof}
+
+\begin{proof}[Proof of Theorems~\ref{thm:main} and~\ref{thm:promise}]
+Fix a prime divisor $q$ of $p$.
+Composing Proposition~\ref{prop:matrix} with Theorem~\ref{thm:spectrum} gives a computable many-one reduction from every recursively enumerable set.
+All outputs meet the promise.
+As the ternary rows have distinct variables, these outputs are also ordinary linear systems with exactly the same commutations.
+This proves hardness in all four formulations.
+
+For membership, fix a candidate dimension $d\geq1$ and write the entries of the $d\times d$ matrices in real and imaginary parts.
+Unitarity, the order conditions, the commutations, and the row products are real polynomial equations using nonnegative exponents.
+The real and imaginary parts of $\omega_p$ are real algebraic numbers specified by integer polynomials and rational isolating intervals.
+The decision procedure for real closed fields~\cite[Theorem~37]{Tarski} decides this feasibility question.
+For a ternary instance we impose commutation for all variables occurring together before collecting any repeated terms.
+Testing $d=1,2,\ldots$ in order halts exactly on the positive instances.
+The same algorithm recognizes the yes instances on the promised domain.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:bound}]
+For a program halting after $T$ steps, the independent vectors in Proposition~\ref{prop:matrix} give $r(\Mat)\geq T+1$, and the clock and grid give $r(\Mat)\leq (T+1)(T+2)$.
+Thus our promised output satisfies
+\[
+ q^{\ell_q(T+1)}\ \leq\ \min\Dims_p(\mathcal S)\
+ \leq\ q^{\ell_q(T+1)(T+2)}.
+\]
+A computable bound $f(m+n)$ would allow us to stop this search after finitely many tests on every output of the halting reduction.
+A negative answer on all dimensions up through that bound would certify a nonhalting computation.
+This contradicts undecidability, since the reduction always meets the promise.
+\end{proof}
+
+\section*{Declaration of generative AI use}
+The author developed much of the mathematical argument through conversations with ChatGPT (OpenAI).
+In particular, ChatGPT developed two steps with limited input from the author.
+In Lemma~\ref{lem:action}, it compared $A=I+N$ with $R=I+(Ne_i)e_h^{\trp}$ at an unused coordinate $h$ and used the fixed vector $e_i+e_h$ of $AR^{-1}$ to derive the conjugation formula.
+In Lemma~\ref{lem:conj} and Proposition~\ref{prop:period}, it constructed the substitution $x\mapsto(1+x)(1+y)-1$ on $R_0$, extended it by the identity on $\ker P$, and used the two factorizations of $VD$ to obtain the period of $T_\eta$.
+
+For this revision, ChatGPT adapted the counter simulation in~\cite{Ganz} and developed the promise, exact dimension, sharpness, and bounded-occurrence arguments.
+It also assisted with the characteristic-two case, literature review, verification, and drafting.
+Claude (Anthropic) was used to check and improve the exposition.
+The author assumes responsibility for all content.
+
+
+{\small
+\begin{thebibliography}{99}
+\setlength{\itemsep}{3pt plus 1pt minus 1pt}
+\setlength{\parskip}{0pt}
+\raggedright
+\bibitem{ABdSZ}
+\textsc{S.~Abramsky, R.~S. Barbosa, N.~de Silva, and O.~Zapata},
+\href{https://doi.org/10.4230/LIPIcs.MFCS.2017.35}{\emph{The quantum monad on relational structures}},
+in 42nd International Symposium on Mathematical Foundations of Computer Science,
+LIPIcs 83, Schloss Dagstuhl, 2017, pp.~35:1--35:19.
+
+\bibitem{BW}
+\textsc{M.~R. Bridson and H.~Wilton},
+\href{https://doi.org/10.1007/s00222-015-0578-8}{\emph{The triviality problem for profinite completions}},
+Invent. Math., 202 (2015), pp.~839--874.
+
+\bibitem{Ciardo}
+\textsc{L.~Ciardo},
+\emph{Linear equations mod~$n$ are pseudo-telepathic},
+preprint, \arx{2609.14632v1}, 2026.
+
+\bibitem{CJM}
+\textsc{L.~Ciardo, G.~Joubert, and A.~Mottet},
+\emph{Quantum polymorphisms and the complexity of quantum constraint satisfaction},
+in Proceedings of the 2027 Annual ACM-SIAM Symposium on Discrete Algorithms, to appear, \arx{2511.23445v2}.
+
+\bibitem{CLS}
+\textsc{R.~Cleve, L.~Liu, and W.~Slofstra},
+\href{https://doi.org/10.1063/1.4973422}{\emph{Perfect commuting-operator strategies for linear system games}},
+J. Math. Phys., 58 (2017), 012202.
+
+\bibitem{CM}
+\textsc{R.~Cleve and R.~Mittal},
+\href{https://doi.org/10.1007/978-3-662-43948-7_27}{\emph{Characterization of binary constraint system games}},
+in Automata, Languages, and Programming, Part~I, Lecture Notes in Comput. Sci. 8572,
+Springer, 2014, pp.~320--331.
+
+\bibitem{CuM}
+\textsc{E.~Culf and K.~Mastel},
+\href{https://doi.org/10.1109/FOCS63196.2025.00116}{\emph{RE-completeness of entangled constraint satisfaction problems}},
+in 66th IEEE Annual Symposium on Foundations of Computer Science, IEEE, 2025, pp.~2194--2230.
+
+\bibitem{Frembs}
+\textsc{M.~Frembs},
+\emph{A complete classification of the existence of finite-dimensional quantum solutions to inconsistent linear constraint systems},
+preprint, \arx{2609.16490v2}, 2026.
+
+\bibitem{GanzPrime}
+\textsc{D.~Ganz} (contributor),
+\emph{Finite attainment and prime spectra in index coding},
+\hexp{2612.03101v1}, December~17, 2026.
+
+\bibitem{Ganz}
+\textsc{D.~Ganz} (contributor),
+\emph{One extra symbol in linear index coding},
+\hexp{2612.03015v1}, December~16, 2026.
+
+\bibitem{Mermin}
+\textsc{N.~D. Mermin},
+\href{https://doi.org/10.1103/PhysRevLett.65.3373}{\emph{Simple unified form for the major no-hidden-variables theorems}},
+Phys. Rev. Lett., 65 (1990), pp.~3373--3376.
+
+\bibitem{Peres}
+\textsc{A.~Peres},
+\href{https://doi.org/10.1016/0375-9601(90)90172-K}{\emph{Incompatible results of quantum measurements}},
+Phys. Lett. A, 151 (1990), pp.~107--108.
+
+\bibitem{QW}
+\textsc{H.~Qassim and J.~J. Wallman},
+\href{https://doi.org/10.1088/1751-8121/aba306}{\emph{Classical vs quantum satisfiability in linear constraint systems modulo an integer}},
+J. Phys. A, 53 (2020), 385304.
+
+\bibitem{Sapir}
+\textsc{M.~Sapir},
+\href{https://doi.org/10.1007/978-3-319-23534-9_17}{\emph{Minsky machines and algorithmic problems}},
+in Fields of Logic and Computation II, Springer, 2015, pp.~273--292,
+\arx{1504.07736}.
+
+\bibitem{Slobodskoi}
+\textsc{A.~M. Slobodskoi},
+\href{https://doi.org/10.1007/BF01735740}{\emph{Unsolvability of the universal theory of finite groups}},
+Algebra Logic, 20 (1981), pp.~139--156.
+
+\bibitem{Slofstra}
+\textsc{W.~Slofstra},
+\href{https://doi.org/10.1017/fmp.2018.3}{\emph{The set of quantum correlations is not closed}},
+Forum Math. Pi, 7 (2019), e1.
+
+\bibitem{SZ}
+\textsc{W.~Slofstra and L.-M. Zhang},
+\emph{Operator solutions of linear systems and small cancellation},
+preprint, \arx{2412.10305v2}, 2026.
+
+\bibitem{TV}
+\textsc{A.~Taller and T.~Vidick},
+\href{https://doi.org/10.1145/3859247}{\emph{Approximating the quantum value of an LCS game is RE-hard}},
+ACM Trans. Quantum Comput. (2026), \arx{2507.22444v2}.
+
+\bibitem{Tarski}
+\textsc{A.~Tarski},
+\href{https://math.uchicago.edu/~shmuel/lg-readings/Tarski's\%20original\%20paper.pdf}{\emph{A Decision Method for Elementary Algebra and Geometry}},
+2nd ed., Report R-109, RAND Corporation, Santa Monica, CA, 1957.
+
+\bibitem{DBZ}
+\textsc{J.~van Dobben de Bruyn, R.~van Dobben de Bruyn, and P.~Zeman},
+\emph{Mermin--Peres magic rectangles modulo odd primes},
+preprint, \arx{2609.20746v2}, 2026.
+\end{thebibliography}
+}
+\end{document}

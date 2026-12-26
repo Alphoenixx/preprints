@@ -1,0 +1,1006 @@
+\documentclass[11pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=1.1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!35!black,urlcolor=blue!50!black]{hyperref}
+\hypersetup{pdftitle={Wilf-equivalence of finite sets of patterns is undecidable},}
+
+\numberwithin{equation}{section}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{question}[theorem]{Question}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\DeclareMathOperator{\Av}{Av}
+\newcommand{\bl}{\sqcup}
+\newcommand{\lab}[2]{\footnotesize$\genfrac{}{}{0pt}{0}{#1}{#2}$}
+\newcommand{\ZFC}{\mathsf{ZFC}}
+\newcommand{\lend}{{\lhd}}
+\newcommand{\rend}{{\rhd}}
+
+\newlist{rules}{enumerate}{1}
+\setlist[rules]{leftmargin=3.1em,labelwidth=2.4em,itemsep=3pt,topsep=5pt}
+\newlist{windowlist}{enumerate}{1}
+\setlist[windowlist]{label=\textup{(W\arabic*)},leftmargin=3.4em,labelwidth=2.7em,itemsep=2pt,topsep=4pt}
+
+\tikzset{
+  vblk/.style={fill=blue!13,draw=black!70,line width=.35pt},
+  zblk/.style={fill=orange!32,draw=black!70,line width=.35pt},
+  lblk/.style={fill=green!17,draw=black!70,line width=.35pt},
+  jblk/.style={fill=black!17,draw=black!70,line width=.35pt},
+  oblk/.style={fill=white,draw=black!70,line width=.35pt},
+  bt/.style={font=\scriptsize,inner sep=0pt},
+  vx/.style={draw,rounded corners=2pt,minimum width=6.6mm,minimum height=9.4mm,inner sep=1pt},
+  ar/.style={-{Stealth[length=1.8mm]},line width=.5pt}
+}
+\newcommand{\blk}[4]{\path[#3] (#1,#2) rectangle ++(1,1); \node[bt] at (#1+.5,#2+.5) {#4};}
+
+\title{Wilf-equivalence of finite sets of patterns\\ is undecidable}
+\author{(author: see paper.pdf)\\[3pt]
+{\small Department of Computer Science and Engineering}\\
+{\small Government College of Engineering and Ceramic Technology, Kolkata, India}}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+Two finite sets of permutations are Wilf-equivalent if they have the same number of avoiding permutations of every length. In 2015 Garrabrant and Pak proved that equality of the two avoidance sequences modulo $2$ is undecidable, and conjectured that Wilf-equivalence itself is undecidable. We prove this conjecture. We construct a fixed finite set $H$ of permutations such that, given a permutation $P$, it is undecidable whether $H\cup\{P\}$ and $H\cup\{P^{-1}\}$ are Wilf-equivalent. This remains undecidable under the promise that the two avoidance sequences differ at most at one index, and there by exactly one. More generally, Wilf-equivalence is $\Pi^0_1$-complete, while equality of the avoidance sequences for all sufficiently large indices is $\Sigma^0_2$-complete. Both classifications remain valid for sets of patterns of a common length. The proof encodes computations by permutations and uses a colour-changing involution to obtain an exact counting identity over the integers.
+
+\medskip\noindent
+\textbf{2020 Mathematics Subject Classification.} Primary 05A05, 05A15; Secondary 03D03, 03D25, 03D35.
+
+\noindent
+\textbf{Keywords.} Permutation patterns, Wilf-equivalence, permutation classes, undecidability, arithmetical hierarchy, simple permutations, semi-Thue systems.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+
+Let $\pi$ and $\sigma$ be permutations, written as words. We say that $\pi$ \emph{contains} $\sigma$, and write $\sigma\le\pi$, if $\pi$ has a subsequence whose entries are in the same relative order as the entries of $\sigma$. Otherwise $\pi$ \emph{avoids} $\sigma$. For instance, $53142$ contains $321$, because of the subsequence $542$, but it avoids $123$. For a finite set $F$ of permutations, which in this context are called \emph{patterns}, let $\Av_n(F)$ be the set of all permutations of length $n$ that avoid every member of $F$, and let $C_n(F)=|\Av_n(F)|$. Two finite sets $F$ and $G$ are \emph{Wilf-equivalent}, in symbols $F\sim G$, if $C_n(F)=C_n(G)$ for all $n\ge1$. We show that no algorithm can decide whether two given sets are Wilf-equivalent. For an introduction to permutation patterns we refer to the survey \cite{Vat15}.
+
+The first examples of Wilf-equivalence are older than the question. In 1915 MacMahon~\cite{Mac15} proved that the permutations of length $n$ that avoid $123$ are counted by the $n$th Catalan number. In 1968 Knuth~\cite{Knu68} determined the permutations that can be sorted with a stack. They are the ones that avoid $231$, and their number is a Catalan number again. Since containment is preserved by the symmetries of the square, it follows that all six patterns of length three are Wilf-equivalent. In the 1980s Wilf asked in general when two patterns are avoided by the same number of permutations (see \cite[Section~3]{Vat26} and \cite{Wil02}), and in 1985 Simion and Schmidt~\cite{SS85} began the systematic study of the subject by computing $C_n(F)$ for every set $F$ of patterns of length three.
+
+The classification of single patterns then proceeded by their length. West~\cite{Wes90} and Stankova~\cite{Sta94,Sta96} showed between 1990 and 1996 that there are three classes of patterns of length four, Babson and West~\cite{BW00} settled length five in 2000, and Stankova and West~\cite{SW02} settled lengths six and seven in 2002. In 2007 Backelin, West and Xin~\cite{BWX07} proved that $12\cdots k\,\tau$ and $k\cdots21\,\tau$ are Wilf-equivalent for every arrangement $\tau$ of $k+1,\dots,\ell$, and in 2026 Dobner reported that there are $4755$ classes of patterns of length eight, which Cowan confirmed independently; see \cite{Vat26}. For sets with several patterns there are also equivalences of a less regular kind. Atkinson, Murphy and Ru\v{s}kuc~\cite{AMR02} showed in 2002 that the permutations that avoid $1342$ are as numerous as those that avoid a certain infinite set of pairwise incomparable patterns, and in 2015 Burstein and Pantone~\cite{BP15} proved that $\{1234\}\sim\{1324,3416725\}$.
+
+It is natural to ask for a procedure that decides Wilf-equivalence in general. If $F$ and $G$ are not Wilf-equivalent, then a finite computation shows this: one computes $C_n(F)$ and $C_n(G)$ for $n=1,2,3,\dots$ until they differ. The difficulty is to recognize that the search will not end. In 1990 Gessel~\cite{Ges90} asked whether the sequence $C_1(F),C_2(F),\dots$ always satisfies a linear recurrence whose coefficients are polynomials in $n$, and in 1996 Noonan and Zeilberger~\cite{NZ96} conjectured that it does. Two sequences that are given by such recurrences can be compared by checking finitely many terms. For some families of patterns there are indeed algorithms. Albert and Atkinson~\cite{AA05} proved in 2005 that the generating function of the numbers $C_n(F)$ is algebraic, and can be computed, if only finitely many simple permutations avoid $F$. (Simple permutations are defined in Section~\ref{sec:blocks}.) Brignall, Ru\v{s}kuc and Vatter~\cite{BRV08} showed in 2008 that it is decidable whether $F$ has this property. In the same year Vatter~\cite{Vat08} observed that Wilf-equivalence is decidable for several families of permutation classes, and he asked whether it is decidable if two given finite enumeration schemes produce the same sequence.
+
+In 2015 Garrabrant and Pak~\cite{GP15,GP16} disproved the conjecture of Noonan and Zeilberger. (In 2026 Zinn-Justin~\cite{ZJ26} found much smaller counterexamples, which consist of two and of three patterns of length four, and Wang and Zhong~\cite{WZ26} proved that their generating functions are even differentially transcendental.) They showed that finite sets of patterns can simulate an automaton with two stacks, and hence a Turing machine, in the following sense. For every such automaton there are finite sets $F$ and $G$ such that, for all $n$ in a certain arithmetic progression, the difference $C_n(F)-C_n(G)$ has the same parity as the number of accepting computations whose length corresponds to $n$. It follows that it is undecidable whether $C_n(F)\equiv C_n(G)\pmod 2$ for all $n$ \cite[Theorem~1.3]{GP15}. For the numbers themselves, Garrabrant and Pak made the following conjecture.
+
+\begin{conjecture}[Garrabrant and Pak {\cite[Conjecture~8.4]{GP15}}]\label{conj:GP}
+It is undecidable whether two given finite sets of patterns are Wilf-equivalent.
+\end{conjecture}
+
+In their construction the unwanted permutations occur in pairs, and the contribution of each pair to $C_n(F)-C_n(G)$ vanishes modulo~$2$. The difference itself grows rapidly with $n$, and so it was conceivable that two sets that are not Wilf-equivalent can always be distinguished by a small value of $n$ \cite[Section~8.4]{GP15}. For exact Wilf-equivalence the unwanted permutations have to contribute with opposite signs. The principal difficulty is to achieve this although pattern avoidance is hereditary: every pattern of a permutation that avoids $F$ avoids $F$ as well. A related undecidability result for permutation classes was obtained in 2021 by Braunfeld~\cite{Bra21}, who proved that the joint embedding property is undecidable for classes of three-dimensional permutations.
+
+\paragraph{Results.} We prove Conjecture~\ref{conj:GP} and determine the exact degree of undecidability. We use the standard terminology of computability theory; see \cite{Soa16}. A set of finite objects is $\Pi^0_1$ if its complement is computably enumerable. It is $\Sigma^0_2$ if membership of $x$ can be expressed in the form $\exists u\,\forall v\,R(x,u,v)$, where $R$ is a computable predicate. A set $A$ in one of these classes is \emph{complete} for the class if every set $B$ in the class can be reduced to $A$ by a computable many-one reduction, that is, by a computable function $f$ such that $x\in B$ if and only if $f(x)\in A$. No complete set is decidable.
+
+\begin{theorem}\label{thm:main}
+There is a finite set $H$ of permutations such that the problem of deciding, given a permutation $P$, whether
+\[
+H\cup\{P\}\sim H\cup\{P^{-1}\}
+\]
+is $\Pi^0_1$-complete. This remains true if only permutations $P$ are considered for which $P\ne P^{-1}$ and both $P$ and $P^{-1}$ avoid $H$.
+\end{theorem}
+
+Here the set $H$ is fixed, and only $P$ varies. Taken by themselves, $P$ and $P^{-1}$ are always Wilf-equivalent, since $\pi\mapsto\pi^{-1}$ is a bijection between $\Av_n(\{P\})$ and $\Av_n(\{P^{-1}\})$. So the difficulty comes from the interaction with $H$.
+
+There is another interpretation of this result. A \emph{permutation class} is a set of permutations that contains all patterns of its members, and it is \emph{finitely based} if it has the form $\Av(F)=\bigcup_{n}\Av_n(F)$ for a finite set $F$. Following Albert, Jel\'inek and Opler~\cite{AJO19}, two permutations $\sigma,\tau$ in a permutation class $\mathcal C$ are \emph{Wilf-equivalent in $\mathcal C$} if, for every $n$, the classes $\mathcal C\cap\Av(\{\sigma\})$ and $\mathcal C\cap\Av(\{\tau\})$ contain the same number of permutations of length $n$. With $\mathcal C=\Av(H)$, Theorem~\ref{thm:main} gives a fixed finitely based permutation class in which Wilf-equivalence is undecidable, even for pairs of mutually inverse members of $\mathcal C$.
+
+Garrabrant and Pak work with sets of patterns of a common length~$k$. The complexity of the problem is the same for such sets. Here $k$ has to be a part of the input, because for a fixed $k$ there are only finitely many pairs of subsets of $S_k$.
+
+\begin{theorem}\label{thm:same}
+The problem of deciding, given $k\ge1$ and $F,G\subseteq S_k$, whether $F\sim G$ is $\Pi^0_1$-complete. This remains true if $F$ and $G$ are required to be of the form
+\[
+F=K\cup\{P\},\qquad G=K\cup\{P^{-1}\},
+\]
+where $K\subseteq S_k$, $P\in S_k$, $P\ne P^{-1}$ and $P,P^{-1}\notin K$.
+\end{theorem}
+
+The next theorem says that the problem remains undecidable if the two sequences are known to agree everywhere except possibly at a single index. Undecidability under a promise means that no algorithm gives the correct answer for all inputs that satisfy the promise.
+
+\begin{theorem}\label{thm:single}
+The set $H$ in Theorem~\ref{thm:main} can be chosen such that the problem in that theorem is undecidable under the following promise. Writing
+\[
+D_n=C_n(H\cup\{P^{-1}\})-C_n(H\cup\{P\}),
+\]
+either $D_n=0$ for every $n\ge1$, or there is a unique positive integer $N$ such that
+\[
+D_n=\begin{cases}1,&n=N,\\0,&n\ne N.\end{cases}
+\]
+The same is true for the pairs $F,G\subseteq S_k$ in Theorem~\ref{thm:same}, with $D_n=C_n(G)-C_n(F)$.
+\end{theorem}
+
+One can also ask whether two sequences agree from some point on. We say that $F$ and $G$ are \emph{eventually Wilf-equivalent}, and write $F\sim_{\mathrm{ev}}G$, if there is an integer $N$ such that $C_n(F)=C_n(G)$ for all $n\ge N$.
+
+\begin{theorem}\label{thm:eventual}
+The problem of deciding whether two given finite sets of permutations are eventually Wilf-equivalent is $\Sigma^0_2$-complete. This remains true for the pairs $H\cup\{P\}$, $H\cup\{P^{-1}\}$ with a fixed finite set $H$ as in Theorem~\ref{thm:main}, and for the pairs $F,G\subseteq S_k$ in Theorem~\ref{thm:same}.
+\end{theorem}
+
+Wilf-inequivalence is computably enumerable, but neither eventual Wilf-equivalence nor its negation is, since no $\Sigma^0_2$-complete set and no complement of such a set is computably enumerable. In this sense the second problem is strictly harder than the first.
+
+The theorems have two consequences. The first one says that the number of terms that have to be compared cannot be bounded in advance.
+
+\begin{corollary}\label{cor:bound}
+There is no computable function $B$ such that every pair of sets $F,G\subseteq S_k$ that are not Wilf-equivalent satisfies $C_n(F)\ne C_n(G)$ for some $n\le B(k)$. This remains true if only pairs are considered whose avoidance sequences differ at precisely one index, and there by one.
+\end{corollary}
+
+\begin{corollary}\label{cor:zfc}
+If\/ $\ZFC$ is consistent, then there are an integer $k$ and Wilf-equivalent sets $F,G\subseteq S_k$ such that $\ZFC$ does not prove that $F$ and $G$ are Wilf-equivalent.
+\end{corollary}
+
+For congruence modulo $2$ in place of equality, statements of this kind were obtained in \cite[Corollaries~8.1 and~8.2]{GP15}.
+
+\paragraph{Outline of the proof.} We start from a correspondence problem in the sense of Post~\cite{Pos46}. The vertices of a finite directed graph carry an upper and a lower letter, either of which may be blank, and a walk in the graph is called balanced if its upper letters and its lower letters spell the same word. In Section~\ref{sec:walks} we construct a fixed graph with two distinguished vertices $s$ and $t$ and, for every program $e$ and every input $j$, a walk $p_{e,j}$ that starts at $s$. This walk can be extended to a balanced walk that ends at $t$ in exactly one way if the program $e$ halts on the input $j$, and in no way otherwise. There is also a walk $p_e$ whose balanced extensions correspond to all inputs on which $e$ halts.
+
+Let $p$ be one of these walks. We encode a balanced walk $\gamma$ by a permutation $\pi_\gamma$ that is composed of blocks, each of which is a copy of one of finitely many simple permutations. This use of simple permutations goes back to \cite{GP15}. The patterns in $H$ prescribe how the blocks may be arranged locally, and the pattern $P$ describes the beginning $p$ of the walk.
+
+There is an obstacle that every construction of this type has to overcome. The class of permutations that avoid $H$ is closed under taking patterns. Together with $\pi_\gamma$ it contains all fragments of $\pi_\gamma$, and it also contains permutations that look like the encoding of a balanced walk only in some places. In particular, if $P$ avoids $H$, then $H\cup\{P\}$ has fewer avoiders of length $|P|$ than $H$, whether or not the walk $p$ can be completed. It is therefore of no use to compare $H\cup\{P\}$ with $H$. What we need is a second pattern that occurs in the incomplete encodings as often as $P$ does, and $P^{-1}$ will play this part.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1.02cm,y=1cm,cb/.style={circle,draw,minimum size=6.4mm,inner sep=0pt,font=\small}]
+\foreach \i in {0,...,8} \node[cb,fill=orange!32] (a\i) at (\i,0) {$0$};
+\foreach \i/\j in {0/1,1/2,2/3,3/4,4/5,5/6,6/7,7/8} \draw[ar] (a\i)--(a\j);
+\node[above=1pt of a0,font=\small] {$s$};
+\node[above=1pt of a8,font=\small] {$t$};
+\foreach \i in {0,...,3} \node[cb,fill=black!12] (b\i) at (\i,-1.45) {$c$};
+\foreach \i in {4,5} \node[cb] (b\i) at (\i,-1.45) {$c'$};
+\foreach \i in {6,7,8} \node[cb,fill=orange!32] (b\i) at (\i,-1.45) {$0$};
+\foreach \i/\j in {0/1,1/2,2/3,4/5,6/7,7/8} \draw[ar] (b\i)--(b\j);
+\node[above=1pt of b0,font=\small] {$s$};
+\node[above=1pt of b8,font=\small] {$t$};
+\end{tikzpicture}
+\caption{Coloured blocks and their chains. Top: the chain that starts at $s$ reaches $t$, and all its blocks must have the colour $0$. Bottom: the chain that starts at $s$ breaks off, and its colour $c\in\{0,1\}$ can be changed.}
+\label{fig:cancel}
+\end{figure}
+
+The mechanism is the following. Some of the blocks exist in two versions, which we call the colours $0$ and $1$, and one version can be exchanged for the other without any effect on the rest of the permutation. The coloured blocks are linked together in chains, one for each connected piece of a walk. The patterns in $H$ ensure that all blocks of a chain have the same colour, and that this colour is $0$ if the chain ends with a block that belongs to $t$. The pattern $P$ contains the coloured block that belongs to $s$ in the colour $0$. The encoding is arranged in such a way that $P^{-1}$ consists of the same blocks in the same places, except that this block has the colour $1$.
+
+Now consider a permutation that avoids $H$. If the chain that starts at $s$ does not reach $t$, then we can change the colour of all its blocks (Figure~\ref{fig:cancel}). This turns occurrences of $P$ into occurrences of $P^{-1}$ and vice versa, and therefore permutations of this kind contribute equally to $C_n(H\cup\{P\})$ and to $C_n(H\cup\{P^{-1}\})$. If the chain does reach $t$, then the local rules leave no freedom at all: the permutation is equal to $\pi_\gamma$ for some balanced walk $\gamma$ from $s$ to $t$. It avoids $P^{-1}$, because of the colour, and it contains $P$ if and only if $\gamma$ begins with $p$. We conclude that
+\[
+C_n(H\cup\{P^{-1}\})-C_n(H\cup\{P\})
+\]
+is the number of balanced walks from $s$ to $t$ that begin with $p$ and have a certain length determined by $n$ (Theorem~\ref{thm:count}). All of them are counted with the same sign, so that nothing can cancel. The main lemma of \cite{GP15} is an identity of the same type that holds modulo~$2$.
+
+For $p=p_{e,0}$ the difference is nonzero for at most one $n$, and it is zero for all $n$ if and only if the program $e$ does not halt on the input $0$. This gives Theorems~\ref{thm:main} and~\ref{thm:single}. For $p=p_e$ the sum of the differences over all $n$ is the number of inputs on which $e$ halts. It is finite if and only if the two sequences are eventually equal, and Theorem~\ref{thm:eventual} follows because it is a $\Sigma^0_2$-complete problem to decide whether a program halts on finitely many inputs only.
+
+The paper is organized as follows. Section~\ref{sec:walks} contains the construction of the graph and of the walks $p_e$ and $p_{e,j}$, and Section~\ref{sec:blocks} the facts about simple permutations that we need. In Section~\ref{sec:H} we define the permutations $\pi_\gamma$ and the set $H$, and in Section~\ref{sec:structure} we determine the permutations that avoid $H$ and in which the chain of $s$ reaches $t$. The cancellation is carried out in Section~\ref{sec:cancel}, where we also prove the theorems for the fixed set $H$. Section~\ref{sec:same} deals with patterns of the same length and with the corollaries. In Section~\ref{sec:remarks} we give another application, and we close with three questions.
+
+\section{Balanced walks}\label{sec:walks}
+
+Let $\Lambda$ be a finite alphabet, and let $\bl$ be a symbol that does not belong to $\Lambda$, the \emph{blank}. In this paper, a \emph{labelled graph} is a finite directed graph $\Gamma=(V,E)$, possibly with loops, together with two labels $a_v,b_v\in\Lambda\cup\{\bl\}$ for every vertex $v$, the \emph{upper label} and the \emph{lower label} of $v$, and with two distinct vertices $s$ and $t$. We always assume that no edge ends at $s$ and that no edge starts at $t$. A \emph{walk} in $\Gamma$ is a sequence $\gamma=v_0v_1\cdots v_{m-1}$ of vertices such that $v_iv_{i+1}\in E$ for $0\le i\le m-2$. We write $|\gamma|=m$ for the number of its vertices, counted with multiplicity. If we delete the blanks from $a_{v_0}a_{v_1}\cdots a_{v_{m-1}}$, we obtain the \emph{upper word} of $\gamma$, and we obtain its \emph{lower word} from $b_{v_0}b_{v_1}\cdots b_{v_{m-1}}$ in the same way. We say that $\gamma$ is \emph{balanced} if its upper word is equal to its lower word. (In \cite{GP15} the same term is used for the accepting computations of an automaton with two stacks.)
+
+\begin{example}\label{ex:walk}
+Let $V=\{s,u,v,t\}$ and $E=\{su,uv,vt\}$, and let the pairs (upper label, lower label) of $s,u,v,t$ be $(\bl,\bl)$, $(a,\bl)$, $(b,a)$ and $(\bl,b)$, respectively. The walk $suvt$ is balanced, since both of its words are $ab$. This walk will illustrate the construction in Section~\ref{sec:H}.
+\end{example}
+
+For $e\ge0$ let $W_e\subseteq\{0,1,2,\dots\}$ denote the domain of the $e$th partial computable function in a standard enumeration. The sets $W_e$ are the computably enumerable sets of nonnegative integers.
+
+\begin{proposition}\label{prop:walks}
+There are a labelled graph $\Gamma$ and walks $p_e$ and $p_{e,j}$ in $\Gamma$, for $e,j\ge0$, which can be computed from $e$ and $j$ and have the following properties.
+\begin{enumerate}[label=\textup{(\roman*)},nosep,leftmargin=2.4em]
+\item All these walks start at $s$, do not visit $t$, and have at least nine vertices.
+\item If $j\in W_e$, then there is exactly one balanced walk from $s$ to $t$ that begins with $p_{e,j}$. If $j\notin W_e$, then there is none.
+\item The balanced walks from $s$ to $t$ that begin with $p_e$ are in bijection with the elements of $W_e$.
+\end{enumerate}
+\end{proposition}
+
+The proof occupies the rest of this section. We first describe the computations by a rewriting system in which every step is determined, then we define the graph, and finally we show that its balanced walks correspond to the derivations of this system.
+
+\subsection{A deterministic rewriting system}\label{subsec:thue}
+
+A \emph{semi-Thue system} over an alphabet $\Sigma$ is a finite set $R$ of rules $\alpha\to\beta$, where $\alpha$ and $\beta$ are nonempty words over $\Sigma$. We write $y\to y'$ if $y'$ is obtained from $y$ by replacing one factor $\alpha$ of $y$ by $\beta$, for some rule $\alpha\to\beta$ in $R$, and we write $y\to^*y'$ if $y'$ is obtained from $y$ by a finite number of such steps, possibly none. Post~\cite{Pos47} used systems of this kind to simulate Turing machines, and we follow his construction.
+
+Let $\mathcal M$ be a deterministic Turing machine with a two-way infinite tape that halts on the input $0^e1\,0^j2$ if and only if $j\in W_e$. Here $0,1,2$ are three distinct tape symbols. Such a machine exists, since the relation $j\in W_e$ is computably enumerable. We may assume that $\mathcal M$ has a unique halting state $q_h$, and that its transition function $\delta$ is defined for all pairs $(q,a)$ of a state $q\ne q_h$ and a tape symbol $a$. Let $q_0$ be the initial state, and let $\square$ be the tape symbol for an empty cell. (It should not be confused with the blank $\bl$.) The configuration in which $\mathcal M$ is in the state $q$ and scans the symbol $a$, with the words $u$ and $v$ to the left and to the right of the scanned cell, is written as $\lend uqav\rend$, where $\lend$ and $\rend$ are two boundary markers.
+
+The system $R$ has the following rules, where $c$ runs through all tape symbols. For a transition $\delta(q,a)=(q',b,\cdot)$ to the right, to the left, or without a move it contains, respectively,
+\begin{equation}\label{eq:moves}
+\begin{aligned}
+&qac\to bq'c, &\quad& qa\rend\to bq'\square\rend;\\
+&cqa\to q'cb, && \lend qa\to\lend q'\square b;\\
+&qa\to q'b.
+\end{aligned}
+\end{equation}
+The remaining rules erase the tape after $\mathcal M$ has halted. With three new symbols $\lambda$, $\mu$ and $z$ they are
+\begin{equation}\label{eq:erase}
+q_h\to\lambda,\qquad c\lambda\to\lambda,\qquad \lend\lambda\to\mu,\qquad \mu c\to\mu,\qquad \mu\rend\to z.
+\end{equation}
+Let $\Sigma$ be the set of all tape symbols and states together with $\lend,\rend,\lambda,\mu$ and $z$, and let
+\[
+x_{e,j}=\lend q_0\,0^e1\,0^j2\,\rend .
+\]
+
+\begin{lemma}\label{lem:thue}
+Let $e,j\ge0$. To every word $y$ with $x_{e,j}\to^*y$ at most one rule of $R$ can be applied, and only at one place. No rule can be applied to $z$. Moreover, $x_{e,j}\to^*z$ if and only if $j\in W_e$.
+\end{lemma}
+
+\begin{proof}
+Let us call the states and $\lambda,\mu,z$ \emph{active}. The word $x_{e,j}$ contains exactly one active symbol. The left side of every rule contains exactly one active symbol, and so does the right side. Hence every word $y$ with $x_{e,j}\to^*y$ contains exactly one active symbol, and the rules show that $y$ has one of the forms
+\[
+\lend uqav\rend,\qquad \lend u\lambda v\rend,\qquad \mu v\rend,\qquad z
+\]
+with words $u,v$ of tape symbols, a tape symbol $a$, and a state $q$. A rule can only be applied at the active symbol. In the first form with $q\ne q_h$, the value $\delta(q,a)$ determines one of the three lines in \eqref{eq:moves}, and the symbol after $a$, or the symbol before $q$, determines the rule in this line. If $q=q_h$, then only $q_h\to\lambda$ can be applied. In the second and the third form, the rule is determined by the symbol before $\lambda$ and by the symbol after $\mu$, respectively. No left side contains $z$. This proves the first two statements.
+
+As long as the halting state does not occur, the steps are those of $\mathcal M$ on the input $0^e1\,0^j2$. So if $j\notin W_e$, then $q_h$ never occurs, and neither does $z$. If $j\in W_e$, then we reach a word $\lend uq_hav\rend$, and the rules in \eqref{eq:erase} transform it into $z$.
+\end{proof}
+
+\subsection{The graph}\label{subsec:graph}
+
+Let $\#$ be a new letter, and let $\Lambda=\Sigma\cup\{\#\}$. A \emph{tile} is a pair $(y,y')$ of nonempty words over $\Lambda$, its upper word and its lower word. It is represented by a path with $\max\{|y|,|y'|\}$ vertices whose upper labels spell $y$ and whose lower labels spell $y'$, where blanks are added at the end of the shorter word. The graph $\Gamma$ consists of two parts; see Figure~\ref{fig:graph}.
+
+The \emph{input part} begins with a path of nine vertices with the labels $(\bl,\bl)$. The first of them is $s$. The path is continued by vertices with the upper labels
+\[
+\lend,\;q_0,\;0,\;1,\;0,\;2,\;\rend,\;\#
+\]
+in this order, all of which have the lower label $\bl$. Each of the two vertices with the upper label $0$ has a loop, and it can be bypassed: there are edges from the vertex of $q_0$ to the vertex of $1$ and from the vertex of $1$ to the vertex of $2$.
+
+The \emph{computation part} contains two vertices $A$ and $B$ with the labels $(\bl,\bl)$, which we call \emph{hubs}. There is an edge from the last vertex of the input part to $A$. The following tiles are used, and for every line of the table and every tile in it there is a path of its own, with an edge from the first hub to its first vertex and an edge from its last vertex to the second hub.
+\begin{center}
+\begin{tabular}{@{}l@{\qquad}l@{\qquad}l@{}}
+copying & $(c,c)$ for $c\in\Sigma$ & from $A$ to $A$\\
+rewriting & $(\beta,\alpha)$ for $\alpha\to\beta$ in $R$ & from $A$ to $B$\\
+copying & $(c,c)$ for $c\in\Sigma$ & from $B$ to $B$\\
+separating & $(\#,\#)$ & from $B$ to $A$
+\end{tabular}
+\end{center}
+Finally, there is a path from $A$ through two vertices with the labels $(\bl,z)$ and $(\bl,\#)$ to the vertex $t$, whose labels are $(\bl,\bl)$. There are no other vertices and edges. So no edge ends at $s$, and no edge starts at $t$.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\begin{scope}
+\node[vx,thick] (s) at (0,0) {\lab{\bl}{\bl}};
+\node (d1) at (1,0) {$\cdots$};
+\node[vx] (b) at (2,0) {\lab{\bl}{\bl}};
+\node[vx] (l) at (3.2,0) {\lab{\lend}{\bl}};
+\node[vx] (q) at (4.4,0) {\lab{q_0}{\bl}};
+\node[vx] (z1) at (5.6,0) {\lab{0}{\bl}};
+\node[vx,fill=blue!13] (o) at (6.8,0) {\lab{1}{\bl}};
+\node[vx] (z2) at (8,0) {\lab{0}{\bl}};
+\node[vx] (w) at (9.2,0) {\lab{2}{\bl}};
+\node[vx] (r) at (10.4,0) {\lab{\rend}{\bl}};
+\node[vx,fill=orange!32] (h) at (11.6,0) {\lab{\#}{\bl}};
+\node (out) at (12.85,0) {$A$};
+\foreach \a/\b in {s/d1,d1/b,b/l,l/q,q/z1,z1/o,o/z2,z2/w,w/r,r/h,h/out} \draw[ar] (\a)--(\b);
+\draw[ar] (z1) to[out=115,in=65,looseness=5] (z1);
+\draw[ar] (z2) to[out=115,in=65,looseness=5] (z2);
+\draw[ar] (q) to[bend right=48] (o);
+\draw[ar] (o) to[bend right=48] (w);
+\node[below=1pt of s,font=\small] {$s$};
+\node[font=\footnotesize] at (6.8,.78) {$p_e$ ends};
+\node[font=\footnotesize] at (11.6,.78) {$p_{e,j}$ ends};
+\end{scope}
+\begin{scope}[shift={(0,-4.1)}]
+\node (in) at (.2,0) {};
+\node[vx] (A) at (2.6,0) {\lab{\bl}{\bl}};
+\node[vx] (B) at (8.2,0) {\lab{\bl}{\bl}};
+\node[vx] (ca) at (2.6,1.75) {\lab{c}{c}};
+\node[vx] (cb) at (8.2,1.75) {\lab{c}{c}};
+\node[vx] (r1) at (4.2,0) {\lab{\beta_1}{\alpha_1}};
+\node[vx] (r2) at (5.4,0) {\lab{\beta_2}{\alpha_2}};
+\node (r3) at (6.6,0) {$\cdots$};
+\node[vx] (sep) at (5.4,-1.55) {\lab{\#}{\#}};
+\node[vx] (e1) at (2.6,-1.75) {\lab{\bl}{z}};
+\node[vx] (e2) at (1.4,-1.75) {\lab{\bl}{\#}};
+\node[vx,thick] (t) at (.2,-1.75) {\lab{\bl}{\bl}};
+\draw[ar] (in)--node[above,font=\footnotesize]{input part} (A);
+\draw[ar] (A) to[bend left=22] (ca); \draw[ar] (ca) to[bend left=22] (A);
+\draw[ar] (B) to[bend left=22] (cb); \draw[ar] (cb) to[bend left=22] (B);
+\draw[ar] (A)--(r1); \draw[ar] (r1)--(r2); \draw[ar] (r2)--(r3); \draw[ar] (r3)--(B);
+\draw[ar] (B) to[bend left=22] (sep.east); \draw[ar] (sep.west) to[bend left=22] (A.south east);
+\draw[ar] (A)--(e1); \draw[ar] (e1)--(e2); \draw[ar] (e2)--(t);
+\node[font=\footnotesize,anchor=west] at (3.05,1.75) {$c\in\Sigma$};
+\node[font=\footnotesize,anchor=west] at (8.65,1.75) {$c\in\Sigma$};
+\node[font=\footnotesize] at (5.4,.8) {for every rule $\alpha\to\beta$ in $R$};
+\node[font=\small] at (2.08,-.62) {$A$};
+\node[font=\small] at (8.74,-.5) {$B$};
+\node[below=1pt of t,font=\small] {$t$};
+\end{scope}
+\end{tikzpicture}
+\caption{The graph $\Gamma$. Top: the input part, with the last vertices of $p_e$ and $p_{e,j}$ shaded. Bottom: the computation part with the hubs $A$ and $B$. The upper label of a vertex is written above its lower label, and $\alpha=\alpha_1\alpha_2\cdots$ and $\beta=\beta_1\beta_2\cdots$ are written letter by letter.}
+\label{fig:graph}
+\end{figure}
+
+For $e,j\ge0$ let $p_{e,j}$ be the walk that starts at $s$ and runs through the input part in such a way that it visits the first vertex with the upper label $0$ exactly $e$ times and the second one exactly $j$ times. It ends at the vertex with the labels $(\#,\bl)$, and its upper word is $x_{e,j}\#$. Let $p_e$ be the part of this walk that ends at the vertex with the upper label $1$. It does not depend on $j$. Both walks have more than nine vertices and do not visit $t$. Every walk from $s$ to $t$ begins with $p_{e,j}$ for exactly one pair $(e,j)$.
+
+\subsection{Balanced walks and derivations}\label{subsec:derivations}
+
+\begin{proof}[Proof of Proposition~\ref{prop:walks}]
+Part (i) has just been verified. A walk from $s$ to $t$ that begins with $p_e$ begins with $p_{e,j}$ for exactly one $j$. Therefore (iii) follows from (ii), and it remains to prove (ii).
+
+Let $x=x_{e,j}$, and consider a walk from $s$ to $t$ that begins with $p_{e,j}$. After $p_{e,j}$ it goes to $A$, runs through the paths of a finite sequence of tiles, and finally goes from $A$ to $t$. Let $U$ and $V$ be the concatenations of the upper words and of the lower words of these tiles. Then the upper word of the walk is $x\#U$, and its lower word is $Vz\#$. So the walk is balanced if and only if
+\begin{equation}\label{eq:tilesequence}
+x\#U=Vz\#.
+\end{equation}
+Let $d$ be the number of times that the walk uses the tile $(\#,\#)$. This tile leads from $B$ to $A$, and the only way from $A$ to $B$ is a rewriting tile. Hence before each use of $(\#,\#)$, and after the previous one, the walk uses exactly one rewriting tile, and all other tiles in between are copying tiles. After the last use of $(\#,\#)$ the walk stays at $A$ and only copies letters. This means that
+\[
+U=U_1\#U_2\#\cdots U_d\#w,\qquad V=V_1\#V_2\#\cdots V_d\#w,
+\]
+where $w$ is a word over $\Sigma$, and for $1\le i\le d$ there are words $y_i,y_i'$ over $\Sigma$ and a rule $\alpha_i\to\beta_i$ in $R$ with
+\begin{equation}\label{eq:onestep}
+V_i=y_i\,\alpha_i\,y_i',\qquad U_i=y_i\,\beta_i\,y_i'.
+\end{equation}
+In particular, $V_i\to U_i$ by exactly one step.
+
+Suppose that \eqref{eq:tilesequence} holds. The right side ends with $\#$, and so does the left side, which is $x\#U_1\#\cdots U_d\#w$. Since $w$ does not contain this letter, $w$ is empty. Comparing the words between the letters $\#$ on both sides, we obtain
+\begin{equation}\label{eq:derivation}
+x=V_1\to U_1=V_2\to U_2=V_3\to\cdots\to U_d=z
+\end{equation}
+if $d\ge1$, and $x=z$ if $d=0$. The latter is impossible, since $x=x_{e,j}\ne z$. So a balanced walk that begins with $p_{e,j}$ gives a derivation of $z$ from $x_{e,j}$, and $j\in W_e$ by Lemma~\ref{lem:thue}.
+
+Conversely, let $j\in W_e$. By Lemma~\ref{lem:thue} there is exactly one derivation of $z$ from $x$. Indeed, each step is determined by the preceding word, and the derivation has to stop when $z$ is reached for the first time, because no rule can be applied to $z$. So the number $d$ and the words $V_i$ and $U_i$ in \eqref{eq:derivation} are uniquely determined. The place at which the rule is applied is also unique in each step, and hence so are $y_i$, $y_i'$ and the rule $\alpha_i\to\beta_i$ in \eqref{eq:onestep}. For each $i$ the walk has to copy the letters of $y_i$ at $A$, to use the tile $(\beta_i,\alpha_i)$, to copy the letters of $y_i'$ at $B$, and to use the tile $(\#,\#)$. This describes exactly one walk from $s$ to $t$ that begins with $p_{e,j}$. It satisfies \eqref{eq:tilesequence}, since both sides are equal to $V_1\#V_2\#\cdots V_d\#z\#$, and so it is balanced.
+\end{proof}
+
+\section{Blocks}\label{sec:blocks}
+
+We regard a permutation $\pi$ of length $n$ as the set of the points $(i,\pi(i))$ in the plane, which we call the \emph{entries} of $\pi$. Thus an entry can lie to the left of another one, above it, and so on. If $B$ and $B'$ are sets of entries, then we say that $B$ lies to the left of $B'$ if every entry of $B$ lies to the left of every entry of $B'$, and we use ``to the right of'', ``above'' and ``below'' in the same way. A set of entries is \emph{order isomorphic} to a permutation $\sigma$ if its members are in the same relative order as the entries of $\sigma$. The inverse $\pi^{-1}$ is the reflection of $\pi$ in the diagonal, and $\sigma\le\pi$ if and only if $\sigma^{-1}\le\pi^{-1}$.
+
+An \emph{interval} of $\pi$ is a set of entries that occupy consecutive positions and have consecutive values. The intersection of two intervals is an interval or empty. A permutation is \emph{simple} if it has no intervals other than the single entries and the set of all entries. If $\tau$ is a permutation of length $n$ and $\sigma_1,\dots,\sigma_n$ are nonempty permutations, then the \emph{inflation} $\tau[\sigma_1,\dots,\sigma_n]$ is obtained from $\tau$ if we replace, for every $i$, the $i$th entry by an interval that is order isomorphic to $\sigma_i$. We call $\tau$ the \emph{underlying permutation}. For example, $231[12,1,21]=34521$. For more information about these notions we refer to \cite[Section~3.2]{Vat15}.
+
+Our building blocks are simple permutations that contain a decreasing subsequence of length six. The next lemma shows that there are enough of them.
+
+\begin{lemma}\label{lem:supply}
+For every $M\ge1$ there are an integer $g\ge12$ and a set $\mathcal U$ of $M$ simple permutations of length $g$ with the following properties. The sets $\mathcal U$ and $\mathcal U^{-1}=\{\sigma^{-1}:\sigma\in\mathcal U\}$ are disjoint, and every permutation in $\mathcal U\cup\mathcal U^{-1}$ has a decreasing subsequence of length six.
+\end{lemma}
+
+\begin{proof}
+Let $h\ge6$ be an integer with $(h-1)!\ge M$, and let $g=2h$. We consider the permutations
+\[
+\sigma=u_1\ell_1\,u_2\ell_2\cdots u_h\ell_h
+\]
+with $u_1=h+1$ and $\ell_1\ell_2\cdots\ell_h=(h-1)(h-2)\cdots1\,h$, where $u_2\cdots u_h$ is an arbitrary arrangement of $h+2,\dots,2h$; see Figure~\ref{fig:symbol}. There are $(h-1)!$ of them. Let $I$ be an interval of $\sigma$ with at least two entries. Then $I$ contains two adjacent entries of $\sigma$, one of which is at most $h$ while the other one is at least $h+1$. Since the values of $I$ are consecutive, $I$ contains the entries $h$ and $h+1$. But $h+1$ is the first entry of $\sigma$, and $h$ is the last one. Hence $I$ contains all entries, and $\sigma$ is simple. The entries $h+1,h-1,h-2,\dots,1$ form a decreasing subsequence of length $h\ge6$. Both properties carry over to $\sigma^{-1}$. Finally, the first entry of $\sigma^{-1}$ is the position of the entry $1$ in $\sigma$, which is $2h-2$. Since $2h-2>h+1$, no permutation $\sigma^{-1}$ belongs to the family that we have described. We can therefore choose any $M$ members of the family for $\mathcal U$.
+
+The construction is effective. Given $M$, we may choose the least $h\ge6$ with $(h-1)!\ge M$ and take the first $M$ permitted arrangements $u_2\cdots u_h$ in lexicographic order.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=.29cm,y=.29cm]
+\begin{scope}
+\foreach \i in {1,...,11} \draw[black!12,very thin] (\i+.5,.5)--(\i+.5,12.5) (.5,\i+.5)--(12.5,\i+.5);
+\draw (.5,.5) rectangle (12.5,12.5);
+\foreach \x/\y in {3/8,5/9,7/10,9/11,11/12,12/6} \fill (\x,\y) circle (.24);
+\foreach \x/\y in {1/7,2/5,4/4,6/3,8/2,10/1} \draw[fill=white,line width=.6pt] (\x,\y) circle (.29);
+\node[font=\footnotesize] at (6.5,-.9) {$7\;5\;8\;4\;9\;3\;10\;2\;11\;1\;12\;6$};
+\end{scope}
+\begin{scope}[shift={(19,0)}]
+\foreach \i in {1,...,11} \draw[black!12,very thin] (\i+.5,.5)--(\i+.5,12.5) (.5,\i+.5)--(12.5,\i+.5);
+\draw (.5,.5) rectangle (12.5,12.5);
+\foreach \y/\x in {3/8,5/9,7/10,9/11,11/12,12/6} \fill (\x,\y) circle (.24);
+\foreach \y/\x in {1/7,2/5,4/4,6/3,8/2,10/1} \draw[fill=white,line width=.6pt] (\x,\y) circle (.29);
+\node[font=\footnotesize] at (6.5,-.9) {$10\;8\;6\;4\;2\;12\;1\;3\;5\;7\;9\;11$};
+\end{scope}
+\end{tikzpicture}
+\caption{A permutation from the proof of Lemma~\ref{lem:supply} with $h=6$, and its inverse. The circles mark a decreasing subsequence of length six.}
+\label{fig:symbol}
+\end{figure}
+
+From now on we fix a labelled graph $\Gamma$ with the notation of Section~\ref{sec:walks}. By Lemma~\ref{lem:supply} we can choose pairwise distinct simple permutations
+\begin{equation}\label{eq:symbols}
+X_v,\;Y_v,\;Z_v^0\quad(v\in V),\qquad Z_v^1\quad(v\in V\setminus\{t\}),\qquad L_a\quad(a\in\Lambda\cup\{\bl\}),\qquad J
+\end{equation}
+of a common length $g\ge12$, each of which has a decreasing subsequence of length six, such that
+\begin{equation}\label{eq:inverse}
+Y_v=X_v^{-1}\quad(v\in V)\qquad\text{and}\qquad Z_s^1=(Z_s^0)^{-1}.
+\end{equation}
+Indeed, we can take the permutations $Y_v$ and $Z_s^1$ from $\mathcal U^{-1}$ and all others from $\mathcal U$. We call the permutations in \eqref{eq:symbols} \emph{symbols}. The superscript of $Z_v^c$ is its \emph{colour}. There is no symbol $Z_t^1$, which means that the colour of $t$ is always $0$.
+
+An \emph{occurrence} of a symbol in a permutation $\pi$ is a set of $g$ entries of $\pi$ that is order isomorphic to the symbol. Our first rule for the permutation $\pi$ says that occurrences of symbols are intervals.
+\begin{rules}[label=\textup{(R1)}]
+\item If $O$ is an occurrence of a symbol in $\pi$, then no entry of $\pi$ outside $O$ lies between two entries of $O$ in position, and none lies between two entries of $O$ in value.
+\end{rules}
+
+The following lemma is the reason for working with simple permutations. Its second part allows us to change the colour of an occurrence of $Z_v^c$.
+
+\begin{lemma}\label{lem:replace}
+Let $\pi$ be a permutation that satisfies \textup{(R1)}.
+\begin{enumerate}[label=\textup{(\roman*)},nosep,leftmargin=2.4em]
+\item Any two distinct occurrences of symbols in $\pi$ are disjoint.
+\item Let $B$ be an occurrence of a symbol in $\pi$, and let $\pi'$ be obtained from $\pi$ by rearranging the values in $B$ in such a way that $B$ becomes an occurrence $B'$ of another symbol. Then $\pi'$ satisfies \textup{(R1)}, and the occurrences of symbols in $\pi'$ are $B'$ and the occurrences of symbols in $\pi$ that are different from $B$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) Let $B_1$ and $B_2$ be distinct occurrences of symbols that are not disjoint. By (R1) they are intervals of $\pi$, and so $B_1\cap B_2$ is an interval of $\pi$, and hence of $B_1$. It has fewer than $g$ entries. Since $B_1$ is order isomorphic to a simple permutation, $B_1\cap B_2$ consists of a single entry $e$. The positions of $B_1$ and the positions of $B_2$ are two sets of $g$ consecutive integers that have only the position of $e$ in common. Therefore $e$ is the leftmost entry of one of the two sets and the rightmost entry of the other one. For the same reason $e$ is the lowest entry of one of them and the highest entry of the other one. In particular, both the position and the value of $e$ are extreme in $B_1$. It follows that $B_1\setminus\{e\}$ is an interval of $B_1$ with $g-1$ entries, which is impossible, since $B_1$ is simple and $g-1\ge2$.
+
+(ii) Let $O$ be an occurrence of a symbol in $\pi'$. If $O$ and $B'$ are disjoint, then $O$ is also an occurrence of the same symbol in $\pi$, and it is an interval of $\pi$ and of $\pi'$. Now suppose that $O$ meets $B'$. Since $B'$ is an interval of $\pi'$, the set $O\cap B'$ is an interval of $O$. As $O$ is simple, either $O=B'$, or $O\cap B'$ consists of a single entry. In the second case we replace this entry by an arbitrary entry of $B$. An entry outside $B$ lies on the same side of all entries of $B$ and of $B'$, both in position and in value. Hence we obtain an occurrence of a symbol in $\pi$ that has exactly one entry in common with $B$, and this contradicts part~(i). So $O$ is either equal to $B'$ or one of the occurrences in $\pi$ that are different from $B$. Conversely, all these occurrences are still present in $\pi'$, because they are disjoint from $B$ by part~(i). All of them are intervals of $\pi'$, and thus $\pi'$ satisfies (R1).
+\end{proof}
+
+In particular, any finite collection of occurrences may be replaced successively by other symbols, and no new occurrence of a symbol is created outside the replaced ones.
+
+If $\pi$ satisfies (R1), then we will call the occurrences of symbols in $\pi$ the \emph{blocks} of $\pi$. By Lemma~\ref{lem:replace}(i), every entry of $\pi$ belongs to at most one block. We also need a criterion that rules out unintended occurrences of symbols. This is where the decreasing subsequences of length six are used.
+
+\begin{lemma}\label{lem:unintended}
+Let $\tau$ be a permutation that is the union of at most five increasing subsequences, and let $\pi$ be an inflation of $\tau$ in which every entry of $\tau$ is replaced by a symbol. Then $\pi$ satisfies \textup{(R1)}, and its blocks are the intervals that replace the entries of $\tau$.
+\end{lemma}
+
+\begin{proof}
+Let $O$ be an occurrence of a symbol in $\pi$, and let $I$ be one of the intervals that replace the entries of $\tau$. Since $O\cap I$ is an interval of $O$ or empty, and $O$ is simple, either $O\subseteq I$, or $O$ has at most one entry in $I$. If $O\subseteq I$ for some $I$, then $O=I$, because both have $g$ entries. Otherwise the entries of $O$ belong to $g$ different intervals. Now $O$ contains six entries that form a decreasing subsequence, and so the corresponding six entries of $\tau$ form a decreasing subsequence as well. But an increasing subsequence of $\tau$ contains at most one of them, a contradiction. Hence the intervals $I$ are the only occurrences of symbols, and (R1) holds.
+\end{proof}
+
+\section{The set \texorpdfstring{$H$}{H}}\label{sec:H}
+
+\subsection{The permutation of a balanced walk}\label{subsec:pigamma}
+
+We describe inflations by means of a board. The columns of the board are numbered from left to right, and its rows are numbered from bottom to top, both starting with~$0$. The square in column $i$ and row $j$ is denoted by $(i,j)$. If symbols are placed on some squares in such a way that every column and every row contains exactly one symbol, then they define an inflation, in which the $(i+1)$st entry of the underlying permutation is replaced by the symbol in column~$i$.
+
+Let $\gamma=v_0v_1\cdots v_{m-1}$ be a balanced walk from $s$ to $t$, and let $a_i$ and $b_i$ denote the upper and the lower label of $v_i$. Since the upper word and the lower word of $\gamma$ are equal, the two sequences $a_0,\dots,a_{m-1}$ and $b_0,\dots,b_{m-1}$ contain the same number of letters different from $\bl$, and therefore they contain the same number of blanks. Thus there is a unique bijection $\rho$ from $\{0,\dots,m-1\}$ to itself such that $a_i=b_{\rho(i)}$ for all $i$ and such that $\rho$ is increasing on $\{i:a_i\ne\bl\}$ and on $\{i:a_i=\bl\}$. It maps the position of the $j$th letter of the upper word to the position of the $j$th letter of the lower word, and it treats the blanks in the same way.
+
+On a board with $4m+2$ columns and $4m+2$ rows we place the following symbols, where $0\le i\le m-1$:
+\begin{equation}\label{eq:board}
+\begin{aligned}
+&X_{v_i}\text{ on }(4i,\,4i+5),\quad& &Z^0_{v_i}\text{ on }(4i+3,\,4i+3),\quad& &J\text{ on }(1,1)\text{ and on }(4m,4m),\\
+&Y_{v_i}\text{ on }(4i+5,\,4i),\quad& &L_{a_i}\text{ on }(4i+2,\,4\rho(i)+2).
+\end{aligned}
+\end{equation}
+Every column and every row contains exactly one of these symbols. To see this for the columns, note that the columns with numbers $0$, $1$, $2$ and $3$ modulo $4$ contain, respectively, the symbols $X_{v_i}$ and the second $J$, the first $J$ and the symbols $Y_{v_i}$, the symbols $L_{a_i}$, and the symbols $Z_{v_i}^0$. For the rows the argument is the same, with $X$ and $Y$ interchanged. We denote the resulting inflation by $\pi_\gamma$. It has length $(4m+2)g$. Table~\ref{tab:symbols} summarizes the roles of the symbols. Figure~\ref{fig:pigamma} shows $\pi_\gamma$ for the walk $\gamma=suvt$ of Example~\ref{ex:walk}, both of whose words are $ab$. The letter $a$ is the upper label of $v_1=u$ and the lower label of $v_2=v$, and therefore $L_a$ is in column $4\cdot1+2$ and in row $4\cdot2+2$.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=.6cm,y=.6cm]
+\fill[black!9] (4,4) rectangle (10,10);
+\draw[black!18,very thin,step=1] (0,0) grid (18,18);
+\draw (0,0) rectangle (18,18);
+\foreach \i in {0,...,17} {\node[font=\tiny] at (\i+.5,-.38) {\i}; \node[font=\tiny] at (-.4,\i+.5) {\i};}
+\foreach \i/\v in {0/s,1/u,2/v,3/t} {
+  \blk{4*\i}{4*\i+5}{vblk}{$X_{\v}$}
+  \blk{4*\i+5}{4*\i}{vblk}{$Y_{\v}$}
+  \blk{4*\i+3}{4*\i+3}{zblk}{$Z_{\v}^0$}}
+\blk{1}{1}{jblk}{$J$}
+\blk{16}{16}{jblk}{$J$}
+\blk{2}{2}{lblk}{$L_{\bl}$}
+\blk{6}{10}{lblk}{$L_a$}
+\blk{10}{14}{lblk}{$L_b$}
+\blk{14}{6}{lblk}{$L_{\bl}$}
+\draw[line width=.8pt,dashed] (4,4) rectangle (10,10);
+\end{tikzpicture}
+\caption{The permutation $\pi_\gamma$ for the walk $\gamma=suvt$ of Example~\ref{ex:walk}. Each block stands for an interval with $g$ entries. The columns and rows of the dashed square contain the window of the vertex $u$; see Section~\ref{subsec:rules}.}
+\label{fig:pigamma}
+\end{figure}
+
+\begin{table}[ht]
+\centering\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}lll@{}}
+\hline
+Symbols & Squares in $\pi_\gamma$ & Meaning\\
+\hline
+$X_v$, $Y_v$ & $(4i,4i+5)$, $(4i+5,4i)$ & the vertex $v_i$ of the walk is $v$\\
+$L_a$ & column $4i+2$, row $4j+2$ & $a$ is the upper label of $v_i$ and the lower label of $v_j$\\
+$Z_v^c$ & $(4i+3,4i+3)$ & coloured block of $v_i=v$, where $c=0$\\
+$J$ & $(1,1)$, $(4m,4m)$ & the two ends of the walk\\
+\hline
+\end{tabular}
+\caption{The symbols and their places in $\pi_\gamma$.}
+\label{tab:symbols}
+\end{table}
+
+The vertex $v_i$ is represented by the symbols in the columns $4i,\dots,4i+5$ and in the rows $4i,\dots,4i+5$. For consecutive vertices these ranges overlap in two columns and two rows. The symbol $X_{v_{i+1}}$ is in the column immediately to the left of $Y_{v_i}$, and $Y_{v_{i+1}}$ is in the row immediately below $X_{v_i}$. In this way each vertex of the walk is tied to the next one.
+
+\subsection{The rules}\label{subsec:rules}
+
+We now formulate conditions on a permutation $\pi$ that are satisfied by the permutations $\pi_\gamma$ and that can be checked by looking at a bounded number of entries. Let $\pi$ be an arbitrary permutation. If $O$ and $O'$ are occurrences of symbols in $\pi$ such that $O$ lies to the left of $O'$, then an entry is \emph{between $O$ and $O'$ in position} if it lies to the right of $O$ and to the left of $O'$. If $O$ lies below $O'$, then an entry is \emph{between them in value} if it lies above $O$ and below $O'$. The first two rules concern the ends of a walk.
+\begin{rules}
+\item[\textup{(R2)}] No entry of $\pi$ lies to the left of an occurrence of $X_s$, below an occurrence of $Y_s$, above an occurrence of $X_t$, or to the right of an occurrence of $Y_t$.
+\item[\textup{(R3)}] There is at most one occurrence of a symbol from $\{Z_s^0,Z_s^1\}$ in $\pi$.
+\end{rules}
+In $\pi_\gamma$ the symbols $X_{v_i}$ and $Y_{v_i}$ are separated by four other symbols in position and by four other symbols in value. Rule (R4) ensures that whenever both separations are at least $4g$, they are both exactly $4g$. Rule (R5) says that the letters are matched in their natural order.
+\begin{rules}
+\item[\textup{(R4)}] Let $v\in V$, and let $X$ and $Y$ be occurrences of $X_v$ and $Y_v$ such that $X$ lies to the left of $Y$ and above $Y$. If there are at least $4g$ entries between $X$ and $Y$ in position and at least $4g$ entries between them in value, then both numbers are equal to $4g$.
+\item[\textup{(R5)}] Let $O$ and $O'$ be occurrences of $L_a$ and $L_{a'}$, where either $a\ne\bl$ and $a'\ne\bl$, or $a=a'=\bl$. If $O$ lies to the left of $O'$, then $O$ does not lie above $O'$.
+\end{rules}
+The last rule makes the colours agree along a walk. To state it, we have to say which occurrences of symbols represent a vertex.
+
+\begin{definition}\label{def:window}
+Let $v\in V$. A \emph{window of type $v$} in $\pi$ consists of an occurrence $X$ of $X_v$, an occurrence $Y$ of $Y_v$, and occurrences $A_1,A_2,A_3,A_4$ and $B_1,B_2,B_3,B_4$ of arbitrary symbols in $\pi$ such that the following conditions hold.
+\begin{windowlist}
+\item In the sequence $X,A_1,A_2,A_3,A_4,Y$ each member lies to the left of the next one. In the sequence $Y,B_1,B_2,B_3,B_4,X$ each member lies below the next one.
+\item $A_2$ is an occurrence of $L_{a_v}$, and $B_2$ is an occurrence of $L_{b_v}$.
+\item $A_3=B_3$, and this is an occurrence of $Z_v^0$ or $Z_v^1$. It is called the \emph{centre} of the window, and its colour is the \emph{colour} of the window.
+\item If $v=s$, then $A_1=B_1$, and this is an occurrence of $J$. If $v=t$, then $A_4=B_4$, and this is an occurrence of $J$.
+\end{windowlist}
+Let $\mathcal W$ be a window of type $v$ with the notation above, and let $\mathcal W'$ be a window of type $v'$ that consists of $X',Y',A_1',\dots,B_4'$. We say that $\mathcal W'$ \emph{follows} $\mathcal W$ if $vv'\in E$, $A_4=X'$ and $B_4=Y'$.
+\end{definition}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=.74cm,y=.74cm]
+\foreach \c in {1,2,4} \fill[black!7] (\c,-1.9) rectangle (\c+1,7.9);
+\foreach \r in {1,2,4} \fill[black!7] (-1.9,\r) rectangle (7.9,\r+1);
+\draw[black!20,very thin,step=1] (0,0) grid (6,6);
+\draw[line width=.8pt,dashed] (0,0) rectangle (6,6);
+\blk{0}{5}{vblk}{\small$X_v$}
+\blk{5}{0}{vblk}{\small$Y_v$}
+\blk{3}{3}{zblk}{\small$Z_v^c$}
+\blk{1}{-1.9}{oblk}{\small$A_1$}
+\blk{2}{6.9}{lblk}{\small$A_2$}
+\blk{4}{6.9}{oblk}{\small$A_4$}
+\blk{-1.9}{1}{oblk}{\small$B_1$}
+\blk{6.9}{2}{lblk}{\small$B_2$}
+\blk{6.9}{4}{oblk}{\small$B_4$}
+\foreach \c/\n in {0/0,1/g,2/2g,3/3g,4/4g,5/5g} {\node[font=\scriptsize] at (\c,-.33) {$\n$}; \node[font=\scriptsize,anchor=east] at (-.1,\c) {$\n$};}
+\node[font=\small] at (2.5,8.35) {$L_{a_v}$};
+\node[font=\small,anchor=west] at (8.05,2.5) {$L_{b_v}$};
+\end{tikzpicture}
+\caption{A window of type $v$ with centre $A_3=B_3$. The blocks $A_1,A_2,A_4$ lie in the shaded columns and $B_1,B_2,B_4$ in the shaded rows, inside or outside the dashed square. The distances $g,2g,\dots,5g$ are determined in Lemma~\ref{lem:window}.}
+\label{fig:window}
+\end{figure}
+
+Figure~\ref{fig:window} shows a window. The permutation in Figure~\ref{fig:pigamma} has four windows, one for each vertex of the walk. For example, the window of type $u$ consists of $X_u$ and $Y_u$, of the blocks $Y_s,L_a,Z_u^0,X_v$ in the columns $5,\dots,8$, and of the blocks $X_s,L_{\bl},Z_u^0,Y_v$ in the rows $5,\dots,8$. It is followed by the window of type $v$, because it has $A_4=X_v$ and $B_4=Y_v$. Except at the ends of the walk, the blocks $A_1$, $A_4$, $B_1$ and $B_4$ may be occurrences of arbitrary symbols. They fill the space between $X$ and $Y$, so that (R4) can be applied. We do not require that $A_1,\dots,A_4$ are different from $B_1,\dots,B_4$.
+
+The last rule is as follows.
+\begin{rules}
+\item[\textup{(R6)}] If a window in $\pi$ follows another window, then the two windows have the same colour.
+\end{rules}
+
+Let $H$ be the set of all permutations of length at most $18g$ that violate at least one of the rules (R1)--(R6). This is a finite set. To compute it from $\Gamma$, we enumerate all permutations of length at most $18g$ and the occurrences of symbols in them, and we test the six rules. Every step is a finite search.
+
+Observe that the definition of a window uses only the types of the occurrences, their relative positions and values, and identities between them. In particular, it does not require that any two occurrences are adjacent.
+
+\begin{lemma}\label{lem:H}
+A permutation avoids $H$ if and only if it satisfies the rules \textup{(R1)--(R6)}.
+\end{lemma}
+
+\begin{proof}
+Each of the rules forbids certain configurations of occurrences of symbols. The conditions that describe such a configuration are of three kinds. First, one of the occurrences lies to the left of another one, or below it. Secondly, two of the occurrences are equal, or they are different. Thirdly, there are at least a certain number of entries on one side of an occurrence, between two of its entries, or between two occurrences. If occurrences of symbols in a permutation $\sigma$ satisfy conditions of this form, and if $\sigma\le\pi$, then the corresponding occurrences in $\pi$ satisfy them as well, since additional entries can only increase the numbers in the third condition. For (R4), note that the rule is violated by $X$ and $Y$ if and only if the numbers $d$ and $d'$ of entries between them in position and in value satisfy
+\[
+(d\ge4g+1\ \text{ and }\ d'\ge4g)\qquad\text{or}\qquad(d\ge4g\ \text{ and }\ d'\ge4g+1),
+\]
+and these are conditions of the third kind. Hence a permutation that contains a member of $H$ violates one of the rules.
+
+Conversely, suppose that $\pi$ violates one of the rules, and choose a configuration in $\pi$ that is forbidden by it. We keep the entries of the occurrences in this configuration and as many further entries as the conditions of the third kind require, and we delete all other entries. The resulting permutation $\sigma\le\pi$ violates the same rule. We have kept at most $g+1$ entries in the case of (R1) and (R2), at most $2g$ in the case of (R3) and (R5), and at most $2g+4g+(4g+1)$ in the case of (R4). A window consists of at most nine different occurrences of symbols, since $A_3=B_3$, so that we have kept at most $18g$ entries in the case of (R6). In all cases $\sigma$ has length at most $18g$, and thus $\sigma\in H$.
+\end{proof}
+
+\section{Permutations that avoid \texorpdfstring{$H$}{H}}\label{sec:structure}
+
+Throughout this section, $\pi$ is a permutation that avoids $H$. By Lemma~\ref{lem:H} it satisfies all six rules. In particular, the occurrences of symbols in $\pi$ are pairwise disjoint intervals, the blocks of $\pi$. For a block $B$ let $x(B)$ be the number of entries of $\pi$ to the left of $B$, and let $y(B)$ be the number of entries below $B$. Since blocks are disjoint, a block is determined by $x(B)$, and it is also determined by $y(B)$. The next lemma shows that there is no space left in a window.
+
+\begin{lemma}\label{lem:window}
+Let $\mathcal W$ be a window in $\pi$, with the notation of Definition~\ref{def:window}, and let $x=x(X)$ and $y=y(Y)$. Then
+\[
+x(A_j)=x+jg,\quad y(B_j)=y+jg\quad(1\le j\le4),\qquad x(Y)=x+5g,\qquad y(X)=y+5g.
+\]
+In particular, the centre $Z$ of $\mathcal W$ satisfies $x(Z)=x+3g$ and $y(Z)=y+3g$, and $\mathcal W$ is determined by its centre.
+\end{lemma}
+
+\begin{proof}
+The four disjoint blocks $A_1,\dots,A_4$ are between $X$ and $Y$ in position, and the four disjoint blocks $B_1,\dots,B_4$ are between $Y$ and $X$ in value. So there are at least $4g$ entries between $X$ and $Y$ in position and at least $4g$ entries between them in value. By (R4) both numbers are equal to $4g$. This means that every entry between $X$ and $Y$ in position belongs to one of the blocks $A_1,\dots,A_4$, and every entry between them in value belongs to one of the blocks $B_1,\dots,B_4$. The formulas follow. If we know $x(Z)$ and $y(Z)$, then we know $x$ and $y$, and by the formulas we know $x(B)$ or $y(B)$ for every block $B$ of $\mathcal W$. Hence $\mathcal W$ is determined by $Z$.
+\end{proof}
+
+We call $(x(X),y(Y))$ the \emph{origin} of the window.
+
+\begin{lemma}\label{lem:follow}
+Let $\mathcal W$ and $\mathcal W'$ be windows in $\pi$ with the centres $Z$ and $Z'$. If $\mathcal W'$ follows $\mathcal W$, then $x(Z')=x(Z)+4g$ and $y(Z')=y(Z)+4g$. In particular, at most one window follows $\mathcal W$, and $\mathcal W$ follows at most one window.
+\end{lemma}
+
+\begin{proof}
+Let $(x,y)$ be the origin of $\mathcal W$. The origin of $\mathcal W'$ is $(x(X'),y(Y'))=(x(A_4),y(B_4))=(x+4g,y+4g)$ by Lemma~\ref{lem:window}, and the formulas for the centres follow from the same lemma. The last statement holds because a window is determined by its centre, and the centre is determined by the number of entries to the left of it.
+\end{proof}
+
+We call the blocks of $\pi$ that are occurrences of symbols $Z_v^c$ the \emph{coloured blocks} of $\pi$. Let us draw an arrow from the coloured block $Z$ to the coloured block $Z'$ if they are the centres of two windows $\mathcal W$ and $\mathcal W'$ such that $\mathcal W'$ follows $\mathcal W$. By Lemma~\ref{lem:follow}, at most one arrow starts and at most one arrow ends at each coloured block, and the number of entries to the left increases along every arrow. Hence the coloured blocks are divided into directed paths, which we call the \emph{chains} of $\pi$. A coloured block that is not the centre of a window forms a chain by itself. By (R6), all blocks in a chain have the same colour.
+
+By (R3) there is at most one block of $\pi$ that is an occurrence of $Z_s^0$ or $Z_s^1$. If it exists, we call it the \emph{start block} of $\pi$. We say that $\pi$ is \emph{complete} if it has a start block and the chain of the start block contains an occurrence of $Z_t^0$. The complete permutations are exactly the encodings of balanced walks.
+
+\begin{proposition}\label{prop:complete}
+If $\gamma$ is a balanced walk from $s$ to $t$, then $\pi_\gamma$ avoids $H$ and is complete. Conversely, every complete permutation that avoids $H$ is equal to $\pi_\gamma$ for some balanced walk $\gamma$ from $s$ to $t$.
+\end{proposition}
+
+\begin{proof}
+Let $\gamma=v_0\cdots v_{m-1}$ be a balanced walk from $s$ to $t$, and let $\rho$ be as in \eqref{eq:board}. The underlying permutation of $\pi_\gamma$ is the union of five increasing subsequences: the squares of the symbols $X_{v_i}$, those of the symbols $Y_{v_i}$, those of the symbols $Z_{v_i}^0$ and $J$, those of the symbols $L_{a_i}$ with $a_i\ne\bl$, and those of the symbols $L_{a_i}$ with $a_i=\bl$. By Lemma~\ref{lem:unintended}, $\pi_\gamma$ satisfies (R1), and its blocks are the symbols that we have placed on the board. We check the other rules.
+
+Since no edge ends at $s$ and no edge starts at $t$, we have $v_i=s$ only for $i=0$ and $v_i=t$ only for $i=m-1$. Now (R2) and (R3) can be read off from \eqref{eq:board}, and (R5) holds by the choice of $\rho$. For (R4), let $X$ be the block on $(4i,4i+5)$ and let $Y$ be the block on $(4j+5,4j)$, where $v_i=v_j$, and suppose that $X$ lies to the left of $Y$ and above $Y$. There are $4(j-i)+4$ columns between them and $4(i-j)+4$ rows. If both numbers are at least $4$, then $i=j$, and both are equal to $4$. This proves (R4), because each column and each row contains $g$ entries of $\pi_\gamma$. Finally, (R6) holds because all coloured blocks of $\pi_\gamma$ have the colour $0$. By Lemma~\ref{lem:H}, $\pi_\gamma$ avoids $H$.
+
+It remains to show that $\pi_\gamma$ is complete. For $0\le i\le m-1$ let $\mathcal W_i$ consist of $X=X_{v_i}$ and $Y=Y_{v_i}$, the blocks $A_1,\dots,A_4$ in the columns $4i+1,\dots,4i+4$, and the blocks $B_1,\dots,B_4$ in the rows $4i+1,\dots,4i+4$. We claim that $\mathcal W_i$ is a window of type $v_i$. Condition (W1) is clear. Column $4i+2$ contains $L_{a_i}$, and row $4i+2$ contains the symbol $L_{a_j}$ with $\rho(j)=i$, which is equal to $L_{b_i}$. This is (W2). Square $(4i+3,4i+3)$ contains $Z_{v_i}^0$, and $J$ is on $(1,1)$ and on $(4m,4m)$, which gives (W3) and (W4). For $i\le m-2$, column $4i+4$ contains $X_{v_{i+1}}$ and row $4i+4$ contains $Y_{v_{i+1}}$, so that $\mathcal W_{i+1}$ follows $\mathcal W_i$. Hence the centres of $\mathcal W_0,\dots,\mathcal W_{m-1}$ belong to the same chain. The first one is the start block, and the last one is an occurrence of $Z_t^0$.
+
+To prove the converse, let $\pi$ be a complete permutation that avoids $H$, and consider the chain of the start block. No edge of $\Gamma$ ends at $s$, so a window of type $s$ does not follow any window. No edge starts at $t$, so no window follows a window of type $t$. Therefore the start block is the first block of the chain, and the occurrence of $Z_t^0$ is the last one. Let $Z_0,Z_1,\dots,Z_{m-1}$ be the blocks of the chain in this order. Since $s\ne t$, we have $m\ge2$, and every $Z_i$ is the centre of a window $\mathcal W_i$. Let $v_i$ be the type of $\mathcal W_i$, and let $X_i$, $Y_i$, $A_{i,j}$ and $B_{i,j}$ be its blocks. By the definition of the chains, $v_iv_{i+1}\in E$ for $0\le i\le m-2$. Thus $\gamma=v_0v_1\cdots v_{m-1}$ is a walk from $v_0=s$ to $v_{m-1}=t$.
+
+We determine the places of the blocks. By (R2), no entry lies to the left of $X_0$ or below $Y_0$, and so the origin of $\mathcal W_0$ is $(0,0)$. By Lemma~\ref{lem:follow}, the origin of $\mathcal W_i$ is $(4ig,4ig)$. We divide the values of $x(\cdot)$ and $y(\cdot)$ by $g$ and say that a block $B$ is on $(j,j')$ if $x(B)=jg$ and $y(B)=j'g$. By Lemma~\ref{lem:window} and (W4), for $0\le i\le m-1$,
+\begin{equation}\label{eq:places}
+\begin{aligned}
+&X_i\text{ is on }(4i,\,4i+5),\qquad Y_i\text{ is on }(4i+5,\,4i),\qquad Z_i\text{ is on }(4i+3,\,4i+3),\\
+&A_{0,1}\text{ is on }(1,1),\qquad A_{m-1,4}\text{ is on }(4m,4m),\\
+&x(A_{i,2})=(4i+2)g,\qquad y(B_{i,2})=(4i+2)g.
+\end{aligned}
+\end{equation}
+The block $X_{m-1}$ is an occurrence of $X_t$. By (R2), no entry lies above it, and hence $\pi$ has length $y(X_{m-1})+g=(4m+2)g$.
+
+By \eqref{eq:places}, the numbers $x(B)/g$ of the $4m+2$ blocks
+\[
+X_i,\;Y_i,\;Z_i,\;A_{i,2}\quad(0\le i\le m-1),\qquad A_{0,1},\;A_{m-1,4}
+\]
+are $0,1,\dots,4m+1$ in some order. So these blocks are pairwise distinct, and since $\pi$ has $(4m+2)g$ entries, every entry of $\pi$ belongs to one of them. Thus a complete permutation contains neither additional blocks nor entries that belong to no block. If we consider $y(B)/g$ instead of $x(B)/g$, then we see that the same is true for the blocks $X_i$, $Y_i$, $Z_i$, $B_{i,2}$, $A_{0,1}$ and $A_{m-1,4}$. It follows that
+\[
+\{A_{0,2},\dots,A_{m-1,2}\}=\{B_{0,2},\dots,B_{m-1,2}\}.
+\]
+Hence there is a bijection $\rho$ from $\{0,\dots,m-1\}$ to itself such that $A_{i,2}=B_{\rho(i),2}$ for all $i$. By (W2) this block is an occurrence of $L_{a_i}$ and of $L_{b_{\rho(i)}}$, where $a_i$ and $b_i$ are the labels of $v_i$, and so $a_i=b_{\rho(i)}$. It is on $(4i+2,4\rho(i)+2)$. By (R5), $\rho$ is increasing on the set of all $i$ with $a_i\ne\bl$ and on the set of all $i$ with $a_i=\bl$. In particular, $\rho$ maps the position of the $j$th letter of the upper word of $\gamma$ to the position of the $j$th letter of its lower word. The two words are therefore equal, $\gamma$ is balanced, and $\rho$ is the bijection from the definition of $\pi_\gamma$.
+
+By (W4), the blocks $A_{0,1}$ and $A_{m-1,4}$ are occurrences of $J$. Since $Z_{m-1}$ is an occurrence of $Z_t^0$, all blocks $Z_i$ have the colour $0$ by (R6). We have shown that $\pi$ consists of the same blocks in the same places as $\pi_\gamma$. Thus $\pi=\pi_\gamma$.
+\end{proof}
+
+The walk $\gamma$ can be recovered from $\pi_\gamma$ by reading the types of the coloured blocks from left to right. So the number of complete permutations in $\Av_n(H)$ is equal to the number of balanced walks $\gamma$ from $s$ to $t$ with $(4|\gamma|+2)g=n$.
+
+\section{Cancellation}\label{sec:cancel}
+
+\subsection{The pattern \texorpdfstring{$P$}{P}}\label{subsec:pattern}
+
+We now define the pattern $P$. Let $p=v_0v_1\cdots v_{r-1}$ be a walk in $\Gamma$ that starts at $v_0=s$. For $c\in\{0,1\}$ we place the symbols
+\begin{equation}\label{eq:pattern}
+X_{v_i}\text{ on }(4i,\,4i+5),\qquad Y_{v_i}\text{ on }(4i+5,\,4i)\quad(0\le i\le r-1),\qquad Z_s^c\text{ on }(3,3)
+\end{equation}
+on a board and delete the empty columns and rows; see Figure~\ref{fig:pattern}. Let $P_p^c$ be the resulting inflation. It has length $(2r+1)g$. The reflection in the diagonal exchanges the squares $(4i,4i+5)$ and $(4i+5,4i)$, and by \eqref{eq:inverse} it maps $X_{v_i}$ to $Y_{v_i}$ and $Z_s^0$ to $Z_s^1$. Therefore
+\begin{equation}\label{eq:Pinverse}
+P_p^1=(P_p^0)^{-1}.
+\end{equation}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=.44cm,y=.44cm]
+\begin{scope}
+\draw[black!18,very thin,step=1] (0,0) grid (14,14);
+\draw (0,0) rectangle (14,14);
+\foreach \i in {0,...,13} {\node[font=\tiny] at (\i+.5,-.45) {\i}; \node[font=\tiny] at (-.5,\i+.5) {\i};}
+\foreach \i in {0,1,2} {
+  \blk{4*\i}{4*\i+5}{vblk}{\tiny$X_{v_{\i}}$}
+  \blk{4*\i+5}{4*\i}{vblk}{\tiny$Y_{v_{\i}}$}}
+\blk{3}{3}{zblk}{\tiny$Z_s^c$}
+\end{scope}
+\begin{scope}[shift={(17.8,1.5)},x=.7cm,y=.7cm]
+\draw[black!18,very thin,step=1] (0,0) grid (7,7);
+\draw (0,0) rectangle (7,7);
+\blk{0}{3}{vblk}{$X_{v_0}$}
+\blk{1}{1}{zblk}{$Z_s^c$}
+\blk{2}{5}{vblk}{$X_{v_1}$}
+\blk{3}{0}{vblk}{$Y_{v_0}$}
+\blk{4}{6}{vblk}{$X_{v_2}$}
+\blk{5}{2}{vblk}{$Y_{v_1}$}
+\blk{6}{4}{vblk}{$Y_{v_2}$}
+\end{scope}
+\draw[ar] (14.9,7)--(16.8,7);
+\end{tikzpicture}
+\caption{The pattern $P_p^c$ for a walk $p=v_0v_1v_2$ with $v_0=s$, before and after the empty columns and rows are deleted. The result is an inflation of $4261735$.}
+\label{fig:pattern}
+\end{figure}
+
+\begin{lemma}\label{lem:whole}
+Let $\pi$ be a permutation that avoids $H$. Every occurrence of $P_p^c$ in $\pi$ is a union of $2r+1$ blocks of $\pi$. Exactly one of them is coloured, namely the start block of $\pi$, and it has the colour $c$.
+\end{lemma}
+
+\begin{proof}
+In an occurrence of $P_p^c$, the entries that correspond to one of the symbols in \eqref{eq:pattern} form an occurrence of this symbol in $\pi$, which is a block of $\pi$. The only coloured symbol in \eqref{eq:pattern} is $Z_s^c$, and an occurrence of $Z_s^c$ in $\pi$ is the start block by definition.
+\end{proof}
+
+\begin{lemma}\label{lem:prefix}
+Let $\gamma$ be a balanced walk from $s$ to $t$. Then $\pi_\gamma$ avoids $P_p^1$, and it contains $P_p^0$ if and only if $\gamma$ begins with $p$.
+\end{lemma}
+
+\begin{proof}
+The start block of $\pi_\gamma$ has the colour $0$, and so $\pi_\gamma$ avoids $P_p^1$ by Lemma~\ref{lem:whole}. Let $\gamma=w_0w_1\cdots w_{m-1}$. If $\gamma$ begins with $p$, then the blocks $X_{w_i}$ and $Y_{w_i}$ with $0\le i\le r-1$, together with the start block, form an occurrence of $P_p^0$, because by \eqref{eq:board} they are on the squares listed in \eqref{eq:pattern}.
+
+Conversely, suppose that $\pi_\gamma$ contains $P_p^0$, and consider an occurrence. By Lemma~\ref{lem:whole} it consists of blocks. Let the blocks that play the parts of $X_{v_0},\dots,X_{v_{r-1}}$ be on the squares $(4i_0,4i_0+5),\dots,(4i_{r-1},4i_{r-1}+5)$, and let the blocks that play the parts of $Y_{v_0},\dots,Y_{v_{r-1}}$ be on the squares $(4j_0+5,4j_0),\dots,(4j_{r-1}+5,4j_{r-1})$. Then
+\begin{equation}\label{eq:types}
+w_{i_q}=w_{j_q}=v_q\qquad(0\le q\le r-1),
+\end{equation}
+and $i_0<i_1<\cdots<i_{r-1}$ and $j_0<j_1<\cdots<j_{r-1}$, since both families of symbols are arranged from left to right in \eqref{eq:pattern}. We show by induction that $i_q=j_q=q$ for all $q$. For $q=0$ this is true because $v_0=s$ and $\gamma$ visits $s$ only at the beginning. Now let $0\le q\le r-2$ and $i_q=j_q=q$. Before the empty columns are deleted, $X_{v_{q+1}}$ is in column $4q+4$ and $Y_{v_q}$ is in column $4q+5$. Their relative order is preserved by the deletion. Thus $X_{v_{q+1}}$ lies to the left of $Y_{v_q}$, and the same must be true for the corresponding blocks of $\pi_\gamma$. This means that $4i_{q+1}<4j_q+5$, and so $i_{q+1}\le j_q+1=q+1$. Since $i_{q+1}>i_q=q$, we obtain $i_{q+1}=q+1$. Similarly, $Y_{v_{q+1}}$ lies below $X_{v_q}$ in the pattern, which gives $4j_{q+1}<4i_q+5$ and $j_{q+1}=q+1$. This completes the induction. By \eqref{eq:types} we have $w_q=v_q$ for $0\le q\le r-1$, and thus $\gamma$ begins with $p$.
+\end{proof}
+
+We also need to know that the patterns themselves avoid $H$.
+
+\begin{lemma}\label{lem:Pavoids}
+Let $p$ be a walk that starts at $s$ and does not visit $t$. Then $P_p^0$ and $P_p^1$ avoid $H$, and $P_p^0\ne P_p^1$.
+\end{lemma}
+
+\begin{proof}
+The permutations $P_p^0$ and $P_p^1$ are different, since they have the same blocks in the same places except that one of them contains $Z_s^0$ where the other one contains $Z_s^1$. Let $c\in\{0,1\}$. The underlying permutation of $P_p^c$ is the union of three increasing subsequences, given by the symbols $X_{v_i}$, the symbols $Y_{v_i}$, and the single symbol $Z_s^c$. By Lemma~\ref{lem:unintended}, $P_p^c$ satisfies (R1), and its blocks are the symbols in \eqref{eq:pattern}. The walk $p$ visits $s$ only at the beginning and does not visit $t$, so that (R2) and (R3) hold. For (R4), recall from the proof of Proposition~\ref{prop:complete} that there are $4(j-i)+4$ columns between $X_{v_i}$ and $Y_{v_j}$ and $4(i-j)+4$ rows between them before the empty columns and rows are deleted. The deletion does not increase these numbers. If both of them are still at least $4$ afterwards, then $i=j$, and both are equal to $4$. There are no blocks of the form $L_a$, and therefore (R5) holds, there are no windows, and (R6) holds as well. By Lemma~\ref{lem:H}, $P_p^c$ avoids $H$.
+\end{proof}
+
+\subsection{The counting identity}\label{subsec:count}
+
+For a permutation $P$ and $n\ge1$ let
+\begin{equation}\label{eq:Dn}
+D_n(P)=C_n(H\cup\{P^{-1}\})-C_n(H\cup\{P\}).
+\end{equation}
+
+\begin{theorem}\label{thm:count}
+Let $\Gamma$ be a labelled graph, let $H$ be the set defined in Section~\ref{subsec:rules} for this graph, let $p$ be a walk in $\Gamma$ that starts at $s$, and let $P=P_p^0$. Then, for all $n\ge1$, the integer $D_n(P)$ is equal to the number of balanced walks $\gamma$ from $s$ to $t$ that begin with $p$ and satisfy $(4|\gamma|+2)g=n$.
+\end{theorem}
+
+\begin{proof}
+The number $C_n(H\cup\{Q\})$ is obtained from $C_n(H)$ by subtracting the number of permutations in $\Av_n(H)$ that contain $Q$. Hence
+\begin{equation}\label{eq:signed}
+D_n(P)=\sum_{\pi\in\Av_n(H)}\bigl(\mathbf 1_{\{P\le\pi\}}-\mathbf 1_{\{P^{-1}\le\pi\}}\bigr),
+\end{equation}
+where $\mathbf 1$ denotes an indicator. By \eqref{eq:Pinverse}, $P^{-1}=P_p^1$. We divide $\Av_n(H)$ into three parts: the permutations without a start block, the permutations that have a start block but are not complete, and the complete permutations.
+
+By Lemma~\ref{lem:whole}, a permutation in the first part contains neither $P$ nor $P^{-1}$. So the first part contributes nothing to the sum.
+
+Let $\pi$ be a permutation in the second part, and let $c$ be the colour of its start block. By (R6), all blocks in the chain of the start block have the colour $c$. Since $\pi$ is not complete, there is no occurrence of $Z_t^0$ among them, and so each of them is an occurrence of $Z_v^c$ for some $v\ne t$. We replace each of these blocks by $Z_v^{1-c}$ and denote the resulting permutation by $\varphi(\pi)$. By Lemma~\ref{lem:replace}(ii), $\varphi(\pi)$ satisfies (R1), and its blocks are the same as those of $\pi$, apart from the colours in this chain. We claim that $\varphi(\pi)$ satisfies the other rules as well. The rules (R2)--(R5) are not affected by the change; note that (R3) treats $Z_s^0$ and $Z_s^1$ alike. The conditions (W1)--(W4) do not depend on colours either. Hence $\pi$ and $\varphi(\pi)$ have the same windows up to colours, one window follows another in $\varphi(\pi)$ if and only if it does so in $\pi$, and the two permutations have the same chains. Since we have changed the colour on an entire chain, the colour is still constant on every chain of $\varphi(\pi)$, and this is (R6). By Lemma~\ref{lem:H}, $\varphi(\pi)$ avoids $H$. It has a start block and is not complete, and $\varphi(\varphi(\pi))=\pi$. Thus $\varphi$ is a bijection from the second part to itself.
+
+This bijection exchanges $P$ and $P^{-1}$. Indeed, by Lemma~\ref{lem:whole} an occurrence of $P=P_p^0$ in $\pi$ consists of the start block, which has the colour $0$, and of blocks that are not coloured. In $\varphi(\pi)$ the start block has the colour $1$, while all blocks without a colour are the same as in $\pi$. So the same set of positions carries an occurrence of $P_p^1=P^{-1}$ in $\varphi(\pi)$. In the same way, an occurrence of $P^{-1}$ in $\varphi(\pi)$ gives an occurrence of $P$ in $\pi$. It follows that $\pi$ contains $P$ if and only if $\varphi(\pi)$ contains $P^{-1}$. So the terms with a positive sign and the terms with a negative sign cancel in the second part.
+
+By Proposition~\ref{prop:complete}, the third part consists of the permutations $\pi_\gamma$, where $\gamma$ is a balanced walk from $s$ to $t$ with $(4|\gamma|+2)g=n$, and different walks give different permutations. By Lemma~\ref{lem:prefix}, none of them contains $P^{-1}$, and $\pi_\gamma$ contains $P$ if and only if $\gamma$ begins with $p$. Thus the third part contributes the number of walks stated in the theorem.
+\end{proof}
+
+For example, let $\Gamma$ be the graph of Example~\ref{ex:walk}, and let $p$ be the walk that consists of $s$ only. The only walk from $s$ to $t$ is $suvt$. So the theorem says that $D_n(P)=0$ for all $n\ne18g$ and $D_{18g}(P)=1$. The difference is due to the permutation in Figure~\ref{fig:pigamma}, which contains $P$ and avoids $P^{-1}$.
+
+From now on let $\Gamma$, $p_e$ and $p_{e,j}$ be as in Proposition~\ref{prop:walks}, and let $H$ be the set defined in Section~\ref{subsec:rules} for this graph. We put
+\[
+P_e=P^0_{p_e}\qquad\text{and}\qquad P_{e,j}=P^0_{p_{e,j}} .
+\]
+These patterns can be computed from $e$ and $j$.
+
+\begin{corollary}\label{cor:sums}
+For all $e,j\ge0$ and $n\ge1$, the integers $D_n(P_e)$ and $D_n(P_{e,j})$ are nonnegative, and
+\[
+\sum_{n\ge1}D_n(P_e)=|W_e|,\qquad
+\sum_{n\ge1}D_n(P_{e,j})=\begin{cases}1&\text{if }j\in W_e,\\0&\text{if }j\notin W_e,\end{cases}
+\]
+where the first sum is infinite if and only if $W_e$ is infinite.
+\end{corollary}
+
+\begin{proof}
+By Theorem~\ref{thm:count}, the two sums count the balanced walks from $s$ to $t$ that begin with $p_e$ and with $p_{e,j}$, respectively. The numbers of these walks are given by Proposition~\ref{prop:walks}.
+\end{proof}
+
+\subsection{The theorems for the fixed set \texorpdfstring{$H$}{H}}\label{subsec:proofs}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Two finite sets $F$ and $G$ are Wilf-equivalent if and only if $C_n(F)=C_n(G)$ for all $n\ge1$. For given $F$, $G$ and $n$ the equality can be checked by a finite enumeration, and so Wilf-equivalence is $\Pi^0_1$. In particular, the problem in the theorem is $\Pi^0_1$. For the hardness we use that $\{e:0\in W_e\}$ is complete for the class of computably enumerable sets \cite{Soa16}, so that its complement $\{e:0\notin W_e\}$ is $\Pi^0_1$-complete. By Corollary~\ref{cor:sums},
+\[
+0\notin W_e\iff D_n(P_{e,0})=0\text{ for all }n\ge1\iff H\cup\{P_{e,0}\}\sim H\cup\{P_{e,0}^{-1}\}.
+\]
+Thus $e\mapsto P_{e,0}$ is a many-one reduction of $\{e:0\notin W_e\}$ to our problem. By Lemma~\ref{lem:Pavoids}, $P_{e,0}$ and $P_{e,0}^{-1}$ are different and avoid $H$, and so the problem remains $\Pi^0_1$-complete if only such permutations are considered.
+\end{proof}
+
+Since $e\mapsto(H\cup\{P_{e,0}\},H\cup\{P_{e,0}^{-1}\})$ is a reduction as well, Wilf-equivalence of arbitrary finite sets is also $\Pi^0_1$-complete. Its negation is complete for the class of computably enumerable sets.
+
+\begin{proof}[Proof of Theorem~\ref{thm:single} for the set $H$]
+Let $P=P_{e,0}$. By Corollary~\ref{cor:sums}, the numbers $D_n(P)$ are nonnegative integers, and their sum is $1$ if $0\in W_e$ and $0$ otherwise. If $0\notin W_e$, then $D_n(P)=0$ for all $n$. If $0\in W_e$, then there is exactly one index $N$ with $D_N(P)=1$, and all other terms are zero. So $P$ satisfies the promise for every $e$, and an algorithm that is correct for all inputs that satisfy it would decide whether $0\in W_e$, which is impossible.
+\end{proof}
+
+A difference that is equal to $1$ does not vanish modulo any integer $M\ge2$. The same reduction therefore shows that, for every fixed $M\ge2$, it is undecidable whether $C_n(F)\equiv C_n(G)\pmod M$ for all $n\ge1$.
+
+For eventual Wilf-equivalence we need a classical fact, whose short proof we include. Let
+\[
+\mathrm{FIN}=\{e\ge0:W_e\text{ is finite}\}.
+\]
+
+\begin{lemma}\label{lem:fin}
+The set $\mathrm{FIN}$ is $\Sigma^0_2$-complete.
+\end{lemma}
+
+\begin{proof}
+The set $W_e$ is finite if and only if there is a number $b$ such that, for all $j>b$ and all $m$, the computation of the $e$th partial computable function on the input $j$ does not halt within $m$ steps. So $\mathrm{FIN}$ is $\Sigma^0_2$. Now let $\mathcal A$ be a $\Sigma^0_2$ set, given in the form
+\[
+x\in\mathcal A\iff\exists u\,\forall v\,R(x,u,v)
+\]
+with a computable predicate $R$ on nonnegative integers. The set
+\[
+\{j\ge0:\text{for every }u<j\text{ there is a }v\text{ such that }R(x,u,v)\text{ is false}\}
+\]
+is computably enumerable, uniformly in $x$, because only finitely many $u$ have to be considered for each $j$. Hence it is equal to $W_{f(x)}$ for a computable function $f$. If $x\in\mathcal A$, then there is a number $u_0$ such that $R(x,u_0,v)$ is true for all $v$. No $j>u_0$ belongs to $W_{f(x)}$, and so $W_{f(x)}$ is finite. If $x\notin\mathcal A$, then every $j$ belongs to $W_{f(x)}$, which is therefore infinite. Thus $f$ reduces $\mathcal A$ to $\mathrm{FIN}$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:eventual} for arbitrary finite sets and for the set $H$]
+By definition, $F\sim_{\mathrm{ev}}G$ if and only if there is an $N$ such that $C_n(F)=C_n(G)$ for all $n\ge N$. The equality of the two numbers is a computable predicate, and so eventual Wilf-equivalence is $\Sigma^0_2$. By Corollary~\ref{cor:sums}, the numbers $D_n(P_e)$ are nonnegative integers with the sum $|W_e|$. Therefore
+\[
+W_e\text{ is finite}\iff D_n(P_e)=0\text{ for all sufficiently large }n\iff H\cup\{P_e\}\sim_{\mathrm{ev}}H\cup\{P_e^{-1}\}.
+\]
+Different elements of $W_e$ may correspond to balanced walks of the same length, but this does not matter, since $D_n(P_e)$ counts all of them. So $e\mapsto P_e$ is a many-one reduction of $\mathrm{FIN}$ to the problem for the set $H$, and the theorem follows from Lemma~\ref{lem:fin}. By Lemma~\ref{lem:Pavoids}, $P_e$ and $P_e^{-1}$ are different and avoid $H$.
+\end{proof}
+
+\section{Patterns of the same length}\label{sec:same}
+
+To obtain sets of patterns of a common length $k$, we replace the members of $H$ by all permutations of length $k$ that contain one of them.
+
+\begin{lemma}\label{lem:length}
+Let $H$ be a finite set of patterns of length at most $k$, let $K_k$ be the set of all permutations in $S_k$ that contain a member of $H$, and let $P,Q\in S_k$. Then, for all $n\ge1$,
+\[
+C_n(K_k\cup\{Q\})-C_n(K_k\cup\{P\})=C_n(H\cup\{Q\})-C_n(H\cup\{P\}).
+\]
+\end{lemma}
+
+\begin{proof}
+For $n<k$ a permutation of length $n$ contains no pattern of length $k$, and so both sides are zero. Let $n\ge k$. Every permutation in $S_n$ that contains a member of $K_k$ also contains a member of $H$. Conversely, if $\pi\in S_n$ contains $\eta\in H$, then we can add entries to an occurrence of $\eta$ in $\pi$ until we have $k$ entries, and these entries form a pattern in $K_k$. Hence $\Av_n(K_k)=\Av_n(H)$, and the statement follows.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:same}, and of Theorems~\ref{thm:single} and~\ref{thm:eventual} for a common length]
+We use the set $H$ of Section~\ref{subsec:proofs}. Let $P$ be one of the patterns $P_{e,0}$ and $P_e$, and let $r$ be the number of vertices of the corresponding walk. Then $P$ has length $k=(2r+1)g$, and $k\ge19g$ since $r\ge9$. All members of $H$ have length at most $18g$, and so Lemma~\ref{lem:length} can be applied with $Q=P^{-1}$. Let
+\[
+F=K_k\cup\{P\}\qquad\text{and}\qquad G=K_k\cup\{P^{-1}\}.
+\]
+By Lemma~\ref{lem:Pavoids}, $P\ne P^{-1}$, and both patterns avoid $H$, so that $P,P^{-1}\notin K_k$. Thus $F$ and $G$ have the form required in Theorem~\ref{thm:same}. They can be computed from $e$. Note that $K_k$ depends on $k$, and hence on $e$, whereas $H$ is fixed.
+
+By Lemma~\ref{lem:length}, $C_n(G)-C_n(F)=D_n(P)$ for all $n\ge1$. So nothing changes in the arguments of Section~\ref{subsec:proofs} if $H\cup\{P\}$ and $H\cup\{P^{-1}\}$ are replaced by $F$ and $G$. For $P=P_{e,0}$ we obtain a reduction of $\{e:0\notin W_e\}$ to Wilf-equivalence of sets of patterns of a common length, and all pairs that occur satisfy the promise of Theorem~\ref{thm:single}. For $P=P_e$ we obtain a reduction of $\mathrm{FIN}$ to eventual Wilf-equivalence. The upper bounds $\Pi^0_1$ and $\Sigma^0_2$ hold for all finite sets.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:bound}]
+If there were such a function $B$, then we could decide whether two sets $F,G\subseteq S_k$ are Wilf-equivalent by computing $C_n(F)$ and $C_n(G)$ for all $n\le B(k)$. This contradicts Theorem~\ref{thm:same}. The same argument applies under the promise of Theorem~\ref{thm:single}, since checking all indices up to $B(k)$ would decide whether the unique index $N$ exists.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:zfc}]
+Suppose that $\ZFC$ is consistent. If $F$ and $G$ are not Wilf-equivalent, then a finite computation shows this, and so it can be proved in $\ZFC$. Hence $\ZFC$ does not prove that $F$ and $G$ are Wilf-equivalent unless this is true. Suppose now that $\ZFC$ proves $F\sim G$ for all $k$ and all Wilf-equivalent sets $F,G\subseteq S_k$. Then the following procedure decides whether two given sets $F,G\subseteq S_k$ are Wilf-equivalent. We go through all proofs in $\ZFC$, looking for a proof of $F\sim G$, and at the same time we compute $C_n(F)$ and $C_n(G)$ for $n=1,2,3,\dots$, looking for an $n$ with $C_n(F)\ne C_n(G)$. By our assumption one of the two searches is successful. This contradicts Theorem~\ref{thm:same}.
+\end{proof}
+
+\section{Remarks and questions}\label{sec:remarks}
+
+\subsection{Sequences that are not P-recursive}
+
+A sequence $(c_n)$ of integers is \emph{P-recursive} if it satisfies a recurrence
+\begin{equation}\label{eq:rec}
+q_0(n)c_n+q_1(n)c_{n-1}+\dots+q_\ell(n)c_{n-\ell}=0\qquad(n>\ell)
+\end{equation}
+with polynomials $q_0,\dots,q_\ell$ that are not all zero. Theorem~\ref{thm:count} gives another proof of the existence of a finite set of patterns whose avoidance sequence is not P-recursive. (The theorem of Garrabrant and Pak~\cite[Theorem~1.2]{GP15} says more, namely that there is such a set in $S_{80}$.) We use the labelled graph in Figure~\ref{fig:doubling}. A walk from $s$ to $t$ in this graph is determined by an integer $d\ge0$ and by positive integers $e_1,\dots,e_{d+1}$. After its first three vertices it goes $e_1$ times around the cycle that consists of the vertices with the labels $(a,a)$ and $(a,\bl)$, and passes through the vertex with the labels $(\#,\#)$. Then it goes $e_2$ times around the same cycle and passes through $(\#,\#)$ again, and so on, $d$ times altogether. Finally it visits the vertex with the labels $(\bl,a)$ exactly $e_{d+1}$ times and proceeds to $t$. The upper word and the lower word of this walk are
+\[
+a\,\#\,a^{2e_1}\,\#\,a^{2e_2}\,\#\cdots\#\,a^{2e_d}\,\#
+\qquad\text{and}\qquad
+a^{e_1}\,\#\,a^{e_2}\,\#\cdots\#\,a^{e_d}\,\#\,a^{e_{d+1}}\,\#.
+\]
+So the walk is balanced if and only if $e_j=2^{j-1}$ for all $j$. For every $d\ge0$ there is exactly one balanced walk of this form, and it has $3\cdot2^d+d+3$ vertices.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\node[vx,thick] (s) at (0,0) {\lab{\bl}{\bl}};
+\node[vx] (i) at (1.4,0) {\lab{a}{\bl}};
+\node[vx] (j) at (2.8,0) {\lab{\#}{\bl}};
+\node[vx] (e) at (4.5,1.05) {\lab{a}{a}};
+\node[vx] (f) at (6.2,1.05) {\lab{a}{\bl}};
+\node[vx] (k) at (6.2,-.55) {\lab{\#}{\#}};
+\node[vx] (l) at (7.9,-.55) {\lab{\bl}{a}};
+\node[vx] (q) at (9.3,-.55) {\lab{\bl}{\#}};
+\node[vx,thick] (t) at (10.7,-.55) {\lab{\bl}{\bl}};
+\draw[ar] (s)--(i); \draw[ar] (i)--(j); \draw[ar] (j)--(e);
+\draw[ar] (e) to[bend left=18] (f); \draw[ar] (f) to[bend left=18] (e);
+\draw[ar] (f)--(k); \draw[ar] (k)--(e); \draw[ar] (k)--(l);
+\draw[ar] (l) to[out=115,in=65,looseness=5] (l);
+\draw[ar] (l)--(q); \draw[ar] (q)--(t);
+\draw[ar] (j) to[out=-60,in=-120,looseness=.62] (l);
+\node[below=1pt of s,font=\small] {$s$}; \node[below=1pt of t,font=\small] {$t$};
+\end{tikzpicture}
+\caption{A labelled graph whose balanced walks from $s$ to $t$ have $3\cdot2^d+d+3$ vertices, with $d=0,1,2,\dots$}
+\label{fig:doubling}
+\end{figure}
+
+We apply Theorem~\ref{thm:count} to this graph, with its own set $H$, and to the walk $p$ that consists of $s$ only. The number $D_n=D_n(P)$ is equal to $1$ if $n=(4(3\cdot2^d+d+3)+2)g$ for some $d\ge0$, and to $0$ otherwise. If both $(C_n(H\cup\{P\}))$ and $(C_n(H\cup\{P^{-1}\}))$ were P-recursive, then so would be their difference \cite[Section~6.4]{Sta99}, and $(D_n)$ would satisfy a recurrence of the form \eqref{eq:rec}. By deleting initial zero coefficients and shifting the index if necessary, we may assume that $q_0$ is not the zero polynomial. If $n$ is larger than $\ell$ and than every positive integer root of $q_0$, and $D_{n-1}=\dots=D_{n-\ell}=0$, then $D_n=0$, and by induction $D_{n'}=0$ for all $n'\ge n$. But $(D_n)$ has infinitely many nonzero terms and arbitrarily long runs of zeros, a contradiction. Hence at least one of the sequences $(C_n(H\cup\{P\}))$ and $(C_n(H\cup\{P^{-1}\}))$ is not P-recursive.
+
+\subsection{A reformulation}
+
+We return to the fixed set $H$ of Theorem~\ref{thm:main}. Since $\pi\mapsto\pi^{-1}$ maps $\Av_n(H\cup\{P^{-1}\})$ onto $\Av_n(H^{-1}\cup\{P\})$, where $H^{-1}=\{\eta^{-1}:\eta\in H\}$, our results can also be stated as follows. The sets $H$ and $H^{-1}$ are Wilf-equivalent. It is a $\Pi^0_1$-complete problem to decide, given a permutation $P$, whether they remain Wilf-equivalent when $P$ is added to both of them, and it is a $\Sigma^0_2$-complete problem to decide whether they remain eventually Wilf-equivalent. In particular, $H$ is not closed under inverses.
+
+\subsection{Questions}
+
+The sets in Theorem~\ref{thm:main} have at most $|H|+1$ elements. So there is a constant $r$ such that Wilf-equivalence is undecidable for sets with at most $r$ patterns. The number of elements of our set $H$ is very large, and we have not tried to reduce it.
+
+\begin{question}
+What is the smallest $r$ such that it is undecidable whether two sets with at most $r$ patterns are Wilf-equivalent?
+\end{question}
+
+According to a conjecture of Garrabrant and Pak, Wilf-equivalence of single patterns is decidable \cite[Conjecture~8.5]{GP15}. If this is true, then the answer is at least~$2$. Our method does not say anything about single patterns, since each of the rules in Section~\ref{sec:H} requires patterns of its own.
+
+In Theorem~\ref{thm:main} both sets depend on the input. We do not know whether one of them can be fixed.
+
+\begin{question}
+Is there a finite set $G$ of patterns such that it is undecidable, given a finite set $F$ of patterns, whether $F$ is Wilf-equivalent to $G$?
+\end{question}
+
+The sets in Theorem~\ref{thm:main} have a bounded number of elements, but their patterns have different lengths. The patterns in Theorem~\ref{thm:same} have a common length, but the number of patterns is unbounded. Our construction leaves open what happens if both restrictions are imposed at the same time.
+
+\begin{question}
+Let $r$ be a fixed integer. Is it decidable, given $k\ge1$ and $F,G\subseteq S_k$ with $|F|\le r$ and $|G|\le r$, whether $F$ and $G$ are Wilf-equivalent?
+\end{question}
+
+\section*{Declaration of generative AI use}
+
+The author developed much of the mathematical argument through conversations with ChatGPT (OpenAI). In particular, ChatGPT developed the following three arguments with limited input from the author. The first is the exact cancellation over the integers. On incomplete permutations in $\Av_n(H)$ having a start block, changing the colour of the entire chain containing that block defines an involution interchanging containment of $P_p^0$ and $P_p^1$. Permutations without a start block contribute zero. Each complete permutation whose associated walk begins with $p$ contributes $+1$, and all other complete permutations contribute zero (Lemma~\ref{lem:replace} and Theorem~\ref{thm:count}). The second is the rigidity of complete permutations, in which the two lists of four blocks in a window force both gaps between $X_v$ and $Y_v$ to be exactly $4g$, so that consecutive windows are shifted by $(4g,4g)$, the $4m+2$ blocks exhaust the permutation, and the equality of the blocks $A_{i,2}$ with the blocks $B_{i,2}$ yields the matching $\rho$ of the upper and the lower word (Lemmas~\ref{lem:window} and~\ref{lem:follow} and Proposition~\ref{prop:complete}). The third is the one-to-one encoding of computations by balanced walks, in which the two hubs $A$ and $B$ force exactly one rewriting tile between consecutive separators and the determinism of the semi-Thue system makes the balanced extension of $p_{e,j}$ unique, so that the numbers $D_n(P_e)$ have the sum $|W_e|$ (Lemma~\ref{lem:thue}, Proposition~\ref{prop:walks} and Corollary~\ref{cor:sums}).
+
+ChatGPT also assisted in checking the author's other arguments and in simplifying them. Claude (Anthropic) was used to check and improve the exposition. The author directed the research, reviewed and verified the mathematical arguments, and takes full responsibility for the manuscript.
+
+\begin{thebibliography}{99}
+
+\bibitem{AA05}
+M.~H. Albert and M.~D. Atkinson, Simple permutations and pattern restricted permutations, \emph{Discrete Math.} \textbf{300} (2005), 1--15.
+
+\bibitem{AJO19}
+M.~Albert, V.~Jel\'inek and M.~Opler, Wilf collapse in permutation classes, preprint, 2019, \href{https://arxiv.org/abs/1909.13348}{arXiv:1909.13348}.
+
+\bibitem{AMR02}
+M.~D. Atkinson, M.~M. Murphy and N.~Ru\v{s}kuc, Sorting with two ordered stacks in series, \emph{Theoret. Comput. Sci.} \textbf{289} (2002), 205--223.
+
+\bibitem{BW00}
+E.~Babson and J.~West, The permutations $123p_4\cdots p_m$ and $321p_4\cdots p_m$ are Wilf-equivalent, \emph{Graphs Combin.} \textbf{16} (2000), 373--380.
+
+\bibitem{BWX07}
+J.~Backelin, J.~West and G.~Xin, Wilf-equivalence for singleton classes, \emph{Adv. in Appl. Math.} \textbf{38} (2007), 133--148.
+
+\bibitem{Bra21}
+S.~Braunfeld, The undecidability of joint embedding for 3-dimensional permutation classes, \emph{Discrete Math. Theor. Comput. Sci.} \textbf{22}:2 (2021), \#10.
+
+\bibitem{BRV08}
+R.~Brignall, N.~Ru\v{s}kuc and V.~Vatter, Simple permutations: decidability and unavoidable substructures, \emph{Theoret. Comput. Sci.} \textbf{391} (2008), 150--163.
+
+\bibitem{BP15}
+A.~Burstein and J.~Pantone, Two examples of unbalanced Wilf-equivalence, \emph{J. Comb.} \textbf{6} (2015), 55--67.
+
+\bibitem{GP15}
+S.~Garrabrant and I.~Pak, Pattern avoidance is not P-recursive, preprint, 2015, \href{https://arxiv.org/abs/1505.06508}{arXiv:1505.06508}. (Results are cited with the numbering of this version.)
+
+\bibitem{GP16}
+S.~Garrabrant and I.~Pak, Permutation patterns are hard to count, in: \emph{Proc. 27th Annual ACM--SIAM Symposium on Discrete Algorithms (SODA 2016)}, SIAM, Philadelphia, PA, 2016, pp.~923--936.
+
+\bibitem{Ges90}
+I.~M. Gessel, Symmetric functions and P-recursiveness, \emph{J. Combin. Theory Ser. A} \textbf{53} (1990), 257--285.
+
+\bibitem{Knu68}
+D.~E. Knuth, \emph{The Art of Computer Programming, Vol.~1: Fundamental Algorithms}, Addison-Wesley, Reading, MA, 1968.
+
+\bibitem{Mac15}
+P.~A. MacMahon, \emph{Combinatory Analysis, Vol.~I}, Cambridge University Press, Cambridge, 1915.
+
+\bibitem{NZ96}
+J.~Noonan and D.~Zeilberger, The enumeration of permutations with a prescribed number of ``forbidden'' patterns, \emph{Adv. in Appl. Math.} \textbf{17} (1996), 381--407.
+
+\bibitem{Pos46}
+E.~L. Post, A variant of a recursively unsolvable problem, \emph{Bull. Amer. Math. Soc.} \textbf{52} (1946), 264--268.
+
+\bibitem{Pos47}
+E.~L. Post, Recursive unsolvability of a problem of Thue, \emph{J. Symbolic Logic} \textbf{12} (1947), 1--11.
+
+\bibitem{SS85}
+R.~Simion and F.~W. Schmidt, Restricted permutations, \emph{European J. Combin.} \textbf{6} (1985), 383--406.
+
+\bibitem{Soa16}
+R.~I. Soare, \emph{Turing Computability: Theory and Applications}, Springer, Berlin, 2016.
+
+\bibitem{Sta94}
+Z.~E. Stankova, Forbidden subsequences, \emph{Discrete Math.} \textbf{132} (1994), 291--316.
+
+\bibitem{Sta96}
+Z.~Stankova, Classification of forbidden subsequences of length~4, \emph{European J. Combin.} \textbf{17} (1996), 501--517.
+
+\bibitem{SW02}
+Z.~Stankova and J.~West, A new class of Wilf-equivalent permutations, \emph{J. Algebraic Combin.} \textbf{15} (2002), 271--290.
+
+\bibitem{Sta99}
+R.~P. Stanley, \emph{Enumerative Combinatorics, Vol.~2}, Cambridge Studies in Advanced Mathematics, vol.~62, Cambridge University Press, Cambridge, 1999.
+
+\bibitem{Vat08}
+V.~Vatter, Enumeration schemes for restricted permutations, \emph{Combin. Probab. Comput.} \textbf{17} (2008), 137--159.
+
+\bibitem{Vat15}
+V.~Vatter, Permutation classes, in: M.~B\'ona (ed.), \emph{Handbook of Enumerative Combinatorics}, CRC Press, Boca Raton, FL, 2015, pp.~753--833.
+
+\bibitem{Vat26}
+V.~Vatter, An assortment of problems in permutation patterns: unimodality, equivalence, derangements, and sorting, \emph{Discrete Math. Theor. Comput. Sci.} \textbf{28}:1 (2026), \#10.
+
+\bibitem{WZ26}
+R.-H. Wang and M.~X.~X. Zhong, Pattern-avoiding permutations and differential transcendence, preprint, 2026, \href{https://arxiv.org/abs/2612.26140}{arXiv:2612.26140}.
+
+\bibitem{Wes90}
+J.~West, \emph{Permutations with Forbidden Subsequences and Stack-Sortable Permutations}, PhD thesis, Massachusetts Institute of Technology, 1990.
+
+\bibitem{Wil02}
+H.~S. Wilf, The patterns of permutations, \emph{Discrete Math.} \textbf{257} (2002), 575--583.
+
+\bibitem{ZJ26}
+P.~Zinn-Justin, $q$-Difference equations for two classes of pattern avoiding permutations, preprint, 2026, \href{https://arxiv.org/abs/2608.09078}{arXiv:2608.09078}.
+
+\end{thebibliography}
+
+\end{document}

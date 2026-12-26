@@ -1,0 +1,1117 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1.05in]{geometry}
+\usepackage{microtype}
+\usepackage{fancyhdr}
+\usepackage{tikz}
+\definecolor{paperlink}{RGB}{0,0,114}
+\definecolor{chord}{RGB}{0,88,153}
+\definecolor{transverse}{RGB}{161,53,10}
+\definecolor{guide}{RGB}{85,89,96}
+\usepackage[colorlinks=true,linkcolor=paperlink,citecolor=paperlink,
+  urlcolor=paperlink,linktoc=all,pdfstartview=Fit]{hyperref}
+\hypersetup{
+  pdftitle={A decidability dichotomy for homomorphism indistinguishability over minor-closed graph classes},
+  pdfsubject={Graph homomorphisms, minor-closed classes and computability},
+  pdfkeywords={homomorphism indistinguishability, graph minors, treewidth, undecidability, word problem}}
+\setlength{\emergencystretch}{1em}
+\setlength{\parindent}{1.25em}
+\setlength{\headheight}{14pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Homomorphism indistinguishability over minor-closed classes}
+\fancyhead[R]{\small\thepage}
+\setlength{\headsep}{16pt}
+\setlength{\parskip}{0pt plus .4pt}
+\setlength{\textfloatsep}{14pt plus 3pt minus 4pt}
+\setlength{\intextsep}{13pt plus 3pt minus 4pt}
+\setlength{\abovecaptionskip}{6pt}
+\setlength{\belowcaptionskip}{2pt}
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\raggedbottom
+\numberwithin{equation}{section}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{construction}[theorem]{Construction}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\F}{\mathcal F}
+\newcommand{\C}{\mathcal C}
+\newcommand{\Plan}{\mathcal P}
+\newcommand{\Mt}{\mathcal M_t}
+\newcommand{\V}{\mathcal V}
+\newcommand{\sys}{\mathcal S}
+\newcommand{\HomInd}{\mathsf{HomInd}}
+\newcommand{\bits}{\mathbb F_2}
+\newcommand{\unit}{\mathbf e}
+\newcommand{\ones}{\mathbf 1}
+\newcommand{\zeros}{\mathbf 0}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\gen}[1]{\langle #1\rangle}
+\newcommand{\Dinf}{C_2*C_2}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\doi}[2]{\href{https://doi.org/#1}{#2}}
+\newcommand{\tw}{\operatorname{tw}}
+\newcommand{\coRP}{\mathsf{coRP}}
+\newcommand{\CMSO}{\mathsf{CMSO}_2}
+\newcommand{\preprint}[1]{Preprint (2026), \arxiv{#1v1}.
+  \href{https://doi.org/10.48550/arXiv.#1}{doi:10.48550/arXiv.#1}.}
+
+\title{A decidability dichotomy for homomorphism\\
+  indistinguishability over minor-closed graph classes}
+\author{(author: see paper.pdf)\textsuperscript{a}\\[4pt]
+  \small\textsuperscript{a}\,Department of Computer Science and Engineering\\
+  \small Government College of Engineering and Ceramic Technology, Kolkata, India}
+\date{}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+Two graphs are homomorphism indistinguishable over a class~$\F$ if they receive the same number of homomorphisms from every graph in~$\F$. For each fixed proper minor-closed class we prove that this relation is decidable exactly when the class has bounded treewidth, answering a question of Seppelt. In the unbounded case it is complete for the complements of computably enumerable sets under computable many-one reductions, even on connected bipartite graphs differing by a single degree-preserving switch. For each fixed~$t\geq 5$, we encode a group word in parity equations at the crossings of a clique drawing. A trivial word gives a planar distinguishing graph. A nontrivial word rules out every distinguishing graph with no~$K_t$ minor. Thus one reduction works for every class between the planar graphs and the graphs with no~$K_t$ minor. Even when a planar witness exists, the minimum treewidth of a distinguishing graph with no~$K_t$ minor has no computable upper bound in terms of the input order.
+\end{abstract}
+
+\noindent{\small\textbf{Keywords}\quad Homomorphism indistinguishability, graph minors, treewidth, undecidability, word problem\par}
+\smallskip
+\noindent{\small\textbf{2020 Mathematics Subject Classification}\quad Primary 05C60.\enspace Secondary 05C83, 03D40, 20F10.\par}
+
+\section{Introduction}\label{sec:intro}
+
+How much of a graph~$G$ can we recover by counting homomorphisms into~$G$? A homomorphism from~$F$ to~$G$ is a map~$V(F)\to V(G)$ taking adjacent vertices to adjacent vertices. Write~$\hom(F,G)$ for the number of such maps. Lov\'asz~\cite{Lov} proved that these numbers determine~$G$ up to isomorphism as~$F$ ranges over all finite graphs. In fact, to distinguish two nonisomorphic graphs on at most~$n$ vertices, it suffices to try graphs~$F$ on at most~$n$ vertices.
+
+For a class~$\F$ of test graphs we write
+\[
+   G\equiv_{\F}H
+   \quad\Longleftrightarrow\quad
+   \hom(F,G)=\hom(F,H)\quad\text{for all }F\in\F\,.
+\]
+In this case we say that~$G$ and~$H$ are \emph{homomorphism indistinguishable over~$\F$}. A graph~$F$ for which the two counts differ \emph{distinguishes}~$G$ and~$H$. In the problem~$\HomInd(\F)$ of B\"oker, Chen, Grohe and Rattan~\cite{BCGR}, the class~$\F$ is fixed and the input is a pair of graphs~$G,H$. We ask whether~$G\equiv_{\F}H$. The input graphs need not belong to~$\F$.
+
+For fixed~$k\geq 1$, the problem is in polynomial time for the class of all graphs of treewidth at most~$k$. Dvo\v{r}\'ak~\cite{Dvo} and Dell, Grohe and Rattan~\cite[Theorem~3]{DGR} showed that its tests distinguish exactly the pairs separated by the~$k$-dimensional Weisfeiler--Leman algorithm.
+
+Restricting the class further can destroy decidability. B\"oker et al.~\cite[Theorem~1]{BCGR} constructed a class of bounded treewidth with a polynomial-time membership test for which homomorphism indistinguishability is undecidable.
+
+The first example of undecidability for a minor-closed class came from quantum information theory. Atserias et al.~\cite{AMRSSV}, building on work of Slofstra~\cite{Slo}, proved that quantum isomorphism in the commuting-operator model is undecidable. Man\v{c}inska and Roberson~\cite{MR} characterised this relation by equality of homomorphism counts from planar graphs. Hence~$\HomInd(\Plan)$ is undecidable for the class~$\Plan$ of all planar graphs.
+
+For proper minor-closed classes, Seppelt~\cite{Sep} asked whether bounded treewidth is necessary for decidability. We answer this question and determine the degree of undecidability. We write~$\Sigma^0_1$ for the computably enumerable sets and~$\Pi^0_1$ for their complements. Completeness throughout is under computable many-one reductions.
+
+In a bipartite graph take distinct vertices~$a_0,a_1$ in one part and~$b_0,b_1$ in the other. A \emph{bipartition-preserving $2$-switch} deletes the edges~$a_0b_0$ and~$a_1b_1$ and inserts~$a_0b_1$ and~$a_1b_0$, provided both new edges were absent. Each vertex keeps its degree.
+
+\begin{theorem}\label{thm:dichotomy}
+Let~$\F$ be a fixed proper minor-closed class of graphs. If~$\F$ has bounded treewidth, then~$\HomInd(\F)$ belongs to~$\coRP$. If~$\F$ has unbounded treewidth, then~$\HomInd(\F)$ is~$\Pi^0_1$-complete, even on pairs of connected bipartite graphs differing by a single bipartition-preserving $2$-switch.
+\end{theorem}
+
+The bounded-treewidth assertion is due to Seppelt~\cite[Theorem~1]{Sep}. The other assertion answers Question~10.1 of his preprint and proves part~(3) of Conjecture~25 in the published version. Part~(2), which asks for a deterministic polynomial-time algorithm in the bounded case, is a separate question.
+
+\subsection{One reduction for an interval of graph classes}
+
+Write~$\Mt$ for the class of graphs with no~$K_t$ minor. Every proper minor-closed class of unbounded treewidth lies between~$\Plan$ and some~$\Mt$. Enlarging the test class may, however, make an indistinguishable pair distinguishable. With all graphs as tests we recover graph isomorphism.
+
+Roberson~\cite[Conjecture~5 and Question~9 of the preprint]{Rob} distinguished two questions. Does each proper minor-closed class admit a nonisomorphic indistinguishable pair? Can one recognise such pairs? An affirmative answer to the first is the weak Roberson conjecture. Neuen and Seppelt~\cite[Theorem~1.2 of the preprint]{NS} proved it for several classes, including graphs of bounded Euler genus. Kristj\'ansson, Moore, Neuen, Roberson, Seppelt and Young~\cite[Theorem~1.1]{Vortex} proved it in full by constructing such a pair for every~$\Mt$. We make the behaviour of the pair depend on a group word, with~$\Plan$ and~$\Mt$ giving the same answer on every output.
+
+\begin{theorem}\label{thm:separation}
+Fix~$t\geq 5$ and a finite presentation of a group~$U$. There is a computable map taking a word~$w$ in the generators and their inverses to connected simple bipartite graphs~$G_w,H_w$ on a common vertex set. They differ by one bipartition-preserving $2$-switch and have the following properties.
+\begin{enumerate}
+\setlength{\itemsep}{1pt}
+\item If~$w=1$ in~$U$, then~$\hom(F,G_w)>\hom(F,H_w)$ for some connected bipartite planar graph~$F$.
+\item If~$w\ne 1$ in~$U$, then~$\hom(F,G_w)=\hom(F,H_w)$ for every~$F\in\Mt$.
+\end{enumerate}
+A connected bipartite graph~$D_t$ depending only on~$t$ distinguishes every output pair.
+\end{theorem}
+
+It follows that for every class~$\C$ with~$\Plan\subseteq\C\subseteq\Mt$,
+\begin{equation}\label{eq:reduction}
+   G_w\equiv_{\C} H_w\quad\Longleftrightarrow\quad w\ne 1\text{ in }U\,.
+\end{equation}
+The output graphs are always nonisomorphic. For~\eqref{eq:reduction} it even suffices that~$\C\subseteq\Mt$ contain all connected bipartite planar graphs.
+
+\begin{proof}[Proof of Theorem~\ref{thm:dichotomy} assuming Theorem~\ref{thm:separation}]
+For bounded treewidth we use Seppelt's theorem cited above. To obtain a decision procedure, explore the finite tree of random choices and accept exactly when every branch accepts. This works by the one-sided error guarantee.
+
+Novikov and Boone~\cite{Boone,Nov} proved the existence of finitely presented groups with undecidable word problem. We need a specific many-one degree. Fix a Turing machine~$T$ whose halting set~$E$ on positive words is~$\Sigma^0_1$-complete. By Rotman~\cite[Corollary~12.9]{Rot}, the fixed finitely presented group~$U=\mathcal B(T)$ satisfies, in his notation,
+\[
+  \omega\in E\quad\Longleftrightarrow\quad
+  [k,h^{-1}q_1\omega h]=1\text{ in }U\,.
+\]
+The displayed commutator is computable from~$\omega$. The trivial words of~$U$ are themselves computably enumerable. To recognise a trivial word, enumerate all products of conjugates of relators and their inverses and compare freely reduced forms. Thus the nontrivial words of this~$U$ form a~$\Pi^0_1$-complete set.
+
+By~\eqref{eq:reduction}, $\HomInd(\C)$ is~$\Pi^0_1$-hard for every~$\Plan\subseteq\C\subseteq\Mt$, without any closure or effectiveness assumption on~$\C$. If~$\C$ is computably enumerable, then so is the set of distinguishable pairs. Indeed, enumerate the tests in~$\C$ and compare the two counts by finite enumeration. This proves~$\Pi^0_1$-completeness in this case. The same conclusion holds for the language restricted to the pairs in the theorem. We can reject invalid pairs by finite search, and all outputs of the reduction satisfy the restriction.
+
+Now suppose that~$\F$ has unbounded treewidth. If it omitted a planar graph, all its members would exclude that graph as a minor, contrary to the treewidth bound of Robertson and Seymour~\cite[(2.1)]{RS5}. Since~$\F$ is proper, choose~$L\notin\F$. For~$t=\max\{5,|V(L)|\}$, the graph~$L$ is a subgraph of~$K_t$. Hence~$\Plan\subseteq\F\subseteq\Mt$. By the graph minor theorem~\cite{RS20}, $\F$ has a finite set of forbidden minors. With this set fixed, membership is decidable by testing all choices of branch sets. The preceding argument now applies to~$\F$.
+\end{proof}
+
+\subsection{Treewidth of distinguishing graphs}
+
+Seppelt~\cite[Question~26]{Sep} asked how many vertices a distinguishing graph may require as a function of the input order. For tests of fixed bounded treewidth, Lichter and Vinall-Smeeth~\cite{LVS} give lower bounds on the order of such a graph. Here we allow tests of arbitrary order and ask how much treewidth they need. Write~$\tw(F)$ for the treewidth of~$F$.
+
+\begin{corollary}\label{cor:bound}
+For every~$t\geq 5$ and every total computable function~$b:\mathbb N\to\mathbb N$, there are an integer~$m$ and connected simple bipartite graphs~$G,H$ on~$m$ vertices each, differing by one bipartition-preserving $2$-switch, with the following properties. Some connected bipartite planar graph distinguishes them, yet
+\[
+   \hom(F,G)=\hom(F,H)
+   \qquad\text{for all }F\in\Mt\text{ with }\tw(F)\leq b(m)\,.
+\]
+\end{corollary}
+
+\begin{proof}
+Fix~$t$ and~$b$. We first explain how, given~$G,H$ and an integer~$a\geq 0$, to decide equality of the two counts for all graphs in~$\Mt$ of treewidth at most~$a$. There is a counting monadic second-order sentence~$\varphi_t$ in the language~$\CMSO$ defining~$\Mt$. It forbids~$t$ disjoint nonempty connected vertex sets with an edge between every two sets. Connectivity of a set is expressed by requiring an edge across every partition of that set into two nonempty parts.
+
+Apply the uniform algorithm of Seppelt~\cite[Theorem~3]{Sep} to~$G,H,\varphi_t$ with parameter~$k=a+1$. Its test class consists exactly of the models of~$\varphi_t$ of treewidth at most~$k-1$. Again we explore all random choices and accept if every branch accepts. Uniformity in~$k$ matters here because the threshold will depend on the input.
+
+Suppose the corollary fails for~$t,b$. For a word~$w$ of the group used in the proof of Theorem~\ref{thm:dichotomy}, compute~$G_w,H_w$, let~$m$ be their common order and run this procedure with~$a=b(m)$. If~$w\ne 1$, it accepts by Theorem~\ref{thm:separation}(2). If~$w=1$, part~(1) supplies a connected bipartite planar witness. By the assumed failure of the corollary there must then be a distinguishing graph in~$\Mt$ of treewidth at most~$b(m)$, so the procedure rejects. This decides the word problem of~$U$, a contradiction.
+\end{proof}
+
+Since~$\tw(F)\leq |V(F)|$, Corollary~\ref{cor:bound} also holds with order in place of treewidth. The same pair works for every~$\C$ between~$\Plan$ and~$\Mt$. The restriction on tests is essential. The fixed graph~$D_t$ in Theorem~\ref{thm:separation} distinguishes all the constructed pairs and contains~$K_t$ as a minor.
+
+\paragraph{Related undecidability results.}
+Kar, Karamlou, Shah and Zeman~\cite[Theorems~1.2 and~5.6]{KKSZ} prove undecidability for string graphs, even on connected bipartite inputs. String graphs contain arbitrarily large cliques. Other uses of group word problems include the work of van Dobben de Bruyn and Slofstra~\cite{DS} on quantum automorphism groups and Whistler's~\cite[Theorem~B]{Wh} completeness theorem for equality of evaluations on planar tensor networks. Our reduction compares ordinary graph homomorphism counts and, for a nontrivial word, gives equality on the entire class~$\Mt$.
+
+\subsection{Idea of the proof}
+
+Draw a large clique in the plane and put one variable on each edge. Require the sum of the variables at one specified vertex to be odd and the sum at every other vertex to be even. Adding these equations counts each variable twice and gives~$0=1$ over the field of two elements.
+
+Think of each edge as a strand joining the two occurrences of a variable that cancel. A crossing-free drawing would explain the contradiction in the plane. Since a large clique has no such drawing, we supply extra equations at crossings. We allow copies of each equation to be used as often as needed. A choice of copies together with strands specifying cancellations is called a \emph{picture}. Following the approach of Roberson~\cite{Rob} to the Cai--F\"urer--Immerman construction~\cite{CFI}, we translate contradictions supported by pictures into differences of homomorphism counts.
+
+A small circle around a crossing meets the strands in the order~$a,b,a,b$. For involutions, this word is trivial precisely when~$a$ and~$b$ commute. Using Slofstra's embedding theorem~\cite{Slo}, we build a system of equations in which the two involutions commute if~$w=1$ and generate their free product otherwise. When~$w=1$, we can fill each circle with a planar picture.
+
+When~$w\ne 1$, forbidding these particular fillings would leave open the possibility of an entirely different picture. We must rule out every contradiction on every graph with no~$K_t$ minor. Our proof uses the structure and packing theorems and the group-theoretic obstruction of Kristj\'ansson et al.~\cite[Theorems~9.1, 7.1 and~6.1]{Vortex}. We adapt their contractions and their treatment of a boundary word~\cite[Theorems~4.4 and~5.9]{Vortex} to pictures with extra equations and symbols at crossings.
+
+Two features of the equations make the reduction to one vortex possible. First, we split each crossing equation into rows with a separate symbol shared by each pair of rows. This lets us repair a cut at a small clique separator using only the equations represented there. Second, we draw the indexing clique in convex position. Projecting a crossing onto one of its two strands lets us restrict a picture to an interval of clique vertices. Disjoint intervals give vertex-disjoint pictures.
+
+After this reduction we have a graph drawn in a disc, together with extra edges between boundary vertices. These edges form a vortex with a path decomposition of bounded width respecting the boundary order. We group the clique vertices in blocks of seven and contract trees to move the star products to the boundary. The drawn part then gives an identity between permutations. To evaluate the boundary word one bag at a time, we need each extra symbol to act locally as a product of powers of the two crossing labels. Imposing such a formula everywhere would require commutations that need not hold. We prescribe it on a union of orbits and use the free product property to extend the action.
+
+Finally, we move the unique odd right-hand side from a star to a two-variable equation on an uncrossed edge. The resulting targets differ by deleting two edges and adding two others. A projection back to the original system lets us carry out this last step after the separator and vortex arguments.
+
+\paragraph{Organisation.}
+Section~\ref{sec:pictures} relates homomorphism counts to pictures and group words. Section~\ref{sec:construction} constructs the equations and gives a planar picture for a trivial word. Sections~\ref{sec:cutting} and~\ref{sec:structure} reduce the obstruction for a nontrivial word to one vortex. Section~\ref{sec:actions} constructs the permutation action and Section~\ref{sec:vortex} uses it to exclude the remaining pictures. Section~\ref{sec:switch} constructs the connected targets and proves Theorem~\ref{thm:separation}.
+
+\paragraph{Conventions and notation.}
+Graphs are finite, simple and undirected unless otherwise specified. A class is proper if it omits some graph. Drawings are piecewise linear. We write~$[m]=\{1,\ldots,m\}$ and use~$\bits$ for the field of two elements. The vectors~$\unit_i$ are the coordinate vectors, and~$\zeros,\ones$ are the all-zero and all-one vectors. We write~$C_2$ for the cyclic group of order two and~$[g,h]=ghg^{-1}h^{-1}$ for a commutator. Permutations act on the right, in the order in which they are written.
+
+\section{Homomorphism counts and parity equations}\label{sec:pictures}
+
+The indexing clique specifies the equations, while the test graph~$F$ specifies how copies of them can be joined. We first work with an arbitrary system. A difference of homomorphism counts gives a contradiction on~$F$ itself. In the reverse direction we construct a test graph from the strands that record the contradiction.
+
+\subsection{Local assignments}
+
+We first describe the two graphs whose homomorphism counts we compare. Their vertices record individual bits and local assignments of bits to variables.
+
+\begin{definition}\label{def:system}
+A \emph{system}~$\sys$ consists of a finite nonempty set~$X$ of symbols and a finite indexed family of \emph{contexts}. Each context~$C$ specifies a nonempty set~$X_C\subseteq X$. An \emph{equation context} also specifies a bit~$b_C\in\bits$ and admits precisely the assignments~$\alpha\in\bits^{X_C}$ satisfying
+\begin{equation*}
+  \sum_{x\in X_C}\alpha_x=b_C\,.
+\end{equation*}
+A \emph{free context} admits all assignments in~$\bits^{X_C}$. We put~$b_C=0$ for free contexts and include a free singleton~$\{x\}$ for each~$x\in X$. We write~$r_C=\sum_{x\in X_C}\unit_x\in\bits^X$. A system is \emph{homogeneous} if all the right-hand sides are zero.
+\end{definition}
+
+Distinct contexts may specify the same set of symbols. When the index is understood, we identify a context with its set of symbols. A free pair will be useful when we want two symbols to occur together without imposing an equation on their values.
+
+\begin{construction}\label{con:targets}
+The two vertex classes of~$T_b$ are
+\begin{equation*}
+  \{(x,i):x\in X,\ i\in\bits\}
+  \quad\text{and}\quad
+  \{(C,\alpha):\alpha\text{ is admitted by }C\}\,.
+\end{equation*}
+We join~$(x,i)$ to~$(C,\alpha)$ if~$x\in X_C$ and~$\alpha_x=i$. We obtain~$T_0$ by setting all right-hand sides to zero, keeping the free contexts unchanged.
+\end{construction}
+
+If we omit the vertices belonging to free contexts, we obtain the underlying graphs of the coloured graphs of van Dobben de Bruyn, Roberson and Schmidt~\cite[Definition~3.8 in the preprint]{DRS}, with bits in place of signs. A related construction occurs in~\cite[Section~5.2]{KKSZ}. We count all homomorphisms into~$T_b$ and~$T_0$. The indices~$C$ and~$x$ serve only to describe the construction.
+
+\subsection{Pictures}
+
+Suppose we put a copy of an equation at each of several vertices. To cancel two occurrences of the same symbol we join the vertices by a strand labelled with that symbol. Sometimes several cancellations are needed between the same two vertices.
+
+\begin{definition}\label{def:picture}
+A \emph{picture} of~$\sys$ on a graph~$F$ assigns to each vertex~$v$ a context~$C(v)$ and a bit~$p(v)$, with~$p(v)=0$ if~$C(v)$ is free. Each edge~$uv$ carries a finite number of \emph{strands}, possibly zero, each labelled with a symbol in~$X_{C(u)}\cap X_{C(v)}$. Writing~$x(\gamma)$ for the label of a strand~$\gamma$, we require
+\begin{equation}\label{eq:picture}
+  \sum_{\gamma\ni v}\unit_{x(\gamma)}=p(v)r_{C(v)}
+  \qquad\text{for every }v\in V(F)\,.
+\end{equation}
+The \emph{sign} of the picture is~$\sum_{v\in V(F)}p(v)b_{C(v)}\in\bits$.
+\end{definition}
+
+Thus, at a vertex with~$p(v)=1$, each symbol of the equation occurs an odd number of times. At a vertex with~$p(v)=0$, each occurs an even number of times. The \emph{support} of a picture has all its vertices and just those edges that carry a strand. In particular, connectivity of a picture refers to its support. In a drawing we may run parallel strands side by side. Strands drawn separately may be subdivided at free singletons of their labels. A loop arising in a construction can be erased, since it contributes twice to~\eqref{eq:picture}.
+
+The next lemma is a version of Roberson's argument for counting homomorphisms to parity graphs~\cite[Theorems~3.6 and~3.13 of the preprint]{Rob}. The distinction between a picture on a graph and the graph obtained by subdividing its strands will be important.
+
+\begin{lemma}\label{lem:lifts}
+For every graph~$F$ we have~$\hom(F,T_0)\geq\hom(F,T_b)$. If the inequality is strict, there is a picture of sign one on~$F$.
+
+Conversely, given a picture of sign one, keep its vertices and replace each strand by a path of length two with its own new middle vertex. The resulting simple bipartite graph~$F'$ satisfies~$\hom(F',T_0)>\hom(F',T_b)$. It is connected if the support is connected and planar if the support is planar.
+\end{lemma}
+
+\begin{proof}
+Both targets project to the incidence graph with parts~$X$ and the set of contexts, where~$x$ is adjacent to~$C$ if~$x\in X_C$. Fix a homomorphism~$\pi$ from~$F$ to this graph. To lift~$\pi$ to~$T_b$ we choose a bit~$i_u$ whenever~$\pi(u)$ is a symbol and a tuple~$\alpha_v$ whenever~$\pi(v)$ is a context. The conditions on these choices are
+\begin{align*}
+  \sum_{x\in X_C}\alpha_{v,x}&=b_C &&\text{if }\pi(v)=C\text{ is an equation context},\\
+  i_u+\alpha_{v,x}&=0 &&\text{if }uv\in E(F)\text{ and }\pi(u)=x\in X\,.
+\end{align*}
+For~$T_0$ the matrix is the same and the solution set is its kernel. For~$T_b$ the solutions form either a coset of this kernel or the empty set. The inequality follows on summing over~$\pi$.
+
+If it is strict, the system of lifts to~$T_b$ is inconsistent for some~$\pi$. A subset of its equations then sums to~$0=1$. On every edge whose equality was selected we place a strand labelled by the symbol at its symbol end. At a vertex~$v$ over a context we use that context and put~$p(v)=1$ precisely when its equation was selected. At a vertex~$u$ over~$x$ we use the free singleton~$\{x\}$. Cancellation of each~$\alpha_{v,x}$ and each~$i_u$ gives~\eqref{eq:picture} at the two types of vertices, respectively. The sum of the selected right-hand sides is the sign.
+
+Conversely, form~$F'$ as in the statement, omitting edges without strands. The old and new vertices give its bipartition, and distinct middle vertices ensure simplicity. Paths in the support lift to paths in~$F'$. In a planar embedding the paths replacing parallel strands can run side by side.
+
+Map the old vertices to their contexts and each new vertex to the symbol on its strand. In the lifting system for this projection, add all edge equalities and just the equations at vertices with~$p(v)=1$. The middle bits occur twice and the other coordinates cancel by~\eqref{eq:picture}. The sum is~$0=1$. This projection has more lifts to~$T_0$, and every other projection contributes a nonnegative difference.
+\end{proof}
+
+\begin{example}\label{ex:parallel}
+Take just two equations~$C,C'$ prescribing opposite parities on~$\{x,y\}$, together with the free singletons. Two strands on~$K_2$ give a picture of sign one, as in Figure~\ref{fig:parallel}. Yet~$K_2$ has the same number of homomorphisms to the two targets, since they have the same number of edges. The two distinct middle vertices in the proof of Lemma~\ref{lem:lifts} allow us to test both coordinates. The resulting test graph is~$C_4$. In fact, on removing the four leaves corresponding to the free singletons, we find two disjoint four-cycles in~$T_0$ and a single eight-cycle in~$T_b$.
+\end{example}
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small,thick]
+  \foreach \h in {0,6.2}{
+    \fill (\h,0) circle (2pt) node[left=3pt] {$C$};
+    \fill (\h+2.8,0) circle (2pt) node[right=3pt] {$C'$};
+  }
+  \draw[chord] (0,0) to[bend left=46] node[above] {$x$} (2.8,0);
+  \draw[transverse,dashed] (0,0) to[bend right=46] node[below] {$y$} (2.8,0);
+  \node at (4.5,0) {$\longrightarrow$};
+  \draw[chord] (6.2,0)--(7.6,.72)--(9,0);
+  \draw[transverse,dashed] (6.2,0)--(7.6,-.72)--(9,0);
+  \draw[fill=white] (7.6,.72) circle (2.4pt) node[above=3pt] {$x$};
+  \draw[fill=white] (7.6,-.72) circle (2.4pt) node[below=3pt] {$y$};
+\end{tikzpicture}
+\caption{Two strands on one edge give distinct middle vertices in the four-cycle.}\label{fig:parallel}
+\end{figure}
+
+\subsection{Words on the boundary of a disc}\label{subsec:disc}
+
+The parity condition also has a multiplicative interpretation. Suppose that to each symbol we assign an element of a group whose square is one. Suppose further that the elements assigned to symbols in a common context commute. By~\eqref{eq:picture}, the product of the labels at~$v$ is then the product for~$C(v)$ raised to the power~$p(v)$.
+
+For a homogeneous system~$\sys$ let~$D(\sys)$ be the group with generators~$X$ and the following relations, where~$C$ ranges over all contexts and~$R$ over the equation contexts.
+\begin{equation}\label{eq:group}
+  x^2=1\quad(x\in X),\qquad [x,y]=1\quad(x,y\in X_C),\qquad
+  \prod_{x\in X_R}x=1\,.
+\end{equation}
+In particular, the product at every vertex of a picture is one in~$D(\sys)$. A free pair~$\{x,y\}$ imposes just the commutation relation.
+
+In a disc we also allow strands with one end on the boundary. Their boundary ends are distinct, and their other ends count towards~\eqref{eq:picture} as usual. The word read along the boundary is defined up to cyclic shift. We call a picture without such ends \emph{closed}. We record the two forms of the van Kampen argument that we need, following Slofstra~\cite[Proposition~6.5]{Slo}.
+
+\begin{lemma}\label{lem:fill}
+If a word in~$X$ represents the identity in~$D(\sys)$, it is the boundary word of a planar picture of~$\sys$ in a disc.
+\end{lemma}
+
+\begin{proof}
+We may reduce the word to the empty word by inserting or deleting~$xx$, interchanging adjacent symbols from a common context and inserting or deleting the product word of an equation. Indeed, the monoid presented by these moves is already a group, since each generator is its own inverse, and its presentation is~\eqref{eq:group}.
+
+We draw successive words on horizontal lines and realise one move in each intervening strip. Unchanged letters are joined straight across the strip. A pair~$xx$ can be joined by an arc. At an interchange we let the two strands meet at a vertex of the common context with bit zero. Each of the two symbols occurs twice there. For an equation we join all the letters of its product word to a vertex of that context with bit one. Stacking the strips leaves just the original word on the boundary. We can discard vertex-free circles and subdivide arcs at free singletons as needed.
+\end{proof}
+
+We shall also read a word from a drawing in which the labels are elements of an arbitrary group. This time there may be vertices on the boundary.
+
+\begin{lemma}\label{lem:sweep}
+Let the edges of a multigraph drawn without crossings in a disc or on the sphere have labels whose squares are one, and suppose that labels incident with the same vertex commute. Denote their product at~$v$ by~$d(v)$.
+\begin{itemize}
+\item In the disc, suppose that the drawing meets the boundary only at vertices~$v_1,\ldots,v_m$ in cyclic order and that every interior vertex has product one. Then~$d(v_1)\cdots d(v_m)=1$.
+\item On the sphere, if each~$d(v)$ is central, then~$\prod_v d(v)=1$.
+\end{itemize}
+\end{lemma}
+
+\begin{proof}
+In the disc, extend the drawing a little beyond the boundary and add a strand from each~$v_j$ to the new boundary with label~$d(v_j)^{-1}=d(v_j)$. Now all vertex products are one. Draw the disc as a rectangle with the new ends on the top side, in order. Sweep a horizontal line from top to bottom, reading the labels it meets from left to right. We may arrange that the line passes just one vertex or local extremum at a time. At an extremum two equal consecutive letters appear or disappear. At a vertex the incoming and outgoing products agree, since all its labels commute and their total product is one. Thus the initial word represents the same element as the final empty word.
+
+On the sphere, remove a point off the drawing and sweep the resulting plane. At~$v$ the product changes by the factor~$d(v)$, which can be moved to the end of the word by centrality. Both the initial and the final word are empty.
+\end{proof}
+
+\section{A system of equations for a drawing of a clique}\label{sec:construction}
+
+Fix a finite presentation of a group~$U$ and a word~$w$ in its generators and their inverses. We want to draw the parity equations of a clique in the plane, using one strand per edge. A small circle about a crossing of two edges meets their strands in the order~$a,b,a,b$. By Lemma~\ref{lem:fill}, we can replace the crossing by a planar picture if the two symbols commute. We shall use a separate system of equations at each crossing to make this commutation depend on~$w$.
+
+\subsection{Two prescribed involutions}
+
+We need more information when~$w\ne 1$ than the failure of commutation. We shall have to identify the two symbols with pairs of involutions in other groups. We also need to be able to project a picture onto either of the two strands, independently of the other.
+
+\begin{lemma}\label{lem:cross}
+From~$w$ one can compute a finite homogeneous system with two distinct symbols~$a,b$, called its \emph{terminals}, with the following properties in its group~$D_w$.
+\begin{equation*}
+  \begin{aligned}
+    w=1\text{ in }U &\quad\Longrightarrow\quad ab=ba\,,\\
+    w\ne 1\text{ in }U &\quad\Longrightarrow\quad \gen{a,b}\cong \Dinf
+       \quad\text{with free factors }\gen{a},\gen{b}\,.
+  \end{aligned}
+\end{equation*}
+In either case one can compute a homomorphism~$\rho:D_w\to\bits^2$ with~$\rho(a)=(1,0)$ and~$\rho(b)=(0,1)$.
+\end{lemma}
+
+\begin{proof}
+We first arrange the required alternative in a finitely presented group. As in Slofstra's reduction from the word problem~\cite[Corollary~3.3]{Slo}, the presentation will describe an HNN extension when~$w\ne 1$. Here the relation we want to impose when~$w=1$ is the commutation of two specified elements.
+
+Let~$z$ generate an infinite cyclic group and put~$u=wzw^{-1}z^{-1}$. Form the free product
+\begin{equation*}
+  B=U*\gen{z}*\gen{a_0,b_0\mid a_0^2=b_0^2=1}
+\end{equation*}
+and adjoin one generator and one relation to obtain
+\begin{equation}\label{eq:hnn}
+  L_w=\gen{B,h\mid huh^{-1}=u[a_0,b_0]}\,.
+\end{equation}
+If~$w=1$, then~$u=1$ and~$[a_0,b_0]=1$ in~$L_w$. If~$w\ne 1$, then~$u$ is a cyclically reduced word of length four in~$U*\gen{z}$. Its positive powers have no cancellation, so~$u$ has infinite order. Also~$u[a_0,b_0]$ has infinite order, as is seen by projecting~$B$ onto~$U*\gen{z}$. Thus~$u\mapsto u[a_0,b_0]$ defines an isomorphism between two infinite cyclic subgroups of~$B$. By the normal form theorem for HNN extensions~\cite[Chapter~IV, \S2]{LS}, the base group~$B$ embeds in~$L_w$. In particular, the subgroup generated by~$a_0,b_0$ is still their free product.
+
+We next apply Slofstra's embedding theorem~\cite[Theorem~3.1 and the discussion following it]{Slo} to~$L_w$, prescribing the central element~$1$ and the involutions~$a_0,b_0$. The theorem gives an effective embedding into a solution group in which~$a_0,b_0$ are generators and the distinguished central generator~$J$ is the image of~$1$. Here the distinguished element is allowed to have order dividing two. The elements~$a_0,b_0$ are distinct even when~$w=1$, since the map taking them to the two coordinate vectors of~$\bits^2$ and all other generators to zero respects~\eqref{eq:hnn}.
+
+Since~$J=1$ in the solution group, we can eliminate it. In the notation of~\cite[Definition~2.1]{Slo}, a row with multiplicities~$m_x$ now prescribes~$\prod_x x^{m_x}=1$, and all the symbols with~$m_x>0$ commute. We impose this equation on the set of symbols with odd multiplicity, omitting the equation if that set is empty. We retain all the commutations by free pairs, including those involving symbols of even positive multiplicity. This gives a presentation of the form~\eqref{eq:group} for the same group. We continue to write~$a_0,b_0$ for the two generators.
+
+We still need a map to~$\bits^2$ that separates the terminals. The embedding theorem alone does not supply one. To obtain the required homomorphism we adjoin two symbols~$c,d$ which commute with one another and with both~$a_0,b_0$. We use free pairs for these commutations. Finally, we take new symbols~$a,b$ and add the two equation contexts
+\begin{equation*}
+  \{a,a_0,c\}\qquad\text{and}\qquad\{b,b_0,d\}\,.
+\end{equation*}
+Thus~$a=a_0c$ and~$b=b_0d$. If~$a_0$ and~$b_0$ commute, so do~$a$ and~$b$. Setting~$c=d=1$ gives a retraction taking~$a,b$ to~$a_0,b_0$, so no further relation on~$a,b$ is possible when~$w\ne 1$. For~$\rho$ we send~$a,c$ to~$(1,0)$, send~$b,d$ to~$(0,1)$ and send all the old generators to zero.
+\end{proof}
+
+\subsection{Splitting the equations}\label{subsec:split}
+
+We shall have to cut a picture along a clique of at most~$s$ vertices. After we discard one side, we may have to change the bits at vertices of the clique to restore~\eqref{eq:picture}. We can change such a bit only if the corresponding equation is present there. The difficulty is that a sum of equations absent from the clique might involve only symbols that occur on it.
+
+We modify the system of Lemma~\ref{lem:cross} with this difficulty in mind. Each equation is replaced by several equations. For each pair of rows replacing the same equation we introduce a symbol occurring in just those two rows. Its coefficient in any sum tells us whether the two equations were used with the same coefficient.
+
+\begin{construction}\label{con:split}
+Fix~$s\geq 0$ and put~$M=3s+3$. Call a symbol other than~$a,b$ \emph{private}. We leave the terminals unchanged and replace every private symbol~$y$ by~$M$ commuting symbols~$y_1,\ldots,y_M$. We represent~$y$ by~$y_1\cdots y_M$ and each terminal by itself. Whenever two distinct old symbols were required to commute, we require every factor of one to commute with every factor of the other.
+
+For each old equation~$R$ we introduce new private symbols~$z_{R,ij}=z_{R,ji}$, one for each unordered pair of distinct indices in~$[M]$. Let~$P_1(R)=R\cap\{a,b\}$ and~$P_i(R)=\varnothing$ for~$i>1$. In place of~$R$ we use the~$M$ homogeneous equations with supports
+\begin{equation}\label{eq:split}
+  R_i=\{y_i:y\in R\setminus\{a,b\}\}\ \cup\ P_i(R)\
+       \cup\ \{z_{R,ij}:j\in[M]\setminus\{i\}\}\,,
+  \qquad i\in[M]\,.
+\end{equation}
+We require all symbols in~$\bigcup_i R_i$ to commute with one another. All commutations additional to those within the new equations are imposed by free pairs. Apart from these pairs the only free contexts are singletons.
+\end{construction}
+
+Let~$D$ denote the group of this new system. Multiplying the relations for~$R_1,\ldots,R_M$ cancels each~$z_{R,ij}$ twice and gives precisely the old relation on the represented symbols. We therefore have a homomorphism~$D_w\to D$ fixing~$a,b$. In the opposite direction we take
+\begin{equation*}
+  y_1\longmapsto y,\qquad y_i\longmapsto 1\quad(i>1),\qquad
+  z_{R,ij}\longmapsto 1
+\end{equation*}
+and fix both terminals. The relation at~$R_1$ maps to the old relation at~$R$, and those at~$R_i$ for~$i>1$ map to the empty relation. The commutations are respected since the old symbols of~$R$ commute. The composite on~$D_w$ is the identity. In particular, Lemma~\ref{lem:cross} holds for~$D$ as well, with~$\rho$ now denoting the composite~$D\to D_w\to\bits^2$.
+
+\subsection{Parity at the stars}\label{subsec:clique}
+
+We now combine the systems at the crossings. For the moment the order~$N$ of the clique is arbitrary. In applications we will also use the construction on smaller cliques, always with the original~$w$ and~$s$.
+
+\begin{construction}\label{con:clique}
+For~$N\geq 2$, draw~$K_N$ with vertices~$1,\ldots,N$ in this order on a circle and edges drawn as chords, choosing the points so that no three chords cross at an interior point. Our system~$\sys_N$ has one symbol~$x_e$ for each edge~$e$ of~$K_N$, where~$x_{ij}=x_{ji}$ denotes the symbol for~$\{i,j\}$. For each~$i\in[N]$ we take an equation context, called a \emph{star},
+\begin{equation*}
+  S_i=\{x_{ij}:j\in[N]\setminus\{i\}\}\,.
+\end{equation*}
+The right-hand side at~$S_1$ is one and all others are zero.
+
+For each pair of chords~$e,f$ whose ends alternate, take a separate copy of Construction~\ref{con:split}. Identify its terminals with~$x_e,x_f$ in a fixed order, say the lexicographic order of the edges with their smaller ends first. All private symbols are distinct across copies. We include the free singletons of the clique symbols just once and regard them as separate from the crossing copies.
+\end{construction}
+
+We can tell the sign of a closed picture by inspecting the vertices of any one star. This will allow us to discard parts of a picture, even the part containing all occurrences of~$S_1$.
+
+\begin{lemma}\label{lem:parity}
+In a closed picture of~$\sys_N$ the bits
+\begin{equation}\label{eq:totals}
+  q_i=\sum_{v:C(v)=S_i}p(v)\,,\qquad i\in[N]\,,
+\end{equation}
+are all equal. The same holds on each component of the picture.
+\end{lemma}
+
+\begin{proof}
+Define a linear map~$\pi:\bits^X\to\bits^{E(K_N)}$ by~$\pi(\unit_{x_e})=\unit_e$. For a private symbol~$y$ in a copy with ordered terminals~$x_e,x_f$ put
+\begin{equation*}
+  \pi(\unit_y)=\alpha\unit_e+\beta\unit_f
+  \qquad\text{where }\rho(y)=(\alpha,\beta)\,.
+\end{equation*}
+This rule agrees with the first one on the terminals. Every equation row in a crossing copy maps to zero, since its product is one in~$D$ and~$\rho$ is a homomorphism. Now sum~\eqref{eq:picture} over the vertices and apply~$\pi$. Each strand is counted twice, so
+\begin{equation*}
+  0=\sum_{i=1}^N q_i\sum_{j\ne i}\unit_{ij}
+    =\sum_{i<j}(q_i+q_j)\unit_{ij}\,.
+\end{equation*}
+The calculation applies to any component separately.
+\end{proof}
+
+Call the picture \emph{odd} if the common value in~\eqref{eq:totals} is one. This is precisely the condition that its sign be one. In particular, an odd picture has an odd component. The equality of the~$q_i$ uses only the supports of the equations, so we may use any star to define oddness on a smaller ordered clique.
+
+One special case explains the connection with oddomorphisms~\cite[Definition~3.9 in the preprint]{Rob}. Suppose that every vertex of~$F$ carries a star, adjacent vertices carry distinct stars and every edge carries one strand. Writing~$\varphi(v)=i$ when~$C(v)=S_i$, we obtain a proper colouring~$\varphi:F\to K_N$. The only possible label on an edge between colours~$i$ and~$j$ is~$x_{ij}$. Thus~\eqref{eq:picture} and oddness say exactly that
+\begin{equation*}
+  |N_F(v)\cap\varphi^{-1}(j)|\equiv p(v)\pmod 2\quad(j\ne\varphi(v)),
+  \qquad \sum_{v\in\varphi^{-1}(i)}p(v)=1\quad(i\in[N]).
+\end{equation*}
+Here~$N_F(v)$ is the neighbourhood of~$v$. These are the defining conditions for~$\varphi$ to be an oddomorphism to~$K_N$. In general, vertices from crossing copies prevent us from reading off such a colouring.
+
+We first analyse~$\sys_N$ with right-hand side one at a star. In Section~\ref{sec:switch} we will move that bit to a new equation on the uncrossed chord~$12$.
+
+\begin{proposition}\label{prop:trivial}
+If~$w=1$ in~$U$, then for every~$s\geq 0$ and~$N\geq 2$ there is an odd planar picture of~$\sys_N$ in which the chord~$12$ is a single strand joining the unique copies of~$S_1$ and~$S_2$.
+\end{proposition}
+
+\begin{proof}
+Place one vertex with context~$S_i$ and bit one at each clique vertex~$i$, and label each chord~$e$ with~$x_e$. Choose small disjoint discs about the crossings. At the crossing of~$e$ and~$f$ the boundary word~$x_e x_f x_e x_f$ represents one in the group of its copy, by Lemma~\ref{lem:cross} and Construction~\ref{con:split}. By Lemma~\ref{lem:fill} we can fill the disc with a planar picture matching the four ends. If necessary, subdivide strands at free singletons inside the discs so that the support is a simple plane graph. No filling introduces a star vertex, so~$q_i=1$ for every~$i$. For~$N\geq 3$, the chord~$12$ is a side of the convex polygon and misses all the discs. For~$N=2$ we simply use the edge itself.
+\end{proof}
+
+The reduction only constructs the equations and targets. It never has to find a filling. Our next task is to exclude odd pictures of~$\sys_N$ on graphs in~$\Mt$ for nontrivial~$w$ and suitable~$s,N$.
+
+\section{Cutting a picture into smaller pictures}\label{sec:cutting}
+
+We shall use two ways of passing to a smaller graph. When the graph carrying the picture is a clique-sum, we keep the entire system and obtain an odd picture on one of the summands. When we restrict the \emph{indexing clique}~$K_N$ to disjoint intervals, we obtain several disjoint pictures, each for a smaller system. Both arguments work for every word~$w$.
+
+\subsection{Equations at a separator}
+
+Let~$B$ be a set of vertices of a picture of~$\sys_N$. A context is \emph{represented} in~$B$ if it is the context of some vertex of~$B$. Write
+\begin{equation*}
+  X(B)=\bigcup_{v\in B}X_{C(v)}\,.
+\end{equation*}
+Suppose we delete a union of components of the support minus~$B$. Adding~\eqref{eq:picture} over the deleted vertices gives a sum of rows supported in~$X(B)$, since only strands going to~$B$ are counted once. To repair the total discrepancy by changing bits in~$B$, we need this vector to be a sum of rows of equation contexts represented in~$B$. The support condition alone does not say this. For example, two free singletons can account for the support of a two-symbol equation, but neither of their bits may be changed.
+
+\begin{lemma}\label{lem:separator}
+Suppose~$|B|\leq s$ and~$N\geq 3s+3$. Let
+\begin{equation}\label{eq:sumrows}
+  d=\sum_{i=1}^N\lambda_i r_{S_i}
+    +\sum_{g,R,j}\lambda_{g,R,j}r_{g,R_j}\,,\qquad
+  \supp(d)\subseteq X(B)\,,
+\end{equation}
+where~$g$ ranges over crossing copies,~$R$ over their original equations and~$j\in[M]$ over the rows in~\eqref{eq:split}. Then all~$\lambda_i$ for stars unrepresented in~$B$ are equal. If their common value is zero,~$d$ is a sum of rows of equation contexts represented in~$B$.
+\end{lemma}
+
+\begin{proof}
+We may add any represented row to~$d$ without changing the support condition in~\eqref{eq:sumrows}. We first use this freedom to arrange that the~$M$ rows obtained from any one equation have equal coefficients.
+
+Fix~$g$ and~$R$, and let~$J_R$ be the set of indices~$i$ for which~$R_i$ in this copy is unrepresented. For distinct~$i,j\in J_R$ the coefficient of~$z_{R,ij}$ in~$d$ is
+\begin{equation*}
+  \lambda_{g,R,i}+\lambda_{g,R,j}\,,
+\end{equation*}
+since~$R_i,R_j$ are the only equations containing that symbol. If these coefficients of the two rows differ, then~$z_{R,ij}\in X(B)$. Neither of its two rows is represented, so it must occur in a free pair or singleton at~$B$. There are at most~$2s$ such symbols.
+
+Consider the complete graph on~$J_R$ and delete the pairs~$ij$ for which~$z_{R,ij}\in X(B)$. The remaining graph is connected. Indeed, a nontrivial cut of a complete graph on~$m$ vertices has at least~$m-1$ edges, and
+\begin{equation*}
+  |J_R|-1\geq M-s-1=2s+2\,.
+\end{equation*}
+The coefficients agree along every remaining edge, hence on~$J_R$. By adding represented rows we may now give this same coefficient to all the rows of~$R$. We do this separately for each~$g,R$ and call the resulting vector~$d'$.
+
+Fix one crossing copy. All its~$z_{R,ij}$ cancel in~$d'$. For each original private symbol~$y$, the coefficients of~$y_1,\ldots,y_M$ in~$d'$ coincide, since every old equation containing~$y$ contributes equally to all of them. Each split equation contains at most one of~$y_1,\ldots,y_M$, a star contains none, and a free context contains at most two. As~$M>2s$, at least one of them lies outside~$X(B)$ and has coefficient zero. Thus all have coefficient zero. These symbols are private, so this conclusion holds for the contribution of the copy alone.
+
+Only the two terminal coordinates can remain in that contribution. But the linear map defined on the symbols of the copy by~$\unit_y\mapsto\rho(y)$ vanishes on each of its rows and is injective on the span of the two terminal vectors. Consequently the contribution of this copy is zero, even before we add the contributions from other copies sharing a terminal.
+
+We are left with~$d'=\sum_i\lambda_i r_{S_i}$. For two unrepresented stars~$S_i,S_j$, the coefficient of~$x_{ij}$ is~$\lambda_i+\lambda_j$. Such a symbol can belong to~$X(B)$ only through a context other than a star. Each such context contains at most two clique symbols. We may therefore repeat the connectivity argument on the at least~$N-s$ unrepresented stars, deleting at most~$2s$ pairs. This proves the constancy of the~$\lambda_i$ in question. If their value is zero, only represented stars occur in~$d'$, and~$d+d'$ is itself a sum of represented rows.
+\end{proof}
+
+\subsection{Clique-sums}
+
+Let~$F_1,F_2$ be graphs such that~$B=V(F_1)\cap V(F_2)$ induces a clique in each graph. A \emph{clique-sum} of order~$|B|$ is obtained from their union by deleting any subset of the edges within~$B$. In returning to one summand we may use all the edges of this clique. The following argument plays the role of the clique-sum reduction for oddomorphisms in Neuen and Seppelt~\cite[Section~4 of the preprint]{NS}.
+
+\begin{lemma}\label{lem:sum}
+Let~$N\geq 3s+3$. If a graph obtained from a family of pieces by clique-sums of order at most~$s$ carries an odd picture of~$\sys_N$, then some piece carries an odd picture of~$\sys_N$.
+\end{lemma}
+
+\begin{proof}
+Consider the last sum, with summands~$F_1,F_2$ and intersection~$B$. For~$a\in\{1,2\}$ put
+\begin{equation*}
+  d_a=\sum_{v\in V(F_a)\setminus B}p(v)r_{C(v)}\,.
+\end{equation*}
+Both vectors are supported in~$X(B)$. In these particular sums the two coefficients of any star unrepresented in~$B$ add to one, by oddness. There is at least one such star. By Lemma~\ref{lem:separator}, after interchanging the summands if necessary, all the unrepresented stars have coefficient zero in~$d_2$ and coefficient one in~$d_1$.
+
+We keep~$F_1$ and delete~$V(F_2)\setminus B$. By Lemma~\ref{lem:separator} we can write~$d_2$ as a sum of represented equation rows. For each row in this sum we change the bit at one vertex of~$B$ representing it. For~$v\in B$, let~$D_v$ be the set of deleted strands incident with~$v$ and let~$\eta_v$ record whether we changed its bit. The two sides of~\eqref{eq:picture} now differ by
+\begin{equation*}
+  \delta_v=\sum_{\gamma\in D_v}\unit_{x(\gamma)}+\eta_v r_{C(v)}\,.
+\end{equation*}
+The first terms sum to~$d_2$ by~\eqref{eq:picture} on the deleted side, and the second terms sum to~$d_2$ by our choice of bit changes. Thus
+\begin{equation*}
+  \sum_{v\in B}\delta_v=d_2+d_2=0\,.
+\end{equation*}
+For each symbol~$x$, the set of vertices~$v\in B$ with~$\delta_v(x)=1$ thus has even cardinality. Each of their contexts contains~$x$. Pair these vertices and put an~$x$-strand along each corresponding edge of the restored clique. Different symbols may use the same edge.
+
+The resulting picture on~$F_1$ satisfies~\eqref{eq:picture}. Every star unrepresented in~$B$ still has total one on this side, so the picture is odd by Lemma~\ref{lem:parity}. Iterating this argument gives the assertion.
+\end{proof}
+
+\subsection{Consecutive intervals}\label{subsec:intervals}
+
+For a set~$A$ of consecutive vertices of the ordered clique, call a chord \emph{internal} to~$A$ if both of its ends belong to~$A$. Write~$\sys_A$ for the system on the clique on~$A$ with the inherited order. We keep the same splitting parameter and the same order of the two terminals at each remaining crossing. Since only oddness matters, the choice of the star with right-hand side one is immaterial.
+
+\begin{lemma}\label{lem:restrict}
+Let~$A$ be an interval of size at least two. From a closed picture of~$\sys_N$ on~$F$ one obtains a closed picture of~$\sys_A$ on a subgraph of~$F$. Its star vertices are precisely the original star vertices indexed by~$A$, with unchanged bits. The subgraphs obtained for pairwise disjoint intervals are vertex-disjoint.
+\end{lemma}
+
+\begin{proof}
+On clique symbols we use the coordinate projection that keeps the internal chords and discards all others. On strands a zero image means that the strand is deleted. We retain the stars in~$A$ and the singletons of internal chords. At a retained star the image of the old row is precisely the new star row.
+
+Consider a crossing copy with terminals~$x_e,x_f$. If both chords are internal, we keep the entire copy and all its vertices. If neither is internal, we send all its private symbols to zero and delete all its vertices.
+
+Suppose exactly one chord, say~$e$, is internal. We send every private symbol~$y$ in the copy to~$x_e$ or to zero according as the~$e$-coordinate of~$\rho(y)$ is one or zero. At \emph{every} vertex of this copy we now use the free singleton~$\{x_e\}$ and bit zero. Indeed, this projection agrees on both terminals with the projection already defined on clique symbols, and takes each equation row of the copy to zero. Hence the number of remaining strands at the vertex is even, as required.
+
+Every deleted vertex had only strands with zero image. We have thus obtained a picture on a subgraph, including any isolated vertices we retained. Finally, a crossing copy could be kept for two disjoint intervals only if a chord internal to one crossed a chord internal to the other. Their ends do not alternate. This excludes the only possible overlap.
+\end{proof}
+
+There is a further reason for using intervals. If~$e$ is internal to~$A$ and~$f$ crosses~$e$, one end of~$f$ lies strictly between the ends of~$e$ in~$A$. Thus even in the case where we discard~$x_f$, the chord~$f$ has an end in~$A$ (Figure~\ref{fig:interval}). We shall need this fact when we return to the labels of the \emph{original} picture in Section~\ref{sec:vortex}.
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[font=\small]
+  \foreach \h/\ang/\other in {0/120/0,6.1/90/270}{
+    \begin{scope}[shift={(\h,0)}]
+      \draw[guide,thin] (0,0) circle (1.4);
+      \draw[chord!23,line width=5pt,line cap=round] (0:1.4) arc (0:180:1.4);
+      \draw[chord,very thick] (150:1.4)--(30:1.4) node[pos=.20,below=1pt] {$e$};
+      \draw[transverse,densely dashed,very thick] (\ang:1.4)--(\other:1.4) node[pos=.70,below left=1pt] {$f$};
+      \foreach \angle in {0,30,...,330} \fill (\angle:1.4) circle (1.65pt);
+      \node[above=3pt] at (90:1.4) {$A$};
+    \end{scope}
+  }
+  \node at (0,-1.9) {Both chords are internal};
+  \node at (6.1,-1.9) {Only $e$ is internal};
+\end{tikzpicture}
+\caption{The two ways a crossing copy can be retained on the interval~$A$ of seven marked vertices.}\label{fig:interval}
+\end{figure}
+
+\pagebreak[3]
+\section{Reduction to the sphere with one vortex}\label{sec:structure}
+
+We can now specify how large the indexing clique must be. We use the graph minor structure theorem in the form given in~\cite{Vortex}. Two features of this formulation are relevant here. The pieces may have a bounded number of exceptional vertices, and even after deleting these vertices we obtain only a minor of a graph drawn on a surface with vortices. We deal with the first issue by using disjoint intervals and with the second by extending pictures over branch sets.
+
+\subsection{Drawings with vortices}
+
+We recall the conventions of~\cite[Definitions~2.4 and~2.5]{Vortex}. A vortex consists of vertices on the boundary of a disc, together with edges between these vertices that need not be drawn. A path decomposition of small width must respect the order on the boundary in the following sense.
+
+\begin{definition}\label{def:drawings}
+A \emph{drawing with $\ell$ vortices of width at most~$k$} of a graph~$F$ in a closed surface consists of pairwise disjoint closed discs~$\Delta_1,\ldots,\Delta_\ell$, pairwise disjoint vertex sets~$\Omega_1,\ldots,\Omega_\ell$ called \emph{societies}, and a partition~$E_0,\ldots,E_\ell$ of~$E(F)$ with the following data.
+\begin{itemize}
+\item The \emph{drawn part}~$(V(F),E_0)$ is embedded in the surface and meets~$\Delta_i$ precisely in the vertices of~$\Omega_i$, which are on~$\partial\Delta_i$.
+\item For~$1\leq i\leq\ell$, every edge of~$E_i$ has both ends in~$\Omega_i$. The \emph{vortex}~$(\Omega_i,E_i)$ has a path decomposition~$B_1,\ldots,B_p$ with~$|B_j|\leq k+1$. Thus the bags containing each vertex form a nonempty interval, and both ends of each edge occur together in some bag.
+\item For each vortex there is an injection~$\tau:\Omega_i\to[p]$ such that~$v\in B_{\tau(v)}$ and the order of increasing~$\tau$ induces the cyclic order on~$\partial\Delta_i$.
+\end{itemize}
+Write~$\V_{e,\ell,k}$ for the graphs admitting such a drawing on a closed connected surface of Euler genus at most~$e$, and~$\overline{\V}_{e,\ell,k}$ for their minor closure.
+\end{definition}
+
+Empty societies are allowed, so fewer vortices are allowed as well. In particular~$\V_{0,1,k}$ consists of the graphs that can be drawn on the sphere with at most one vortex of width at most~$k$. The map~$\tau$ need not be surjective.
+
+We use the following form of the structure theorem of Robertson and Seymour~\cite{RS16}.
+
+\begin{theorem}[\cite{Vortex}, Theorem~9.1]\label{thm:structure}
+For each~$t\geq 1$ there are nonnegative integers~$e,\ell,k,d,s$ such that every graph in~$\Mt$ can be obtained by successive clique-sums of order at most~$s$ from pieces~$P$ with the following property. There is a set~$Z\subseteq V(P)$ with~$|Z|\leq d$ and~$P-Z\in\overline{\V}_{e,\ell,k}$.
+\end{theorem}
+
+The reason for constructing several disjoint pictures is the following theorem of Kristj\'ansson, Moore, Neuen, Roberson, Seppelt and Young. The conclusion concerns a drawing of one of the subgraphs, which need not be the drawing inherited from the ambient graph.
+
+\begin{theorem}[\cite{Vortex}, Theorem~7.1]\label{thm:packing}
+Let~$e,\ell,k\geq 0$ be integers and put~$f=(2e+\ell)(2k+3)+1$. Among any~$f$ pairwise vertex-disjoint connected subgraphs of a graph in~$\V_{e,\ell,k}$ there is one in~$\V_{0,1,k}$.
+\end{theorem}
+
+\subsection{Passing from a minor to a drawing}
+
+For ordinary oddomorphisms, simulating an edge contraction may require replacing an edge by several paths~\cite[Section~8]{Vortex}. In a picture we can route several strands along an edge of the given graph. The following observation is useful precisely because it leaves the graph admitting the drawing unchanged.
+
+\begin{lemma}\label{lem:minor}
+If~$F$ is a minor of~$\widehat F$ and~$F$ carries a closed picture, then~$\widehat F$ carries a closed picture of the same system with the same sum of bits at each context.
+\end{lemma}
+
+\begin{proof}
+Fix a model of~$F$ in~$\widehat F$ with disjoint connected branch sets~$U_v$, one for each~$v\in V(F)$. Give every vertex of~$U_v$ the context~$C(v)$. Put the bit~$p(v)$ at one root in~$U_v$ and zero elsewhere. For each edge~$uv$ of~$F$ choose one edge between~$U_u$ and~$U_v$ and place all its strands there.
+
+For a symbol~$x\in X_{C(v)}$, consider the vertices in~$U_v$ at which the~$x$-coordinate of~\eqref{eq:picture} fails. Their number is even, since summing this coordinate over~$U_v$ gives exactly the original equality at~$v$. Pair them and join the vertices of each pair by a path in a spanning tree of~$U_v$. Adding an~$x$-strand along the path changes the parity only at its ends. Repeating this for every symbol and branch set gives the desired picture. Vertices outside the model can be assigned any free singleton and bit zero.
+\end{proof}
+
+For the remainder of the paper fix~$t\geq 5$, choose the parameters of Theorem~\ref{thm:structure}, and take~$f$ as in Theorem~\ref{thm:packing}. Set
+\begin{equation}\label{eq:params}
+  r=2(k+1),\qquad n=9r+1,\qquad
+  N=\max\{t,\ 3s+3,\ 7n(d+f)\}\,.
+\end{equation}
+We shall use~$n$ blocks of seven vertices in treating a single vortex. The factor~$d+f$ allows us to find~$f$ disjoint pictures even after deleting the exceptional vertices. The condition~$N\geq t$ will also make the unrestricted witness in Section~\ref{sec:switch} explicit.
+
+\begin{proposition}\label{prop:reduction}
+If some graph in~$\Mt$ carries an odd picture of~$\sys_N$, then some graph in~$\V_{0,1,k}$ carries an odd picture of~$\sys_{7n}$.
+\end{proposition}
+
+\begin{proof}
+By Theorem~\ref{thm:structure} and Lemma~\ref{lem:sum} there is an odd picture on a piece~$P$ with~$P-Z\in\overline{\V}_{e,\ell,k}$ and~$|Z|\leq d$. In~$[N]$ choose~$d+f$ pairwise disjoint consecutive intervals of size~$7n$. By Lemmas~\ref{lem:parity} and~\ref{lem:restrict} their restrictions are odd and have disjoint vertex sets. At most~$d$ of them meet~$Z$. In each of~$f$ remaining pictures choose an odd component, with support~$F_i$ for~$i\in[f]$. Relabelling the vertices of each interval in order identifies its system with~$\sys_{7n}$.
+
+Choose a \emph{single} minor model of~$P-Z$ in a graph~$\widehat F\in\V_{e,\ell,k}$. For each~$i$, let~$\widehat F_i$ consist of the branch sets of the vertices of~$F_i$ with edges connecting each branch set internally and one edge realising each adjacency of~$F_i$. These subgraphs are connected and pairwise vertex-disjoint precisely because we used the same model. By Theorem~\ref{thm:packing}, some~$\widehat F_i$ belongs to~$\V_{0,1,k}$. Since~$F_i$ is a minor of~$\widehat F_i$, Lemma~\ref{lem:minor} gives the required odd picture.
+\end{proof}
+
+\section{Extending a permutation action to the crossings}\label{sec:actions}
+
+In this section and Section~\ref{sec:vortex}, assume that~$w\ne 1$ in~$U$. By Proposition~\ref{prop:reduction} it suffices to consider a drawing on the sphere with one vortex. The complement of the open vortex disc is a closed disc. We would like to read a word along its boundary, as in Lemma~\ref{lem:sweep}, and detect the parity of the stars in this word.
+
+For oddomorphisms to a clique, Kristj\'ansson et al.~\cite[Sections~5 and~6]{Vortex} give such an argument using a group generated by the edges of the clique. In our situation a strand at the boundary may carry a private symbol of a crossing copy. We shall assign permutations to these symbols. They must satisfy the equations in the whole disc, but we also want to express them in terms of the clique edges when working at a single bag of the vortex. We first describe the sets of points on which we will require the latter property.
+
+\subsection{The action near a set of stars}
+
+Recall that~$r=2(k+1)$ and~$n=9r+1$. We write~$h_e$ for the edge generators of the group introduced in~\cite[Equation~(8)]{Vortex}. Its presentation is
+\begin{equation}\label{eq:gamma}
+  \Gamma_n=\big\langle h_e\ (e\in E(K_n))\ \big|\
+    h_e^2=1,\ [h_e,h_f]=1\text{ if }e\cap f\ne\varnothing\big\rangle\,.
+\end{equation}
+For~$i\in[n]$ and~$I\subseteq[n]$ put
+\begin{equation*}
+  s_i=\prod_{j\ne i}h_{ij}\,,\qquad
+  H_I=\gen{h_e:e\cap I\ne\varnothing}\leq\Gamma_n\,.
+\end{equation*}
+By~\eqref{eq:gamma} the factors of~$s_i$ commute. We have imposed no relation setting~$s_i$ equal to one. Indeed, we want an occurrence of~$s_i$ to change the~$i$-th bit of a vector.
+
+\begin{lemma}\label{lem:cosets}
+There is a right action of~$\Gamma_n$ on a countable set~$\mathcal X$ with points~$\xi_z$ indexed by~$z\in\bits^n$ such that
+\begin{equation}\label{eq:points}
+  \xi_{\zeros}\ne\xi_{\ones}\,,\qquad
+  \xi_zs_i=\xi_{z+\unit_i}\quad (i\in[n])\,.
+\end{equation}
+For every~$I\subseteq[n]$ of size at most~$r$, the permutations induced by~$H_I$ on
+\begin{equation}\label{eq:orbits}
+  Y_I=\bigcup_{z\in\bits^n}\xi_z H_I
+\end{equation}
+commute pairwise.
+\end{lemma}
+
+\begin{proof}
+In~$\Gamma_n\times\bits^n$ consider the subgroup
+\begin{equation*}
+  L=\big\langle (s_i,\unit_i),\ (c,\zeros):
+      i\in[n],\ c\in[H_I,H_I],\ |I|\leq r\big\rangle\,.
+\end{equation*}
+Here~$[H_I,H_I]$ is the commutator subgroup of~$H_I$. In the notation of~\cite[Equations~(11) and~(12)]{Vortex}, this is exactly~$L_{n,r-1}$. By~\cite[Theorem~6.1]{Vortex} we have~$(1,\ones)\notin L$, since~$n=9(r-1)+10$. The shift by one comes from the bound~$|I|\leq r$ in the definition of~$L$.
+
+Let~$\mathcal X$ be the set of right cosets of~$L$, with~$\Gamma_n$ acting by right multiplication in the first factor. Put~$\xi_z=L(1,z)$. The nonmembership just proved gives~$\xi_{\zeros}\ne\xi_{\ones}$. Moreover,
+\begin{equation*}
+  \xi_zs_i=L(s_i,z)=L(s_i,\unit_i)(1,z+\unit_i)=\xi_{z+\unit_i}\,.
+\end{equation*}
+If~$c\in[H_I,H_I]$ and~$|I|\leq r$, then~$L(c,z)=L(1,z)$ for every~$z$. For~$h\in H_I$ we therefore have
+\begin{equation*}
+  (\xi_z h)c=\xi_z(hch^{-1})h=\xi_z h\,,
+\end{equation*}
+because~$hch^{-1}\in[H_I,H_I]$. Thus the entire commutator subgroup fixes~$Y_I$ pointwise.
+\end{proof}
+
+\subsection{Prescribing the action on part of a set}
+
+Consider two generators~$h_e,h_f$ with~$e\cap f=\varnothing$. They generate a copy of~$\Dinf$ in~$\Gamma_n$, as one sees by sending every other generator to one. By Lemma~\ref{lem:cross} the terminals of a crossing copy generate the same group in~$D$. Identifying the two pairs, we are led to the following extension problem. We know the action of the common subgroup everywhere, and we know how we want the larger group to act on a union of orbits. We are free to add new points, provided we keep the original action of~$\Gamma_n$.
+
+\begin{lemma}\label{lem:extend}
+Let a countable group~$\Gamma$ act on a countable set~$\mathcal X$. For~$j$ in a finite index set, let~$P_j\leq\Gamma$ be isomorphic to~$\Dinf$ and fix an embedding of~$P_j$ into a countable group~$D_j$. On a~$P_j$-invariant subset~$Y_j\subseteq\mathcal X$ suppose we are given a~$D_j$-action extending the~$P_j$-action.
+
+There is a countable~$\Gamma$-set~$\mathcal X'\supseteq\mathcal X$ extending the original action, with actions of all the~$D_j$ on~$\mathcal X'$. For each~$j$ the two actions of~$P_j$ agree on~$\mathcal X'$, and the action of~$D_j$ on~$Y_j$ is the prescribed one.
+\end{lemma}
+
+\begin{proof}
+A transitive right~$P_j$-set is isomorphic to~$B\backslash P_j$ for some subgroup~$B\leq P_j$, by taking~$B$ to be a point stabiliser. There are only countably many such subgroups. Indeed, if~$a,b$ are the two free involutions, then~$\gen{ab}$ is infinite cyclic of index two. Each~$B$ is generated by~$B\cap\gen{ab}$ and at most one further element.
+
+For every~$j$ and every~$B\leq P_j$, add to~$\mathcal X$ countably infinitely many disjoint copies of~$B\backslash\Gamma$, with their right~$\Gamma$-actions. Denote the resulting countable set by~$\mathcal X'$. We do all the enlargements before extending any of the actions.
+
+Now fix~$j$. In each added copy of~$B\backslash\Gamma$ the~$P_j$-orbit of the coset~$B$ is~$B\backslash P_j$. Consequently~$\mathcal X'\setminus Y_j$ has countably infinitely many orbits of every transitive~$P_j$-set type. Consider also the~$D_j$-set
+\begin{equation*}
+  \coprod_{B\leq P_j}\ \coprod_{m=1}^{\infty} B\backslash D_j\,.
+\end{equation*}
+On restriction to~$P_j$ this set has exactly the same property. Matching the orbits of each type gives a~$P_j$-equivariant bijection from this set onto~$\mathcal X'\setminus Y_j$. We transport the~$D_j$-action along the bijection and combine it with the given action on~$Y_j$.
+
+This construction leaves the~$\Gamma$-action on~$\mathcal X'$ unchanged. We can therefore carry it out for every~$j$ on the same set, even when some of the~$Y_j$ overlap. No relations between different~$D_j$ are required beyond agreement with~$\Gamma$ on their prescribed subgroups.
+\end{proof}
+
+\subsection{The private symbols}
+
+For each of finitely many copies of~$D$, assign to the two terminals elements~$u,v$ of~$\Gamma_n$, each either the identity or an edge generator. We say that~$I\subseteq[n]$ \emph{covers} the assignment if every edge indexing a nonidentity member of the pair has an end in~$I$. For example, two vertices always suffice to cover an assignment.
+
+\begin{lemma}\label{lem:assign}
+The action in Lemma~\ref{lem:cosets} can be enlarged so that every copy of~$D$ acts on the same set, with its terminals acting as the assigned elements~$u,v$. In each copy, whenever~$I$ covers the assignment and~$|I|\leq r$, a symbol~$y$ with~$\rho(y)=(\alpha,\beta)$ acts on~$Y_I$ as
+\begin{equation}\label{eq:local}
+  u^\alpha v^\beta\,.
+\end{equation}
+If~$u,v$ commute in~$\Gamma_n$, we may require~\eqref{eq:local} on the whole enlarged set.
+\end{lemma}
+
+\begin{proof}
+If~$u,v$ commute, the assignment~$(\alpha,\beta)\mapsto u^\alpha v^\beta$ is a homomorphism from~$\bits^2$ to~$\Gamma_n$. Composing with~$\rho$ gives the required action on any~$\Gamma_n$-set.
+
+For a noncommuting pair the indexing edges are disjoint, so we can identify~$P=\gen{u,v}$ with the terminal subgroup of~$D$. For this copy put
+\begin{equation*}
+  Y=\bigcup\{Y_I:|I|\leq r,\ I\text{ covers the assignment}\}\,.
+\end{equation*}
+On each set in the union,~$u,v$ act as commuting permutations by Lemma~\ref{lem:cosets}, since both belong to~$H_I$. In particular each set is~$P$-invariant. The permutations commute on their union as well. Thus~\eqref{eq:local} defines an action of~$D$ on~$Y$ by way of~$\rho$, and this action agrees with the given one on~$P$. The formula is the same on every set in the union, so there is no choice to make on intersections.
+
+We apply Lemma~\ref{lem:extend} to all the noncommuting pairs at once, using a separate index for each copy. For the commuting pairs we use the first paragraph on the enlarged set.
+\end{proof}
+
+The two conclusions of Lemma~\ref{lem:assign} will be used at different points in the proof. When reading a boundary word we use the relations of~$D$ as identities of permutations on the whole set. Only when we evaluate a portion of that word at a particular bag do we replace private symbols by~\eqref{eq:local}.
+
+\section{The obstruction at one vortex}\label{sec:vortex}
+
+There is one difficulty with reading the star products along the boundary. A star vertex may lie anywhere in the drawn part, and its product~$s_i$ need not be central in~$\Gamma_n$. We will group the clique vertices in blocks of seven and contract trees in the drawn part so that every interior product becomes one. This adapts the argument of~\cite[Theorem~4.4]{Vortex}. We need a planar obstruction for each block, and we must check commutation along a contracted tree even for the strands that disappear on restriction to the block.
+
+\subsection{Seven vertices}
+
+We first consider a closed picture on the sphere. For oddomorphisms, van Dobben de Bruyn and Roberson observed that one can detect the parity of such a picture by a central involution in a solution group, as described in~\cite[p.~5]{Vortex}. Here we must also show that this involution remains nontrivial when we adjoin the groups at all the crossings.
+
+\begin{lemma}\label{lem:seven}
+If~$w\ne 1$ in~$U$, there is no odd planar picture of~$\sys_7$.
+\end{lemma}
+
+\begin{proof}
+Let~$Q$ have a generator~$x_e$ for every edge of~$K_7$ and a central generator~$J$, all with square one. Impose commutation of the generators of incident edges and the relations
+\begin{equation}\label{eq:Q}
+  \prod_{j\ne i}x_{ij}=
+  \begin{cases}
+    J & \text{if }i=5\,,\\
+    1 & \text{otherwise}\,.
+  \end{cases}
+\end{equation}
+We use the fifth star to simplify the matrix assignment below. Lemma~\ref{lem:parity} gives~$q_5=1$ in every odd picture, regardless of which star has right-hand side one.
+
+\emph{The central element.}
+We verify~$J\ne 1$ using the matrices of Mermin's pentagram~\cite{Mermin}. Write
+\begin{equation*}
+  X=\begin{pmatrix}0&1\\1&0\end{pmatrix},\qquad
+  Z=\begin{pmatrix}1&0\\0&-1\end{pmatrix},\qquad I=I_2\,,
+\end{equation*}
+and use juxtaposition of three letters for their tensor product. We use the following assignment on the first five vertices.
+\begin{equation*}
+  \begin{array}{c|cccccc|cccc}
+     ij & 12 & 13 & 14 & 23 & 24 & 34 & 15 & 25 & 35 & 45\\ \hline
+     x_{ij} & XII & IXI & IIX & IIZ & IZI & ZII & XXX & XZZ & ZXZ & ZZX
+  \end{array}
+\end{equation*}
+We assign~$I_8$ to all remaining edges. At each of the first four vertices the three entries from the first part of the table act on different tensor factors and their product is the entry in the second part. At vertex~$5$ any two entries differ in exactly two positions, so they commute by~$XZ=-ZX$. Their product in the indicated order is
+\begin{equation*}
+  (XXZZ)\otimes(XZXZ)\otimes(XZZX)=-I_8\,.
+\end{equation*}
+Every assigned matrix squares to the identity, so together with~$J\mapsto -I_8$ these assignments give a representation of~$Q$. In particular~$J\ne 1$.
+
+\emph{Two disjoint edges.}
+For any disjoint edges~$e,f$ we claim that
+\begin{equation}\label{eq:amalgam}
+  \gen{x_e,x_f,J}\cong(\Dinf)\times C_2
+\end{equation}
+with the displayed generators corresponding to the three involutions. Extend~$e,f$ to two vertex-disjoint triangles. Map the three edges of the first triangle to one free involution and those of the second to the other. Send~$J$ and all remaining generators to one. At every vertex there are either zero or two nonidentity images, and in the latter case they are equal. Hence we obtain a homomorphism~$Q\to\Dinf$. In a relation among~$x_e,x_f,J$ we may move~$J$ to the end. By this homomorphism the remaining word reduces to the empty word using only the involution relations. As~$J\ne 1$, its exponent must be even. This proves~\eqref{eq:amalgam}.
+
+\emph{Adding the crossings.}
+At each crossing of~$e,f$ take a fresh copy of~$D\times C_2$. Its two terminals together with the generator of the extra factor generate~$(\Dinf)\times C_2$, by Lemma~\ref{lem:cross} and Construction~\ref{con:split}. Amalgamate the group~$D\times C_2$ with~$Q$ by identifying the terminals with~$x_e,x_f$ and the last generator with~$J$. The identification is an isomorphism of the indicated subgroups by~\eqref{eq:amalgam}. By the normal form theorem for free products with amalgamation~\cite[Chapter~IV, \S2]{LS}, the old group embeds in the new one. We can therefore repeat the operation for every crossing. The element~$J$ is still nontrivial, and is central since it commutes with the generators of each factor.
+
+Now label every strand of a proposed planar picture by the corresponding group element. All labels incident at a vertex commute. By~\eqref{eq:picture} and~\eqref{eq:Q} their product is one except at vertices with context~$S_5$, where it is~$J^{p(v)}$. The sphere assertion of Lemma~\ref{lem:sweep} gives~$J^{q_5}=1$. This contradicts oddness.
+\end{proof}
+
+Two extra vertices beyond the ends of~$e,f$ suffice for the two triangles. We use seven vertices because we also need the block size to be odd.
+
+\subsection{Moving the star products to the boundary}\label{subsec:boundary}
+
+Suppose for a contradiction that a graph~$F\in\V_{0,1,k}$ carries an odd picture of~$\sys_{7n}$. Fix a drawing as in Definition~\ref{def:drawings}, with society~$\Omega=\{v_1,\ldots,v_m\}$ in the order of increasing~$\tau$. We allow~$\Omega$ to be empty. Split~$[7n]$ into consecutive blocks~$A_1,\ldots,A_n$, each of size seven. We assign to the clique symbols the elements
+\begin{equation}\label{eq:blocks}
+  x_{ab}\longmapsto
+  \begin{cases}
+    1 & \text{if }a,b\in A_i\text{ for some }i\,,\\
+    h_{ij} & \text{if }a\in A_i,\ b\in A_j,\ i\ne j\,.
+  \end{cases}
+\end{equation}
+These choices prescribe the terminal pair in each crossing copy. Use Lemma~\ref{lem:assign} to assign permutations to every private symbol. In the rest of the proof we view elements of~$\Gamma_n$ as acting on this enlarged set.
+
+At every vertex of the full picture the incident labels commute and square to one. At a vertex of a crossing copy their product is one by the relations in~$D$ and~\eqref{eq:picture}. It is also one at a free singleton. If~$C(v)=S_a$ with~$a\in A_i$, then each other block contributes seven factors to the star product. Hence the product at~$v$ is
+\begin{equation}\label{eq:starproduct}
+  \bigg(\prod_{j\ne i}h_{ij}^{\,7}\bigg)^{p(v)}=s_i^{p(v)}\,.
+\end{equation}
+
+Let~$F_i$ be the support of the picture restricted to~$A_i$ by Lemma~\ref{lem:restrict}. We distinguish the symbols of the restricted picture from the permutations on the strands of the full picture. For instance, a vertex of a crossing copy may have become a free singleton in~$F_i$, while still meeting several different symbols in~$F$.
+
+\begin{lemma}\label{lem:incident}
+For each~$i$, the label of every strand of the full picture incident with a vertex of~$F_i$ acts as an element of the abelian subgroup~$H_{\{i\}}$ on the whole enlarged set.
+\end{lemma}
+
+\begin{proof}
+For a star in~$A_i$ and for a singleton of an internal chord this follows from~\eqref{eq:blocks}. At a retained crossing copy at least one chord is internal to~$A_i$, so its terminal acts as the identity. The other chord has an end in~$A_i$ by the interval property in Figure~\ref{fig:interval}. Its terminal therefore acts as~$1$ or as some~$h_{ij}$. The two assigned elements commute in~$\Gamma_n$, so by Lemma~\ref{lem:assign} the formula~\eqref{eq:local} holds everywhere for this copy. Every private symbol in it consequently acts as~$1$ or~$h_{ij}$ as well.
+\end{proof}
+
+We now use the~$F_i$ to choose which parts of the drawing to contract, adapting~\cite[proof of Theorem~4.4]{Vortex}. In each~$F_i$ consider only its drawn edges, keeping all vertices, including isolated ones. Let~$C$ be a connected component of this drawn graph.
+
+If~$C$ misses~$\Omega$, no vortex edge is incident with~$C$. Thus~$C$ carries a closed planar picture of~$\sys_{A_i}$. By Lemmas~\ref{lem:seven} and~\ref{lem:parity} each of its seven star totals is zero. In this case we choose a spanning tree of~$C$. If~$C$ meets~$\Omega$, we choose a spanning forest in which every tree contains exactly one vertex of~$C\cap\Omega$. Such a forest can be grown from all these vertices at once, adding one new vertex along an edge to an existing tree until all vertices are included.
+
+We contract the chosen trees in the \emph{full} drawn graph. The trees are disjoint by Lemma~\ref{lem:restrict}. Each meets the boundary in at most one vertex, so we can shrink it in a small neighbourhood, keeping that vertex fixed if present. All boundary vertices remain distinct and in their original order. The vortex edges and bags are unchanged. We retain parallel drawn strands and remove loops.
+
+For a tree~$T$ chosen in~$F_i$, put
+\begin{equation*}
+  q(T)=\sum_{\substack{v\in V(T)\\ C(v)=S_a\text{ for some }a\in A_i}}p(v)\,.
+\end{equation*}
+By Lemma~\ref{lem:incident} all labels incident with the tree commute with one another. Hence we may multiply the vertex products before contraction. Every strand internal to~$T$ occurs twice and cancels, including any internal strand that was discarded in the restriction. By~\eqref{eq:starproduct} the product at the contracted vertex is~$s_i^{q(T)}$. If this vertex is interior,~$q(T)=0$ by the choice of the tree. Since every star vertex was included in some~$F_i$, all interior products are now one.
+
+Write~$d_j$ for the product of \emph{all} incident labels at~$v_j$, including the vortex strands. If~$v_j$ is the root of a tree~$T$ chosen in~$F_i$, set~$\epsilon_j=q(T)\unit_i$, so that~$d_j=s_i^{q(T)}$. At any other boundary vertex set~$\epsilon_j=\zeros$, as~$d_j=1$. For each~$i$ we obtain
+\begin{equation}\label{eq:eps}
+  \sum_{j=1}^m(\epsilon_j)_i
+    =\sum_{a\in A_i}q_a=1\quad\text{in }\bits\,.
+\end{equation}
+Indeed, the trees missing the boundary contribute zero, Lemma~\ref{lem:restrict} preserves the bits at all retained stars, and each of the seven stars of~$A_i$ has total one in the original picture. Thus~$\sum_j\epsilon_j=\ones$, which already excludes the case~$\Omega=\varnothing$.
+
+\subsection{The word contributed by a bag}\label{subsec:cuts}
+
+Let~$W_j$ be the word of the labels of the vortex strands at~$v_j$, in any order. Since the incident permutations commute and square to one, the product of the drawn strands at~$v_j$ is~$d_jW_j$. We can now apply Lemma~\ref{lem:sweep} to the drawn part in the closed disc complementary to the open vortex disc. We obtain the permutation identity
+\begin{equation}\label{eq:disc}
+  (d_1W_1)(d_2W_2)\cdots(d_mW_m)=1\,.
+\end{equation}
+Every vortex strand occurs twice in this word, but the two occurrences may be far apart. Following~\cite[proof of Theorem~5.9]{Vortex}, we insert cancelling words at the cuts between successive vertices. This will let us consider just one bag at a time.
+
+For~$0\leq j\leq m$, let~$\sigma_j$ list the labels of the vortex strands with ends~$v_a,v_b$ satisfying~$a\leq j<b$. Fix any order for each list. In particular~$\sigma_0=\sigma_m=1$. Put
+\begin{equation}\label{eq:cuts}
+  c_j=\sigma_{j-1}d_j W_j\sigma_j^{-1}
+  \qquad(1\leq j\leq m)\,.
+\end{equation}
+By~\eqref{eq:cuts}, the product~$c_1\cdots c_m$ is the left-hand side of~\eqref{eq:disc}, since consecutive cut words cancel. In the explicit strand lists of~$c_j$, a strand passing strictly over~$v_j$ occurs in both cut words. A strand ending or starting at~$v_j$ occurs in~$W_j$ and in just one cut word. All other vortex strands are absent. See Figure~\ref{fig:cuts}.
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[font=\small,thick]
+  \fill[chord!6] (-1,0) rectangle (1,2.55);
+  \draw[guide,thin] (-4.5,0)--(4.5,0);
+  \draw[guide,densely dotted] (-1,-.09)--(-1,2.55) node[above] {$\sigma_{j-1}$};
+  \draw[guide,densely dotted] (1,-.09)--(1,2.55) node[above] {$\sigma_j$};
+  \draw[chord,very thick] (-4,0) .. controls (-3.4,2.85) and (3.4,2.85) .. (4,0)
+    node[pos=.5,above] {$\nu$};
+  \draw[transverse,very thick] (-2,0) .. controls (-1.8,1.25) and (-.2,1.25) .. (0,0)
+    node[pos=.29,above left] {$\lambda$};
+  \draw[transverse,very thick,dashed] (0,0) .. controls (.2,1.25) and (1.8,1.25) .. (2,0)
+    node[pos=.71,above right] {$\mu$};
+  \foreach \x/\idx in {-4/{j-2},-2/{j-1},0/j,2/{j+1},4/{j+2}}{
+    \fill (\x,0) circle (2pt) node[below=3pt] {$v_{\idx}$};
+  }
+\end{tikzpicture}
+\caption{The strand labelled~$\nu$ crosses both cuts. The strands labelled~$\lambda$ and~$\mu$ each cross one cut and contribute once to~$W_j$.}\label{fig:cuts}
+\end{figure}
+
+For these pairs to cancel we need their labels to commute on a suitable set of points. We associate to each boundary vertex~$v$ a set~$I(v)\subseteq[n]$ of size at most two.
+\begin{itemize}
+\item If~$v$ is the root of a contracted tree from~$F_i$, including a one-vertex tree, take~$I(v)=\{i\}$.
+\item At a remaining vertex of a crossing copy choose one endpoint of each edge indexing a nonidentity terminal assignment in~\eqref{eq:blocks}. Let~$I(v)$ consist of the chosen endpoints.
+\item At a remaining free singleton of a clique symbol take one endpoint of its assigned edge, or the empty set if its assignment is one.
+\end{itemize}
+These cases exhaust the boundary vertices, since all star vertices belong to the restrictions. Whenever~$I(v)\subseteq I$ and~$|I|\leq r$, every label at~$v$ preserves~$Y_I$ and agrees there with the action of some element of~$H_I$. For a contracted tree this follows from Lemma~\ref{lem:incident}. For a crossing copy it follows from~\eqref{eq:local}, since~$I$ covers its terminal assignment. For the singleton it follows from~\eqref{eq:blocks}.
+
+Fix~$j$ and consider the bag~$B_{\tau(v_j)}$. Every strand occurring in~$\sigma_{j-1}$,~$W_j$ or~$\sigma_j$ has an end in this bag. Indeed, its ends~$v_a,v_b$ satisfy~$a\leq j\leq b$. The intervals of bags containing~$v_a$ and~$v_b$ intersect because a bag contains both ends of the edge. Their union is therefore an interval containing~$\tau(v_a)$ and~$\tau(v_b)$, and hence~$\tau(v_j)$.
+
+We may now take
+\begin{equation*}
+  I=\bigcup_{v\in B_{\tau(v_j)}} I(v)\,,
+  \qquad |I|\leq 2(k+1)=r\,.
+\end{equation*}
+Each strand label in the three lists acts on~$Y_I$ through~$H_I$. The same is true of~$d_j$ because~$v_j\in B_{\tau(v_j)}$. These permutations preserve~$Y_I$ and commute on it by Lemma~\ref{lem:cosets}. Hence the two explicit occurrences of each strand cancel on~$Y_I$, leaving~$d_j$. For every~$z\in\bits^n$ we obtain
+\begin{equation}\label{eq:advance}
+  \xi_z c_j=\xi_z d_j=\xi_{z+\epsilon_j}\,,
+\end{equation}
+where the last equality uses~\eqref{eq:points}.
+
+The set~$I$ may change completely from one bag to the next. What allows us to iterate~\eqref{eq:advance} is that the result of each step is again a point~$\xi_{z'}$, and by~\eqref{eq:orbits} \emph{all} these points belong to every~$Y_I$. By~\eqref{eq:disc} and~\eqref{eq:eps} we conclude that
+\begin{equation*}
+  \xi_{\zeros}=\xi_{\zeros}c_1\cdots c_m
+       =\xi_{\epsilon_1+\cdots+\epsilon_m}=\xi_{\ones}\,,
+\end{equation*}
+contrary to~\eqref{eq:points}. This proves that~$\sys_{7n}$ has no odd picture on a graph in~$\V_{0,1,k}$ when~$w\ne 1$.
+
+We summarise the conclusion for the original star system, allowing~$w$ again to be arbitrary.
+
+\begin{proposition}\label{prop:core}
+With the parameters in~\eqref{eq:params}, the following are equivalent.
+\begin{enumerate}
+\item The word~$w$ represents the identity in~$U$.
+\item A planar graph carries an odd picture of~$\sys_N$.
+\item A graph in~$\Mt$ carries an odd picture of~$\sys_N$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Proposition~\ref{prop:trivial} gives the first implication, and~$\Plan\subseteq\Mt$ gives the second. If the third condition holds, Proposition~\ref{prop:reduction} gives an odd picture of~$\sys_{7n}$ on a graph in~$\V_{0,1,k}$. Sections~\ref{subsec:boundary} and~\ref{subsec:cuts} exclude such a picture for~$w\ne 1$.
+\end{proof}
+
+\section{Connected targets differing by a single switch}\label{sec:switch}
+
+For the system~$\sys_N$ of Construction~\ref{con:clique}, the two targets differ in all the assignments at~$S_1$. We now replace that change by one switch. The new equation has only two symbols, so the separator argument for~$\sys_N$ would no longer apply directly. We project pictures of the modified system back to~$\sys_N$ on the same graph.
+
+\subsection{Moving the odd right-hand side}
+
+The chord~$12$ meets no crossing. Its symbol~$x_{12}$ occurs only in~$S_1,S_2$ and its free singleton. Replace~$x_{12}$ in~$S_1$ by a fresh symbol~$x'$ and in~$S_2$ by a fresh symbol~$x''$. Replace the old singleton by the two free singletons of~$x',x''$. Give every star right-hand side zero and add a single equation with
+\begin{equation}\label{eq:binary}
+   R_*=\{x',x''\},\qquad b_{R_*}=1\,.
+\end{equation}
+All other contexts remain unchanged. Write~$\widetilde{\sys}$ for this system and~$\widetilde S_i$ for its stars.
+
+In the incidence graph of~$\widetilde{\sys}$ retain just the connected component containing~$R_*$. Let~$\sys^*$ be the subsystem consisting of its symbols and contexts. It contains every star, since~$\widetilde S_1$ and~$\widetilde S_2$ are linked through~$R_*$ and every other pair of stars shares its chord symbol. Each retained context keeps all its symbols and every retained symbol keeps its free singleton.
+
+\begin{lemma}\label{lem:binary}
+If~$w=1$ in~$U$, then~$\sys^*$ has a connected planar picture of sign one. For every graph~$F$, a closed picture of~$\sys^*$ of sign one on~$F$ gives an odd picture of~$\sys_N$ on~$F$.
+\end{lemma}
+
+\begin{proof}
+For~$w=1$, take the drawing in Proposition~\ref{prop:trivial}. Insert one vertex with context~$R_*$ and bit one on the strand~$12$, labelling the two halves by~$x'$ at~$\widetilde S_1$ and~$x''$ at~$\widetilde S_2$. The star bits are unchanged. This is a planar picture of~$\widetilde{\sys}$ of sign one. Take the component of its support containing the inserted vertex. It still has sign one since that vertex is the only occurrence of~$R_*$. A strand joins contexts sharing a symbol, so every context along a path from this vertex belongs to~$\sys^*$. This gives the first assertion.
+
+For the second assertion, view a closed picture of~$\sys^*$ of sign one as a picture of~$\widetilde{\sys}$. By~\eqref{eq:binary}, its sign is the sum of the bits at~$R_*$. Summing the~$x'$-coordinate of~\eqref{eq:picture} over all vertices now gives
+\begin{equation}\label{eq:binaryparity}
+  \sum_{v:C(v)=\widetilde S_1}p(v)
+  =\sum_{v:C(v)=R_*}p(v)=1\,.
+\end{equation}
+Indeed, every~$x'$-strand contributes twice and all free contexts have bit zero.
+
+Replace both strand labels~$x',x''$ by~$x_{12}$. Restore the original stars with their bits unchanged. At each vertex over~$R_*$ or over either new singleton, use the old free singleton~$\{x_{12}\}$ and bit zero. The linear map sending both~$\unit_{x'}$ and~$\unit_{x''}$ to~$\unit_{x_{12}}$ and fixing the other coordinates takes the two modified star rows to the original rows and the row of~$R_*$ to zero. This proves~\eqref{eq:picture} at each vertex, including those formerly over~$R_*$. The restored picture has sign one by~\eqref{eq:binaryparity}. Its supporting graph has not changed.
+\end{proof}
+
+\subsection{The two graphs}
+
+Apply Construction~\ref{con:targets} to~$\sys^*$ and put~$G_w=T_0$ and~$H_w=T_b$. These are finite simple bipartite graphs. Identify the symbol vertices and all assignment vertices outside~$R_*$ by their names.
+
+\begin{proof}[Proof of Theorem~\ref{thm:separation}]
+At~$R_*$ use coordinate order~$(x',x'')$. For~$i\in\bits$, let~$a_i$ denote the vertex for~$(i,i)$ in~$G_w$ and for~$(i,1-i)$ in~$H_w$. Then
+\[
+   N_{G_w}(a_i)=\{(x',i),(x'',i)\},\qquad
+   N_{H_w}(a_i)=\{(x',i),(x'',1-i)\}.
+\]
+Only the edges from~$a_0,a_1$ to~$(x'',0),(x'',1)$ change. The two new edges were absent in~$G_w$, so this is a single bipartition-preserving $2$-switch.
+
+\smallskip
+\noindent\emph{Connectivity.}
+Every equation in~$\sys^*$ has at least two symbols. This holds for~$R_*$, for the stars of size~$N-1$, and for each split row, which has~$M-1\geq 2$ symbols of the form~$z_{R,ij}$. Fix a star and two distinct symbols~$x,y$ in it. The star has at least three symbols, so both choices of the bit at~$x$ extend to an admitted assignment with bit zero at~$y$. The two assignment vertices give a path from~$(x,0)$ to~$(x,1)$ through~$(y,0)$ in either target.
+
+Once both vertices over a symbol are in the same component, so are all assignment vertices of each context containing that symbol. At each other symbol of such a context, both bit values occur among the admitted assignments. This follows from freeness or from the availability of a second coordinate to satisfy the equation. Thus both vertices over every such symbol belong to the component. Connectivity of the incidence graph of~$\sys^*$ now gives connectivity of both targets.
+
+\smallskip
+\noindent\emph{The two cases.}
+If~$w=1$, apply Lemma~\ref{lem:lifts} to the connected planar picture in Lemma~\ref{lem:binary}. The resulting connected simple bipartite planar graph gives the strict inequality. If~$w\ne 1$ and some~$F\in\Mt$ distinguishes the targets, Lemma~\ref{lem:lifts} gives a picture of~$\sys^*$ of sign one on~$F$. By Lemma~\ref{lem:binary} we obtain an odd picture of~$\sys_N$ on the same~$F$, contradicting Proposition~\ref{prop:core}.
+
+\smallskip
+\noindent\emph{A fixed unrestricted witness.}
+Subdivide edge~$12$ of~$K_N$ once. Use one copy of each modified star at its clique vertex and put~$R_*$ at the subdivision vertex, all with bit one. Label each edge by its chord symbol, using~$x',x''$ on the two halves of~$12$. This is a picture of~$\sys^*$ of sign one for every~$w$, since it uses no crossing context. Subdividing every edge of this graph once gives a graph~$D_t$ with~$\hom(D_t,G_w)>\hom(D_t,H_w)$ by Lemma~\ref{lem:lifts}. It is connected and bipartite, and it contains~$K_t$ as a minor since~$N\geq t$.
+
+\smallskip
+\noindent\emph{Effectivity.}
+For the fixed~$t$, choose the constants in~\eqref{eq:params} once and for all. They are independent of~$U$ and~$w$. Lemma~\ref{lem:cross} is effective, and all subsequent operations are finite. Alternation of the chord endpoints determines the crossing copies, a graph search selects~$\sys^*$, and we enumerate the local assignments to construct the targets. The procedure never tests whether~$w=1$. This proves computability for each fixed~$t$.
+\end{proof}
+
+\section*{Declaration of generative AI use}
+
+The author developed much of the mathematical argument through conversations with ChatGPT (OpenAI). In particular, ChatGPT developed the following three parts of the argument with limited input from the author.
+
+\begin{enumerate}
+\item The splitting of each crossing equation into~$3s+3$ rows, with a private symbol~$z_{R,ij}$ for each pair of rows. Equality of the coefficients on unrepresented rows makes it possible to repair a cut using only equations represented on the separator (Construction~\ref{con:split} and Lemmas~\ref{lem:separator} and~\ref{lem:sum}).
+\item The extension of the permutation action to all crossing groups. For a noncommuting terminal pair~$u,v$, the action of a private symbol~$y$ with~$\rho(y)=(\alpha,\beta)$ is prescribed as~$u^\alpha v^\beta$ on the union of the appropriate sets~$Y_I$. The action on the complement is obtained by matching orbits of~$\gen{u,v}\cong\Dinf$ (Lemmas~\ref{lem:extend} and~\ref{lem:assign}).
+\item The adaptation of the boundary argument of Kristj\'ansson et al.~\cite{Vortex} to crossing symbols. This includes the commutation check for strands discarded on restriction to a block of seven vertices and the cancellation of vortex strands on the set~$Y_I$ determined by a single bag (Sections~\ref{subsec:boundary} and~\ref{subsec:cuts}).
+\end{enumerate}
+
+ChatGPT also assisted with checking and simplifying arguments. Claude (Anthropic) was used to check and improve the exposition. During revision, ChatGPT and OpenAI Codex (based on GPT-6) assisted with the literature review, developed the completeness and treewidth arguments and the construction for a single switch, and helped draft and check the manuscript.
+
+The author directed the research and takes full responsibility for the content, accuracy, originality and integrity of the manuscript, including all material developed with AI assistance.
+
+\begin{thebibliography}{99}
+\small
+
+\bibitem{AMRSSV}
+Albert Atserias, Laura Man\v{c}inska, David E. Roberson, Robert \v{S}\'amal, Simone Severini and Antonios Varvitsiotis.
+\doi{10.1016/j.jctb.2018.11.002}{Quantum and non-signalling graph isomorphisms}.
+\emph{J. Combin. Theory Ser. B} \textbf{136} (2019), 289--328.
+
+\bibitem{BCGR}
+Jan B\"oker, Yijia Chen, Martin Grohe and Gaurav Rattan.
+\doi{10.4230/LIPIcs.MFCS.2019.54}{The complexity of homomorphism indistinguishability}.
+In \emph{44th International Symposium on Mathematical Foundations of Computer Science (MFCS 2019)}, LIPIcs \textbf{138} (2019), 54:1--54:13.
+
+\bibitem{Boone}
+William W. Boone.
+\doi{10.2307/1970103}{The word problem}.
+\emph{Ann. of Math.} (2) \textbf{70} (1959), 207--265.
+
+\bibitem{CFI}
+Jin-Yi Cai, Martin F\"urer and Neil Immerman.
+\doi{10.1007/BF01305232}{An optimal lower bound on the number of variables for graph identification}.
+\emph{Combinatorica} \textbf{12} (1992), 389--410.
+
+\bibitem{DGR}
+Holger Dell, Martin Grohe and Gaurav Rattan.
+\doi{10.4230/LIPIcs.ICALP.2018.40}{Lov\'asz meets Weisfeiler and Leman}.
+In \emph{45th International Colloquium on Automata, Languages, and Programming (ICALP 2018)}, LIPIcs \textbf{107} (2018), 40:1--40:14.
+
+\bibitem{DRS}
+Josse van Dobben de Bruyn, David E. Roberson and Simon Schmidt.
+\doi{10.1112/plms.70098}{Asymmetric graphs with quantum symmetry}.
+\emph{Proc. Lond. Math. Soc.} (3) \textbf{131} (2025), e70098.
+Preprint, \arxiv{2311.04889v3}.
+
+\bibitem{DS}
+Josse van Dobben de Bruyn and William Slofstra.
+An Adian--Rabin theorem for quantum automorphism groups of graphs.
+\preprint{2610.40590}
+
+\bibitem{Dvo}
+Zden\v{e}k Dvo\v{r}\'ak.
+\doi{10.1002/jgt.20461}{On recognizing graphs by numbers of homomorphisms}.
+\emph{J. Graph Theory} \textbf{64} (2010), 330--342.
+
+\bibitem{KKSZ}
+Prem Nigam Kar, Amin Karamlou, Nihil Shah and Peter Zeman.
+Oracularized quantum isomorphism and homomorphism counts from string graphs.
+\preprint{2612.25378}
+
+\bibitem{Vortex}
+Arnar Kristj\'ansson, Benjamin Moore, Daniel Neuen, David E. Roberson, Tim Seppelt and Ben Young.
+Oddomorphing a vortex: A proof of the weak Roberson conjecture.
+\preprint{2612.30944}
+
+\bibitem{LVS}
+Moritz Lichter and Harry Vinall-Smeeth.
+An almost-tight size lower bound for bounded treewidth homomorphism-distinguishability.
+\preprint{2611.03579}
+
+\bibitem{Lov}
+L\'aszl\'o Lov\'asz.
+\doi{10.1007/BF02280291}{Operations with structures}.
+\emph{Acta Math. Acad. Sci. Hungar.} \textbf{18} (1967), 321--328.
+
+\bibitem{LS}
+Roger C. Lyndon and Paul E. Schupp.
+\doi{10.1007/978-3-642-61896-3}{\emph{Combinatorial Group Theory}}.
+Ergebnisse der Mathematik und ihrer Grenzgebiete \textbf{89}, Springer, 1977. Reprinted in Classics in Mathematics, 2001.
+
+\bibitem{MR}
+Laura Man\v{c}inska and David E. Roberson.
+\doi{10.1109/FOCS46700.2020.00067}{Quantum isomorphism is equivalent to equality of homomorphism counts from planar graphs}.
+In \emph{61st Annual IEEE Symposium on Foundations of Computer Science (FOCS 2020)}, 661--672. Full version, \arxiv{1910.06958v2}.
+
+\bibitem{Mermin}
+N. David Mermin.
+\doi{10.1103/RevModPhys.65.803}{Hidden variables and the two theorems of John Bell}.
+\emph{Rev. Mod. Phys.} \textbf{65} (1993), 803--815.
+
+\bibitem{NS}
+Daniel Neuen and Tim Seppelt.
+\doi{10.4230/LIPIcs.LICS.2026.75}{Distinguishing graphs by counting homomorphisms from sparse graphs}.
+In \emph{41st Annual Symposium on Logic in Computer Science (LICS 2026)}, LIPIcs \textbf{380} (2026), 75:1--75:29. Preprint, \arxiv{2601.18602v2}.
+
+\bibitem{Nov}
+P.\,S. Novikov.
+\href{https://www.mathnet.ru/eng/tm1180}{On the algorithmic unsolvability of the word problem in group theory}.
+\emph{Trudy Mat. Inst. Steklov.} \textbf{44} (1955), 3--143 (in Russian).
+
+\bibitem{Rob}
+David E. Roberson.
+\doi{10.1016/j.jctb.2026.07.003}{Oddomorphisms and homomorphism indistinguishability over graphs of bounded degree}.
+\emph{J. Combin. Theory Ser. B} \textbf{181} (2026), 1--61. Preprint (2022), \arxiv{2206.10321v1}.
+
+\bibitem{RS5}
+Neil Robertson and P.\,D. Seymour.
+\doi{10.1016/0095-8956(86)90030-4}{Graph minors. V. Excluding a planar graph}.
+\emph{J. Combin. Theory Ser. B} \textbf{41} (1986), 92--114.
+
+\bibitem{RS16}
+Neil Robertson and P.\,D. Seymour.
+\doi{10.1016/S0095-8956(03)00042-X}{Graph minors. XVI. Excluding a non-planar graph}.
+\emph{J. Combin. Theory Ser. B} \textbf{89} (2003), 43--76.
+
+\bibitem{RS20}
+Neil Robertson and P.\,D. Seymour.
+\doi{10.1016/j.jctb.2004.08.001}{Graph minors. XX. Wagner's conjecture}.
+\emph{J. Combin. Theory Ser. B} \textbf{92} (2004), 325--357.
+
+\bibitem{Rot}
+Joseph J. Rotman.
+\doi{10.1007/978-1-4612-4176-8}{\emph{An Introduction to the Theory of Groups}}.
+Fourth edition, Graduate Texts in Mathematics \textbf{148}, Springer, New York, 1995.
+
+\bibitem{Sep}
+Tim Seppelt.
+\doi{10.4230/LIPIcs.MFCS.2024.82}{An algorithmic meta theorem for homomorphism indistinguishability}.
+In \emph{49th International Symposium on Mathematical Foundations of Computer Science (MFCS 2024)}, LIPIcs \textbf{306} (2024), 82:1--82:19. Preprint, \arxiv{2402.08989v1}.
+
+\bibitem{Slo}
+William Slofstra.
+\doi{10.1090/jams/929}{Tsirelson's problem and an embedding theorem for groups arising from non-local games}.
+\emph{J. Amer. Math. Soc.} \textbf{33} (2020), 1--56. Preprint, \arxiv{1606.03140v3}.
+
+\bibitem{Wh}
+William Whistler.
+Tractability of planar counting problems is undecidable on small domains.
+\preprint{2612.20631}
+
+\end{thebibliography}
+\end{document}

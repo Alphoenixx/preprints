@@ -1,0 +1,2441 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[letterpaper,textwidth=6.05in,textheight=9in,centering]{geometry}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{microtype}
+% Both figures are drawn in TeX and require no external conversion.
+\providecommand{\DoNotLoadEpstopdf}{}
+\usepackage{tikz}
+\definecolor{paperlink}{RGB}{0,0,110}
+\definecolor{accent}{RGB}{0,99,127}
+\usepackage[colorlinks=true,linkcolor=paperlink,citecolor=paperlink,
+  urlcolor=paperlink,linktoc=all,bookmarksnumbered=true,
+  pdftitle={Free energy and dimensions of random Young diagrams},
+  pdfsubject={Free energy and typical dimensions under beta-Plancherel measures},
+  pdfkeywords={Young diagrams, Plancherel measure, symmetric group, free energy, random surfaces}]{hyperref}
+
+\newtheorem{thm}{Theorem}
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\theoremstyle{definition}
+\newtheorem{defn}[thm]{Definition}
+\numberwithin{equation}{section}
+\setcounter{tocdepth}{1}
+\setlength{\emergencystretch}{1em}
+\raggedbottom
+
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\A}{\mathcal A}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\KL}{\operatorname{D}}
+\newcommand{\tv}{\mathrm{TV}}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\cl}{\operatorname{clip}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\arcosh}{\operatorname{arcosh}}
+\newcommand{\cP}{\mathcal P}
+\newcommand{\Clat}{C_{\mathrm{lat}}}
+\newcommand{\Si}{\operatorname{Si}}
+
+\title[Free energy and dimensions of random Young diagrams]{Free energy and dimensions of random Young diagrams}
+\author{(author: see paper.pdf)}
+\address{Department of Computer Science and Engineering, Government College of Engineering and Ceramic Technology, Kolkata, India}
+\date{}
+\subjclass[2020]{Primary 60C05, 05E10; Secondary 05A17, 20C30, 82B20}
+\keywords{Young diagrams, Plancherel measure, free energy, random surfaces}
+
+\begin{document}
+
+\begin{abstract}
+Let $\lambda$ be a partition of $n$ chosen with probability proportional to $(f^\lambda)^\beta$,
+where $f^\lambda$ is the dimension of the corresponding irreducible representation of the
+symmetric group. We prove that, for each $\beta>0$, the quantity
+$n^{-1/2}\log(\sqrt{n!}/f^\lambda)$ converges almost surely to a constant $c_\beta$ under
+any coupling of these measures. The probability of a fixed positive deviation is exponentially
+small in $\sqrt n$. We prove Vershik's conjecture on the existence of the free energy and
+show that it is continuously differentiable and strictly convex for $\beta>0$.
+A change of measure gives a large deviation principle at speed $\sqrt n$ and a local counting
+formula for diagrams of given dimension. Our variational formula expresses the free energy
+in terms of stationary binary sequences along the limit shape. The key step
+is uniqueness of the equilibrium law at each irrational slope for an integer path with
+long-range interactions. We give an explicit series for the asymptotic constant governing
+the largest dimension. We also compute the jump of the free energy at $\beta=0$ and prove
+that $c_\beta=(4/\pi^2)\log(1/\beta)+O(1)$ as $\beta\downarrow0$.
+\end{abstract}
+\maketitle
+\tableofcontents
+
+\section{Introduction}\label{sec:reduction}
+
+How large is a typical irreducible representation of the symmetric group $S_n$? The answer depends
+on how we choose the representation. Write $f^\lambda$ for the dimension of the irreducible complex
+representation indexed by a partition $\lambda\vdash n$, or equivalently for the number of standard
+Young tableaux of shape $\lambda$. For $\beta>0$ consider the probability measure
+\begin{equation}\label{eq:measure}
+ \Pp_{n,\beta}(\lambda)=
+ \frac{(f^\lambda)^\beta}{\sum_{\nu\vdash n}(f^\nu)^\beta}\,.
+\end{equation}
+At $\beta=2$ this is Plancherel measure, since $\sum_{\lambda\vdash n}(f^\lambda)^2=n!$ by the
+decomposition of the regular representation. At fixed $n$, as $\beta\to\infty$ the measure
+concentrates on the representations of largest dimension. We study the correction to
+$\tfrac12\log n!$ in the logarithm of the dimension,
+\begin{equation*}
+ D_n(\lambda)=\log\frac{\sqrt{n!}}{f^\lambda}\,.
+\end{equation*}
+The first question is whether $D_n/\sqrt n$ approaches a constant. The second concerns the
+normalized logarithm of the sum of powers,
+\begin{equation}\label{eq:psi}
+ \Psi_n(t)=\frac1{\sqrt n}\log\sum_{\lambda\vdash n}e^{-tD_n(\lambda)},\qquad t\ge0\,.
+\end{equation}
+We call this quantity the free energy, with the sign and normalization in~\eqref{eq:psi}.
+The two questions are linked by the identity
+\begin{equation}\label{eq:information}
+ -\frac1{\sqrt n}\log\Pp_{n,\beta}(\lambda)
+ =\Psi_n(\beta)+\beta\,\frac{D_n(\lambda)}{\sqrt n}\,.
+\end{equation}
+
+\subsection{The dimension problem}
+In 1954 Frame, Robinson and Thrall~\cite{FRT} expressed $f^\lambda$ as $n!$ divided by the product
+of the hook lengths of $\lambda$. This gave a geometric way to study large dimensions. On dividing
+the coordinates by $\sqrt n$, one can approximate the average of the logarithms of the rescaled
+hook lengths by an integral depending on the boundary. In 1977 Logan and Shepp~\cite{LS} and,
+independently, Vershik and Kerov~\cite{VK77} found the curve that minimizes this integral under the
+area constraint. The same curve describes the limiting shape of a Plancherel random diagram.
+
+At the scale of $D_n$ the distinction between a lattice path and its limiting curve matters. In
+1985 Vershik and Kerov~\cite{VK} showed that both the minimum of $D_n$ and its typical value under
+Plancherel measure are of order $\sqrt n$. They asked whether, after division by $\sqrt n$, each
+has a limit. In the Plancherel case this is an entropy question, since
+\begin{equation*}
+ -\log \Pp_{n,2}(\lambda)=2D_n(\lambda)\,.
+\end{equation*}
+Vershik and Kerov also considered powers of dimensions~\cite[p.~35 of the Russian original]{VK}.
+Vershik~\cite[p.~20, (2)]{V} conjectured the existence of the limit of $\Psi_n(t)$ for $t>0$.
+He related the derivative of this limit to the asymptotics of the information
+in~\eqref{eq:information}~\cite[pp.~25--26, (8) and Theorem~4]{V}. Page references to~\cite{V}
+are to the Russian original. We prove the free energy conjecture and the almost sure dimension
+limit in the formulation of Aggarwal and Elboim~\cite[p.~2]{AE}.
+
+The measure~\eqref{eq:measure} is also called $\beta$-Plancherel measure
+\cite[\S4.2, (4.6)]{BR}. For partitions confined to a strip of fixed width, Regev~\cite{R}
+obtained asymptotics for the corresponding power sums. In the unrestricted problem,
+$\Psi_n(2)=0$ exactly, and $\Psi_n(1)\to1$ by the enumeration of involutions
+\cite[pp.~20--22]{V}. For all fixed $\beta>0$ the macroscopic limit shape is the same
+\cite[Theorem~1]{V}. The correction $D_n$ at order $\sqrt n$ depends on finer features of the diagram.
+
+An important development for $\beta=2$ was the description of the poissonized Plancherel measure by
+the discrete Bessel kernel, obtained independently by Borodin, Okounkov and Olshanski in
+2000~\cite[Theorem~2]{BOO} and Johansson in 2001~\cite[Theorem~1.3]{J}. Borodin, Okounkov and
+Olshanski also identified the local statistics in the bulk with those of the discrete sine
+process~\cite[Theorem~3]{BOO}. Bufetov announced a law of large numbers for Plancherel
+entropy in 2010~\cite{B10}. His 2012 proof~\cite[Theorem~1.1 and Corollary~1.3]{B}
+establishes convergence of $2D_n/\sqrt n$ to a constant $H$ in Plancherel probability and
+in every finite $L^p$. It uses the local statistics and estimates on the contribution of
+distant pairs of boundary points. Bufetov left open the pointwise question of almost sure
+convergence along a growing Plancherel tableau~\cite[\S1.2]{B}.
+
+Aggarwal and Elboim~\cite[Theorem~1]{AE} settled the existence question for the largest dimension.
+They proved that for some $\mathfrak d>0$,
+\begin{equation*}
+ \min_{\lambda\vdash n}\frac{D_n(\lambda)}{\sqrt n}
+ =\mathfrak d+O\big((\log n)^{-1}\big)\,.
+\end{equation*}
+Their proof integrates a local minimum along the limit shape and leaves the value of
+$\mathfrak d$ implicit. We evaluate it in Corollary~\ref{cor:max}. For finite $\beta$, paths of
+higher cost also contribute, and their entropy enters at the same scale as the cost.
+
+\begin{thm}\label{thm:main}
+For every $\beta>0$ there is a finite constant $c_\beta$ such that for each $\varepsilon>0$ there
+exist $b=b(\beta,\varepsilon)>0$ and $n_0=n_0(\beta,\varepsilon)$ for which
+\begin{equation*}
+ \Pp_{n,\beta}\left(\left|\frac{D_n(\lambda)}{\sqrt n}-c_\beta\right|
+                   \ge\varepsilon\right)\le 2e^{-b\sqrt n}
+ \qquad(n\ge n_0)\,.
+\end{equation*}
+For any sequence $(\lambda^{(n)})_{n\ge1}$ on a common probability space with marginal laws
+$\Pp_{n,\beta}$,
+\begin{equation*}
+ \lim_{n\to\infty}\frac{D_n(\lambda^{(n)})}{\sqrt n}=c_\beta
+ \qquad\text{almost surely}.
+\end{equation*}
+\end{thm}
+
+The concentration estimate also gives convergence in $L^p$ for all $0<p<\infty$, since
+$0\le D_n\le\tfrac12\log n!$. For $\beta=2$ we have $2c_2=H$ by uniqueness of the limit in
+probability. Taking $(\lambda^{(n)})$ to be the Plancherel growth process on the Young graph
+answers the pointwise question.
+
+\subsection{A local variational problem}
+For $|s|<\beta$, tilting the measure~\eqref{eq:measure} gives
+\begin{equation}\label{eq:tilt}
+ \frac1{\sqrt n}\log\E_{n,\beta} e^{sD_n}=\Psi_n(\beta-s)-\Psi_n(\beta)\,.
+\end{equation}
+Thus to estimate both tails about the same constant it will suffice to prove that $\Psi_n$ has a
+limit on $(0,\infty)$ and that this limit is differentiable at $\beta$.
+
+We describe the variational problem that gives this limit. In coordinates with steps $0,1$, a short
+piece of the boundary near a point of slope $a$ is a binary word. If $w\in\{0,1\}^{\Z}$, write
+$S_{ij}=\sum_{i<r\le j}w_r$ for $i<j$ and $S_{ii}=0$. Thus $S_{ij}-ka$ measures the discrepancy
+from a straight line of slope $a$ on an interval of length $k=j-i$. Let $\cP$ be the set of
+shift-invariant probability measures on these words and let $h(\mu)$ be the entropy rate of
+$\mu\in\cP$. Put
+\begin{equation*}
+ J_1=\log 2,\qquad J_k=\log\frac{k^2}{k^2-1}\quad(k\ge2)\,.
+\end{equation*}
+For $0\le a\le1$ and $t>0$ define the energy and pressure by
+\begin{equation}\label{eq:pressure}
+ e_a(\mu)=\frac12\sum_{k\ge1}J_k\,\E_\mu(S_{0k}-ka)^2,\qquad
+ P_t(a)=\max_{\mu\in\cP}\big\{h(\mu)-t e_a(\mu)\big\}\,.
+\end{equation}
+We call a maximizing law an \emph{equilibrium law} at $(a,t)$. We prove existence in
+Section~\ref{sec:global}. The slope of the limit shape in our coordinates and the integral of the
+local pressures are
+\begin{equation}\label{eq:F}
+ \rho(x)=\frac1\pi\arccos(-x/2)\quad(-2\le x\le2),\qquad
+ F(t)=\int_{-2}^2 P_t(\rho(x))\dd x\,.
+\end{equation}
+We extend $\rho$ by $0$ to the left and by $1$ to the right.
+
+\begin{thm}\label{thm:pressure}
+The functions $\Psi_n$ converge on $(0,\infty)$ to a strictly convex, continuously
+differentiable function $\Psi$. For $t>0$,
+\begin{equation}\label{eq:mainpressure}
+ \Psi(t)=F(t)-t\Clat,\qquad
+ \Clat=\frac12 F(2)=\frac4{\pi^2}\log\frac\pi2\,.
+\end{equation}
+\end{thm}
+
+The normalization $\Psi_n(2)=0$ identifies the coefficient of the linear term as $F(2)/2$.
+An independent evaluation of the discrete hook product on the limit shape gives the explicit
+value of this coefficient. To differentiate $F$ it suffices to treat irrational slopes, since $\rho$ takes each
+rational value at most once in $[-2,2]$. The following uniqueness theorem is the main step.
+
+\begin{thm}\label{thm:unique}
+For every $t>0$ and every irrational $a\in(0,1)$ there is exactly one $\mu\in\cP$ satisfying
+\begin{equation}\label{eq:unique}
+ h(\mu)-t e_a(\mu)=P_t(a)\,.
+\end{equation}
+\end{thm}
+
+Write $\mu_{t,a}$ for this law. At each irrational slope we will show that
+$\partial_tP_t(a)=-e_a(\mu_{t,a})$. Thus the constant in Theorem~\ref{thm:main} is
+\begin{equation}\label{eq:constant}
+ c_\beta=-\Psi'(\beta)=\Clat+\int_{-2}^2 e_{\rho(x)}(\mu_{\beta,\rho(x)})\dd x\,.
+\end{equation}
+In integrals involving $\mu_{t,\rho(x)}$ we set the integrand to zero at rational slopes.
+
+\subsection{Entropy and the two temperature limits}
+Write $H(\nu)$ for the Shannon entropy of a discrete law $\nu$.
+
+\begin{cor}\label{cor:entropy}
+For $\beta>0$ and any coupling as in Theorem~\ref{thm:main},
+\begin{equation*}
+ -\frac1{\sqrt n}\log\Pp_{n,\beta}(\lambda^{(n)})
+ \longrightarrow \mathcal S(\beta)
+ :=\Psi(\beta)+\beta c_\beta
+ =\int_{-2}^2 h(\mu_{\beta,\rho(x)})\dd x
+\end{equation*}
+almost surely and in every finite $L^p$, $p>0$. For each fixed positive deviation the
+probability is exponentially small in $\sqrt n$. In particular,
+$H(\Pp_{n,\beta})/\sqrt n\to\mathcal S(\beta)$.
+\end{cor}
+
+At low temperature the local variational problem reduces to minimizing the variance of an
+integer of prescribed mean, simultaneously at every length.
+
+\begin{cor}\label{cor:max}
+Let $d_n=\min_{\lambda\vdash n}D_n(\lambda)/\sqrt n$. Then
+\begin{equation}\label{eq:series}
+ \lim_{n\to\infty}d_n=\mathfrak d
+ =\Clat+\frac12\sum_{k=1}^\infty J_k
+ \left(\frac{8k^2}{\pi^2}-\frac{4k}{\pi}\cot\frac{\pi}{2k}\right),
+\end{equation}
+where $0.7003423461321<\mathfrak d<0.7003423461363$.
+Moreover $c_\beta$ decreases strictly, with
+\begin{equation*}
+ 0\le\beta(c_\beta-\mathfrak d)\le\mathcal S(\beta)\le4\log2,\qquad
+ \mathcal S(\beta)=O\left(\frac{\log\beta}{\sqrt\beta}\right)\quad(\beta\to\infty)\,.
+\end{equation*}
+In particular $c_\beta=\mathfrak d+O(\beta^{-3/2}\log\beta)$ as $\beta\to\infty$.
+\end{cor}
+
+Duzhin and Vasilyev~\cite[p.~10 of the preprint]{DV} estimated $\mathfrak d$ numerically
+by extrapolation, obtaining $0.700281$. The bounds in Corollary~\ref{cor:max} are for the
+limit itself. The error estimate for $d_n$ is due to Aggarwal and Elboim~\cite{AE}.
+
+At the other endpoint, Vershik~\cite[p.~24, Theorem~3 and the subsequent remark]{V}
+proved that $\Psi_n'(0)\to-\infty$ and asked whether the limiting free energy is continuous
+at zero. The two orders of limits give different answers. Put $\Si(y)=\int_0^y(\sin u)/u\dd u$.
+
+\begin{cor}\label{cor:hot}
+With $\Psi(0):=\lim_{n\to\infty}\Psi_n(0)$, we have
+\begin{equation}\label{eq:jump}
+ \lim_{t\downarrow0}\Psi(t)=\frac4\pi\Si(\pi)
+ <\frac{2\pi}{\sqrt6}=\Psi(0)\,.
+\end{equation}
+More precisely, as $\beta\downarrow0$,
+\begin{align*}
+ \Psi(\beta)&=\frac4\pi\Si(\pi)-\frac4{\pi^2}\,\beta\log\frac1\beta+O(\beta),\\
+ c_\beta&=\frac4{\pi^2}\log\frac1\beta+O(1),\qquad
+ \mathcal S(\beta)=\frac4\pi\Si(\pi)+O(\beta)\,.
+\end{align*}
+\end{cor}
+
+\subsection{Idea of the proof}
+The starting point for both Bufetov~\cite[\S2.2]{B} and Aggarwal and
+Elboim~\cite[Proposition~2.1]{AE} is the quadratic expansion of the continuous hook integral due to
+Vershik and Kerov. We work directly with the discrete hook product. A term that vanishes on every
+binary word can be added before taking second differences. With a suitable choice of this term, the
+interaction between heights $k$ steps apart has coefficient $J_k>0$. Positivity lets us discard
+interactions for one direction of~\eqref{eq:mainpressure}. For the other direction we sample pieces
+of stationary paths at the local slopes. The finiteness of the series in~\eqref{eq:pressure}
+supplies lengths at which the pieces can be joined with a negligible loss in both entropy and
+energy.
+
+There is a continuous analogue in the theory of log gases. Lebl\'e and Serfaty~\cite{LSgas}
+obtained a large deviation principle for empirical fields and an expansion of the partition
+function for continuous particle systems. Erbar, Huesmann and Lebl\'e~\cite{EHL} proved
+uniqueness of the minimizer of the one-dimensional log-gas free energy. Here the particles
+are confined to the integer lattice and the area is fixed. The resulting local problem has
+an arithmetic parameter, the mean step $a$.
+
+For uniqueness we adapt Sheffield's cluster swaps for nearest-neighbor random
+surfaces~\cite[\S\S8.5--8.7]{S}. Given two paths of the same slope, we ask where one may
+interchange their heights after a vertical translation by an integer. In terms of their difference
+this operation is a reflection. Auxiliary exponential variables specify which vertices have to be
+reflected together. We use the first levels and successive reflections of
+\cite[\S8.6.3]{S}. The new difficulty is that a vertex arbitrarily far from the ends of a
+finite interval can be joined directly to the exterior at any of infinitely many levels.
+Recording all these connections would give no useful entropy bound. Instead we mark a vertex
+only if it has such a connection at the first level at which it joins an infinite cluster
+of the prescribed sign. An inequality for edges spanning several levels permits reconstruction
+from this sparse record in both directions. A relative entropy argument then recovers the
+joint law of the auxiliary variables on every fixed interval.
+
+To see where irrationality enters, suppose that two equilibrium laws are distinct. We show by
+successive reflections that one can choose the relative height of the two paths so that their
+difference is stationary. We then compare the first path with each horizontal translate of the
+second. A shift by $k$ changes the mean relative height by $ka$, at least formally. By using
+truncated expectations we obtain a number $z$ for which the distance of $z+ka$ from the integers is
+bounded away from zero uniformly in $k$. This is impossible for irrational $a$.
+
+The distinction from a uniformly summable interaction is material here. Although $J_k$ is of order
+$k^{-2}$, a constant word has discrepancy of order $k$ at every distance for $0<a<1$. In particular
+the long-range terms in~\eqref{eq:pressure} do not satisfy the uniform summability condition for
+weak interactions in Lammers and Tassy~\cite[Definitions~3.6 and~3.9 in the preprint]{LT}. We use
+estimates under the equilibrium laws themselves.
+
+\subsubsection*{\textup{\textbf{Organization}}}
+Section~\ref{sec:hook} gives the discrete expansion. Section~\ref{sec:global} proves
+\eqref{eq:mainpressure} without using uniqueness. Sections~\ref{sec:paths}--\ref{sec:infinite}
+establish the reflection identities and exclude coexistence of infinite clusters when the
+height difference is stationary. Section~\ref{sec:fold} supplies this stationarity for a
+putative pair of distinct laws. We prove Theorem~\ref{thm:unique} in
+Section~\ref{sec:irrational} by shifting one path horizontally. Section~\ref{sec:end} proves
+differentiability, concentration and Corollary~\ref{cor:entropy}.
+Section~\ref{sec:limits} treats the two temperature limits. Section~\ref{sec:ldp} gives a
+large deviation principle and counts diagrams at each dimension level.
+
+\subsubsection*{\textup{\textbf{Conventions and notation}}}
+All logarithms are natural. We use $h_2(a)=-a\log a-(1-a)\log(1-a)$ for the binary entropy,
+with $0\log0=0$. Intervals of vertices include both endpoints, so $[l,l+m]$ contains $m$
+steps. We write $C,c$ for positive constants that may change from line to line. In particular
+$c/k^2\le J_k\le C/k^2$ for every $k\ge1$.
+
+\section{A quadratic formula for the hook product}\label{sec:hook}
+
+We use boundary coordinates in which each step of a Young diagram is either $0$ or $1$. In these
+coordinates the contribution of a hook of length $k$ involves just two steps at distance $k$. We
+shall see that one may choose the diagonal of the resulting quadratic form so that, in height
+coordinates, all the coefficients of the squared differences are positive.
+
+\subsection{Hooks and inversions}
+Let $A_i^0=i_+=\max(i,0)$. We consider integer paths $A=(A_i)_{i\in\Z}$ with steps
+$w_i=A_i-A_{i-1}\in\{0,1\}$, such that $A_i=A_i^0$ for all sufficiently large $|i|$. To read the
+path of a partition $\lambda$, follow the lower and right boundary of the diagram from southwest to
+northeast, writing $1$ for a horizontal step and $0$ for a vertical step. If $\lambda'$ is the
+conjugate partition, the positions of the vertical and horizontal steps are, respectively,
+\begin{equation*}
+ z_r=\lambda_r-r+1,\quad r\ge1,\qquad
+ y_s=s-\lambda'_s,\quad s\ge1\,.
+\end{equation*}
+Indeed, with the upper left corner at the origin and the vertical axis pointing up, the terminal
+point of step $i$ has coordinates $(A_i,i-A_i)$. Extending the two axes beyond the diagram gives
+the steps for the zero parts. Conversely, if $z_1>z_2>\cdots$ are the positions of the zero steps,
+then $\lambda_r=z_r+r-1$ is weakly decreasing and eventually zero, since the path agrees with $A^0$
+at both ends.
+
+The step in column $s$ precedes the step in row $r$ precisely when $(r,s)\in\lambda$. In this case
+the hook length is
+\begin{equation*}
+ h(r,s)=(\lambda_r-s)+(\lambda'_s-r)+1=z_r-y_s\,.
+\end{equation*}
+Thus the cells are in bijection with the inversions of the word, as in~\cite[p.~22]{V}.
+Adding a cell replaces two adjacent steps $01$ by $10$ and increases a single height by one.
+In particular,
+\begin{equation*}
+ \A(A):=\sum_{i\in\Z}(A_i-A_i^0)=|\lambda|\,.
+\end{equation*}
+For instance, the heavy steps in Figure~\ref{fig:hook} end at $y_2=-2$ and $z_2=3$, so the hook at
+$(2,2)$ has length five.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=4.7mm,y=4.7mm,font=\small,line join=round]
+  \fill[accent!21] (1,1) -- (2,1) -- (2,3) -- (4,3) -- (4,4) -- (1,4) -- cycle;
+  \foreach \y/\n in {4/6,3/4,2/3,1/2,0/1}
+    \foreach \x in {1,...,\n}
+      \draw[black!60,thin] (\x-1,\y) rectangle (\x,\y+1);
+  \draw[thick] (0,0) -- (1,0) -- (1,1) -- (2,1) -- (2,2) -- (3,2)
+      -- (3,3) -- (4,3) -- (4,4) -- (6,4) -- (6,5);
+  \draw[accent,line width=1.6pt] (1,1) -- (2,1) (4,3) -- (4,4);
+  \fill (1.5,3.5) circle (1.3pt);
+  \node[below] at (1.7,1) {$y_2$};
+  \node[right] at (4,3.5) {$z_2$};
+  \begin{scope}[shift={(15,0)},x=5.5mm,y=4.15mm]
+    \draw[->,thin] (-5.7,0) -- (6.9,0) node[right] {$i$};
+    \draw[->,thin] (0,-.2) -- (0,6.9) node[above] {$A_i$};
+    \foreach \x in {-5,-4,...,6} \draw[thin] (\x,0) -- (\x,-.11);
+    \foreach \y in {1,...,6} \draw[thin] (-.10,\y) -- (.10,\y);
+    \foreach \x/\y in {-2/2,3/4} \draw[densely dashed,black!60] (\x,0) -- (\x,\y);
+    \draw[thick] (-5,0) -- (-4,1) -- (-3,1) -- (-2,2) -- (-1,2) -- (0,3)
+       -- (1,3) -- (2,4) -- (3,4) -- (5,6) -- (6,6);
+    \draw[accent,line width=1.6pt] (-3,1) -- (-2,2) (2,4) -- (3,4);
+    \foreach \x/\y in {-5/0,-4/1,-3/1,-2/2,-1/2,0/3,1/3,2/4,3/4,4/5,5/6,6/6}
+      \fill (\x,\y) circle (1.1pt);
+    \node[below] at (-2,-.08) {$y_2=-2$};
+    \node[below] at (3,-.08) {$z_2=3$};
+  \end{scope}
+\end{tikzpicture}
+\caption{The hook at $(2,2)$ in $(6,4,3,2,1)$ and the corresponding steps of $A$.}\label{fig:hook}
+\end{figure}
+
+\subsection{The discrete second difference}
+By the hook-length formula of Frame, Robinson and Thrall~\cite[(2.4)]{FRT},
+\begin{equation*}
+ f^\lambda=\frac{n!}{\prod_{u\in\lambda}h(u)}\,.
+\end{equation*}
+To expand the logarithm of the denominator, we allow real heights with the same boundary
+conditions. Put $\ell(k)=\log|k|$ for $k\ne0$ and $\ell(0)=-\log4$, and define
+\begin{equation*}
+ G(A)=\sum_{i<j}\ell(j-i)w_i(1-w_j)
+       +\frac{\ell(0)}2\sum_i w_i(1-w_i)\,.
+\end{equation*}
+Both sums have only finitely many nonzero terms. For a diagram the second sum vanishes and
+$G(A)=\sum_{u\in\lambda}\log h(u)$. The freedom to prescribe $\ell(0)$ is useful when we
+differentiate.
+
+In the step variables we have
+\begin{equation*}
+ \frac{\partial G}{\partial w_i}
+ =\sum_{j>i}\ell(j-i)(1-w_j)-\sum_{j<i}\ell(i-j)w_j
+   +\ell(0)\big(\tfrac12-w_i\big)\,.
+\end{equation*}
+Varying $A_i$ increases $w_i$ and decreases $w_{i+1}$ at the same rate. Subtracting the expression
+at $i+1$ from that at $i$ and shifting indices, we obtain
+\begin{equation*}
+ \partial_iG(A)=\sum_{j\in\Z}\ell(i-j)(w_{j+1}-w_j)
+   =\sum_{j\in\Z}\ell(i-j)(A_{j+1}-2A_j+A_{j-1})\,.
+\end{equation*}
+In particular, for $j\ne i$,
+\begin{equation*}
+ \partial_j\partial_iG
+   =\ell(i-j-1)-2\ell(i-j)+\ell(i-j+1)=-J_{|i-j|}\,.
+\end{equation*}
+Here $J_1=\log2$ by our choice of $\ell(0)$, and $J_k=\log(k^2/(k^2-1))$ for $k\ge2$. The diagonal
+entry is $2(\ell(1)-\ell(0))=2\sum_{k\ge1}J_k$, by telescoping. Hence, for any real comparison path
+$B$ and $u=A-B$, we have the exact identity
+\begin{equation}\label{eq:quad}
+ G(A)=G(B)+\sum_i\partial_iG(B)u_i+Q(u),\qquad
+ Q(u)=\frac12\sum_{i<j}J_{j-i}(u_j-u_i)^2\,.
+\end{equation}
+The sum defining $Q$ converges since $u$ has finite support and $\sum_k J_k<\infty$.
+
+\subsection{Expansion about the limit shape}
+We would like the linear term in~\eqref{eq:quad} to be constant on paths of a given area. The
+expression for $\partial_iG$ suggests choosing the second differences of $B$ to approximate a
+measure whose logarithmic potential is constant on an interval.
+
+Let $L=\sqrt n$ and let $\sigma_L$ be the distribution of $2L\cos\theta$, where $\theta$ is uniform
+on $[0,\pi]$. Put
+\begin{equation*}
+ B(x)=\int (x-y)_+\dd\sigma_L(y),\qquad B_i=B(i)\,.
+\end{equation*}
+Then $B'(x)=\rho(x/L)$ and $B(x)=x_+$ for $|x|\ge 2L$. In the usual coordinates with slopes $\pm1$,
+the curve is $2B(x)-x=L\Omega(x/L)$, where $\Omega$ is the Logan--Shepp--Vershik--Kerov limit shape
+in the normalization of~\cite[\S2.1]{B}. By symmetry,
+\begin{equation*}
+ \int_{\R}(B(x)-x_+)\dd x
+ =2\int_0^{2L}\int(y-x)_+\dd\sigma_L(y)\dd x
+ =\frac12\int y^2\dd\sigma_L(y)=n\,.
+\end{equation*}
+We shall need the corresponding estimate for the lattice area. If $X$ has law $\sigma_L$,
+round $X$ to an integer $U$ by choosing $\lceil X\rceil$ with probability $X-\lfloor X\rfloor$
+and $\lfloor X\rfloor$ otherwise. Then $\E(U\mid X)=X$. For integer $i$ the function
+$y\mapsto(i-y)_+$ is affine between successive integers. Thus
+\begin{equation}\label{eq:round}
+ B_i=\E(i-U)_+,\qquad B_i-B_{i-1}=\Pp(U<i)\,.
+\end{equation}
+For an integer $N>2L+1$, summing first over $-N\le i\le N$ gives
+\begin{equation}\label{eq:areaB}
+ \A(B)=\frac12\E\big[(N-U)(N-U+1)-N(N+1)\big]
+ =\frac12\E U^2=n+O(1),
+\end{equation}
+since $\E U=0$, $\E X^2=2L^2$ and $\operatorname{Var}(U\mid X)\le1/4$.
+
+The potential of $\sigma_L$ is given by
+\begin{equation}\label{eq:potential}
+ \int\log|x-y|\dd\sigma_L(y)=\log L+v_L(x),\qquad
+ v_L(x)=
+ \begin{cases}
+  0,& |x|\le2L,\\
+  \arcosh(|x|/(2L)),& |x|>2L\,.
+ \end{cases}
+\end{equation}
+Indeed, on the unit circle, $|x-2L\cos\theta|=L|z^2-(x/L)z+1|$ for $z=e^{i\theta}$. The circle mean
+of $\log|z-\alpha|$ is $\log\max(1,|\alpha|)$. The two roots are on the unit circle for
+$|x|\le 2L$, and otherwise the larger modulus is $\exp(v_L(x))$.
+
+We need an estimate on the error incurred in passing to the lattice. Let $\widetilde\ell$ denote
+the linear interpolation of $\ell$ between consecutive integers. Since
+\begin{equation*}
+ B_{j+1}-2B_j+B_{j-1}=\int(1-|j-y|)_+\dd\sigma_L(y)\,,
+\end{equation*}
+we obtain $\partial_iG(B)=\int\widetilde\ell(i-y)\dd\sigma_L(y)$. We claim that
+\begin{equation}\label{eq:error}
+ \partial_iG(B)=\log L+v_L(i)+r_i,\qquad \sum_{i\in\Z}|r_i|\le C\,.
+\end{equation}
+For $|s|\ge2$ the interpolation error is at most $C/s^2$ by the second derivative bound for
+$\log|s|$. For $0<|s|<2$ it is at most $C+|\log|s||$. Thus, for $y\notin\Z$,
+\begin{equation*}
+ \sum_i\big|\widetilde\ell(i-y)-\log|i-y|\big|
+ \le C\big(1+|\log\dist(y,\Z)|\big)\,.
+\end{equation*}
+On $[-2L,2L]$ the right hand side has $L^3$ norm $O(L^{1/3})$ by periodicity. The density
+$1/(\pi\sqrt{4L^2-y^2})$ of $\sigma_L$ has $L^{3/2}$ norm $O(L^{-1/3})$ by scaling. Integrating and
+applying H\"older's inequality proves~\eqref{eq:error}.
+
+For $|\lambda|=n$, the sum of the $u_i$ is $n-\A(B)$. Using $D_n(\lambda)=G(A)-\frac12\log n!$
+in~\eqref{eq:quad}, we conclude that
+\begin{equation}\label{eq:expansion}
+ D_n(\lambda)=C_n+Q(u)+W(u)+\langle r,u\rangle\,,
+\end{equation}
+where
+\begin{equation*}
+ C_n=G(B)+(n-\A(B))\log L-\tfrac12\log n!,\qquad
+ W(u)=\sum_i v_L(i)u_i\,.
+\end{equation*}
+Every path of a diagram satisfies $A_i\ge i_+$, so $W(u)\ge0$. The constant $C_n$ will be
+evaluated in Section~\ref{sec:normalization}.
+
+\subsection{The two ends of the diagram}
+We next show that on the scale $Q+W=O(L)$ the linear error in~\eqref{eq:expansion} is negligible
+and the two portions of the diagram beyond the limit shape contribute negligible entropy.
+
+\begin{lem}\label{lem:cutoff}
+Uniformly over partitions of $n$ we have $\|u\|_\infty=O(L)$. For each fixed $M>0$, uniformly on
+$Q(u)+W(u)\le ML$, we have
+\begin{equation*}
+ \|u\|_\infty=o(L),\qquad \langle r,u\rangle=o(L)\,.
+\end{equation*}
+On the latter set there are at most $\exp(o(L))$ possible restrictions of $A$ to
+$\{i:|i|\ge\lceil 2L\rceil\}$.
+\end{lem}
+
+\begin{proof}
+We have $\sum_i|u_i|\le n+\A(B)=O(L^2)$ and $|u_{i+1}-u_i|\le1$. If $|u|$ attains its maximum $H$
+at $i_0$, then $|u_i|\ge H/2$ for $|i-i_0|\le H/2$, whence $H=O(L)$.
+
+Suppose that $H\ge\eta L$ for some fixed $\eta>0$. At least $c_\eta L$ sites near $i_0$ satisfy
+$|u_i|\ge 3\eta L/4$. On the other hand, at most $C L/\eta$ sites on the entire line have
+$|u_j|>\eta L/4$. Thus within distance $C_\eta L$ of $i_0$ we can find at least $L$ sites with
+$|u_j|\le\eta L/4$. For each pair from the two sets we have $J_{|i-j|}\ge c_\eta L^{-2}$ and
+$|u_i-u_j|\ge\eta L/2$. It follows that $Q(u)\ge c'_\eta L^2$, which is impossible for large $L$.
+The estimate on $\langle r,u\rangle$ now follows from~\eqref{eq:error}.
+
+On $2L\le |i|\le3L$ the sum of the $u_i$ is $o(L^2)$ by the bound just proved. On $|i|>3L$ it is
+$O_M(L)$ since $v_L(i)\ge\arcosh(3/2)$. On either ray the $u_i=A_i-i_+$, read outwards, are
+nonincreasing nonnegative integers, eventually zero. Each list is therefore a partition of some
+integer $s=o(L^2)$. The bound $p(s)\le\exp(C\sqrt s)$ for the number of partitions proves the
+assertion after summing over $s$. To see this bound directly, evaluate Euler's product at
+$e^{-1/\sqrt s}$ for $s\ge1$ to get
+\begin{equation*}
+ \log p(s)\le\sqrt s+\sum_{k\ge1}\frac{1}{k(e^{k/\sqrt s}-1)}
+ \le\sqrt s\left(1+\sum_{k\ge1}k^{-2}\right).\qedhere
+\end{equation*}
+\end{proof}
+
+\section{The partition function at fixed area}\label{sec:global}
+
+In view of~\eqref{eq:expansion}, the assertion about the partition function reduces to
+\begin{equation}\label{eq:global}
+ \lim_{n\to\infty}\frac1L\log\sum_{\lambda\vdash n}
+          e^{-t(D_n(\lambda)-C_n)}=F(t)\,.
+\end{equation}
+On a short interval the increments of $B$ are nearly constant. Dropping interactions between
+intervals thus gives an upper bound in terms of partition functions at constant slope. For the
+opposite bound we must join the intervals, control the interactions we dropped and obtain a diagram
+with exactly $n$ cells. We first describe the constant-slope problem more precisely.
+
+\subsection{Stationary laws and finite words}
+For a stationary word law $\mu$ we have
+\begin{equation*}
+ h(\mu)=\lim_{m\to\infty}\frac{H_\mu(w_1,\ldots,w_m)}m
+       =\inf_{m\ge1}\frac{H_\mu(w_1,\ldots,w_m)}m\,,
+\end{equation*}
+by subadditivity of the Shannon entropy $H$. Thus $h$ is upper semicontinuous for weak convergence.
+The energy $e_a(\mu)$ in~\eqref{eq:pressure} is jointly lower semicontinuous in $a,\mu$, since its
+partial sums are continuous and nondecreasing. The stationary laws form a compact set. Consequently
+the maximum in~\eqref{eq:pressure} is attained, and $P_t(a)$ is upper semicontinuous in $(t,a)$ for
+$t>0$.
+
+For $U$ uniform on $[0,1)$ the increments of $X_i=\lfloor ia+U\rfloor$ are stationary and
+$|X_j-X_i-(j-i)a|\le1$. Comparison with this law gives, with $C_0=\frac12\sum_{k\ge1}J_k$,
+\begin{equation}\label{eq:bounds}
+ -tC_0\le P_t(a)\le\log2,\qquad
+ e_a(\mu)\le C_0+\frac{\log2}{t}\quad\text{for every equilibrium law }\mu\,.
+\end{equation}
+Moreover, a law of finite energy has mean step $a$. Indeed, if the mean is $\alpha$, Jensen's
+inequality gives $\E_\mu(S_{0k}-ka)^2\ge k^2(\alpha-a)^2$, and $\sum_k k^2J_k=\infty$.
+
+We shall use the fact that almost every ergodic component of an equilibrium law is an equilibrium
+law. The energy is the average of the component energies by Tonelli's theorem. The same holds for
+the entropy rate. To see this, write the rate as the conditional entropy of $w_1$ given the entire
+past, by the chain rule and martingale convergence. By the ergodic theorem the frequencies of all
+finite words in the past determine the ergodic component. Conditioning also on the component
+therefore leaves this conditional entropy unchanged. This argument applies to any finite alphabet,
+in particular to pairs of words.
+
+For a word $w$ of length $m$ let
+\begin{equation*}
+ E_{m,a}(w)=\frac12\sum_{0\le i<j\le m}J_{j-i}(S_{ij}-(j-i)a)^2,\qquad
+ Z_{m,t}(a)=\sum_{w\in\{0,1\}^m}e^{-tE_{m,a}(w)}\,.
+\end{equation*}
+Here the two endpoints are free. We first identify the pressure with this choice of boundary
+conditions.
+
+\begin{lem}\label{lem:local}
+For each $a\in[0,1]$ and $t>0$,
+\begin{equation*}
+ \lim_{m\to\infty}\frac1m\log Z_{m,t}(a)=P_t(a)\,.
+\end{equation*}
+\end{lem}
+
+\begin{proof}
+For a probability law $\nu$ on the $m$-letter words, the difference between $\log Z_{m,t}(a)$ and
+$H(\nu)-t\E_\nu E_{m,a}$ is the relative entropy of $\nu$ with respect to the law proportional to
+$e^{-tE_{m,a}}$. In particular,
+\begin{equation}\label{eq:finite}
+ \log Z_{m,t}(a)=\max_\nu\{H(\nu)-t\E_\nu E_{m,a}\}\,.
+\end{equation}
+Taking the $m$-letter marginal of an equilibrium law $\mu$ proves the lower bound, since
+\begin{equation*}
+ H_\mu(w_1,\ldots,w_m)\ge m h(\mu),\qquad
+ \E_\mu E_{m,a}=\frac12\sum_{k=1}^m(m+1-k)J_k\E_\mu(S_{0k}-ka)^2\le m e_a(\mu)\,.
+\end{equation*}
+
+For the upper bound concatenate independent words with the maximizing finite law $\nu_m$, choosing
+the origin uniformly modulo $m$. The resulting stationary law $\mu_m$ has rate $H(\nu_m)/m$.
+Indeed, conditional on the offset, only the two incomplete words at the ends of a long interval
+affect the entropy beyond that of the full words, and the offset itself costs at most $\log m$.
+
+Take a subsequence along which the upper limit is attained and $\mu_m$ converges weakly to $\mu$.
+For fixed $k$, only $k-1$ out of $m$ starting positions give a segment of $k$ steps crossing a
+junction, and its squared discrepancy is at most $k^2$. Hence for each fixed $R$,
+\begin{equation*}
+ \limsup_{m\to\infty}\frac1m\log Z_{m,t}(a)
+ \le h(\mu)-\frac t2\sum_{k=1}^R J_k\E_\mu(S_{0k}-ka)^2\,.
+\end{equation*}
+Here we have kept only distances up to $R$ before taking the limit. Letting $R\to\infty$ proves the
+lemma.
+\end{proof}
+
+\subsection{Upper bound in~\eqref{eq:global}}
+On $Q+W>ML$ the total weight in~\eqref{eq:global} is at most $\exp((C+tC'-tM)L)$ by
+Lemma~\ref{lem:cutoff}, \eqref{eq:error} and the partition bound. Choose $M$ so large that
+$C+tC'-tM<-4tC_0-1$. This is strictly below $F(t)$ by~\eqref{eq:bounds}. On the remaining diagrams,
+the linear error and the number of choices on the two rays together cost a factor $\exp(o(L))$. We
+may also omit $W\ge0$ for an upper bound.
+
+Divide the interval $[-\lceil2L\rceil,\lceil2L\rceil]$ into blocks of $m$ steps and a remainder of
+fewer than $m$ steps. In $Q$ retain only pairs of vertices in a common full block. Consecutive
+blocks share an endpoint, so no pair is counted twice. For fixed $m$, the energy retained on
+$[l,l+m]$ differs from $E_{m,\rho(l/L)}$ by $o(1)$ uniformly in $l$ and the word, since
+\begin{equation*}
+ \max_{0\le r\le m}|B_{l+r}-B_l-r\rho(l/L)|
+ \le m\sup_{|x-y|\le m/L}|\rho(x)-\rho(y)|\,.
+\end{equation*}
+Summing freely over the words in the blocks, we see that the contribution of $Q+W\le ML$ is at most
+\begin{equation*}
+ e^{o(L)}2^m\prod_l Z_{m,t}(\rho(l/L))\,,
+\end{equation*}
+where $l$ runs over the left endpoints of full blocks and $2^m$ accounts for the remainder. Taking
+logarithms and dividing by $L$ gives, by a Riemann sum, the upper bound
+\begin{equation*}
+ \int_{-2}^2\frac1m\log Z_{m,t}(\rho(x))\dd x
+\end{equation*}
+for the upper limit in~\eqref{eq:global}. The integrand is between $-tC_0$ and $\log2$ by the
+rounded line comparison. Lemma~\ref{lem:local} and dominated convergence give the desired upper
+bound.
+
+\subsection{Prescribing the endpoints}
+We now estimate the cost of joining blocks. For a block $I=[l,l+m]$ let $Q_I$ denote the part of
+$Q$ with both endpoints in $I$, and put
+\begin{equation*}
+ R_I(u)=\sum_{r=0}^m u_{l+r}^2
+       \left(\frac1{r+1}+\frac1{m-r+1}\right).
+\end{equation*}
+For any finite sequence of consecutive blocks with shared endpoints covering the support of $u$, we
+have
+\begin{equation}\label{eq:seams}
+ Q(u)\le\sum_I\big(Q_I(u)+C_*R_I(u)\big)
+\end{equation}
+with an absolute constant $C_*$. Indeed, in each omitted pair use $(u_i-u_j)^2\le2u_i^2+2u_j^2$.
+For each $i$ with $u_i\ne0$ choose one block $I$ containing $i$. If $i=l+r$, a partner outside $I$
+is at distance at least $r+1$ to the left or $m-r+1$ to the right. Summing $J_k$ over $k\ge s$
+gives at most $C/s$, including for partners outside the entire sequence of blocks.
+
+The weights in $R_I$ explain why we impose a condition at both ends. A typical word of slope $a$
+need not have the required number of ones. We choose a length at which we can afford to correct
+this number and still control $R_I$.
+
+\begin{lem}\label{lem:block}
+Let $0<a<1$, $t>0$ and $\eta>0$. There exist an integer $m\ge1$ and an open interval
+$V\subset(0,1)$ containing $a$ with the following property. If $B'(x)\in V$ throughout $I=[l,l+m]$,
+there is a law of binary-step paths from $\lfloor B_l\rfloor$ to $\lfloor B_{l+m}\rfloor$ such
+that, for every $a'\in V$,
+\begin{equation}\label{eq:testblock}
+ H(w)-t\,\E\big(Q_I(u)+C_*R_I(u)\big)\ge m\big(P_t(a')-\eta\big)\,,
+\end{equation}
+where $w$ is the word on $I$ and $u=A-B$.
+\end{lem}
+
+\begin{proof}
+Let $\mu$ be an equilibrium law at $(a,t)$ and put $V_r=\E_\mu(S_{0r}-ra)^2$. In particular
+$V_0=0$. We first choose the length, then edit a sample from $\mu$, and finally estimate the two
+costs in~\eqref{eq:testblock}.
+
+\smallskip
+\noindent\emph{Choice of length.}
+Finite energy and $J_r\ge c/r^2$ give $\sum_{r\ge1}V_r/r^2<\infty$. There are arbitrarily large $m$
+along which
+\begin{equation}\label{eq:subsequence}
+ (1+V_m)\log(m+1)=o(m),\qquad
+ \sum_{r=1}^m\frac{V_r}{r}=o(m)\,.
+\end{equation}
+For the first estimate, if $V_m\log(m+1)/m$ were bounded away from zero for all large $m$, then
+$\sum_m V_m/m^2$ would diverge by comparison with $\sum_{m\ge2}1/(m\log m)$. The second estimate
+holds for the full sequence by dominated convergence, since after division by $m$ the summands are
+$(r/m)V_r/r^2$ for $r\le m$.
+
+\smallskip
+\noindent\emph{Changing the word.}
+Assume for now that $|B'-a|<1/m$ on $I$. The required number of ones is
+$b=\lfloor B_{l+m}\rfloor-\lfloor B_l\rfloor$, so $|b-ma|\le2$. We take the first $m$ letters of a
+sample from $\mu$ and put $D=|S_{0m}-b|$. If $S_{0m}>b$ we change the first $D$ ones to zeros, and
+if $S_{0m}<b$ we change the first $D$ zeros to ones. In all cases $\E D^2\le 2V_m+8$.
+
+The edited word and the set of changed positions determine the original word. If $p_i$ is the
+probability of changing letter $i$, the entropy of this set is at most
+$\sum_{i=1}^m h_2(p_i)\le m h_2(\E D/m)$ by subadditivity and concavity of binary entropy $h_2$.
+Since $\E D/m\to0$, the entropy of the edited word is at least $m h(\mu)-o(m)$.
+
+\smallskip
+\noindent\emph{Energy of the edit.}
+Write $u_{l+r}=S_{0r}-ra+g_r$, where $S_{0r}$ refers to the original sample. The total variation
+$T$ of $g$ is at most $D+1$. The edits contribute $D$ and replacing the straight line by $B$
+contributes at most $\int_I|B'-a|\le1$. At distance $k$ we have
+\begin{equation*}
+ \sum_{r=0}^{m-k}(g_{r+k}-g_r)^2
+ \le T\sum_{r=0}^{m-k}|g_{r+k}-g_r|\le kT^2\,,
+\end{equation*}
+since each step occurs in at most $k$ differences. Thus the expected quadratic energy of $g$ inside
+the block is at most
+\begin{equation*}
+ C(1+V_m)\sum_{k=1}^m kJ_k\le C'(1+V_m)\log(m+1)=o(m)\,.
+\end{equation*}
+The centered original word has expected energy at most $m e_a(\mu)$. Cauchy--Schwarz for the cross
+term gives $\E Q_I(u)\le m e_a(\mu)+o(m)$.
+
+Measured from either endpoint, the discrepancy of the edited path differs from the corresponding
+centered sum of the original steps, up to sign, by at most $D+2$. The endpoint rounding accounts
+for one unit and the change of slope for another. By stationarity of the original word,
+\begin{equation*}
+ \E u_{l+r}^2\le C(V_r+1+V_m),\qquad
+ \E u_{l+r}^2\le C(V_{m-r}+1+V_m)\,.
+\end{equation*}
+Using the first bound for $1/(r+1)$ and the second for $1/(m-r+1)$ in $R_I$, we obtain
+$\E R_I(u)=o(m)$ by~\eqref{eq:subsequence}.
+
+All these estimates are uniform under $|B'-a|<1/m$. Choose $m$ along~\eqref{eq:subsequence} so that
+the loss per step is below $\eta/2$. By upper semicontinuity, we can choose $V\subset(a-1/m,a+1/m)$
+so small that $P_t(a')\le P_t(a)+\eta/2$ on $V$. This gives~\eqref{eq:testblock}.
+\end{proof}
+
+\subsection{The area constraint}
+Fix $\eta>0$ and $0<\delta<1/4$. In the variable $x=i/L$, leave aside the central interval
+$[-\delta,\delta]$ and the two intervals of length $\delta$ at the ends of $[-2,2]$. The two
+remaining compact intervals admit a finite cover by sets $\rho^{-1}(V)$ as in
+Lemma~\ref{lem:block}. Subdivide them into finitely many closed intervals each lying in one member
+of this cover. The containment still holds when we round the subdivision points to the nearest mesh
+points, for all sufficiently large $L$.
+
+We fill each piece with as many full blocks of the assigned length $m$ as possible, sampling their
+words independently according to Lemma~\ref{lem:block}. On the remainders, the two ends and, for
+the moment, the central interval, take $A_i=\lfloor B_i\rfloor$. The prescriptions agree at common
+endpoints. Outside $[-\lceil2L\rceil,\lceil2L\rceil]$ we have $A_i=i_+$. Since the lengths in the
+finite cover are fixed, $|A_i-B_i|$ is bounded independently of $L$ and of the sample. Thus
+\begin{equation*}
+ |\A(A)-n|\le K L
+\end{equation*}
+for a constant $K$ depending on our choices. We correct the area in the central interval alone.
+
+Choose a smooth nonnegative function $\phi$ supported in $(-\delta,\delta)$ with $\int\phi>0$. For
+$-T\le s\le T$ replace the central part by
+\begin{equation*}
+ A_i(s)=\lfloor B_i+s\phi(i/L)\rfloor\,.
+\end{equation*}
+The change in area is $s\sum_i\phi(i/L)+O(\delta L+1)$, with the rounding error independent of $T$.
+Since $L^{-1}\sum_i\phi(i/L)\to\int\phi$, we may fix $T$ large enough that the two extreme areas
+bracket $n$ for every sample. Now take $L$ sufficiently large. The derivative of $B(x)+s\phi(x/L)$
+on the central interval lies in $(0,1)$, since $B'$ stays away from $0$ and $1$ there and
+$T\|\phi'\|_\infty/L\to0$. All the rounded paths are therefore admissible.
+
+Several heights may jump at the same value of $s$. We explain why no integer area is lost at such a
+jump. The lower and upper paths agree at the endpoints and are ordered. At the leftmost vertex
+where the lower path is strictly below the upper one, the incoming step of the lower path is zero.
+Following the lower path to the right through any further zero steps, we stay strictly below the
+upper path until the next step of size one. There must be such a step since the paths end together.
+At the vertex just before it we can replace $01$ by $10$. This increases the area by one and
+preserves the order. Repeating this operation takes the lower path to the upper path.
+
+Consequently we can choose a path of area exactly $n$ with
+\begin{equation}\label{eq:central}
+ u_i=s\phi(i/L)+O(1)
+\end{equation}
+throughout the center for a single $|s|\le T$. Indeed, at the jump value each of the two paths
+differs from the unrounded curve by at most one. We make the choice deterministically given the
+sampled words. Since those words can be read off the resulting diagram, its entropy is the sum of
+their entropies.
+
+Let $I$ now denote the central block. The bounded error in~\eqref{eq:central} contributes
+$O(\delta L+1)$ to $Q_I$ since $\sum_k J_k<\infty$. For the smooth term each pair at distance $k$
+contributes at most $C_{\delta,T}J_k k^2/L^2\le C'_{\delta,T}/L^2$. Consequently
+\begin{equation*}
+ Q_I(u)\le C\delta L+O_{\delta,T}(1),\qquad
+ R_I(u)=O_{\delta,T}(\log(L+2))\,,
+\end{equation*}
+where the coefficient of $\delta L$ is absolute. On the two end intervals and the finitely many
+bounded remainders, $|u_i|\le1$, so their total cost in~\eqref{eq:seams} is at most
+$C\delta L+o(L)$. Also $W=0$ and $\langle r,u\rangle=O_{\delta,\eta,t}(1)$ by~\eqref{eq:error}.
+
+Let $\pi$ denote the resulting law of diagrams and $w_I$ the word in a full block $I$. Applying the
+variational formula as in~\eqref{eq:finite}, then using~\eqref{eq:expansion} and~\eqref{eq:seams},
+we get
+\begin{align*}
+ \log\sum_{\lambda\vdash n}e^{-t(D_n(\lambda)-C_n)}
+ &\ge H(\pi)-t\E_\pi\big(Q(u)+W(u)+\langle r,u\rangle\big)\\
+ &\ge\sum_{I\ \mathrm{full}}\big\{H(w_I)-t\E_\pi(Q_I+C_*R_I)\big\}
+       -O_t(\delta L)-o(L)\,.
+\end{align*}
+For $I=[l,l+m]$ we may use~\eqref{eq:testblock} with any $a'=\rho(x)$ such that
+$l/L\le x\le(l+m)/L$. Averaging over $x$ on that interval gives a contribution of at least
+\begin{equation*}
+ L\int_{l/L}^{(l+m)/L}\big(P_t(\rho(x))-\eta\big)\dd x\,.
+\end{equation*}
+The omitted intervals have total scaled length at most $4\delta+o(1)$. By~\eqref{eq:bounds} the
+lower limit in~\eqref{eq:global} is at least $F(t)-4\eta-O_t(\delta)$. Letting $\eta$ and $\delta$
+tend to zero proves~\eqref{eq:global}.
+
+\subsection{The normalization constant}\label{sec:normalization}
+At $t=2$ the sum in~\eqref{eq:global} is exactly $e^{2C_n}$, since
+$\sum_{\lambda\vdash n}(f^\lambda)^2=n!$. Hence $C_n/L\to F(2)/2$. Subtracting $tC_n/L$
+in~\eqref{eq:global} gives $\Psi_n(t)\to F(t)-tF(2)/2$. We now evaluate the constant directly.
+
+\begin{prop}\label{prop:lat}
+As $n\to\infty$,
+\begin{equation*}
+ C_n=\frac{4L}{\pi^2}\log\frac\pi2+O(\log(L+2))\,.
+\end{equation*}
+\end{prop}
+
+\begin{proof}
+Let $(X,U)$ be as in~\eqref{eq:round} and let $(Y,V)$ be an independent copy. Put
+$M=(V-U)_+$. By independence, the product of the two step factors in $G(B)$ is the
+probability of $U<i<j\le V$ for $i<j$. For a fixed gap $k$ there are $(M-k)_+$ such pairs.
+The diagonal gives $M$ terms of weight $-\log2$. Consequently
+\begin{equation*}
+ G(B)=\E g(M),\qquad
+ g(m)=\sum_{k=1}^{m-1}(m-k)\log k-m\log2\qquad(m\ge0)\,.
+\end{equation*}
+For $m\ge1$, the sum before subtraction is
+$m\log((m-1)!)-\sum_{k=1}^{m-1}k\log k$. The trapezoidal rule gives
+\begin{equation*}
+ \sum_{k=1}^{m-1}k\log k
+ =\int_1^m x\log x\dd x-\tfrac12 m\log m+O(\log(m+2)),
+\end{equation*}
+since the second derivative is $1/x$. Stirling's formula therefore gives
+\begin{equation}\label{eq:g}
+ g(m)=\tfrac12m^2\log m-\tfrac34m^2+\tfrac m2\log\frac\pi2+O(\log(m+2)),
+\end{equation}
+also valid at $m=0$ by continuity of the logarithmic term.
+
+By symmetry and~\eqref{eq:areaB}, $\E M^2=\tfrac12\E(V-U)^2=2L^2+O(1)$. Moreover,
+\begin{equation*}
+ \E M=\E(Y-X)_++O(1)
+ =L\int_{-2}^2\rho(x)(1-\rho(x))\dd x+O(1)
+ =\frac{8L}{\pi^2}+O(1)\,.
+\end{equation*}
+The integral follows by counting $X\le Lx<Y$ and then putting $x=-2\cos(\pi a)$.
+
+It remains to average the logarithmic term. Put $q(z)=z^2\log|z|$ for $z\ne0$ and $q(0)=0$.
+Then
+\begin{equation}\label{eq:roundq}
+ \E M^2\log M=\tfrac12\E q(V-U)=\tfrac12\E q(Y-X)+O(\log(L+2))\,.
+\end{equation}
+Indeed, condition on $X,Y$. The rounding error in $Y-X$ is centered and bounded by two.
+If $|Y-X|>4$, the linear term in Taylor's formula averages to zero and
+$|q''(z)|=\big|2\log|z|+3\big|=O(\log(L+2))$ throughout the intervening interval. Otherwise both
+values of $q$ are bounded.
+
+For $|x|\le2L$ let $g_1(x)=\int(x-y)\log|x-y|\dd\sigma_L(y)$. This is odd, and
+\begin{equation*}
+ g_1(x)=\int_0^x\int(1+\log|s-y|)\dd\sigma_L(y)\dd s=(1+\log L)x
+\end{equation*}
+by~\eqref{eq:potential}. Fubini's theorem applies since $\big|\log|s-y|\big|$ is integrable in $s$
+on the interval, with a bound uniform in $|y|\le2L$ for fixed $L$. By symmetry,
+$\E q(Y-X)=2\E[Xg_1(X)]=4L^2(1+\log L)$. Inserting these estimates into~\eqref{eq:g} yields
+\begin{equation*}
+ G(B)=L^2\log L-\tfrac12L^2+\frac{4L}{\pi^2}\log\frac\pi2+O(\log(L+2))\,.
+\end{equation*}
+Using~\eqref{eq:areaB} and Stirling's formula for $n!$ in the definition of $C_n$ proves
+the result.
+\end{proof}
+
+This proves the limit and both identities in~\eqref{eq:mainpressure}. Differentiability
+and strict convexity will follow in Section~\ref{sec:end}.
+
+\section{Pairs of paths and finite cluster swaps}\label{sec:paths}
+
+We turn to the uniqueness assertion, Theorem~\ref{thm:unique}. Fix $a\in(0,1)$ and $t>0$. We shall
+compare two paths by interchanging parts of them. Which interchanges are possible depends on the
+values of the paths at distant sites. We first determine the conditional law of a pair of paths and
+then describe the random graph on which the interchanges take place.
+
+\subsection{Equilibrium pairs}
+Let $X$ and $Y$ be integer paths on $\Z$ with steps in $\{0,1\}$. Suppose the two words of
+increments are jointly stationary, with marginal laws $\mu,\nu$ and joint entropy rate
+$h_{\rm pair}$. Write
+\begin{equation*}
+ \mathcal E=t\big(e_a(\mu)+e_a(\nu)\big)\,.
+\end{equation*}
+By subadditivity of entropy, $h_{\rm pair}-\mathcal E\le 2P_t(a)$, with equality for two
+independent equilibrium laws. We call a stationary pair attaining equality an \emph{equilibrium
+pair}. Its marginals are equilibrium laws, and almost every ergodic component is again an
+equilibrium pair by the decomposition in Section~\ref{sec:global}.
+
+For $i<j$ and $k=j-i$ put
+\begin{equation*}
+ H_{ij}=\frac{tJ_k}{2}\big((X_j-X_i-ka)^2+(Y_j-Y_i-ka)^2\big),\qquad
+ \HH_I=\sum_{\substack{i,j\in I\\i<j}}H_{ij}\,.
+\end{equation*}
+Then $\sum_{k\ge1}\E H_{0k}=\mathcal E$. The exterior of a finite vertex set $U$ consists of the
+heights off $U$, up to a separate additive constant on each path. In particular, the total
+increment across each omitted interval is known.
+
+\begin{lem}\label{lem:dlr}
+Let $U\subset\Z$ be finite. In an equilibrium pair, almost surely given the exterior, every
+admissible filling of $U$ has positive probability. The probabilities of two such fillings $f,g$
+satisfy
+\begin{equation*}
+ \frac{\Pp(f\mid\text{exterior})}{\Pp(g\mid\text{exterior})}
+ =\exp\left\{-\sum_{\substack{i<j\\\{i,j\}\cap U\ne\varnothing}}
+              \big(H_{ij}(f)-H_{ij}(g)\big)\right\}.
+\end{equation*}
+The series converges absolutely.
+\end{lem}
+
+\begin{proof}
+We may suppose $U$ is nonempty and translate it so that $\min U=0$. Write $d=\max U$. The filling
+can be specified by recording the two heights at each site of $U$ relative to their respective
+values at $-1$. There are only finitely many possibilities. A change of filling alters either
+height by at most $d+1$. By Cauchy--Schwarz,
+\begin{equation*}
+ \sum_{k\ge1}J_k\,\E|X_{i+k}-X_i-ka|
+ \le\left(\sum_{k\ge1}J_k\right)^{1/2}(2e_a(\mu))^{1/2}<\infty\,.
+\end{equation*}
+The same estimate holds to the left and for $Y$. Expanding the squares proves absolute convergence,
+simultaneously for all admissible fillings.
+
+We prove the conditional formula by resampling widely separated translates of $U$. We shall first
+truncate the interaction at a distance $R$, estimate the change in entropy and energy per step, and
+then let $R$ tend to infinity. In this way we need to bound the contribution of long edges only in
+expectation under the original law. A uniform estimate over all binary words would fail, since a
+discrepancy at distance $k$ can be of order $k$.
+
+\smallskip
+\noindent\emph{Truncated conditional probabilities.}
+Let $R\ge1$ be an integer and condition on the exterior heights in $[-R,d+R]\setminus U$. Denote
+the conditional law of the filling by $p_R$. For the same exterior data, let $V_R$ be the sum of
+the $H_{ij}$ over edges meeting $U$ of length at most $R$. On the set of admissible fillings let
+$q_R(f)$ be proportional to $e^{-V_R(f)}$. Admissibility is determined by these exterior data,
+since the steps are constrained only between neighboring sites.
+
+Fix an integer $m>2R+2d+2$. Choose a residue $b$ uniformly modulo $m$, independently of the pair.
+In every translate $U+b+jm$, $j\in\Z$, replace the filling by a sample from the corresponding
+$q_R$, independently given the original paths and $b$. All the conditioning heights are unchanged.
+Averaging over $b$ gives a stationary law of the new words.
+
+\smallskip
+\noindent\emph{Entropy and energy.}
+The increase of the entropy rate is at least
+\begin{equation*}
+ \frac1m\E\big(H(q_R)-H(p_R)\big)\,.
+\end{equation*}
+To see this, condition on $b$ and take an interval of $qm$ steps, with endpoints in the
+gaps between the radius-$R$ neighborhoods, in corresponding positions of two periods. It
+contains $q$ complete neighborhoods. The two words there are equivalent to the heights relative
+to their left endpoint. The unmodified heights have the same law before and after resampling.
+Given those heights, the old joint entropy of the fillings is at most the sum of their
+separate entropies given only their own radius-$R$ exterior data. The new fillings are
+conditionally independent with laws $q_R$, since all the data used in sampling them are among
+the retained heights. The expected entropy increase is therefore at least
+$q\,\E(H(q_R)-H(p_R))$. Moving to an interval independent of $b$ changes at most $2m$ letters
+at the ends and hence costs at most $2m\log4$ in entropy. Forgetting $b$ changes the entropy
+by at most $\log m$. Divide by $qm$ and let $q\to\infty$ with $m$ fixed.
+
+No edge of length at most $R$ meets two distinct modified sets. For these edges the change in
+energy per step is $m^{-1}\E(\E_{q_R}V_R-\E_{p_R}V_R)$. Subtracting it from the entropy bound gives
+\begin{equation*}
+ \frac1m\E\big(H(q_R)-\E_{q_R}V_R-H(p_R)+\E_{p_R}V_R\big)
+ =\frac1m\E\KL(p_R\Vert q_R)\,,
+\end{equation*}
+where $\KL$ denotes relative entropy.
+
+For an edge of length $k>R$ the probability that either endpoint is selected is at most $2|U|/m$,
+independently of the old paths. On this event the two increments change by at most $2(d+1)$.
+Writing $H'_{ij}$ for the new edge energy, we obtain
+\begin{equation*}
+ |H'_{ij}-H_{ij}|\le C_{d,t}J_k\big(1+|X_j-X_i-ka|+|Y_j-Y_i-ka|\big)\,.
+\end{equation*}
+On the complementary event $H'_{ij}=H_{ij}$. Thus the absolute change in the remaining energy per
+step is at most $\epsilon_R/m$, where
+\begin{equation*}
+ \epsilon_R=C_{d,t}\sum_{k>R}J_k\big(1+\E|X_k-X_0-ka|+\E|Y_k-Y_0-ka|\big)
+ \longrightarrow0\,.
+\end{equation*}
+By optimality of the original pair, $\E\KL(p_R\Vert q_R)\le\epsilon_R$.
+
+\smallskip
+\noindent\emph{Passage to the full exterior.}
+By martingale convergence $p_R$ tends almost surely to the conditional law given the exterior. The
+ratios $q_R(f)/q_R(g)$ converge to the strictly positive numbers in the statement by absolute
+convergence. This determines a limit of $q_R$ on the finite set of fillings. By lower
+semicontinuity of relative entropy and Fatou's lemma the two limiting laws agree almost surely.
+\end{proof}
+
+\subsection{A choice of relative height}
+The words determine the increments of $d_i=Y_i-X_i$ but do not specify $d_0$. We shall use two ways
+of choosing it. In the first we pin $d_0=0$, in which case the process of heights need not be
+stationary. The second choice, when available, lets us compare the paths at the same level
+throughout the line.
+
+\begin{defn}\label{def:lift}
+A \emph{stationary lift} of the difference of a stationary pair is a stationary extension of its
+law by an integer process $(d_i)_{i\in\Z}$ such that
+\begin{equation*}
+ d_j-d_i=(Y_j-Y_i)-(X_j-X_i)\qquad(i,j\in\Z)\,.
+\end{equation*}
+\end{defn}
+
+In an ergodic stationary lift one can recover $d$ from the words. To see this, let $m_0$ be the
+lower median of the law of $d_0$, that is, the least integer $b$ with $\Pp(d_0\le b)\ge1/2$. Fix a
+vertex $v$. The limiting empirical distribution of $d_i-d_v$ has lower median $m_0-d_v$ by the
+ergodic theorem applied to all integer values of $d_i$. Hence the differences from $v$ determine
+$d_v$. If $v$ is outside a finite set $U$, deleting the sites of $U$ does not affect the
+empirical distribution. Thus the exterior in Lemma~\ref{lem:dlr} fixes $d_v$ and all exterior
+differences. Since every admissible filling has positive conditional probability, the same
+choice of the additive constant applies simultaneously to every such filling, almost surely.
+
+\subsection{The reflection rule}
+Following Sheffield~\cite[Chapter~8]{S}, we enlarge the probability space by independent mean-one
+exponential random variables $r_{ij}$, one for each pair $i<j$, independent of the two words. We
+call them slacks. In this and subsequent sections the two-index variables $r_{ij}$ are unrelated to
+the interpolation errors in~\eqref{eq:error}. Choose integer representatives $X,Y$ with
+$Y_i-X_i=d_i$, for instance by setting $X_0=0$ and $Y_0=d_0$. Write $s_i=X_i+Y_i$ and $b_k=tJ_k/4$.
+For $k=j-i$ we have
+\begin{equation}\label{eq:edge}
+ H_{ij}=b_k\big((s_j-s_i-2ka)^2+(d_j-d_i)^2\big),\qquad
+ T_{ij}=b_k(d_j-d_i)^2+r_{ij}\,.
+\end{equation}
+We shall keep $s$ and $T$ fixed. For this purpose put
+\begin{equation*}
+ \chi_{ij}=
+ \begin{cases}
+ |d_j-d_i|,& k=1,\\
+ \sqrt{T_{ij}/b_k},&k\ge2\,.
+ \end{cases}
+\end{equation*}
+For adjacent vertices the sum of the two steps already determines the absolute difference. It is
+one when the sum is one and zero otherwise.
+
+Suppose an integer process $\delta$ satisfies
+\begin{equation}\label{eq:budget}
+ \delta_i\equiv d_i\pmod2,\qquad
+ |\delta_j-\delta_i|\le\chi_{ij}\quad(i<j)\,.
+\end{equation}
+Then $(s-\delta)/2$ and $(s+\delta)/2$ are integer paths with binary steps. Indeed the bound at
+distance one, together with parity, gives $|\delta_{i+1}-\delta_i|=|d_{i+1}-d_i|$. Taking
+\begin{equation}\label{eq:newslack}
+ r'_{ij}=T_{ij}-b_k(\delta_j-\delta_i)^2
+\end{equation}
+leaves all slacks nonnegative and preserves both $\chi_{ij}$ and $H_{ij}+r_{ij}$ on every edge.
+
+We record how to pass to ergodic components in the presence of slacks. If the projection of a
+stationary extension onto the words and slacks is an equilibrium pair times the independent
+exponential law, almost every ergodic component has this same product property. In fact the slack
+field, grouped into vectors $(r_{i,i+k})_{k\ge1}$, is an independent identically distributed
+process in $i$. Its product with any ergodic word pair is ergodic. For a direct verification,
+multiply a bounded local word function by a centered bounded local slack function. The shift
+averages converge to zero in $L^2$, since terms at sufficiently separated shifts have zero
+covariance. For the constant part of the slack function use ergodicity of the words, and then use
+density of finite sums of such products. The assertion now follows by uniqueness of ergodic
+decomposition, since the projection of an ergodic law is ergodic.
+
+\subsection{The graph at level \texorpdfstring{$c$}{c}}
+Reflecting $d_i$ about an integer $c$ changes its value to $2c-d_i$. We join distinct $i,j$ by an
+open edge at level $c$ if reflecting just one of the two values would violate~\eqref{eq:budget},
+that is, if
+\begin{equation}\label{eq:open}
+ |d_i+d_j-2c|>\chi_{ij}\,.
+\end{equation}
+We use either order for the indices of an edge. Since $\chi_{ij}\ge|d_i-d_j|$, the endpoints of an
+open edge lie strictly on the same side of $c$. The connected components are called clusters. They
+are positive or negative according as $d_i>c$ or $d_i<c$ on the component. A vertex with $d_i=c$ is
+isolated.
+
+These graphs are almost surely locally finite, simultaneously for all integer levels. Pin the
+difference at zero and condition on the words. If $k=|i-j|\ge2$ and the two vertices are on the
+same strict side of $c$, the conditional probability of opening the edge is
+\begin{equation}\label{eq:openprob}
+ 1-\exp\{-4b_k|d_i-c|\,|d_j-c|\}\,.
+\end{equation}
+This follows by squaring~\eqref{eq:open} and using~\eqref{eq:edge}. For each $i$, finite energy
+gives
+\begin{equation*}
+ \sum_{j\ne i}J_{|j-i|}(d_j-d_i)^2<\infty\qquad\text{almost surely}.
+\end{equation*}
+Using $|d_j-c|\le |d_i-c|+|d_j-d_i|$, Cauchy--Schwarz and $\sum_kJ_k<\infty$, we see that the sum
+of the opening probabilities at $i$ is finite. This proves local finiteness. A change of the
+additive constant merely renumbers the levels, so the assertion holds for any choice of that
+constant.
+
+For a finite cluster the change in the Gibbs weight under reflection is exactly compensated by the
+change in the exponential densities. We give the details of this cancellation since even a single
+vertex is incident to infinitely many edges.
+
+\begin{lem}\label{lem:flip}
+Consider a stationary joint law of an equilibrium pair, a lift of its difference and slacks. Assume
+that the slacks are independent mean-one exponentials independent of the words. Fix $c\in\Z$ and a
+finite set $U$ of vertices. On the event that $U$ is a cluster at level $c$, reflect $d$ about $c$
+on $U$ and change the slacks by~\eqref{eq:newslack}. Off this event do nothing. This transformation
+preserves the joint law of the words, the lift and the slacks. The same is true of the simultaneous
+reflection of all finite clusters. Both assertions hold also for the pinned difference $d_0=0$ at
+level $c=0$.
+\end{lem}
+
+\begin{proof}
+An edge from $U$ to its complement is closed when $U$ is a cluster. Thus the reflection is allowed
+by~\eqref{eq:open}. After reflection the left hand side of~\eqref{eq:open} on such an edge is the
+old $|d_j-d_i|$, so the edge stays closed. Edges with both endpoints in $U$ retain their status as
+well. The graph is unchanged, and the map is an involution.
+
+In the stationary case we work in an ergodic component, using the product property just proved. By
+the median argument the exterior determines the additive constant of $d$. In the pinned case the
+origin is isolated and its reflection is trivial, so we need only consider $0\notin U$. In either
+case we may choose representatives for $X,Y$ by fixing their heights at an exterior vertex
+consistently with $d$ there.
+
+Condition on the exterior and the slacks on edges disjoint from $U$. For a filling $f$ put
+$u_{ij}(f)=b_{j-i}(d_j-d_i)^2$ on the edges meeting $U$. The sum of these numbers is finite
+simultaneously for all admissible fillings, by finite energy and the bounded effect of changing
+finitely many heights. Given $f$, the law of the variables $T_{ij}$ on those edges has density
+\begin{equation*}
+ \exp\left(\sum_{\{i,j\}\cap U\ne\varnothing} u_{ij}(f)\right)
+ \one\{T_{ij}\ge u_{ij}(f)\text{ on every edge meeting }U\}
+\end{equation*}
+relative to a product of unshifted mean-one exponentials. Here and below each unordered edge is
+counted once. For finitely many edges this is the density of translated exponentials. For all
+incident edges it follows by bounded convergence, since the finite products are bounded by the
+displayed exponential for the fixed exterior and filling.
+
+Now condition also on $s$ and $T$. Among fillings with the same sum path, the part of $H_{ij}$
+depending on $s$ in~\eqref{eq:edge} is fixed. By Lemma~\ref{lem:dlr} the factor
+$\exp(-\sum u_{ij}(f))$ in their relative probabilities cancels the exponential in the density. All
+feasible fillings consequently have equal conditional probabilities. The involution permutes these
+fillings, proving invariance.
+
+Finally, reflect all clusters contained in $[-N,N]$. This is a finite composition of the
+involutions just considered. As $N\to\infty$, each height, step and slack eventually stabilizes
+because the graph is unchanged. This proves the assertion for all finite clusters.
+\end{proof}
+
+Two consequences will be useful. At a given vertex the law of $d_i-c$ restricted to the event that
+its cluster is finite is symmetric about zero. Also, if every vertex of an interval belongs to a
+finite cluster, reflecting all finite clusters interchanges the words on the internal steps of that
+interval.
+
+\section{Entropy of a reflection}\label{sec:entropy}
+
+To decide whether a vertex of $I_m=[0,m]$ belongs to an infinite cluster one may need to follow
+edges outside $I_m$. Thus a reflection on infinite clusters need not be a function of the paths and
+slacks observed in $I_m$. In the nearest-neighbor setting Sheffield~\cite[\S8.6.2]{S} records extra
+information on the boundary. Here an edge from any vertex may leave $I_m$. We first give an entropy
+estimate which allows us to choose the vertices to be recorded after seeing the configuration.
+
+\subsection{Relative entropy on a finite interval}
+By the data in $I_m$ we mean the two words of $m$ steps and all the slacks on edges with both
+endpoints in $I_m$. They determine $T_{ij}$ on these edges. In particular, once two pairs of words
+are specified, a change of the slacks preserving $T$ is a translation.
+
+\begin{lem}\label{lem:coding}
+Suppose an equilibrium pair with independent mean-one exponential slacks is transformed, possibly
+using additional randomness, into a jointly stationary system of two words and nonnegative slacks.
+Suppose the transformation preserves the increments of $s$ and all the $T_{ij}$ in~\eqref{eq:edge}.
+Assume that there are events $G_m$ of probability tending to one and discrete random variables
+$\mathcal R_m$ taking at most $\exp(o(m))$ values on $G_m$ with the following property. On $G_m$,
+given $\mathcal R_m$, the data in $I_m$ before the transformation determine the data there
+afterwards, and conversely, by measurable maps. Then the new words form an equilibrium pair. Their
+joint law with the new slacks is the product of the word law and the law of independent mean-one
+exponentials.
+\end{lem}
+
+\begin{proof}
+We compare relative entropies on $I_m$ and then pass to a fixed smaller interval. The second step
+is important since the data include $m(m+1)/2$ real variables, and the events $G_m$ need not be
+determined by the data in $I_m$.
+
+\smallskip
+\noindent\emph{The comparison on $I_m$.}
+Let $\Pi_m$ be product exponential measure on the internal edges, and use the finite reference
+measure
+\begin{equation*}
+ \gamma_m=e^{-\HH_{I_m}}\,(\text{counting measure on word pairs})\otimes\Pi_m\,.
+\end{equation*}
+For a probability $P$ and a finite measure $\gamma$ write
+$\KL(P\Vert\gamma)=\int\log(\mathrm dP/\mathrm d\gamma)\dd P$, with value $+\infty$ if $P$ is not
+absolutely continuous. Denote the law of the original data by $P_m$ and that of the transformed
+data by $Q_m$. Independence of the original slacks gives
+\begin{equation}\label{eq:rateD}
+ \KL(P_m\Vert\gamma_m)
+ =-H_{P_m}(\text{words})+\E_{P_m}\HH_{I_m}
+ =-2mP_t(a)+o(m)\,.
+\end{equation}
+Indeed $m^{-1}\E\HH_{I_m}=\sum_{k=1}^m(1-(k-1)/m)\E H_{0k}\to\mathcal E$.
+
+Write $p_m=\Pp(G_m)$, and use superscripts $g$ and $b$ for the laws conditional on $G_m$ and its
+complement. By the chain rule for relative entropy,
+\begin{equation*}
+ p_m\KL(P_m^g\Vert\gamma_m)+(1-p_m)\KL(P_m^b\Vert\gamma_m)
+ \le\KL(P_m\Vert\gamma_m)+\log2\,.
+\end{equation*}
+In fact the difference between the left side and the first term on the right is the mutual
+information between the data and $\one_{G_m}$. The mass of $\gamma_m$ is at most $4^m$, so every
+divergence against it is at least $-m\log4$. Since $p_m\to1$, the upper bound in~\eqref{eq:rateD}
+holds also for $P_m^g$.
+
+Conditioning further on $\mathcal R_m$ increases the average divergence by at most
+$H(\mathcal R_m\mid G_m)=o(m)$, where the entropy is taken under the conditional law on $G_m$.
+Fix a record of positive conditional probability. Take measurable versions of the two
+reconstruction maps and restrict the forward map to the Borel set on which the inverse
+recovers the input and the stated conservation identities hold. This set has full conditional
+measure. Partition it according to the input and output word pairs. On each piece the
+slacks undergo a fixed translation, and the images of distinct pieces are disjoint. The
+density of $\gamma_m$ relative to counting measure times Lebesgue measure is
+\begin{equation*}
+ \exp\left(-\HH_{I_m}-\sum_{0\le i<j\le m}r_{ij}\right).
+\end{equation*}
+This density is unchanged by~\eqref{eq:edge}. A change of variables on the pieces therefore
+preserves the conditional divergence. By convexity, forgetting $\mathcal R_m$ can only decrease its
+average. We have proved
+\begin{equation}\label{eq:good}
+ \KL(Q_m^g\Vert\gamma_m)\le-2mP_t(a)+o(m),\qquad
+ \|Q_m^g-Q_m\|_{\tv}\le1-p_m\,.
+\end{equation}
+
+\smallskip
+\noindent\emph{Restriction to a fixed interval.}
+Fix $b\ge1$ and divide $I_m$ into $q=\lfloor m/b\rfloor$ full blocks of $b$ steps and a remainder.
+Write $Q_{m,l}^g$ for the restriction of $Q_m^g$ to the data of the $l$th full block. The full
+blocks have disjoint step and slack coordinates even though they share endpoint vertices. We claim
+that
+\begin{equation*}
+ \KL(Q_m^g\Vert\gamma_m)\ge
+ \sum_{l=1}^q\KL(Q_{m,l}^g\Vert\gamma_b)-b\log4\,.
+\end{equation*}
+Indeed, omitting all energy terms except those internal to the full blocks increases the reference
+measure. The resulting measure is a product of the $q$ copies of $\gamma_b$, counting measure on
+the remaining word pairs and probability measure on the unused slacks. The bound follows from the
+chain rule, since the counting measure on the remainder has mass at most $4^b$.
+
+By stationarity of the transformed law and~\eqref{eq:good}, every $Q_{m,l}^g$ is within $1-p_m$ in
+total variation of $Q_b$. Apply convexity to their average and then lower semicontinuity of
+relative entropy as $m\to\infty$. Dividing by $m$ gives
+\begin{equation}\label{eq:db}
+ \frac1b\KL(Q_b\Vert\gamma_b)\le-2P_t(a)\,.
+\end{equation}
+
+\smallskip
+\noindent\emph{The law of the slacks.}
+Let $Q_b^w$ be the word marginal of $Q_b$. By disintegration,
+\begin{equation*}
+ \KL(Q_b\Vert\gamma_b)
+   =-H(Q_b^w)+\E_{Q_b}\HH_{I_b}+\kappa_b,\qquad
+ \kappa_b=\KL(Q_b\Vert Q_b^w\otimes\Pi_b)\ge0\,.
+\end{equation*}
+After division by $b$, the first two terms together converge to the new energy rate minus the joint
+entropy rate, possibly $+\infty$. By the variational principle this limit is at least $-2P_t(a)$.
+Thus~\eqref{eq:db} gives equality and $\kappa_b/b\to0$.
+
+For each fixed $j$ we have $\kappa_b\ge\lfloor b/j\rfloor \kappa_j$. To see this, condition on the
+two full words and keep only the slack variables internal to disjoint blocks of $j$ steps. The
+divergence from their product reference law is at least the sum of the marginal divergences.
+Averaging and conditioning in each block only on its own words decreases this sum by convexity.
+Stationarity gives the claimed bound. It follows that $\kappa_j=0$ for every $j$. Since every
+finite collection of steps and edges is contained in a finite interval, this proves the required
+independence.
+\end{proof}
+
+\subsection{Recording a set of vertices}
+We give two elementary estimates for use with Lemma~\ref{lem:coding}. Suppose that to each vertex
+$i$ we assign a nonnegative, almost surely finite random radius $L_i$ whose distribution does not
+depend on $i$. Mark any subset of the vertices in $I_m$ for which $[i-L_i,i+L_i]$ meets the
+exterior. For any fixed integer $R>0$, the number $N_m$ of marks satisfies
+\begin{equation}\label{eq:marks}
+ \E N_m\le2R+(m+1)\Pp(L_0>R)\,.
+\end{equation}
+Dividing by $m$ and then letting $R\to\infty$ gives $\E N_m=o(m)$. No moment bound on $L_0$ is
+required.
+
+Choose $\epsilon_m\downarrow0$ slowly enough that $N_m\le\epsilon_m m$ with probability tending to
+one. On this event the positions can be recorded in $\exp(o(m))$ ways by the binomial bound. We may
+include the values at the marks of any integer function $K$ with $|K_{i+1}-K_i|\le1$, provided
+$K_0$ is a finite random integer independent of the choice of interval length. Indeed $|K_0|\le m$
+with probability tending to one. Having recorded $K_0$, list the other marked sites in increasing
+order. For successive distances $g_1,\ldots,g_q$ starting from $0$, the corresponding changes of
+$K$ have at most $\prod_{l=1}^q(2g_l+1)$ possibilities. For $1\le q\le\epsilon_m m$,
+\begin{equation*}
+ \sum_{l=1}^q\log(2g_l+1)\le q\log(1+2m/q)=o(m)\,.
+\end{equation*}
+Thus we can record the positions and values together at the cost allowed in Lemma~\ref{lem:coding}.
+
+\section{Infinite clusters in a stationary lift}\label{sec:infinite}
+
+Assume in this section that we have a stationary lift of an equilibrium pair with independent
+slacks. We first rule out two infinite clusters on the same side of a level. We will then reflect
+the negative infinite clusters to deal with the possibility of one cluster on each side.
+
+\begin{lem}\label{lem:bk}
+At each integer level there is almost surely at most one infinite cluster of each sign.
+\end{lem}
+
+\begin{proof}
+Fix a level $c$ and a sign. We may work in an ergodic component by Section~\ref{sec:paths}. The
+number of infinite clusters of the given sign is then almost surely a constant in
+$\{0,1,\ldots,\infty\}$.
+
+Conditional on the words, the lift is determined. By~\eqref{eq:openprob}, every edge of length at
+least two with endpoints strictly on the prescribed side can be opened with positive probability,
+independently of all other edges of length at least two. In particular, on an event of positive
+probability on which a fixed finite list of edges has such endpoints, we may resample their slacks
+conditional on opening them. The resulting law is absolutely continuous with respect to the
+original law. Indeed, after fixing the words and all other slacks, the new distribution on the
+selected coordinates has a density with respect to their original product law.
+
+If the number of infinite clusters were finite and greater than one, we could choose two vertices
+in different infinite clusters at distance at least two and open the edge between them. By
+countability one fixed pair of vertices works on an event of positive probability. The new
+configuration has fewer infinite clusters of this sign, contradicting absolute continuity.
+
+Suppose now there are infinitely many such clusters. Call a vertex an \emph{encounter point} if
+deleting it from its cluster leaves at least three infinite components. Choose a vertex $v$ in one
+infinite cluster and vertices $x,y$ in two others with $|v-x|,|v-y|\ge2$. Again a fixed choice
+works with positive probability. Open the two edges from $v$ to $x,y$. After deletion of $v$ its
+old cluster still has an infinite component by local finiteness, and the clusters of $x$ and $y$
+are disjoint from it and each other. Hence $v$ is an encounter point in the modified graph. By
+absolute continuity and stationarity the origin is an encounter point with positive probability.
+
+We use the counting argument of Burton and Keane~\cite[pp.~503--505]{BK}, with a change in how the
+boundary is counted. In $I_m$ mark each vertex having an open edge to the exterior. Let $L_i$ be
+the largest length of an open edge incident to $i$, with $L_i=0$ if there are none. By local
+finiteness $L_i<\infty$ almost surely, so~\eqref{eq:marks} gives $o(m)$ marks in expectation.
+
+In each component of the graph induced by $I_m$, take a spanning tree and, if there are marks, its
+minimal subtree containing all the marks. Each unmarked encounter point has degree at least three
+in this subtree. Indeed, in three distinct infinite components left after its deletion, paths from
+it to the exterior must reach three marks before their first exits. These marks cannot be connected
+to one another after the encounter point is deleted, even in the full graph. Thus the three paths
+from the encounter point to the marks in the spanning tree must start along distinct branches. All
+leaves of the minimal subtree are marked, so the number of its vertices of degree at least three is
+at most the number of marks. Counting also marked encounter points gives at most twice the number
+of marks in $I_m$. This contradicts the positive density in expectation obtained above.
+\end{proof}
+
+The next reflection need not preserve the law. It suffices that its image be another equilibrium
+pair with independent slacks.
+
+\begin{lem}\label{lem:coexist}
+Almost surely, at each integer level there is at most one infinite cluster in total.
+\end{lem}
+
+\begin{proof}
+At level $c$ reflect $d$ about $c$ on the union of all infinite negative clusters and leave the
+other vertices fixed. Change the slacks by~\eqref{eq:newslack}. As in the proof of
+Lemma~\ref{lem:flip}, every edge between the two sets is closed and stays closed. Thus the
+transformation is admissible and leaves the entire graph at $c$ unchanged. It commutes with shifts,
+so the new difference is stationary.
+
+For Lemma~\ref{lem:coding} we record the old and new values of the difference at $0$ and mark the
+vertices in $I_m$ that belong to an infinite negative cluster before reflection and have an open
+edge to the exterior. The expected number of marks is $o(m)$ by~\eqref{eq:marks}. Both initial
+values are bounded by $m$ with probability tending to one. Hence the number of possible records on
+events of probability tending to one is $\exp(o(m))$.
+
+Given the corresponding initial value, we can reconstruct the induced graph on $I_m$ from either
+set of data. The vertices reflected inside $I_m$ are exactly those in the components of this graph
+that contain a mark. In fact any vertex in such a component belonged to the same infinite negative
+cluster as the mark. Conversely, from any vertex to be reflected, a path to the exterior first
+leaves $I_m$ at an edge whose inner endpoint is marked. This identifies the reflected set in both
+directions. The sum of the steps and~\eqref{eq:newslack} then give the two words and the slacks in
+either direction.
+
+By Lemma~\ref{lem:coding} the transformed law satisfies the hypotheses of Lemma~\ref{lem:bk}. If
+both signs had infinite clusters originally, there would now be two distinct infinite positive
+clusters in the unchanged graph. This is impossible. We may intersect the resulting probability-one
+events over all $c\in\Z$.
+\end{proof}
+
+\section{Choosing a stationary relative height}\label{sec:fold}
+
+So far we have compared infinite clusters only when the height difference is stationary. We now
+show that this choice of the additive constant is possible in precisely the situation in which we
+need it.
+
+\begin{prop}\label{prop:lift}
+If an ergodic equilibrium pair has distinct marginal word laws, the difference of its paths admits
+a stationary lift.
+\end{prop}
+
+The idea is to look at all integer levels at once. The set of sites in infinite negative clusters
+increases with the level. If it first becomes nonempty at a finite level, we can use that level as
+the origin of heights. The difficulty is that there might be infinite negative clusters at every
+level. We follow Sheffield's construction of first levels and repeated swaps
+\cite[\S8.6.3]{S}, with unit spacing between levels. We must control edges that cross
+arbitrarily many levels, and recover all the first levels on a long interval while recording
+information at only a vanishing fraction of its sites.
+
+\begin{proof}
+Suppose no stationary lift exists, even on an extension of the given probability space. Attach
+independent slacks and initially pin $d_0=0$. The words together with the slacks form an ergodic
+system.
+
+\smallskip
+\noindent\textbf{Step 1. Percolation at all levels.}
+Write $N_c$ for the union of the infinite negative clusters at level $c$, and $P_c^+$ for the
+corresponding positive set. A negative edge is open exactly when
+\begin{equation*}
+ 2c-d_i-d_j>\chi_{ij}\,.
+\end{equation*}
+Thus $N_c$ increases with $c$ and $P_c^+$ decreases. Consider the extended integer
+\begin{equation*}
+ \tau=\inf\{c\in\Z:N_c\ne\varnothing\}\,.
+\end{equation*}
+Changing every $d_i$ by an integer $b$ adds $b$ to $\tau$, whereas shifting the vertex indices
+without repinning leaves $\tau$ unchanged. In particular, when we shift by $j$ and repin, $\tau$
+becomes $\tau-d_j$. The event that $\tau$ is finite is invariant. If it had positive probability,
+it would hold almost surely and $(d_i-\tau)_{i\in\Z}$ would be a stationary lift. The same argument
+applies to $\sup\{c:P_c^+\ne\varnothing\}$. By ergodicity, for each sign either an infinite cluster
+exists at every level almost surely, or there is none at any level almost surely.
+
+At level zero, $\E d_i=0$ for every fixed $i$, since both words have mean step $a$ and $d_0=0$.
+Also $|d_i|\le |i|$. By Lemma~\ref{lem:flip} the contribution from finite clusters to $\E d_i$
+vanishes. If only one sign could occur on infinite clusters, their contribution would have strict
+sign whenever the probability of membership were positive. Thus in this case no vertex could belong
+to an infinite cluster. If all clusters at zero were finite, reflecting them all would interchange
+the two words without changing their joint law, contrary to the hypothesis on the marginals. It
+follows that both signs occur on infinite clusters at every level.
+
+\smallskip
+\noindent\textbf{Step 2. The first level at a vertex.}
+Put
+\begin{equation*}
+ F_i=\min\{c:i\in N_c\},\qquad K_i=F_i-1\,.
+\end{equation*}
+For each $i$ the minimum is finite. Indeed $i\in N_c$ requires $c>d_i$. Choose $j\ne i$ in $N_0$.
+Since $\chi_{ij}$ is finite, the edge from $i$ to $j$ is negative and open for all sufficiently
+large $c$, and $j$ still belongs to $N_c$. The useful properties of $K$ are
+\begin{equation}\label{eq:threshold}
+ i\in N_c\ \Longleftrightarrow\ K_i<c,\qquad
+ d_i\le K_i,\qquad |K_{i+1}-K_i|\le1\,.
+\end{equation}
+For the last assertion, neighboring vertices are joined whenever both are strictly below the level,
+since $\chi_{i,i+1}=|d_i-d_{i+1}|$. At level $F_i+1$ this holds for $i,i+1$ because
+$|d_{i+1}-d_i|\le1$. Thus $F_{i+1}\le F_i+1$, and the reverse bound follows by interchanging the
+sites.
+
+For a long edge it is possible that $K_j-K_i$ is large. Suppose $K_i<K_j$. At level $K_j$ we have
+$i\in N_{K_j}$ but $j\notin N_{K_j}$, so the edge cannot be negative and open. Since both heights
+are at most $K_j$, we obtain
+\begin{equation}\label{eq:longedge}
+ \chi_{ij}\ge (K_j-d_i)+(K_j-d_j)\,.
+\end{equation}
+The right side is the length of the path on the real line that goes from $d_i$ up to $K_j$ and then
+down to $d_j$.
+
+The same bound will serve two purposes. It ensures that an edge is still admissible after
+all the reflections, and rules out false identifications when we invert the construction.
+
+\noindent\textbf{Step 3. Successive reflections.}
+We now choose $d_0$ uniformly in $\{0,1\}$, independently of the words and slacks, translating
+$d,F,K$ by the same amount. We write $[k]_2$ for the residue of an integer $k$ in $\{0,1\}$. Define
+isometries of the line by
+\begin{equation}\label{eq:fold}
+ f_k(x)=[k]_2+(-1)^k(x-k),\qquad \delta_i=f_{K_i}(d_i)\,.
+\end{equation}
+Consecutive isometries $f_{k-1}$ and $f_k$ agree at $k$, with value $[k]_2$. Their slopes are
+opposite. In particular, the successive integer levels at which we change isometry are mapped
+alternately to $0$ and $1$.
+
+The process $\delta$ is jointly stationary with the words and slacks. Indeed, on shifting by $j$,
+subtract $d_j-[d_j]_2$ from the shifted $d,F,K$ to restore the convention at the origin.
+Conditional on the words and slacks, the new residue $[d_j]_2$ is uniform, since $d_j-d_0$ is
+already determined. This even translation does not change the image, as $f_{k+2r}(x+2r)=f_k(x)$.
+
+We check~\eqref{eq:budget}. Parity follows from~\eqref{eq:fold}. An edge with $K_i=K_j$ retains its
+absolute height difference. For $K_i<K_j$ we follow the path described after~\eqref{eq:longedge}.
+On the ascent apply $f_{K_i}$ up to $K_i+1$, then $f_{K_i+1}$ up to $K_i+2$, and so on. At $K_j$
+switch to $f_{K_j}$ for the entire descent. Since consecutive isometries agree where we switch,
+this gives a continuous path of the same length from $\delta_i$ to $\delta_j$. In
+Figure~\ref{fig:fold} the horizontal coordinate is distance along the path, and open circles
+indicate the points where the isometry changes.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=6.6mm,y=4.8mm,font=\small,line join=round]
+  \foreach \offset in {0,8.7} {
+    \begin{scope}[shift={(\offset,0)}]
+      \draw[thin,black!50] (0,-1)--(0,4.3) (0,-1)--(6.3,-1);
+      \foreach \x in {0,...,6} \node[below,font=\scriptsize] at (\x,-1.12) {$\x$};
+      \foreach \y in {-1,...,4} \node[left,font=\scriptsize] at (-.12,\y) {$\y$};
+      \foreach \y in {0,1} \draw[black!42,densely dashed] (0,\y)--(6.2,\y);
+    \end{scope}
+  }
+  \draw[thick] (0,-1)--(5,4)--(6,3);
+  \foreach \x in {2,...,5} \draw[fill=white,thick] (\x,\x-1) circle (2.15pt);
+  \fill (0,-1) circle (1.8pt) (6,3) circle (1.8pt);
+  \node[above left] at (5,4) {$K_j$};
+  \node[right] at (6,3) {$d_j$};
+  \node[right] at (.85,-.57) {$d_i$};
+  \begin{scope}[shift={(8.7,0)}]
+    \draw[black!37,thin] (0,-1)--(5,4)--(6,3);
+    \draw[accent,very thick] (0,-1)--(2,1)--(3,0)--(4,1)--(6,-1);
+    \foreach \x/\y in {2/1,3/0,4/1,5/0} \draw[accent,fill=white,thick] (\x,\y) circle (2.15pt);
+    \fill[accent] (0,-1) circle (1.8pt) (6,-1) circle (1.8pt);
+    \node[accent,above] at (2,1.12) {$1$};
+    \node[accent,above] at (4,1.12) {$1$};
+    \node[accent,below] at (3,-.06) {$0$};
+    \node[accent,above right] at (5,0) {$0$};
+  \end{scope}
+\end{tikzpicture}
+\caption{The path from $d_i=-1$ to $d_j=3$ through $K_j=4$ and its image under the successive
+reflections, with $K_i=0$.}\label{fig:fold}
+\end{figure}
+
+In particular $|\delta_j-\delta_i|\le\chi_{ij}$. We shall need a little more. For every integer $c$
+with $K_i<c\le K_j$, the image path reaches $[c]_2$ after travelling $c-d_i$ units on the ascent.
+Its remaining length is at most $\chi_{ij}-(c-d_i)$. Thus
+\begin{equation}\label{eq:wall}
+ |\delta_i-[c]_2|+|\delta_j-[c]_2|
+ \le (c-d_i)+|\delta_j-[c]_2|\le\chi_{ij}\,.
+\end{equation}
+The first and last expressions show that the edge is closed in the new graph at level $[c]_2$. The
+middle expression retains the old height at $i$ and will allow us to recover the old height at $j$.
+We form the new words using $\delta$ and change the slacks by~\eqref{eq:newslack}.
+
+\smallskip
+\noindent\textbf{Step 4. Recovering the thresholds.}
+To apply Lemma~\ref{lem:coding} we have to recover the $K_i$ in $I_m$ from the data on either side
+of the transformation. The level at which we examine an edge leaving $I_m$ will depend on its inner
+endpoint.
+
+Mark $i\in I_m$ if at level $F_i=K_i+1$ there is a negative open edge from $i$ to the exterior.
+This rule is unchanged by a common integer translation of $d$ and $F$. The largest length of such
+an incident edge at level $F_i$, before restricting to edges leaving $I_m$, is finite almost surely
+by simultaneous local finiteness at all integer levels. Its law is the same at every site by the
+translation rule. Hence there are $o(m)$ marks in expectation by~\eqref{eq:marks}.
+
+We record $d_0,K_0$ and the positions and $K$-values of the marks. By~\eqref{eq:threshold} and the
+estimate in Section~\ref{sec:entropy}, there are $\exp(o(m))$ possible records on events of
+probability tending to one. In particular the record gives $\delta_0=f_{K_0}(d_0)$. From the
+original data we therefore know $d$ on the interval, and from the transformed data we know
+$\delta$. In both cases we know all the internal $\chi_{ij}$.
+
+Consider the integers $k$ from $K_0-m$ to $K_0+m$ in increasing order. We prove by induction that
+at the end of stage $k$ we know exactly the sites with $K_i\le k$, their $K_i$ and their original
+heights $d_i$. At the start of this stage the sites with $K_i<k$ are known. Include the marked
+sites with $K_i=k$ as well, recovering their heights by $f_k^{-1}$ if we are working from the
+transformed data.
+
+Set $c=k+1$. For each site $j$ still unidentified, take the trial value
+\begin{equation*}
+ v_j=
+ \begin{cases}
+ d_j,&\text{from the original data},\\
+ f_k^{-1}(\delta_j),&\text{from the transformed data}.
+ \end{cases}
+\end{equation*}
+If some identified $i$ satisfies
+\begin{equation}\label{eq:test}
+ v_j<c,\qquad 2c-d_i-v_j>\chi_{ij}\,,
+\end{equation}
+include $j$ with $K_j=k$ and $d_j=v_j$. Continue until no more sites can be included.
+
+We verify first that this test never includes a site with $K_j>k$. From the original
+data,~\eqref{eq:test} would give a negative open edge from $i\in N_c$ to $j\notin N_c$. From the
+transformed data, use $K_i\le k<K_j$ and $f_k(c)=[c]_2$ in~\eqref{eq:wall} to get
+\begin{equation*}
+ (c-d_i)+|v_j-c|=(c-d_i)+|\delta_j-[c]_2|\le\chi_{ij}\,.
+\end{equation*}
+If $v_j<c$, the left side is $2c-d_i-v_j$, contrary to~\eqref{eq:test}. When $K_j=k$ both trial
+values equal the actual height. The test then detects exactly the negative open edges at $c$ from
+the identified sites.
+
+It remains to see that every $j$ with $K_j=k$ is found. Take a path in its infinite negative
+cluster at level $c$ from $j$ to the exterior, stopping at the first exit. Every internal vertex of
+the path belongs to $N_c$ and hence has $K\le k$. If we encounter a vertex with $K<k$, it was
+identified at an earlier stage. Otherwise the last internal vertex has $K=k$ and is marked, since
+its exit edge is open at its own first level. In either case we can follow the path backwards from
+an identified vertex to $j$, using~\eqref{eq:test} at each step. This completes the induction.
+By~\eqref{eq:threshold} the range of stages covers all vertices in the interval.
+
+Once the thresholds are known,~\eqref{eq:fold} gives the heights in either direction. The unchanged
+sum increments determine the two words from their difference, and $T$ determines the slacks.
+Lemma~\ref{lem:coding} now shows that the transformed words form an equilibrium pair with
+independent slacks. Their difference has the stationary lift $\delta$.
+
+\smallskip
+\noindent\textbf{Step 5. Two centers of symmetry.}
+Consider the transformed graph at $p=0$ or $p=1$. By~\eqref{eq:wall} no open edge can cross a cut
+\begin{equation*}
+ \{i:K_i<c\},\quad \{i:K_i\ge c\}\qquad\text{with }[c]_2=p\,.
+\end{equation*}
+Since these cuts occur every two integers, the $K$-values in a single cluster are contained in two
+consecutive integers. By Lemma~\ref{lem:coexist} there is at most one infinite cluster at level
+$p$.
+
+Suppose such a cluster exists with positive probability. On the space of the original words,
+slacks and parity, the shift by $j$ sends the parity to $[d_j]_2$. This preserves the joint law
+by the uniformity in Step~3. The event that there is an infinite cluster at level $p$ in the
+transformed graph is invariant under this action. Condition on that event. The conditional
+marginal of the original words is stationary and absolutely continuous with respect to their
+ergodic law, so it is that same law. Let $b$ be the minimum of the $K$-values in the unique
+infinite cluster. This is a finite integer by the preceding paragraph. Under the shift and
+repinning, $b$ becomes $b-d_j+[d_j]_2$, while $d_i$ becomes $d_{i+j}-d_j+[d_j]_2$.
+Hence $(d_i-b)_{i\in\Z}$ under the conditional law gives a stationary lift of the original
+difference. This contradicts our assumption.
+
+Thus all clusters of the transformed pair are finite at both $0$ and $1$. Applying
+Lemma~\ref{lem:flip} at these two levels, we see that $\delta_0$ has the same distribution as both
+$-\delta_0$ and $2-\delta_0$. The composition of the two reflections is translation by two, which
+cannot preserve a probability measure on $\Z$.
+\end{proof}
+
+\section{Uniqueness at irrational slope}\label{sec:irrational}
+
+We now compare one path with all integer translates of the other. If their word laws differ, we
+will obtain a positive lower bound on the distance of $z+ka$ from $\Z$ for every integer $k$, for a
+single real number $z$. One might try to take $z$ to be the mean of the stationary difference. We
+do not know a priori that this difference is integrable.
+
+\begin{proof}[Proof of Theorem~\ref{thm:unique}]
+If uniqueness fails, ergodic decomposition gives two distinct ergodic equilibrium laws $\mu,\nu$.
+Their product is an equilibrium pair. Almost every ergodic component of the product is an
+equilibrium pair and still has marginals $\mu,\nu$, since the marginals are ergodic. Fix such a
+component. By Proposition~\ref{prop:lift} its difference admits a stationary lift. Taking an
+ergodic component of this lift retains the chosen law of the words. Denote the lifted height by
+$d_i=Y_i-X_i$.
+
+For $k\in\Z$ shift the second word by $k$ sites. The new difference has the stationary lift
+\begin{equation*}
+ d_i^{(k)}=d_i+Y_{i+k}-Y_i\,.
+\end{equation*}
+This is an ergodic extension of the shifted pair, being a factor of the original ergodic lift. The
+marginal energies are unchanged. So is the joint entropy rate, since the observations of the two
+words in a block before and after the shift differ by at most $2|k|$ boundary letters. Thus we
+again have an equilibrium pair. Attach independent exponential slacks.
+
+Choose $m$ for which the total variation distance $\Delta$ between the two distributions on
+$m$-letter words is positive. Fix any $k,c\in\Z$. By Lemma~\ref{lem:flip}, the first word after
+reflecting the finite clusters of $d^{(k)}$ at level $c$ still has law $\mu$. On steps $1,\ldots,m$
+it agrees with the original shifted second word if every vertex in $[0,m]$ belongs to a finite
+cluster. These two observed words give a coupling of the $m$-letter laws. By the coupling
+inequality, a union bound and stationarity,
+\begin{equation}\label{eq:positive}
+ \Pp\big(0\text{ lies in an infinite cluster of }d^{(k)}
+                    \text{ at }c\big)\ge\frac{\Delta}{m+1}=:\gamma>0\,.
+\end{equation}
+The same $\gamma$ works for every shift and every level.
+
+By Lemma~\ref{lem:coexist} and ergodicity, the infinite cluster has a deterministic sign for each
+$k,c$. For $R\ge1$ put $\cl_R(x)=\max(-R,\min(R,x))$. The contribution of finite clusters to the
+expectation of this odd function of $d_0^{(k)}-c$ vanishes by Lemma~\ref{lem:flip}. On the infinite
+cluster its absolute value is at least one, by integrality. Therefore
+\begin{equation}\label{eq:clip}
+ \big|\E\cl_R(d_0^{(k)}-c)\big|\ge\gamma
+\end{equation}
+and the sign of the expectation is independent of $R$.
+
+Choose $c_-<0<c_+$ so that $\Pp(d_0>c_-)>1/2$ and $\Pp(d_0<c_+)>1/2$. Taking $k=0$ and $R=1$
+determines the signs at the two levels. Hence for every $R\ge1$,
+\begin{equation*}
+ \E\cl_R(d_0-c_-)>0,\qquad \E\cl_R(d_0-c_+)<0\,.
+\end{equation*}
+Since $\cl_R$ is $1$-Lipschitz, $c_-<\E\cl_R(d_0)<c_+$. Choose $R_j\to\infty$ so that
+$\E\cl_{R_j}(d_0)\to z$ for some finite $z$. For each fixed $k,c$,
+\begin{equation*}
+ \big|\cl_{R_j}(d_0^{(k)}-c)-\cl_{R_j}(d_0)\big|\le |k|+|c|\,.
+\end{equation*}
+The difference inside the absolute value converges to $Y_k-Y_0-c$. Dominated convergence
+along this single sequence gives
+\begin{equation*}
+ \lim_{j\to\infty}\E\cl_{R_j}(d_0^{(k)}-c)=z+ka-c\,.
+\end{equation*}
+It follows from~\eqref{eq:clip} that $|z+ka-c|\ge\gamma$ for all $k,c\in\Z$. This contradicts the
+density of the multiples of $a$ modulo one for irrational $a$.
+\end{proof}
+
+\section{Differentiability and concentration}\label{sec:end}
+
+For fixed $a$, the local pressure $P_t(a)$ is a supremum of affine functions of $t$. To
+differentiate it we have to identify the energy at the maximum. The energy is an infinite sum, so
+weak convergence of the maximizing laws alone would give only one of the required inequalities.
+
+\subsection{The derivative of the pressure}
+\begin{proof}[Completion of the proof of Theorem~\ref{thm:pressure}]
+Fix an irrational $a\in(0,1)$ and let $\mu_{t,a}$ be the unique equilibrium law of
+Theorem~\ref{thm:unique}. Comparing the two maximizing laws at $0<t<t'$ gives
+\begin{equation}\label{eq:slopes}
+ -e_a(\mu_{t,a})\le\frac{P_{t'}(a)-P_t(a)}{t'-t}\le-e_a(\mu_{t',a})\,.
+\end{equation}
+The same bounds hold with arbitrary maximizers at rational slopes. Thus~\eqref{eq:bounds} gives a
+Lipschitz constant on each compact subinterval of $(0,\infty)$, uniform in $a$.
+
+Let $t_j\to t>0$. By this continuity and the uniform energy bound,
+\begin{equation*}
+ h(\mu_{t_j,a})-t e_a(\mu_{t_j,a})
+ =P_{t_j}(a)+(t_j-t)e_a(\mu_{t_j,a})\longrightarrow P_t(a)\,.
+\end{equation*}
+By upper semicontinuity of the objective, any subsequential weak limit is a maximizer at $t$. Thus
+$\mu_{t_j,a}\to\mu_{t,a}$. Lower semicontinuity gives
+$\liminf_j e_a(\mu_{t_j,a})\ge e_a(\mu_{t,a})$. For the other direction we use upper semicontinuity
+of entropy at the maximum,
+\begin{equation*}
+ \limsup_j t_j e_a(\mu_{t_j,a})
+ =\limsup_j\big(h(\mu_{t_j,a})-P_{t_j}(a)\big)
+ \le h(\mu_{t,a})-P_t(a)=t e_a(\mu_{t,a})\,.
+\end{equation*}
+The energies therefore converge. Applying~\eqref{eq:slopes} from the two sides yields
+$\partial_tP_t(a)=-e_a(\mu_{t,a})$.
+
+Since $\rho$ is strictly increasing on $[-2,2]$, the set of $x$ for which $\rho(x)$ is rational is
+countable. The difference quotients are measurable and locally uniformly bounded in $t$,
+independently of $x$. Dominated convergence now gives, for every $t>0$,
+\begin{equation}\label{eq:Fprime}
+ F'(t)=-\int_{-2}^2 e_{\rho(x)}(\mu_{t,\rho(x)})\dd x\,,
+\end{equation}
+with the integrand set to zero on the exceptional set. The energy convergence proved above
+and the same domination give continuity of $F'$. Hence $\Psi$ is continuously differentiable
+on $(0,\infty)$ by~\eqref{eq:mainpressure}.
+
+We prove strict convexity of $t\mapsto P_t(a)$ at every $0<a<1$, including rational slopes.
+If this convex function were affine on a nontrivial interval $[t_1,t_2]\subset(0,\infty)$,
+a law $\mu$ maximizing at the midpoint would maximize at both endpoints, since
+$h(\mu)-t e_a(\mu)$ is affine and lies below $P_t(a)$. Hence the same product pair
+$\mu\otimes\mu$ would be an equilibrium pair at both parameters.
+
+Apply Lemma~\ref{lem:dlr} with $U=\{1,\ldots,m-1\}$, $m\ge2$. For the same exterior and
+two fillings, the ratios of conditional probabilities at $t_1$ and $t_2$ agree almost surely.
+They have the form $e^{-t_1 b}$ and $e^{-t_2 b}$ with the same finite $b$, since each
+edge energy is linear in $t$. Hence $b=0$ and all admissible fillings are equiprobable.
+For each word the exterior fixes the total number of ones in the $m$ steps, and every
+arrangement with that count is admissible. Thus the marginal on these steps is invariant
+under permutations, for every $m$.
+
+In particular the covariance of any two distinct letters is a constant $b_0$, so
+$\E_\mu(S_{0m}-ma)^2=ma(1-a)+m(m-1)b_0$. Nonnegativity for all $m$ forces $b_0\ge0$.
+This contradicts finite energy since $\sum mJ_m=\infty$. Strict convexity follows.
+Integration over $x$ in~\eqref{eq:F} and subtraction of the linear term in
+\eqref{eq:mainpressure} preserve strict convexity, completing the proof.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Put $c_\beta=-\Psi'(\beta)$ as in~\eqref{eq:constant}.
+By~\eqref{eq:tilt}, for $0<s<\beta$ we have
+\begin{equation*}
+ \frac1{\sqrt n}\log\E_{n,\beta}
+       \exp\big\{\pm s(D_n-\sqrt n\,c_\beta)\big\}
+ =\Psi_n(\beta\mp s)-\Psi_n(\beta)\mp sc_\beta\,.
+\end{equation*}
+For fixed $s$ the right hand side tends to $\Psi(\beta\mp s)-\Psi(\beta)\mp sc_\beta$. By
+differentiability both limits are $o(s)$ as $s\downarrow0$. Given $\varepsilon>0$, choose $s$ so
+that both limits are less than $s\varepsilon/4$. For all sufficiently large $n$, the exponential
+Markov inequality bounds each tail by $\exp(-s\varepsilon\sqrt n/2)$. This proves the estimate with
+$b=s\varepsilon/2$. The sum of these probabilities over $n$ is finite. Applying the first
+Borel--Cantelli lemma for $\varepsilon=1,1/2,1/3,\ldots$ gives the almost sure assertion under any
+coupling.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:entropy}]
+In~\eqref{eq:information} the term $\Psi_n(\beta)$ converges deterministically to
+$\Psi(\beta)$. For a deviation of size $\varepsilon$ from the claimed limit, it therefore
+suffices to bound a deviation of $D_n/\sqrt n$ of size $\varepsilon/(2\beta)$ for all large
+$n$. Theorem~\ref{thm:main} gives the exponential estimate and almost sure convergence.
+The bound $0\le D_n\le\tfrac12\log n!$ makes the contribution of this exceptional event to
+each fixed positive moment tend to zero. Taking expectations gives the entropy limit.
+Finally~\eqref{eq:mainpressure}, \eqref{eq:constant} and~\eqref{eq:unique} give
+\begin{equation}\label{eq:entropy}
+ \mathcal S(\beta)=F(\beta)-\beta F'(\beta)
+ =\int_{-2}^2 h(\mu_{\beta,\rho(x)})\dd x\,.
+\end{equation}
+In particular, at $\beta=2$ this represents Bufetov's constant $H=2c_2$ as an integral
+of local entropy rates.
+\end{proof}
+
+\section{The two temperature limits}\label{sec:limits}
+
+\subsection{Minimum energy and the largest dimension}
+\begin{proof}[Proof of Corollary~\ref{cor:max}]
+Denote the fractional part of $x$ by $\{x\}$ and put
+\begin{equation*}
+ e_*(a)=\frac12\sum_{k\ge1}J_k\{ka\}\big(1-\{ka\}\big)\,.
+\end{equation*}
+Under any stationary law of finite energy the integer $S_{0k}$ has mean $ka$. Its variance is at
+least $\{ka\}(1-\{ka\})$, as one sees by taking expectations in
+\begin{equation*}
+ (S_{0k}-\lfloor ka\rfloor)(S_{0k}-\lfloor ka\rfloor-1)\ge0\,.
+\end{equation*}
+For the path $X_i=\lfloor ia+U\rfloor$ of Section~\ref{sec:global}, equality holds simultaneously
+for all $k$, since $X_k-X_0\in\{\lfloor ka\rfloor,\lceil ka\rceil\}$ almost surely. Thus
+$\min_{\mu\in\cP} e_a(\mu)=e_*(a)$. Comparing any equilibrium law $\mu$ with this path gives
+\begin{equation}\label{eq:ground}
+ -t e_*(a)\le P_t(a)\le\log2-t e_*(a),\qquad
+ 0\le t\big(e_a(\mu)-e_*(a)\big)\le h(\mu)\le\log2\,.
+\end{equation}
+
+Comparing the sum defining $\Psi_n$ with its largest term gives
+\begin{equation*}
+ d_n-\frac{\log p(n)}{t\sqrt n}\le -\frac{\Psi_n(t)}t\le d_n\,.
+\end{equation*}
+Since $\log p(n)\le C\sqrt n$, Theorem~\ref{thm:pressure} gives
+\begin{equation*}
+ -\frac{\Psi(t)}t\le\liminf_{n\to\infty}d_n
+ \le\limsup_{n\to\infty}d_n\le-\frac{\Psi(t)}t+\frac Ct\,.
+\end{equation*}
+By the bounds on $P_t$, the functions $-P_t(a)/t$ converge uniformly to $e_*(a)$ as $t\to\infty$.
+Thus
+\begin{equation}\label{eq:maxdim}
+ \lim_{n\to\infty}d_n
+ =\lim_{t\to\infty}-\frac{\Psi(t)}t
+ =\Clat+\int_{-2}^2 e_*(\rho(x))\dd x=\mathfrak d\,.
+\end{equation}
+This also proves existence of the limit independently of~\cite{AE}. By strict convexity of $\Psi$,
+$c_\beta=-\Psi'(\beta)$ is strictly decreasing. Integrating~\eqref{eq:ground} and using
+\eqref{eq:constant} and~\eqref{eq:entropy} gives
+$0\le\beta(c_\beta-\mathfrak d)\le\mathcal S(\beta)\le4\log2$.
+
+We give a quantitative form of the assertion that energy minimizers have zero entropy.
+A segment of length $k$ is called bad if its number of ones lies outside
+$\{\lfloor ka\rfloor,\lceil ka\rceil\}$. For any $\nu\in\cP$ of finite energy let
+$N_m$ count the bad segments in the first $m$ steps. With $Z_k=S_{0k}-\lfloor ka\rfloor$,
+\begin{equation*}
+ e_a(\nu)-e_*(a)=\frac12\sum_{k\ge1}J_k\,\E_\nu[Z_k(Z_k-1)]\,.
+\end{equation*}
+For nonintegral $ka$, $Z_k(Z_k-1)$ is at least two on a bad segment. If $ka$ is integral,
+$\E[Z_k(Z_k-1)]=\E Z_k^2$ still bounds its probability of being bad. By stationarity and
+$J_k\ge c/m^2$ for $k\le m$,
+\begin{equation}\label{eq:bad}
+ \E_\nu N_m\le C m^3\big(e_a(\nu)-e_*(a)\big)\,.
+\end{equation}
+
+We claim that
+\begin{equation}\label{eq:orderentropy}
+ H_\nu(w_1,\ldots,w_m)\le C\log(m+1)+C\,\E_\nu N_m\,.
+\end{equation}
+Write $q_i=S_{0i}-ia=g_i+\theta_i$ for $0\le i\le m$, where $g_i$ is the integer part
+$\lfloor q_i\rfloor$ and $\theta_i=\{-ia\}$. The segment from $i$ to $j$ is bad exactly when
+$|q_j-q_i|\ge1$. Let $K$ count the distinct values of $g_i$. They are consecutive, since
+$|q_{i+1}-q_i|\le1$. For each $i$, all but at most three of these values differ from $g_i$
+by at least two. Each such value gives at least one bad pair incident to $i$. Thus
+$(m+1)(K-3)\le2N_m$. The entropy of the multiset of the $g_i$ is at most
+$C(1+\E K)\log(m+1)$, by recording $K$, the least value in $[-m,m]$, and the $K$
+multiplicities. The bound on $K$ makes this at most $C\log(m+1)+C\E N_m$.
+
+To specify the order given the multiset, list the indices by increasing $\theta_i$, breaking ties
+by index. This order is deterministic. In the resulting list of integers, every strictly
+increasing pair gives a bad segment, since the corresponding $q_i$ differ by at least one.
+If $A$ counts the increasing pairs, then $A\le N_m$. For each value of the integer part,
+record, for its occurrences in order, how many smaller entries precede each occurrence.
+These weakly increasing lists determine the entire sequence by inserting the values from
+smallest to largest. The sum of their entries is $A$. For a fixed length $l$, the sum of
+$2^{-\sum_i x_i}$ over integer lists $0\le x_1\le\cdots\le x_l$ is
+$\prod_{j=1}^l(1-2^{-j})^{-1}\le C_1<\infty$, by summing over successive differences.
+Hence for a fixed multiset the sum of $2^{-A}$ over all possible orders is at most $C_1^K$.
+Comparison with probabilities proportional to $2^{-A}$ bounds the conditional entropy,
+after averaging, by $(\log2)\E N_m+(\log C_1)\E K$. Since the ordered integers and the
+known fractional parts recover the word, this proves~\eqref{eq:orderentropy}.
+
+Dividing by $m$ and using~\eqref{eq:bad} gives
+\begin{equation*}
+ h(\nu)\le C\frac{\log(m+1)}m+C m^2\big(e_a(\nu)-e_*(a)\big)\,.
+\end{equation*}
+For an equilibrium law at $t=\beta$ the last term is at most $C m^2 h(\nu)/\beta$
+by~\eqref{eq:ground}. Taking $m=\lfloor c\sqrt\beta\rfloor$ with $c>0$ sufficiently
+small and $\beta$ large makes this at most $h(\nu)/2$. Integrating the resulting uniform
+bound in~\eqref{eq:entropy} proves the asserted rate.
+
+\smallskip
+\noindent\emph{Evaluation of the integral.}
+Put $u_k(a)=\{ka\}(1-\{ka\})$ and write
+\begin{equation*}
+ I_k=\int_{-2}^2 u_k(\rho(x))\dd x=2\pi\int_0^1 u_k(a)\sin(\pi a)\dd a\,.
+\end{equation*}
+Between consecutive multiples of $1/k$ the second derivative of $u_k$ is $-2k^2$.
+At each interior multiple its first derivative jumps by $2k$. The function is continuous
+and vanishes at the endpoints. Integrating by parts twice on the subintervals gives
+\begin{equation*}
+ I_k=\frac{8k^2}{\pi^2}-\frac{4k}{\pi}\sum_{j=1}^{k-1}\sin\frac{\pi j}{k}
+ =\frac{8k^2}{\pi^2}-\frac{4k}{\pi}\cot\frac{\pi}{2k}\,.
+\end{equation*}
+Tonelli's theorem applied to~\eqref{eq:maxdim} now gives~\eqref{eq:series}.
+
+\smallskip
+\noindent\emph{Bounds on the series.}
+The Fourier series of $\{s\}(1-\{s\})$ is
+$\tfrac16-\pi^{-2}\sum_{r\ge1}r^{-2}\cos(2\pi r s)$, by two integrations by parts.
+It converges absolutely and uniformly. Integration against $2\pi\sin(\pi a)$ gives
+\begin{equation*}
+ 0<I_k-\frac23
+ =\frac4{\pi^2}\sum_{r\ge1}\frac1{r^2(4k^2r^2-1)}
+ \le\frac{2\pi^2}{135k^2},
+\end{equation*}
+using $4k^2r^2-1\ge3k^2r^2$ and $\sum r^{-4}=\pi^4/90$. Since $\sum J_k=\log4$ and
+$J_k\le4/(3k^2)$ for $k\ge2$, the partial sums
+\begin{equation*}
+ D^{[N]}=\Clat+\frac{\log4}{3}+\frac12\sum_{k=1}^N J_k\left(I_k-\frac23\right)
+\end{equation*}
+satisfy $0<\mathfrak d-D^{[N]}\le4\pi^2/(1215N^3)$, by comparison with
+$\int_N^\infty x^{-4}\dd x$. At $N=2000$ the bounds are
+\begin{equation*}
+ 0.7003423461321657<D^{[2000]}<0.7003423461321658,\qquad
+ \mathfrak d-D^{[2000]}<4.062\cdot10^{-12}.
+\end{equation*}
+
+For reproducibility, these finite inequalities can be checked using only rational interval
+arithmetic. Round outwards to multiples of $10^{-40}$ after each operation. Enclose $\pi$
+by $16\arctan(1/5)-4\arctan(1/239)$ using the first $33$ and $34$ terms of the alternating
+series. For $k\ge2$ bound sine and cosine at $\pi/(2k)$ by their first $24$ and $25$
+nonzero Taylor terms and take the quotient for the cotangent. At $k=1$ use zero for the
+cotangent. For $1\le q\le2$ put $u=(q-1)/(q+1)$ and use
+\begin{equation*}
+ 0\le\log q-2\sum_{j=0}^{49}\frac{u^{2j+1}}{2j+1}
+ \le\frac{2u^{101}}{101(1-u^2)}\,.
+\end{equation*}
+Use $\log4=2\log2$. These bounds give the stated enclosure for $\mathfrak d$. A short
+implementation using integer arithmetic is included as a comment in the source.
+\end{proof}
+
+\subsection{The limit at high temperature}\label{sec:high}
+The Bernoulli law of mean $a$ has entropy rate $h_2(a)$ but infinite energy for $0<a<1$,
+since $\E(S_{0k}-ka)^2=ka(1-a)$ and $\sum kJ_k=\infty$. The leading correction to the
+pressure comes from the cost of these fluctuations up to distances of order $1/t$.
+
+\begin{lem}\label{lem:hot}
+Write $v=a(1-a)$. Uniformly in $0\le a\le1$ and all equilibrium laws $\mu$ at $(a,t)$,
+as $t\downarrow0$ we have
+\begin{equation}\label{eq:hotlocal}
+ h_2(a)-h(\mu)=O(t),\qquad e_a(\mu)=\frac v2\log\frac1t+O(1)\,.
+\end{equation}
+In particular $P_t(a)=h_2(a)-\tfrac v2 t\log(1/t)+O(t)$ uniformly in $a$.
+\end{lem}
+
+\begin{proof}
+The endpoint slopes are immediate, since finite energy forces mean step $a$. Assume
+$0<a<1$. For a stationary law $\nu$ of finite energy write $\Delta=h_2(a)-h(\nu)\ge0$.
+We estimate the minimum of $\Delta+t e_a(\nu)$.
+
+\smallskip
+\noindent\emph{A lower bound from the entropy deficit.}
+Let $\nu_k$ and $\pi_k$ be the laws of $k$ consecutive letters under $\nu$ and under
+independent Bernoulli sampling of mean $a$, respectively. Then
+\begin{equation*}
+ \KL(\nu_k\Vert\pi_k)=k h_2(a)-H(\nu_k)\le k\Delta\,.
+\end{equation*}
+Put $Z=(S_{0k}-ka)^2/k$. Under $\pi_k$, $\E Z=v$ and $\E Z^2\le4$ by expanding the
+fourth moment of the sum of independent centered variables bounded by one.
+For $\theta>0$, the inequality $e^{-x}\le1-x+x^2/2$ for $x\ge0$ gives
+$\log\E_{\pi_k}e^{-\theta Z}\le-\theta v+2\theta^2$. Nonnegativity of relative entropy
+with respect to the law proportional to $e^{-\theta Z}\pi_k$ gives
+\begin{equation*}
+ k\Delta\ge-\theta\E_{\nu_k}Z-\log\E_{\pi_k}e^{-\theta Z}
+ \ge\theta(v-\E_{\nu_k}Z)-2\theta^2\,.
+\end{equation*}
+Taking $\theta=\sqrt{k\Delta}$, or letting $\theta\downarrow0$ if $\Delta=0$, yields
+$\E_{\nu_k}Z\ge v-3\sqrt{k\Delta}$. Since $J_k=k^{-2}+O(k^{-4})$ for $k\ge2$, summing up
+to $m\ge2$ gives
+\begin{equation}\label{eq:deficit}
+ e_a(\nu)\ge\frac v2\log m-C-C\sqrt{m\Delta}\,.
+\end{equation}
+Here $\sum_{k\le m} kJ_k=\log m+O(1)$ and $\sum_{k\le m}k^{3/2}J_k=O(\sqrt m)$.
+
+\smallskip
+\noindent\emph{A comparison law with random block endpoints.}
+For each $m\ge2$ we construct a stationary law $\nu$ such that
+\begin{equation}\label{eq:hottrial}
+ h_2(a)-h(\nu)\le C/m,\qquad e_a(\nu)\le\frac v2\log m+C\,.
+\end{equation}
+At a fixed interior slope, prescribing the nearest integer to $ma$ in each block would
+lose order $\log m$ in entropy per block. We recover this entropy by allowing the heights
+at the block boundaries to fluctuate on the scale $\sqrt{mv}$.
+
+Take $U$ uniform on $[0,1)$ and, independently, let $(\xi_j)_{j\in\Z}$ be independent
+uniform integers in $[-r,r]$, where $r=\lfloor\sqrt{mv}/4\rfloor$. Put
+\begin{equation*}
+ T_j=\lfloor jma+U\rfloor+\xi_j,\qquad b_j=T_{j+1}-T_j\,.
+\end{equation*}
+The counts $b_j$ lie in $[0,m]$. This is clear if $r=0$. Otherwise $mv\ge16$ and
+$|b_j-ma|\le1+2r\le mv\le\min(ma,m-ma)$. Given $U$ and the $\xi_j$, fill the blocks
+independently, using a uniform word with $b_j$ ones in block $j$ of length $m$.
+The resulting law is invariant under a whole block shift, which rotates $U$ by $ma$
+modulo one and shifts the $\xi_j$. An independent uniform offset modulo $m$ gives a
+stationary law $\nu$. We have
+\begin{equation}\label{eq:bvariance}
+ \E b_j=ma,\qquad \E(b_j-ma)^2\le mv+2r^2\le Cmv\,.
+\end{equation}
+Indeed the difference of floors has the smallest possible variance for an integer of mean
+$ma$, hence at most the variance $mv$ of a binomial random variable.
+
+For a run of full blocks, condition on $U$, the offset and the boundary variable at the
+left end of the run. The counts determine all subsequent boundary variables through the
+right endpoint, and conversely. For $q$ blocks the entropy of the counts under this
+conditioning is therefore $q\log(2r+1)$. Given the counts, the words in the blocks are
+independent and uniform subject to those counts. Dropping the two possible incomplete
+blocks in a long interval gives
+\begin{equation*}
+ m h(\nu)\ge\log(2r+1)+\E\log\binom{m}{b_0}\,.
+\end{equation*}
+For $p=b_0/m$, Stirling's bounds give
+\begin{equation*}
+ \log\binom{m}{b_0}\ge m h_2(p)-\tfrac12\log(1+mp(1-p))-C\,,
+\end{equation*}
+also valid at $p=0,1$. Writing $D_{\rm Ber}(p\Vert a)$ for Bernoulli relative entropy,
+we have
+\begin{equation*}
+ m\big(h_2(a)-\E h_2(p)\big)=m\E D_{\rm Ber}(p\Vert a)
+ \le\frac{m}{v}\E(p-a)^2\le C\,.
+\end{equation*}
+The identity uses $\E p=a$, the first inequality follows from $\log x\le x-1$, and the
+last uses~\eqref{eq:bvariance}. Jensen's inequality gives
+$\E\log(1+mp(1-p))\le\log(1+mv)$. Since $\log(2r+1)\ge\tfrac12\log(1+mv)-C$,
+the entropy bound in~\eqref{eq:hottrial} follows.
+
+To bound the energy, fix the offset. For $k\le m$ split a segment of length $k$ into pieces
+of lengths $\ell_j$ in the blocks it meets. Given the counts, the numbers of ones in these
+pieces are independent hypergeometric variables. Writing $p_j=b_j/m$, their conditional
+means are $\ell_j p_j$ and their variances are
+$\ell_j p_j(1-p_j)(m-\ell_j)/(m-1)$. The expected conditional variance of the total is
+therefore at most $kv$. By Cauchy--Schwarz and~\eqref{eq:bvariance},
+\begin{equation*}
+ \E\left(\sum_j\ell_j(p_j-a)\right)^2
+ \le k\sum_j\ell_j\E(p_j-a)^2\le C k^2v/m\,.
+\end{equation*}
+Thus $\E_\nu(S_{0k}-ka)^2\le kv+C k^2v/m$ for $k\le m$. For $k>m$ the discrepancy
+of the consecutive full blocks is at most $1+2r$ by telescoping. Each of at most two
+partial blocks has mean square discrepancy $O(m)$ by the preceding bound. The whole
+segment consequently has mean square discrepancy $O(m)$. Summing gives
+\begin{equation*}
+ e_a(\nu)\le\frac v2\sum_{k\le m}kJ_k
+       +\frac Cm\sum_{k\le m}k^2J_k+Cm\sum_{k>m}J_k
+ \le\frac v2\log m+C\,,
+\end{equation*}
+as required.
+
+\smallskip
+\noindent\emph{Optimization.}
+Take $m=\lceil1/t\rceil$ for $0<t<1$ and let $\Delta=h_2(a)-h(\mu)$ for an equilibrium
+law $\mu$. By~\eqref{eq:deficit}, optimality and~\eqref{eq:hottrial},
+\begin{equation*}
+ \tfrac12\Delta+\tfrac v2 t\log m-Ct
+ \le \Delta+t e_a(\mu)\le\tfrac v2 t\log m+Ct\,,
+\end{equation*}
+where we used $Ct\sqrt{m\Delta}\le \Delta/2+C't$ on the left. This gives $\Delta=O(t)$.
+Returning to~\eqref{eq:deficit} and the upper bound gives~\eqref{eq:hotlocal}.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:hot}]
+The change of variable $x=-2\cos(\pi a)$ gives
+\begin{align*}
+ \int_{-2}^2 h_2(\rho(x))\dd x
+ &=2\pi\int_0^1 h_2(a)\sin(\pi a)\dd a\\
+ &=-4\pi\int_0^1 a\log a\sin(\pi a)\dd a
+ =\frac4\pi\int_0^\pi\frac{\sin u}{u}\dd u\,.
+\end{align*}
+The last step follows by two integrations by parts, using
+$a\log a\to0$ and $(1+\log a)\sin(\pi a)\to0$ at zero. Also,
+$\int_{-2}^2\rho(x)(1-\rho(x))\dd x=8/\pi^2$, as in Proposition~\ref{prop:lat}.
+Integrating Lemma~\ref{lem:hot} in~\eqref{eq:mainpressure}, \eqref{eq:constant}
+and~\eqref{eq:entropy} gives the three expansions.
+
+At $t=0$ we have $\Psi_n(0)=n^{-1/2}\log p(n)\to2\pi/\sqrt6$ by the
+Hardy--Ramanujan formula~\cite{HR}. The first three terms of the alternating series for
+$\Si(\pi)$ give
+\begin{equation*}
+ \frac4\pi\Si(\pi)\le4-\frac{2\pi^2}{9}+\frac{\pi^4}{150}
+ <\frac52<\frac{2\pi}{\sqrt6},
+\end{equation*}
+where the last two inequalities follow from $3.14<\pi<22/7$.
+\end{proof}
+
+\section{Large deviations and counting diagrams}\label{sec:ldp}
+
+We can now count diagrams on the scale of the correction to the logarithm of the dimension.
+Write $X_n=D_n/\sqrt n$ and define
+\begin{equation}\label{eq:spectrum}
+ s(x)=\inf_{t>0}\{\Psi(t)+tx\}\qquad(x\in\R)\,.
+\end{equation}
+By Theorem~\ref{thm:pressure} and Corollaries~\ref{cor:max} and~\ref{cor:hot}, the map
+$t\mapsto c_t$ is a continuous strictly decreasing bijection from $(0,\infty)$ onto
+$(\mathfrak d,\infty)$. For $x>\mathfrak d$ the infimum is attained at the unique
+$t=t(x)$ with $c_t=x$, so $s(x)=\mathcal S(t(x))$. At the endpoint,
+\begin{equation*}
+ 0\le\Psi(t)+t\mathfrak d
+ =\int_{-2}^2\big(P_t(\rho(y))+t e_*(\rho(y))\big)\dd y
+ \le\mathcal S(t)\longrightarrow0\qquad(t\to\infty)
+\end{equation*}
+by~\eqref{eq:ground} and Corollary~\ref{cor:max}. Thus $s(\mathfrak d)=0$ and
+$s(x)=-\infty$ for $x<\mathfrak d$.
+
+\begin{cor}\label{cor:ldp}
+For every $\beta>0$, $X_n$ under $\Pp_{n,\beta}$ satisfies a large deviation principle
+with speed $\sqrt n$ and good rate function
+\begin{equation}\label{eq:rate}
+ I_\beta(x)=\Psi(\beta)+\beta x-s(x)\,.
+\end{equation}
+Its only zero is $c_\beta$. For
+$N_n(x,\varepsilon)=\#\{\lambda\vdash n: |X_n(\lambda)-x|<\varepsilon\}$ we have
+\begin{equation}\label{eq:count}
+ \lim_{\varepsilon\downarrow0}\liminf_{n\to\infty}
+ \frac{\log N_n(x,\varepsilon)}{\sqrt n}
+ =\lim_{\varepsilon\downarrow0}\limsup_{n\to\infty}
+ \frac{\log N_n(x,\varepsilon)}{\sqrt n}=s(x),
+\end{equation}
+with $\log0=-\infty$.
+\end{cor}
+
+\begin{proof}
+The function $I_\beta$ is the supremum over $t>0$ of the affine functions
+\begin{equation*}
+ L_t(x)=\Psi(\beta)-\Psi(t)+(\beta-t)x\,.
+\end{equation*}
+It is lower semicontinuous and nonnegative, since $L_\beta=0$. Its sublevel sets are
+compact by the bounds from $t=\beta/2$ and $t=2\beta$. Equality $I_\beta(x)=0$ means
+precisely that $t=\beta$ minimizes~\eqref{eq:spectrum}, or $x=c_\beta$.
+
+For any nonempty bounded interval $J$ and $t>0$, the exact change of measure
+\begin{equation}\label{eq:change}
+ \frac{\Pp_{n,\beta}(\lambda)}{\Pp_{n,t}(\lambda)}
+ =\exp\big\{\sqrt n\big(\Psi_n(t)-\Psi_n(\beta)+(t-\beta)X_n(\lambda)\big)\big\}
+\end{equation}
+gives
+\begin{equation*}
+ \limsup_{n\to\infty}\frac1{\sqrt n}\log\Pp_{n,\beta}(X_n\in J)
+ \le-\inf_{y\in J} L_t(y)\,.
+\end{equation*}
+For a compact set $K$ and $\alpha<\inf_K I_\beta$, each $x\in K$ has a neighborhood
+on which some $L_t$ exceeds $\alpha$. A finite subcover gives an upper bound of $-\alpha$.
+The same change of measure with $t=\beta/2$ bounds the upper limit for $X_n\ge M$ by
+$-L_{\beta/2}(M)$, which tends to $-\infty$ as $M\to\infty$. Since $X_n\ge0$, this
+extends the compact upper bound to every closed set.
+
+For the lower bound let $x>\mathfrak d$ lie in an open set $G$ and choose
+$J=(x-\varepsilon,x+\varepsilon)\subset G$. At $t=t(x)$, Theorem~\ref{thm:main} gives
+$\Pp_{n,t}(X_n\in J)\to1$. By~\eqref{eq:change},
+\begin{equation*}
+ \liminf_{n\to\infty}\frac1{\sqrt n}\log\Pp_{n,\beta}(X_n\in G)
+ \ge-I_\beta(x)-|t-\beta|\varepsilon\,.
+\end{equation*}
+Let $\varepsilon\downarrow0$. If $\mathfrak d\in G$, a single diagram of largest
+dimension belongs to the event for all large $n$, since $d_n\to\mathfrak d$. Its log
+probability divided by $\sqrt n$ tends to $-\Psi(\beta)-\beta\mathfrak d
+=-I_\beta(\mathfrak d)$. Taking the supremum of the lower bounds over $x\in G$ proves the
+large deviation principle.
+
+Finally, on $|X_n-x|<\varepsilon$ the reciprocal probability of a diagram lies between
+$\exp\{\sqrt n(\Psi_n(\beta)+\beta x\pm\beta\varepsilon)\}$ with the two choices of sign.
+Summing these reciprocals against $\Pp_{n,\beta}$ on the event gives $N_n(x,\varepsilon)$.
+Apply the lower bound to the open interval and the upper bound to its closure. As
+$\varepsilon\downarrow0$ the infima of $I_\beta$ on both intervals tend to $I_\beta(x)$
+by lower semicontinuity. This proves~\eqref{eq:count}.
+\end{proof}
+
+\section*{Declaration of generative AI use}
+The author developed much of the argument in conversations with ChatGPT (OpenAI).
+ChatGPT supplied three arguments with limited input from the author. In Lemma~\ref{lem:block}
+it chose lengths with $V_m\log(m+1)=o(m)$ so that editing the surplus letters to fix the
+endpoint costs $o(m)$ in entropy and energy, including $\E R_I(u)$. In
+Lemma~\ref{lem:coding} it passed from the bound conditional on $G_m$ to fixed intervals,
+then used $\kappa_b\ge\lfloor b/j\rfloor\kappa_j$ and $\kappa_b=o(b)$ to prove independence
+of the exponential slacks. In Proposition~\ref{prop:lift}, Steps~3 and~4, it recovered the
+thresholds $K_i$ by marking exits at the first levels $F_i$ and using~\eqref{eq:wall} to
+exclude false identifications in~\eqref{eq:test}.
+
+ChatGPT also supplied the unbiased rounding argument in Proposition~\ref{prop:lat}, the
+series evaluation and numerical bounds in Corollary~\ref{cor:max}, the encoding by
+increasing pairs in~\eqref{eq:orderentropy}, and the Bernoulli entropy comparison and
+random block endpoints in Lemma~\ref{lem:hot} used to prove Corollary~\ref{cor:hot}.
+It supplied the strict convexity argument using the conditional law at two temperatures
+in Section~\ref{sec:end} and the change of measure and endpoint argument for
+Corollary~\ref{cor:ldp}. It assisted with proof checks, references, calculations and editing.
+Claude (Anthropic) assisted with exposition. The author directed the research and takes full responsibility
+for the content, including mathematical correctness and the integrity and accuracy of the
+citations.
+
+
+\begin{thebibliography}{99}
+
+\bibitem{AE}
+A.~Aggarwal and D.~Elboim,
+\emph{On the maximal dimension of an irreducible representation of the symmetric group},
+preprint (2026), \arxiv{2605.25995}.
+
+\bibitem{BR}
+J.~Baik and E.~M.~Rains,
+\emph{Symmetrized random permutations},
+in \emph{Random Matrix Models and Their Applications},
+Math. Sci. Res. Inst. Publ. \textbf{40}, Cambridge Univ. Press, Cambridge, 2001, 1--20.
+\arxiv{math/9910019}.
+
+\bibitem{BOO}
+A.~Borodin, A.~Okounkov and G.~Olshanski,
+\emph{Asymptotics of Plancherel measures for symmetric groups},
+J. Amer. Math. Soc. \textbf{13} (2000), 481--515. \arxiv{math/9905032}.
+
+\bibitem{B10}
+A.~I.~Bufetov,
+\emph{On the Vershik--Kerov conjecture concerning the entropy of the Plancherel measure},
+Russian Math. Surveys \textbf{65} (2010), 175--176.
+\href{https://doi.org/10.1070/RM2010v065n01ABEH004666}{doi:10.1070/RM2010v065n01ABEH004666}.
+
+\bibitem{B}
+A.~I.~Bufetov,
+\emph{On the Vershik--Kerov conjecture concerning the Shannon--McMillan--Breiman theorem for the
+Plancherel family of measures on the space of Young diagrams},
+Geom. Funct. Anal. \textbf{22} (2012), 938--975. \arxiv{1001.4275}.
+
+\bibitem{BK}
+R.~M.~Burton and M.~Keane,
+\emph{Density and uniqueness in percolation},
+Comm. Math. Phys. \textbf{121} (1989), 501--505.
+\href{https://doi.org/10.1007/BF01217735}{doi:10.1007/BF01217735}.
+
+\bibitem{DV}
+V.~S.~Duzhin and N.~N.~Vasilyev,
+\emph{Asymptotic behavior of normalized dimensions of standard and strict Young diagrams
+--- growth and oscillations},
+J. Knot Theory Ramifications \textbf{25} (2016), 1642002, 16 pp. \arxiv{2006.10183}.
+
+\bibitem{EHL}
+M.~Erbar, M.~Huesmann and T.~Lebl\'e,
+\emph{The one-dimensional log-gas free energy has a unique minimizer},
+Comm. Pure Appl. Math. \textbf{74} (2021), 615--675.
+\href{https://doi.org/10.1002/cpa.21977}{doi:10.1002/cpa.21977}.
+
+\bibitem{FRT}
+J.~S.~Frame, G.~de B.~Robinson and R.~M.~Thrall,
+\emph{The hook graphs of the symmetric group},
+Canad. J. Math. \textbf{6} (1954), 316--324.
+\href{https://doi.org/10.4153/CJM-1954-030-1}{doi:10.4153/CJM-1954-030-1}.
+
+\bibitem{HR}
+G.~H.~Hardy and S.~Ramanujan,
+\emph{Asymptotic formul\ae\ in combinatory analysis},
+Proc. London Math. Soc. (2) \textbf{17} (1918), 75--115.
+\href{https://doi.org/10.1112/plms/s2-17.1.75}{doi:10.1112/plms/s2-17.1.75}.
+
+\bibitem{J}
+K.~Johansson,
+\emph{Discrete orthogonal polynomial ensembles and the Plancherel measure},
+Ann. of Math. (2) \textbf{153} (2001), 259--296. \arxiv{math/9906120}.
+
+\bibitem{LT}
+P.~Lammers and M.~Tassy,
+\emph{Macroscopic behavior of Lipschitz random surfaces},
+Probab. Math. Phys. \textbf{5} (2024), 177--267. \arxiv{2004.15025}.
+
+\bibitem{LSgas}
+T.~Lebl\'e and S.~Serfaty,
+\emph{Large deviation principle for empirical fields of log and Riesz gases},
+Invent. Math. \textbf{210} (2017), 645--757. \arxiv{1502.02970}.
+
+\bibitem{LS}
+B.~F.~Logan and L.~A.~Shepp,
+\emph{A variational problem for random Young tableaux},
+Adv. Math. \textbf{26} (1977), 206--222.
+\href{https://doi.org/10.1016/0001-8708(77)90030-5}{doi:10.1016/0001-8708(77)90030-5}.
+
+\bibitem{R}
+A.~Regev,
+\emph{Asymptotic values for degrees associated with strips of Young diagrams},
+Adv. Math. \textbf{41} (1981), 115--136.
+\href{https://doi.org/10.1016/0001-8708(81)90012-8}{doi:10.1016/0001-8708(81)90012-8}.
+
+\bibitem{S}
+S.~Sheffield,
+\emph{Random surfaces},
+Ast\'erisque \textbf{304} (2005), 181 pp. \arxiv{math/0304049}.
+
+\bibitem{V}
+A.~M.~Vershik,
+\emph{A statistical sum associated with Young diagrams},
+Zap. Nauchn. Sem. LOMI \textbf{164} (1987), 20--29.
+English translation, J. Soviet Math. \textbf{47} (1989), 2379--2386.
+\href{https://www.mathnet.ru/eng/znsl5470}{Math-Net.Ru znsl5470}.
+
+\bibitem{VK77}
+A.~M.~Vershik and S.~V.~Kerov,
+\emph{Asymptotics of the Plancherel measure of the symmetric group and the limiting form of Young
+tableaux},
+Dokl. Akad. Nauk SSSR \textbf{233} (1977), 1024--1027.
+\href{https://www.mathnet.ru/eng/dan40430}{Math-Net.Ru dan40430}.
+
+\bibitem{VK}
+A.~M.~Vershik and S.~V.~Kerov,
+\emph{Asymptotic of the largest and the typical dimensions of irreducible representations of a
+symmetric group},
+Funktsional. Anal. i Prilozhen. \textbf{19} (1985), no.~1, 25--36.
+English translation, Funct. Anal. Appl. \textbf{19} (1985), 21--31.
+\href{https://www.mathnet.ru/eng/faa1333}{Math-Net.Ru faa1333}.
+
+\end{thebibliography}
+\end{document}
+
+% Verification of the bounds in Corollary 5. No external libraries are needed.
+% To run, copy the lines between the markers into a Python 3 file and remove
+% the leading percent sign and one space on each line. Use assertions (no -O).
+% BEGIN PYTHON
+% # All intervals have endpoints in units of 10^(-40).
+% S = 10**40
+%
+% def interval(value):
+%     if isinstance(value, I):
+%         return value
+%     assert isinstance(value, int)
+%     return I(value*S, value*S)
+%
+% class I:
+%     def __init__(self, lo, hi):
+%         assert lo <= hi
+%         self.lo, self.hi = lo, hi
+%
+%     def __neg__(a):
+%         return I(-a.hi, -a.lo)
+%
+%     def __add__(a, b):
+%         b = interval(b)
+%         return I(a.lo + b.lo, a.hi + b.hi)
+%
+%     __radd__ = __add__
+%
+%     def __sub__(a, b):
+%         return a + (-b)
+%
+%     def __rsub__(a, b):
+%         return (-a) + b
+%
+%     def __mul__(a, b):
+%         b = interval(b)
+%         products = (a.lo*b.lo, a.lo*b.hi, a.hi*b.lo, a.hi*b.hi)
+%         return I(min(products)//S, -((-max(products))//S))
+%
+%     __rmul__ = __mul__
+%
+%     def __truediv__(a, b):
+%         b = interval(b)
+%         assert b.lo > 0
+%         return I(min(a.lo*S//b.lo, a.lo*S//b.hi),
+%                  -min(-a.hi*S//b.lo, -a.hi*S//b.hi))
+%
+%     def __rtruediv__(a, b):
+%         return interval(b)/a
+%
+% def hull(a, b):
+%     return I(min(a.lo, b.lo), max(a.hi, b.hi))
+%
+% def arctan_reciprocal(d):
+%     total = interval(0)
+%     for j in range(34):
+%         power = 2*j + 1
+%         old = total
+%         total += interval((-1)**j)/(power*d**power)
+%     return hull(old, total)
+%
+% def trig(x, s):
+%     # s = 0 for cosine, s = 1 for sine
+%     term = x if s else interval(1)
+%     total = term
+%     for j in range(1, 25):
+%         power = 2*j + s
+%         old = total
+%         term = -term*x*x/((power-1)*power)
+%         total += term
+%     return hull(old, total)
+%
+% def log(q):
+%     q = interval(q)
+%     assert S <= q.lo <= q.hi <= 2*S
+%     u = (q-1)/(q+1)
+%     power, total = u, interval(0)
+%     for j in range(50):
+%         total += 2*power/(2*j+1)
+%         power = power*u*u
+%     error = 2*power/(101*(1-u*u))
+%     return total + I(0, error.hi)
+%
+% pi = 16*arctan_reciprocal(5) - 4*arctan_reciprocal(239)
+% pi2 = pi*pi
+% partial = 4*log(pi/2)/pi2 + 2*log(2)/3
+% N = 2000
+% for k in range(1, N+1):
+%     x = pi/(2*k)
+%     cot = trig(x, 0)/trig(x, 1) if k > 1 else 0
+%     integral = 8*k*k/pi2 - 4*k*cot/pi
+%     weight = log(interval(k*k)/(k*k-1)) if k > 1 else log(2)
+%     partial += weight*(integral-interval(2)/3)/2
+%
+% tail = 4*pi2/(1215*N**3)
+% bound = partial + I(0, tail.hi)
+% assert partial.lo > 7003423461321657*10**24
+% assert partial.hi < 7003423461321658*10**24
+% assert tail.hi < 4062*10**25
+% assert bound.lo > 7003423461321*10**27
+% assert bound.hi < 7003423461363*10**27
+% print("Lower and upper numerators with denominator", S)
+% print(bound.lo, bound.hi)
+% END PYTHON
+
