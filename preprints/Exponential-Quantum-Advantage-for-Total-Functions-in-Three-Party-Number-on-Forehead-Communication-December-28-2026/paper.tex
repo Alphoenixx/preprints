@@ -1,0 +1,951 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1.08in,headheight=14pt,headsep=18pt,footskip=28pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype,enumitem,booktabs}
+\usepackage{tikz}
+\usepackage[font=small,labelfont=bf,labelsep=period]{caption}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+  pdftitle={Exponential Quantum Advantage for Total Functions in Three-Party Number-on-Forehead Communication},
+  pdfsubject={Communication complexity},
+  pdfkeywords={number-on-forehead communication, total Boolean functions, one-way quantum communication, corruption bounds, matrix rigidity, induced matchings}
+}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{}
+\fancyhead[C]{\small Quantum advantage for total functions in the NOF model}
+\fancyhead[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\setlength{\emergencystretch}{1.3em}
+\setlength{\parindent}{1.25em}
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\raggedbottom
+\allowdisplaybreaks[1]
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\numberwithin{equation}{section}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\E}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\newcommand{\F}{\mathbb F}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\K}{\mathbb K}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\cG}{\mathcal G}
+\newcommand{\cP}{\mathcal P}
+\newcommand{\cX}{\mathcal X}
+\newcommand{\cY}{\mathcal Y}
+\newcommand{\cZ}{\mathcal Z}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\trp}{\mathsf T}
+\newcommand{\TV}[1]{\lVert #1\rVert_{\rm TV}}
+\newcommand{\bv}{\mathbf v}
+\newcommand{\bM}{\mathbf M}
+\newcommand{\Cross}{\mathsf{Cross}}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\hexp}[1]{\href{https://hexagonmath.org/#1}{Hexagon #1}}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\KL}{KL}
+\DeclareMathOperator{\Var}{Var}
+
+\title{\vspace{-2.3em}\Large\bfseries
+Exponential Quantum Advantage for Total Functions\\[3pt]
+in Three-Party Number-on-Forehead Communication}
+\author{\large (author: see paper.pdf)\\[4pt]
+\normalsize Department of Computer Science and Engineering\\
+\normalsize Government College of Engineering and Ceramic Technology, Kolkata, India}
+\date{}
+
+\begin{document}
+\maketitle
+\vspace{-1.6em}
+\begin{abstract}
+\noindent
+For every fixed rational $0<\alpha<1/6$ we construct an explicit total Boolean function on three $n$-bit inputs with randomized number-on-forehead communication complexity $\Theta(n^\alpha)$ and quantum communication complexity $\Theta(\log n)$.
+A single quantum message suffices, without prior entanglement or shared randomness.
+The classical lower bound allows public coins and arbitrary interaction among all three players.
+
+We prove a lifting theorem for one-sided rectangle bounds.
+It replaces the first input of a two-party function by a string of inner products and transfers the bound to all three-party cylinder intersections.
+The proof uses the Walsh--Hadamard rigidity theorem of Kominers and Thaler to control the probability of a low-rank test after conditioning on the entire string of inner products.
+Induced matchings allow these inner products to share coordinates.
+Applying the theorem to a two-party construction of Wang and Wu gives the separation.
+We also give a separate construction based on the vector in subspace problem.
+\end{abstract}
+\smallskip
+\noindent{\small\textbf{Keywords.} Communication complexity, quantum protocols, total functions, corruption bounds, matrix rigidity, induced matchings.\par
+\smallskip\noindent\textbf{Mathematics Subject Classification (2020).} 68Q11, 68Q12, 81P45.\par}
+
+\section{Introduction}\label{sec:intro}
+In three-party number-on-forehead (NOF) communication~\cite{CFL83}, each player sees two of three inputs. Suppose one player can solve a decision problem by sending a short quantum message to a second player. Can the three players together solve the problem with comparable classical communication if they are free to interact? We give a negative answer even when the function is defined on every input.
+
+\begin{theorem}\label{thm:main}
+For every fixed rational $\alpha\in(0,1/6)$ there is a polynomial-time computable family
+$F_n\colon(\{0,1\}^n)^3\to\{0,1\}$ of total functions satisfying
+\[
+ Q_3(F_n)=\Theta_\alpha(\log n)
+ \qquad\text{and}\qquad
+ R_3(F_n)=\Theta_\alpha(n^\alpha).
+\]
+The quantum upper bound uses one message from player $3$ to player $1$, who outputs the answer. This protocol uses no shared randomness or prior entanglement. The randomized lower bound allows all three players to communicate in any number of rounds using public coins.
+\end{theorem}
+
+Both complexities use worst-case error at most $1/3$. The quantum lower bound allows interaction and public randomness, without prior entanglement. For example, the theorem gives a family with classical cost $\Theta(n^{1/7})$. The family depends on $\alpha$.
+
+\subsection{The obstacle and the result}
+For two parties, early exponential separations concerned partial functions~\cite{KR11,Raz99} and relations~\cite{BJK08,Gav08}. Gavinsky~\cite{Gav26} gave a total function with a polylogarithmic two-message quantum protocol and a polynomial classical lower bound. His construction combined the lookup method of Anshu et al.~\cite{ABBGJKLS16} with fully linear proofs~\cite{BBCGI19}. Le Gall~\cite{LeG26} obtained stronger bounds and a general conversion from partial to total functions. More recently, Anand~\cite{Anand26} and Wang and Wu~\cite{WW26} showed that a \emph{single} quantum message can suffice for a total function even against arbitrary classical interaction.
+
+The additional player changes the lower-bound problem. In the NOF model, quantum and classical communication have been separated for a non-interactive relation~\cite{GP08}, in the simultaneous model~\cite{YZ25}, and against one-way classical communication and its extensions~\cite{YZ26}. Wang, Wu and Yang~\cite{WWY26} proved an exponential separation against unrestricted classical interaction for the partial function \emph{Interleaved Unitary Product}. They obtained $O(\log n)$ quantum communication and a randomized lower bound of $\widetilde\Omega(n^{1/32})$ by proving a corruption inequality on cylinder intersections. The distinction between one-sided and two-sided bounds matters here, since the discrepancy method also bounds quantum communication~\cite{LSS09}. To our knowledge, Theorem~\ref{thm:main} gives the first exponential separation for a total Boolean function in the unrestricted three-party model.
+
+Theorem~\ref{thm:transfer} transfers a two-party corruption inequality~\cite{BPSW06,Razb92} to three parties. Earlier lifting theorems for the NOF model include the deterministic one-way theorem of Yang and Zhang~\cite{YZlift}, the conservative one-way results of Wang and Wu~\cite{WWlift}, and the randomized one-way theorem of C.~Wang~\cite{Wlift}. Our hypothesis concerns the mass of every rectangle under two distributions. The conclusion applies to every cylinder intersection, including those arising at the leaves of protocols with unrestricted interaction.
+
+\subsection{How the lifting works}
+Let $H(x,z)$ be a two-party function with $x\in\{0,1\}^m$. Put $X,Y,z$ on the three foreheads, respectively, and define
+\begin{equation}\label{eq:compose}
+ F(X,Y,z)=H(G(X,Y),z).
+\end{equation}
+Player $3$ knows $x=G(X,Y)$ and player $1$ knows $z$. They can run any two-party protocol for $H$. The question is how much the additional views help a classical protocol.
+
+A transcript of a deterministic protocol has an indicator of the form
+\[
+ A(X,Y)\,B(X,z)\,C(Y,z).
+\]
+For fixed $X,Y$, the last two factors select a set $T_{XY}$ of possible $z$. A rectangle inequality for $H$ controls the total mass of those rows $x$ on which this set has an unusual likelihood ratio. The difficulty is that the relevant row is $G(X,Y)$, and $A$ can select exactly the pairs for which this row is exceptional.
+
+We estimate the mass of the exceptional rows by a randomized test. For each fixed row and fixed random choices, the test has low matrix rank over $\F_3$ in the partition $X$ versus $Y$. The crucial inequality bounds the contribution of the exceptional rows by a term independent of $A$. A conditional estimate for low-rank tests then allows us to replace the selected row by an average over rows. The estimate follows from the Walsh--Hadamard rigidity theorem of Kominers and Thaler~\cite{KT26}. It applies even when the test accepts on an exponentially small fraction of the inputs.
+
+The size of the construction matters. Suppose the initial rectangle bound has additive error $2^{-\Omega(t)}$. In Corollary~\ref{cor:lift} we use $m$ inner products, each on $m^2t^2$ coordinates. Disjoint blocks would cost $m^3t^2$ bits per player. Using induced matchings, we reduce this to $(mt)^{2+o(1)}$ bits. For the Wang--Wu construction, $t=\Theta(m^\beta)$ with $\beta$ arbitrarily close to $1/2$ from below. The resulting exponent $\beta/(2+2\beta)$ tends to $1/6$.
+
+Section~\ref{sec:transfer} states the lifting theorem and derives its communication consequences. Sections~\ref{sec:rank} and~\ref{sec:gap} prove it. Section~\ref{sec:ww} proves Theorem~\ref{thm:main} using the two-party results of Wang and Wu. Section~\ref{sec:other} and Appendix~\ref{sec:lookup} give two further applications, including a proof of an exponential separation independent of the Wang--Wu construction.
+
+\section{Lifting one-sided rectangle bounds}\label{sec:transfer}
+
+\subsection{Protocols and distributions}
+Write $[m]=\{1,\ldots,m\}$. All logarithms are to base $2$ unless denoted by $\ln$. We use $\one$ for indicators and $\oplus$ for addition modulo $2$. A rectangle in a product of two sets is a product of subsets. A \emph{cylinder intersection} $\Gamma\subseteq\cX\times\cY\times\cZ$ is a set with indicator
+\begin{equation}\label{eq:cyl}
+ \one_\Gamma(X,Y,z)=A(X,Y)B(X,z)C(Y,z)
+\end{equation}
+for Boolean functions $A,B,C$.
+
+A public-coin randomized protocol writes bits on a blackboard. The public coins and transcript determine the next speaker or the decision to halt. A speaker uses the public information and the two visible inputs. After the coins are fixed, all inputs reaching a leaf satisfy precisely the constraints from its path. Grouping them by speaker gives~\eqref{eq:cyl}. Thus the leaves partition the domain into at most $2^T$ cylinder intersections for a protocol of worst-case cost $T$~\cite{BNS92}. We allow a designated player to output the answer locally. One extra bit makes the output part of the transcript.
+
+Quantum protocols communicate registers between players, with local operations depending on the player's view. We count every qubit sent, including a classical bit sent as a basis state. We use the usual fixed communication schedule with a designated output player, arbitrary local workspace, and initially unentangled private registers. Local measurements can be deferred using private registers. We allow public coins in $Q_3$. Write $R_3$ and $Q_3$ for the least respective worst-case costs with error at most $1/3$ on each input.
+
+For a map $G\colon\cX\times\cY\to\{0,1\}^m$ with equally large nonempty fibers, define the \emph{lift} $\widehat\mu$ of a distribution $\mu$ on $\{0,1\}^m\times\cZ$ by sampling $(x,z)\sim\mu$, then $(X,Y)$ uniformly in $G^{-1}(x)$, and returning $(X,Y,z)$. In Sections~\ref{sec:rank} and~\ref{sec:gap}, unqualified probabilities and expectations involving $X,Y$ use the uniform product law on $\cX\times\cY$.
+
+\subsection{The inner products}
+Let $U,V$ be the two vertex sets of a bipartite graph whose edges are partitioned into matchings $M_1,\ldots,M_m$ of size $D$. We require each $M_i$ to be \emph{induced}, meaning that the only edges of the graph between its two endpoint sets are its own edges. Different matchings may use the same vertices. Set
+\begin{equation}\label{eq:gadget}
+ \begin{aligned}
+  X&=(a,e)\in\cX=\F_2^U\times\F_2^m,\qquad
+  Y=b\in\cY=\F_2^V,\\
+  G_i(X,Y)&=e_i\oplus\bigoplus_{(u,v)\in M_i} a_u b_v,\qquad i\in[m].
+ \end{aligned}
+\end{equation}
+For any fixed $a,b$ the map $e\mapsto G(X,Y)$ is a bijection. In particular $G$ is uniform, and all its fibers have the same size.
+
+\begin{theorem}[Lifting]\label{thm:transfer}
+There is an absolute constant $C_0$ with the following property. Let $m$ be sufficiently large, and let $s,h,D$ be integers with
+\[
+ \log(2m)\le s\le m,\qquad 1\le h\le s,\qquad
+ D\ge C_0 (ms^2/h)^2.
+\]
+Use any graph as in~\eqref{eq:gadget}. Suppose $\mu_0,\mu_1$ are distributions on $\{0,1\}^m\times\cZ$, with $\cZ$ finite, and $2^{-s}\le\lambda\le1$, $\eps\ge0$. If every rectangle $R$ satisfies
+\begin{equation}\label{eq:hyp}
+ \mu_1(R)\ge\lambda\mu_0(R)-\eps,
+\end{equation}
+then every cylinder intersection $\Gamma$ satisfies
+\begin{equation}\label{eq:concl}
+ \widehat\mu_1(\Gamma)\ge \frac{\lambda}{4}\widehat\mu_0(\Gamma)
+                         -2^h\eps-2^{-2s}.
+\end{equation}
+\end{theorem}
+
+The parameter $h$ trades the size of the inner products against the loss in the additive error. For $s=m$ and $h=1$ the error is $2\eps+2^{-2m}$ and $D\ge C_0m^6$ suffices, including for disjoint blocks. When $\eps$ is exponentially small in a parameter $t$, we will take $h=s$ equal to a small constant times $t$.
+
+\subsection{Packing the matchings}
+We record an explicit form of the Ruzsa--Szemer\'edi construction~\cite{RS78} using Behrend's progression-free sets~\cite{Beh46}. The proof also fixes the encoding used below.
+
+\begin{lemma}\label{lem:pack}
+For $D\ge m\ge 2$ we can construct the graph in~\eqref{eq:gadget} in deterministic time polynomial in $D$, with
+\[
+ |U|=|V|\le D\,2^{O(\sqrt{\log D})}.
+\]
+\end{lemma}
+
+\begin{proof}
+Put $k=\lceil\sqrt{\log D}\rceil+2$, $L=\lceil(kD)^{1/(k-2)}\rceil$ and $B=(2L)^k$. Among the vectors in $\{0,\ldots,L-1\}^k$, some squared Euclidean norm occurs at least $L^k/(kL^2)\ge D$ times. Take the lexicographically first $D$ vectors in the first such norm class, in order of increasing norm. Read each as a base-$2L$ integer, with the first digit least significant. The resulting set $S\subseteq\{0,\ldots,B-1\}$ has no nonconstant three-term progression. Indeed, $a+b=2c$ involves no carries, so the vector for $c$ is the midpoint of the other two. All three have equal norm, forcing equality.
+
+Use two copies of $[B+m]$ and put
+\[
+ M_i=\{(B+i-a,\,i+a): a\in S\}.
+\]
+Each $M_i$ is a matching and every edge in $M_i$ has endpoint sum $B+2i$, so the matchings are edge-disjoint. If $(B+i-a,i+b)$ belongs to $M_j$ via $c\in S$, then $a+b=2c$. Hence $a=b=c$ and $i=j$, which proves inducedness. Finally,
+$\log B\le 2k+\frac{k}{k-2}\log(kD)=\log D+O(\sqrt{\log D})$.
+Enumerating the vectors and edges takes polynomial time. All ceilings here can be evaluated by integer comparisons. Figure~\ref{fig:match} shows why inducedness will be useful.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=0.94cm,y=1cm,
+    bit/.style={circle,draw=black!80,minimum size=5.7mm,inner sep=0pt,font=\small},
+    freebit/.style={bit,fill=black!10,line width=0.85pt},
+    oldedge/.style={densely dashed,black!65,line width=.7pt},
+    newedge/.style={black,line width=1.1pt}]
+ \node[font=\small] at (-1.05,1.35) {$U$};
+ \node[font=\small] at (-1.05,0) {$V$};
+ \node[bit] (u2) at (0,1.35) {$2$};
+ \node[bit] (u4) at (1.7,1.35) {$4$};
+ \node[freebit] (u6) at (3.5,1.35) {$6$};
+ \node[freebit] (u5) at (6,1.35) {$5$};
+ \node[freebit] (u3) at (8.6,1.35) {$3$};
+ \node[bit] (v4) at (0,0) {$4$};
+ \node[freebit] (v2) at (2.6,0) {$2$};
+ \node[bit] (v1) at (5.1,0) {$1$};
+ \node[freebit] (v3) at (6.9,0) {$3$};
+ \node[freebit] (v5) at (8.6,0) {$5$};
+ \draw[oldedge] (u2)--(v4) (u4)--(v2) (u5)--(v1);
+ \draw[newedge] (u6)--(v2) (u5)--(v3) (u3)--(v5);
+ \draw[oldedge] (9.7,1.08)--(10.55,1.08) node[right,black,font=\small] {$M_1$};
+ \draw[newedge] (9.7,0.26)--(10.55,0.26) node[right,black,font=\small] {$M_2$};
+\end{tikzpicture}
+\caption{Two matchings from the construction of Lemma~\ref{lem:pack}, using the small progression-free set $S=\{0,1,3\}$ and $B=4$. Isolated vertices are omitted. With the unshaded bits fixed, $M_2$ gives an inner product on three pairs of shaded bits. The contribution of $M_1$ is $a_2b_4\oplus a_4b_2\oplus a_5b_1$, an affine function of the shaded bits.}
+\label{fig:match}
+\end{figure}
+
+\newpage
+\subsection{Communication consequence}
+The next statement allows each distribution to put some mass on inputs with the opposite label.
+
+\begin{corollary}\label{cor:lift}
+Let $H\colon\{0,1\}^m\times\cZ\to\{0,1\}$ vary with $m$, and let $t$ be a positive integer with $t\le m$ and $t/\log m\to\infty$. Suppose~\eqref{eq:hyp} holds with $\lambda\ge m^{-O(1)}$, $\lambda\le1$ and $\eps\le2^{-\Omega(t)}$, and
+\begin{equation}\label{eq:labels}
+ \mu_0(H=1)\le1/8,\qquad \mu_1(H=0)\le\lambda/32.
+\end{equation}
+Use $D=m^2t^2$ and Lemma~\ref{lem:pack} in~\eqref{eq:gadget}. The composed function $F$ in~\eqref{eq:compose} satisfies
+\[
+ R_3(F)=\Omega\!\left(\frac{t}{\log(2/\lambda)}\right).
+\]
+The first two inputs have length at most $D\,2^{O(\sqrt{\log D})}$ each. Every two-party protocol for $H$ runs at the same cost between players $3$ and $1$. The communication bounds survive padding by ignored bits.
+\end{corollary}
+
+\begin{proof}
+Write $\eps\le 2^{-ct}$ for some fixed $c>0$ and all sufficiently large $m$. Choose $0<c_1<\min\{c/2,1,1/\sqrt{C_0}\}$ and take $h=s=\lfloor c_1t\rfloor$. Then $s\ge\log(2m)$ and $\lambda\ge 2^{-s}$ eventually. Theorem~\ref{thm:transfer} gives~\eqref{eq:concl} with total additive error $\Delta=2^s\eps+2^{-2s}\le2^{-\Omega(t)}$.
+
+Repeat a protocol of cost $r$ independently $\ell=\lceil18\ln(64/\lambda)\rceil$ times, recording each output, and take a majority. Hoeffding's inequality~\cite{Hoe63} gives error $\gamma\le e^{-\ell/18}\le\lambda/64$ and cost $T\le\ell(r+1)$. For each fixing of the coins, sum~\eqref{eq:concl} over the at most $2^T$ disjoint leaves with output zero. Averaging over the coins of the amplified protocol $\Pi$ gives
+\[
+ \Pr_{\widehat\mu_1,\Pi}[\Pi=0]\ge
+ \frac{\lambda}4\Pr_{\widehat\mu_0,\Pi}[\Pi=0]-2^T\Delta.
+\]
+The pair $(G(X,Y),z)$ under $\widehat\mu_b$ has law $\mu_b$. Thus~\eqref{eq:labels} and the error guarantee bound the first probability from above by $\lambda/32+\gamma$ and the second from below by $7/8-\gamma$. Consequently
+\[
+ 2^T\Delta\ \ge\ \frac{\lambda}{4}(7/8-\gamma)
+                  -\lambda/32-\gamma\ \ge\ \lambda/8.
+\]
+Hence $T=\Omega(t)$, since $\log(1/\lambda)=O(\log m)=o(t)$. Dividing by $\ell$ proves the claim. The upper bound is the simulation following~\eqref{eq:compose}. Fixing ignored bits to zero preserves every visible-input constraint, so the lower bound survives padding as well.
+\end{proof}
+
+\section{Low-rank tests on inner-product fibers}\label{sec:rank}
+
+We prove a bound for tests $J(X,Y)$ that have small rank over $\F_3$. Rank always refers to the value matrix with rows indexed by the first argument and columns by the second. We write $\rank$ for rank over $\F_3$ unless a different field is specified. The pairing $\ip uv$ is always computed over $\F_2$. We use the following specialization of a rigidity theorem valid over every field of characteristic other than two.
+
+\begin{theorem}[Kominers and Thaler {\cite[Theorem~1.2]{KT26}}]\label{thm:KT}
+For sufficiently large $r$, every matrix over $\F_3$ agreeing with
+$W_r(u,v)=(-1)^{\ip uv}$ on at least $99/100$ of the pairs $u,v\in\F_2^r$ has rank greater than $2^{\sqrt r/2}$. Here $\ip uv$ is the inner product modulo two.
+\end{theorem}
+
+For matrices $P,Q$ over a field, their entrywise product has rank at most $\rank(P)\rank(Q)$, by expanding each into rank-one summands. Rank is subadditive under ordinary addition. Consequently an entrywise multilinear polynomial of degree at most $d$ on $N$ matrices of rank at most $R$ gives a matrix of rank at most
+\begin{equation}\label{eq:poly-rank}
+ \sum_{j=0}^{d}\binom Nj R^j\le (1+NR)^d\qquad(d\ge1).
+\end{equation}
+The constant term has rank at most one. We will use this observation for two quite different polynomials.
+
+\subsection{A single inner product}
+A test may accept with probability $p$ much smaller than its bias on the accepting inputs. Applying an ordinary agreement bound to the test directly would lose a factor depending polynomially on $1/p$. We use translations as in~\cite{AW17,KT26} and count the votes from \emph{all} accepting translates. Only a short interval of possible counts needs to be interpolated.
+
+\begin{lemma}[Conditional bias]\label{lem:block}
+Let $u,v$ be uniform and independent in $\F_2^r$, and let $J$ be a Boolean matrix of rank at most $R$ over $\F_3$, with $p=\Pr[J(u,v)=1]>0$. If $0<\eta\le1/10$ and for some $a\in\{0,1\}$
+\[
+ \Pr[\ip uv=a\mid J(u,v)=1]\ge\tfrac12+\eta,
+\]
+then, for an absolute constant $C$,
+\begin{equation}\label{eq:conditional}
+ \sqrt r\le \frac{C}{\eta}
+       \left(\log(2R)+\log(1/p)+\log(1/\eta)\right).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Denote the actual advantage in the hypothesis by $\rho\ge\eta$. Fix an input $(u,v)$ and draw a uniform pair $(w,z)$ of shifts. If $J(u+w,v+z)=0$, abstain. Otherwise vote for
+\begin{equation}\label{eq:vote}
+ a\oplus\ip uz\oplus\ip wv\oplus\ip wz
+\end{equation}
+with probability $(1+\eta/\rho)/2$, and for its complement otherwise, using an independent coin. By bilinearity, the bit in~\eqref{eq:vote} is correct exactly when $\ip{u+w}{v+z}=a$. The shifted input is uniform, so a vote is cast with probability $p$ and, given that it is cast, it is correct with probability exactly $1/2+\eta$ on every input.
+
+Let $Z$ be the indicator of a vote for $1$, with abstentions counted as zero. Once the shifts and the coin have been fixed, $Z$ is the entrywise product of a translated copy of $J$ and the indicator of a specified parity of one row bit and one column bit. The latter is a sum of two disjoint rectangle indicators, of rank at most two. Thus $\rank(Z)\le 2R$.
+
+Take $N=\lceil1000/(p\eta^2)\rceil$ independent copies, let $L=Np$ and let $S=\sum_{i=1}^N Z_i$ be the ordinary integer count. If $b=\ip uv$ then
+\[
+ \E S=L\big(\tfrac12+(2b-1)\eta\big),\qquad
+ \Var(S)\le L,\qquad
+ \Pr[|S-\E S|\ge L\eta/2]\le\frac4{L\eta^2}\le\frac1{250}.
+\]
+Outside this exceptional event, $b=\one[S>L/2]$ and $S$ belongs to the interval
+\[
+ I=\big[L(1/2-3\eta/2),\,L(1/2+3\eta/2)\big]\cap\Z.
+\]
+Its length in integers is $O(1/\eta)$, since $L\le1000/\eta^2+1$. The auxiliary coin used to choose between~\eqref{eq:vote} and its complement ensures that the same interval works for both values of $b$ even when $\rho$ is large.
+
+For completeness we give the consecutive-weight interpolation argument of Alman and Williams~\cite[Lemma~3.1]{AW15}. Write $I=\{k,\ldots,k+d\}$. On Boolean inputs of weight $w$, the $j$th elementary symmetric polynomial has value $\binom wj$ reduced modulo three. The integer matrix
+\[
+ \left(\binom{k+i}{j}\right)_{0\le i,j\le d}
+\]
+has determinant one. Subtract each preceding row from its successor, proceeding from the bottom up, and expand along the first column. Pascal's identity reduces the determinant to that for $d-1$. The matrix is therefore invertible over $\F_3$. A linear combination of the first $d+1$ elementary symmetric polynomials, starting at degree zero, equals $(-1)^{\one[w>L/2]}$ on every weight $w\in I$. Values at weights outside $I$ are immaterial.
+
+Apply this polynomial to the matrices $Z_i$. For each entry it agrees with $W_r$ with probability at least $249/250$, so some fixing of the randomness gives agreement on at least that fraction of all entries. By~\eqref{eq:poly-rank} its rank is at most $(1+2NR)^{O(1/\eta)}$. Theorem~\ref{thm:KT} and the choice of $N$ give~\eqref{eq:conditional}, after increasing $C$ to cover bounded $r$.
+\end{proof}
+
+\subsection{The entire output string}
+
+\begin{lemma}[Conditioning on a fiber]\label{lem:rare}
+For every constant $K>0$ there is a constant $C_K$ with the following property. Use~\eqref{eq:gadget} with $\log(2m)\le s\le m$, $1\le h\le s$ and $D\ge C_K(ms^2/h)^2$. Let $J$ be a random Boolean matrix on $\cX\times\cY$, chosen independently of the input. Suppose each realization has rank at most $2^{Ks^2}$ over $\F_3$. Then, for every $x\in\{0,1\}^m$,
+\begin{equation}\label{eq:rare}
+ \Pr[J=1\mid G=x]\le 2^h\Pr[J=1]+2^{-6s}.
+\end{equation}
+The probabilities include the random choice of $J$.
+\end{lemma}
+
+\begin{proof}
+Fix $J$ first. Write $P_i=\{G_1=x_1,\ldots,G_i=x_i\}$, $P_0=\cX\times\cY$, and $p_i=\Pr[J=1\mid P_i]$. By the mask $e$ in~\eqref{eq:gadget}, $\Pr[P_i]=2^{-i}$. We show that with $\eta=h/(10m)$,
+\begin{equation}\label{eq:step}
+ p_i\le(1+2\eta)p_{i-1}+2^{1-8s}.
+\end{equation}
+
+Fix $i$ and expose $e$ and all vertex bits except the two lists $u,v\in\F_2^D$ on the endpoints of $M_i$, ordered by the edges of that matching. These lists are still independent and uniform at this stage. We have $G_i=e_i\oplus\ip uv$. Since $M_i$ is induced, no edge of any $M_j$ with $j<i$ has both ends among the unexposed vertices. For each such $j$,
+\[
+ G_j=c_j\oplus \ell_j(u)\oplus r_j(v)
+\]
+with a constant $c_j$ and linear forms $\ell_j,r_j$ over $\F_2$ depending on the exposed bits.
+
+Expose the values of the left and right forms separately. Their values determine whether $P_{i-1}$ holds. Each nonempty part is a product of two affine subspaces, with the uniform product law, and each side has codimension at most $i-1$. On their direction spaces $U_0,V_0$ the rank $r$ of the restricted pairing over $\F_2$ satisfies
+\[
+ r=\dim U_0-\dim(U_0\cap V_0^\perp)\ \ge\ D-2(i-1).
+\]
+Choose bases over $\F_2$ on the two sides reducing the pairing to an identity block of size $r$ and zeros elsewhere. The affine offsets add linear terms on the two sides and a constant. Expose the unused coordinates on each side. Translating the remaining variables absorbs the linear terms, by
+$\ip uv\oplus\ip uc\oplus\ip dv=\ip{u+d}{v+c}\oplus\ip dc$
+in dimension $r$. On every resulting part, $G_i$ is an inner product of independent uniform $r$-bit vectors plus a fixed bit. The restriction of $J$ has rank at most $2^{Ks^2}$, since all operations on its indices were separate row and column restrictions or reindexings.
+
+If the relative density $p$ of $J$ in the part is at least $2^{-8s}$, a conditional bias of at least $\eta$ toward $G_i=x_i$ would give, by Lemma~\ref{lem:block},
+\[
+ \sqrt r\le \frac{10Cm}{h}\big(1+Ks^2+8s+\log(10m/h)\big)
+            =O_K(ms^2/h).
+\]
+Choosing $C_K$ sufficiently large rules this out, since $r\ge D-2m\ge D/2$ and $\log(2m)\le s$. For smaller $p$, use the bound $2^{-8s}$ on the joint probability. Averaging over the parts contained in $P_{i-1}$ gives
+\[
+ \Pr[J=1,\ G_i=x_i\mid P_{i-1}]
+       \le(1/2+\eta)p_{i-1}+2^{-8s}.
+\]
+Dividing by $\Pr[G_i=x_i\mid P_{i-1}]=1/2$ proves~\eqref{eq:step}. This division takes place after averaging, so uniformity of $G_i$ on an individual part is unnecessary.
+
+Finally $(1+2\eta)^m\le e^{h/5}\le2^h$, and the accumulated additive error is at most $2m\,2^h2^{-8s}\le2^{-6s}$, using $2m\le2^s$ and $h\le s$. This proves~\eqref{eq:rare} for a fixed $J$. Average over its independent randomness.
+\end{proof}
+
+\section{From rectangles to cylinder intersections}\label{sec:gap}
+
+Fix the parameters and distributions of Theorem~\ref{thm:transfer} and a cylinder intersection $\Gamma$ as in~\eqref{eq:cyl}. Write $T_{XY}=\{z:B(X,z)C(Y,z)=1\}$ and let
+\[
+ w_x=\mu_0(\{x\}\times\cZ)+\mu_1(\{x\}\times\cZ).
+\]
+In all sums we omit rows with $w_x=0$. Define functions of $(X,Y)$ by
+\begin{equation}\label{eq:pq}
+ p_x=\frac{\mu_0(\{x\}\times T_{XY})}{w_x},
+ \qquad
+ q_x=\frac{\mu_1(\{x\}\times T_{XY})}{w_x}.
+\end{equation}
+The normalization in~\eqref{eq:pq} lets us sum over the rows without a factor of $2^m$. We have $\sum_x w_x=2$, $p_x,q_x\in[0,1]$, and $\sum_x w_xp_x\le1$. By the definition of the lift,
+\begin{equation}\label{eq:masses}
+ \widehat\mu_0(\Gamma)=\sum_x w_x\E[A p_x\mid G=x],
+ \qquad
+ \widehat\mu_1(\Gamma)=\sum_x w_x\E[A q_x\mid G=x].
+\end{equation}
+For fixed $X,Y$ put $S_{XY}=\{x:w_x>0,\ q_x<\lambda p_x/2\}$. On $S_{XY}$ each difference $\lambda p_x-q_x$ is at least $\lambda p_x/2$. Applying~\eqref{eq:hyp} to the rectangle $S_{XY}\times T_{XY}$ therefore gives
+\begin{equation}\label{eq:exceptional}
+ \sum_{x\in S_{XY}}w_x p_x\le 2\eps/\lambda.
+\end{equation}
+The set $S_{XY}$ depends on both $X$ and $Y$. To use this estimate inside~\eqref{eq:masses} we construct a test for each fixed $x$.
+
+\subsection{A test of the likelihood ratio}
+
+\begin{lemma}\label{lem:gaptest}
+For each $x$ with $w_x>0$, there is a random Boolean matrix $J_x$ on $\cX\times\cY$ of rank at most $2^{Ks^2}$ over $\F_3$ for every realization, with $K$ absolute. Its acceptance probability $\varphi_x=\Pr[J_x(X,Y)=1]$ has the form $\varphi_x=p_x\theta_x$, where $0\le\theta_x\le1$ and, pointwise,
+\begin{align}
+ q_x\ge\lambda p_x/2&\ \Longrightarrow\ \theta_x\le2^{-4s},\label{eq:sm}\\
+ p_x\ge2^{-4s}\ \text{and}\ q_x<\lambda p_x/4
+       &\ \Longrightarrow\ \theta_x\ge 1/2.\label{eq:lg}
+\end{align}
+All choices defining the random matrix are independent of its input. The test is used only to bound probabilities and need not be evaluated by the players.
+\end{lemma}
+
+\begin{proof}
+Fix $x$ and abbreviate $p=p_x$, $q=q_x$. We first describe two elementary random operations. Their probabilities are ordinary real numbers. Matrix arithmetic inside the operations is over $\F_3$.
+
+\paragraph{Sampling rectangles.}
+To obtain a random rectangle with acceptance probability $p$, select $z$ with mass $\mu_0(x,z)/w_x$, assigning the remaining mass to a null symbol. Return $B(X,z)C(Y,z)$ for a genuine symbol and zero otherwise. The result has rank at most one for every choice. The same procedure using $\mu_1$ gives probability $q$. Keeping the $\mu_0$ sample with independent probability $\lambda$ and replacing it by zero otherwise gives probability $\lambda p$.
+
+\paragraph{Testing a list for a nonzero entry.}
+For Boolean matrices $H_1,\ldots,H_L$, draw independent uniform $c_j\in\F_3$ and form the entrywise square
+\begin{equation}\label{eq:or}
+ Z=\left(\sum_{j=1}^L c_j H_j\right)^{\circ 2}.
+\end{equation}
+This is the elementary random linear form test used for probabilistic polynomials~\cite{KT26,Wun12}. The result is Boolean. At a fixed entry, it is zero if every $H_j$ is zero there and equals one with probability $2/3$ otherwise, since any nontrivial linear form in the coefficients is uniform on $\F_3$. Its rank is at most $(\sum_j\rank H_j)^2$.
+
+\paragraph{Choosing a scale.}
+Let $k$ range over $1,2,4,\ldots,2^{5s}$. Given a rectangle sampler with acceptance probability $u$, draw an independent nonnegative integer $L$ with law
+\[
+ \Pr[L=\ell]=\frac1{1+k}\left(\frac{k}{1+k}\right)^\ell
+ \quad(\ell\ge0).
+\]
+Apply~\eqref{eq:or} to $\min\{L,10k\}$ independent rectangles from this sampler, with the empty list giving zero. We write $Z_k(u)$ for the resulting random matrix, using $u$ to identify the sampler. Its rank is at most $(10k)^2$. Without truncation its mean would be
+\[
+ f(ku)=\frac23\big(1-\E(1-u)^L\big)=\frac23\,\frac{ku}{1+ku}.
+\]
+The change in mean is at most $\Pr[L>10k]\le2^{-10}$, since $(1+1/k)^k\ge2$.
+
+At a given scale take two independent such bits and consider their ordinary difference $W=Z_k(\lambda p)-Z_k(q)\in[-1,1]$. Put $a=k\lambda p$. If $q\ge\lambda p/2$, then at every scale
+\[
+ \E W\le f(a)-f(a/2)+2^{-9}
+       =\frac{2a}{3(1+a)(2+a)}+2^{-9}<0.12.
+\]
+Indeed the rational function has maximum $\tfrac23(3-2\sqrt2)$ at $a=\sqrt2$. If instead $p\ge2^{-4s}$ and $q<\lambda p/4$, choose the first scale with $a\ge1$. It exists since $\lambda p\ge2^{-5s}$, and $1\le a<2$. At this scale
+\[
+ \E W\ge f(a)-f(a/4)-2^{-9}
+       =\frac{2a}{(1+a)(4+a)}-2^{-9}>0.19,
+\]
+since the rational function is increasing on $[1,2]$.
+
+\paragraph{Amplification and rank.}
+For each scale take $N=20000s$ independent pairs of bits as above and let $T_k$ indicate that the mean of the $N$ differences exceeds $0.16$. In the first case the probability of $T_k=1$ is at most $e^{-9s}$ at every scale. In the second case the probability of $T_k=0$ is at most $e^{-9s}$ at the chosen scale. Both follow from Hoeffding's inequality for variables in $[-1,1]$, since $N(0.03)^2/2=9s$.
+
+For fixed randomness, $T_k$ is a Boolean function of $2N$ bits. Its truth table gives a multilinear polynomial over $\F_3$ of degree at most $2N$, by summing the indicator polynomials of its accepting assignments. Equation~\eqref{eq:poly-rank} bounds its rank by
+\[
+ \big(1+2N(10k)^2\big)^{2N}=2^{O(s^2)}.
+\]
+Apply~\eqref{eq:or} with fresh coefficients to the $5s+1$ matrices $T_k$. Write $\theta_x$ for the acceptance probability. By a union bound it is at most $(5s+1)e^{-9s}\le2^{-4s}$ in the first case. In the second it is at least $\frac23(1-e^{-9s})\ge1/2$. Finally multiply the output by an independent rectangle with acceptance probability $p$. The rank remains $2^{O(s^2)}$, and independence gives $\varphi_x=p\theta_x$.
+\end{proof}
+
+\subsection{Proof of the lifting theorem}
+\begin{proof}[Proof of Theorem~\ref{thm:transfer}]
+Choose $C_0$ large enough for Lemma~\ref{lem:rare} with the absolute $K$ from Lemma~\ref{lem:gaptest}. The key pointwise inequality is
+\begin{equation}\label{eq:pointwise}
+ A p_x\ \le\ \frac4\lambda A q_x+2\varphi_x+2^{-4s}.
+\end{equation}
+If $q_x\ge\lambda p_x/4$, the first term suffices. If $p_x<2^{-4s}$, the last term suffices. In all other cases $2\varphi_x\ge p_x$ by~\eqref{eq:lg}. This last bound holds regardless of how $A$ selects pairs $(X,Y)$.
+
+Using~\eqref{eq:exceptional} on $S_{XY}$ and~\eqref{eq:sm} off it, we obtain
+\begin{equation}\label{eq:sum-phi}
+ \sum_x w_x\varphi_x
+   \le\sum_{x\in S_{XY}}w_x p_x+2^{-4s}\sum_x w_xp_x
+   \le 2\eps/\lambda+2^{-4s}.
+\end{equation}
+Apply Lemma~\ref{lem:rare} separately to each $J_x$ and then use~\eqref{eq:sum-phi}. This gives
+\begin{align*}
+ \sum_x w_x \E[\varphi_x\mid G=x]
+   &\le 2^h \E\!\left[\sum_x w_x\varphi_x\right]+2^{1-6s}\\
+   &\le 2^h(2\eps/\lambda+2^{-4s})+2^{1-6s}.
+\end{align*}
+Only $\varphi_x$ requires the rank estimate. In particular, the factor $A$ may have arbitrary rank. Substituting~\eqref{eq:pointwise} in~\eqref{eq:masses}, we conclude that
+\[
+ \frac{\lambda}{4}\widehat\mu_0(\Gamma)
+ \le \widehat\mu_1(\Gamma)+2^h\eps
+    +\lambda\big(2^{h-1-4s}+2^{-6s}+2^{-1-4s}\big).
+\]
+The last term is at most $2^{-2s}$ because $h\le s$ and $\lambda\le1$.
+\end{proof}
+
+\section{A single quantum message}\label{sec:ww}
+
+We extract a rectangle inequality from the two-party construction of Wang and Wu~\cite{WW26}. A lower bound on the cost of protocols alone would not justify an application of Theorem~\ref{thm:transfer}. We give the distributional argument explicitly.
+
+\subsection{The two-party input}\label{sec:ww-data}
+Fix a rational $\beta\in(0,1/2)$ and put $\delta=1/2-\beta$. Let $H_m$ be the function in~\cite[Definition~3]{WW26} on two $m$-bit inputs, with their parameter $\varepsilon=\delta$. We recall the construction to specify the family and the properties we use. The field representation and the orders of subgroups, coefficients and edge labels are those of~\cite[Sections~2.1--2.2]{WW26}.
+
+For an odd prime $p$ put $a_0=\lceil1/\delta\rceil+4$, $d=p^{a_0}$ and $q=d^2$. Let $V_j$ be the space of homogeneous forms of degree $j$ in two variables over $\F_q$, including zero. Alice has a pair of forms $a\in\cA=V_{2d}^2$. A query $z=(H,B,b)$ consists of a subgroup $H$ from the family $\mathcal I$ in~\cite[Section~2.1]{WW26}, a $2\times 2$ matrix $B$ of degree-$d$ forms, and a pair $b\in V_{2d}^2$. The groups are the conjugates of order-$p$ shear groups, indexed by their fixed projective point and an $\F_p$-line in $\F_q$. Let $\cZ$ be the resulting set of queries. A query passes precisely when $\det B$ is a nonzero form and the two rational functions in $B^{-1}(a+b)$ are invariant under the substitutions in $H$.
+
+Write $M=|\cZ|=|\mathcal I|q^{8d+6}$, where $|\mathcal I|=(q^2-1)/(p-1)$, and $m_p=4\lceil\log M\rceil$. Use the largest odd prime with $m_p\le m$ and put $t=\lfloor m_p^\beta\rfloor$. Bob's input encodes a walk $y$ on $(\Z/M\Z)^2$ with a starting point and $t-1$ edge labels. The first coordinate at each step, decoded by a fixed bijection, yields a query $z_i(y)$. The eight edge maps are
+\[
+ (u,v)\mapsto(u+2v+c,v),\qquad
+ (u,v)\mapsto(u,v+2u+c)\qquad(c=0,1)
+\]
+and their inverses, modulo $M$. On legal encodings $H_m$ is the OR of the $t$ answers. A query with zero determinant fails. An illegal input encoding, or a length admitting no prime, gives output zero. Unused bits are ignored.
+
+Lemmas~2.2 and~2.3 of~\cite{WW26} give deterministic polynomial-time evaluation and $m_p=(1-o(1))m$, so $t=\Theta_\beta(m^\beta)$. Theorems~3.1 and~B.1 of~\cite{WW26} give, respectively, a one-message quantum protocol of cost $O_\beta(\log m)$ and an interactive public-coin classical protocol of cost $O_\beta(t)$. The quantum protocol sends a legality flag and a constant number of copies of a uniform superposition over the graph of Alice's evaluation table. Bob performs successive projective measurements on that message. The protocol itself uses no shared coins or prior entanglement.
+
+\subsection{The rectangle inequality}
+
+\begin{proposition}\label{prop:WW}
+For all sufficiently large $m$, there are distributions $\mu_0,\mu_1$ on the encoded inputs of $H_m$ such that
+\[
+ \mu_0(H_m=1)\le1/100,\qquad \mu_1(H_m=0)\le1/100,
+\]
+and for every rectangle $R$,
+\begin{equation}\label{eq:ww}
+ \mu_1(R)\ge\tfrac12\mu_0(R)-e^{-\Omega_\beta(t)}.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+We first work on the decoded inputs. Let $\cY$ be the set of all starting points and label sequences of the walk. Write $U_{\cA},U_{\cZ},U_{\cY}$ for the uniform laws of Alice's input, a query, and a walk encoding, respectively. Let $\nu$ be the planted single-query distribution of~\cite[Definition~5]{WW26}. In this distribution $a,H,B$ are independent uniform choices. Take a uniform pair $h$ of $H$-invariant degree-$d$ forms, independently conditional on $H$, and set $b=Bh-a$. By~\cite[Lemma~4.2]{WW26}, both marginals of $\nu$ are uniform. A planted query fails with probability at most $2/q$, and a uniformly random independent query passes with probability at most $q^{-2(p-1)}$.
+
+Under $\mu_0$ choose $a,y$ independently and uniformly. Under $\mu_1$ choose $y$ uniformly, choose $i$ uniformly in $[t]$, then draw $a$ from $\nu(\cdot\mid z=z_i(y))$. Each $z_i(y)$ is uniform since the walk starts uniformly and every edge map is a permutation. Thus the selected pair under $\mu_1$ has law $\nu$. These single-query bounds give
+\[
+ \mu_0(H_m=1)\le tq^{-2(p-1)},\qquad \mu_1(H_m=0)\le 2/q,
+\]
+as in~\cite[Eq.~(4.1)]{WW26}. These are at most $1/100$ for large $p$.
+
+Let $R=S\times T$ and $\sigma=U_{\cA}(S)$. If $\sigma<e^{-t}$ then $\mu_0(R)\le e^{-t}$, so suppose $\sigma\ge e^{-t}$. Define
+\[
+ r_S(z)=\frac{\nu(a\in S\mid z)}{\sigma},
+ \qquad g_S(z)=(1-r_S(z))_+.
+\]
+By Bayes' rule, $r_S$ is the density of $\nu(z\mid a\in S)$ relative to $U_{\cZ}$. The stability estimate~\cite[Lemma~4.3]{WW26}, with tolerance $1/24$, gives
+\[
+ \E_{U_{\cZ}}g_S
+   =\TV{\nu(z\mid a\in S)-U_{\cZ}}\le1/24.
+\]
+Here total variation is half the $\ell_1$ distance. The stationary walk estimate proved between (4.4) and (4.5) in~\cite[p.~11]{WW26} applies to $g_S\in[0,1]$. With $\kappa=1-5\sqrt2/8>0$ it gives
+\[
+ \Pr_{y\sim U_{\cY}}\!\left[
+   \frac1t\sum_{i=1}^t g_S(z_i(y))>\E_{U_{\cZ}}g_S+\tfrac14
+ \right]\le e^{-\kappa t/16}.
+\]
+Outside this event the average of $r_S$ along the walk is at least $1-1/24-1/4=17/24$. In particular
+\begin{align*}
+ \mu_1(S\times T)
+ &=\sigma\,\E_y\!\left[\one[y\in T]\frac1t\sum_{i=1}^t r_S(z_i(y))\right]\\
+ &\ge \tfrac12\sigma\,U_{\cY}(T)-\tfrac12\sigma e^{-\kappa t/16}.
+\end{align*}
+This is~\eqref{eq:ww}. Encode each side separately with ignored bits set to zero. The inverse image of a rectangle is a rectangle, so the same inequalities hold on bit strings.
+\end{proof}
+
+
+\subsection{The cost of the composed family}
+We include the elementary simulation that gives a matching lower bound on the quantum cost. It uses the communication-path expansion for unentangled protocols~\cite{LSS09,Yao93}.
+
+\begin{lemma}\label{lem:simulation}
+A three-party function computed with error at most $1/3$ using $q$ qubits without prior entanglement has $R_3\le 2^{O(q+1)}$.
+\end{lemma}
+
+\begin{proof}
+Fix any public coins and purify local operations. Expand each transmitted qubit in the computational basis, keeping the output bit as a final local projection onto acceptance. The resulting unnormalized accepting vector is
+\[
+ \sum_{\tau\in\{0,1\}^q} v_{1,\tau}\otimes v_{2,\tau}\otimes v_{3,\tau}.
+\]
+Indeed, on each path a sender takes the partial inner product with the transmitted basis state, and a receiver appends that basis state. These operations, the local isometries and the final projection are contractions. The initial state is a product, so each local vector has norm at most one and is determined by the path, the public coins and the corresponding player's view.
+
+The acceptance probability is the squared norm of this vector, a sum over at most $4^q$ pairs of paths of products of three local inner products. Each player sends real and imaginary parts of all its inner products to absolute precision $2^{-2q-12}$. Since the factors have modulus at most one, a telescoping expansion bounds the total error by $4^q\cdot 12\cdot 2^{-2q-12}<1/100$. The cost is $O((q+1)4^q)$ bits. Take the real part of the estimate, clip to $[0,1]$, and sample the output with this dyadic probability. Averaging over the public coins increases error by at most $1/100$. A constant number of independent repetitions restores error at most $1/3$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Choose a rational $\beta\in(0,1/2)$ with
+\begin{equation}\label{eq:choice}
+ \frac{2\alpha}{\beta}+2\alpha<1.
+\end{equation}
+Such a choice exists since $6\alpha<1$. For definiteness take the midpoint of $2\alpha/(1-2\alpha)$ and $1/2$. In particular $\alpha<\beta$. For each $n$ put
+\[
+ m=\lfloor n^{\alpha/\beta}\rfloor,\qquad
+ t_*=\lfloor m^\beta\rfloor,\qquad D=m^2t_*^2 .
+\]
+For $m\ge2$ use Lemma~\ref{lem:pack} and~\eqref{eq:gadget} with these parameters. Define
+\begin{equation}\label{eq:main-family}
+ F_n(X,Y,z)=H_m(G(X,Y),z)
+\end{equation}
+on the corresponding prefixes of the three $n$-bit strings, taking $m$ bits for $z$. If $m<2$ or a prefix does not fit, use the constant zero function. For all sufficiently large $n$ the prefixes fit, because the first two have length at most
+\[
+ D\,2^{O(\sqrt{\log D})}=n^{2\alpha/\beta+2\alpha+o(1)}=o(n)
+\]
+by~\eqref{eq:choice}. Rational powers followed by integer rounding are evaluated by integer comparisons. The graph and $H_m$ are polynomial-time computable, and every triple has a defined output.
+
+Since $t=\Theta_\beta(t_*)$, Proposition~\ref{prop:WW} supplies the hypotheses of Corollary~\ref{cor:lift} with parameter $t_*$ and $\lambda=1/2$. In particular $1/100<\lambda/32$. We obtain $R_3(F_n)=\Omega_\alpha(t_*)$. The two upper bounds in Section~\ref{sec:ww-data} apply verbatim between players $3$ and $1$, giving $R_3(F_n)=O_\alpha(t_*)$ and $Q_3(F_n)=O_\alpha(\log n)$ with a single quantum message. As $t_*=\Theta_\alpha(n^\alpha)$, Lemma~\ref{lem:simulation} also gives $Q_3(F_n)=\Omega_\alpha(\log n)$.
+\end{proof}
+
+\section{Two further applications}\label{sec:other}
+
+The lifting theorem can also be applied to lookup functions. These applications give a different proof of a polynomial separation using one quantum message and one classical reply. The first uses the rigidity theorem of Kominers and Thaler and a subspace estimate of Klartag and Regev. The second illustrates how to convert the parameters of a two-party rectangle estimate into a three-party bound.
+
+\begin{samepage}
+\begin{corollary}\label{cor:other}
+There are explicit total families on three $n$-bit inputs with the following bounds. In both cases the first message goes from player $3$ to player $1$ and the reply is classical.
+\begin{center}\normalfont
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Two-party construction & Quantum upper bound & Randomized lower bound\\
+\midrule
+Vector in subspace lookup & $O(\log^2 n\,\log\log n)$ & $n^{1/16-o(1)}$\\
+Gavinsky's $\mathsf{Cheat}\text{-}\mathsf{Shape}$ & $O(\log^3 n)$ & $n^{1/14-o(1)}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Here a lower bound $n^{c-o(1)}$ means that $R_3\ge n^{c-\xi}$ eventually for every fixed $\xi>0$.
+\end{corollary}
+\end{samepage}
+
+\begin{proof}
+\emph{Vector in subspace lookup.}
+For each power of two $t\ge2$, Proposition~\ref{prop:lookup} in Appendix~\ref{sec:lookup} gives a total function on $m=O(t^7\log^4t)$ bits per side, with $m\ge t$. Its distributions satisfy~\eqref{eq:hyp} and~\eqref{eq:labels} with $\lambda=1/(1024t)$ and $\eps\le2^{-\Omega(t)}$. Use Corollary~\ref{cor:lift} with this $t$. The randomized cost is $\Omega(t/\log t)$ and the longest required prefix has length $N(t)$ satisfying
+\[
+ N(t)\le (mt)^2\,2^{O(\sqrt{\log(mt)})}\le t^{16+o(1)}.
+\]
+The two-party protocol costs $O(\log^2t\,\log\log t)$.
+
+\emph{Cheat-Shape.}
+For $\ell\ge 2$ use Gavinsky's function~\cite[Section~6]{Gav26} with $m=N_\ell=O(\ell^3\log^2\ell)$ bits per side and $t=\lfloor\sqrt\ell\rfloor$. Here $N_\ell\ge\ell$ by~\cite[Eq.~(8)]{Gav26}. Use a uniform implementation of the circuit in that construction, with balanced binary adder trees, fixed comparisons and the specified finite-field verification. At level $i$ of a tree, $O(\ell/2^i)$ additions of $O(i)$ bits suffice, giving $O(\ell)$ gates per residual sum. Lemma~6.1 of~\cite{Gav26} gives the two-message upper bound. Lemma~7.2 there gives distributions $\Lambda_0,\Lambda_1$ supported on their respective labels and satisfying
+\[
+ \Lambda_0(R)\le A_\ell\Lambda_1(R)+\eta_\ell,\qquad
+ 1\le A_\ell\le \ell^{O(1)},\qquad
+ \eta_\ell\le 2^{-\Omega(\sqrt\ell)}
+\]
+for every rectangle $R$, increasing $A_\ell$ to at least one if needed. Thus~\eqref{eq:hyp} holds with $\lambda=1/A_\ell$ and $\eps=\eta_\ell/A_\ell$. Corollary~\ref{cor:lift} gives cost $\Omega(\sqrt\ell/\log\ell)$ with longest prefix at most $\ell^{7+o(1)}$.
+
+\emph{All input lengths.}
+In each construction choose the largest parameter for which the prefixes fit in $n$ bits, ignore unused bits and output zero if no parameter fits. We can enumerate the parameters up to $n$ in polynomial time since the base length is at least the parameter and all constructions are polynomial-time. For the first family the next power of two fails to fit, so $n<N(2t)\le (2t)^{16+o(1)}$. For the second, $n<(\ell+1)^{7+o(1)}$. Substitution in the two lower bounds proves both assertions.
+\end{proof}
+
+\section{Questions}\label{sec:questions}
+
+\paragraph{The exponent.}
+The estimate $\sqrt D=O(ms^2/h)$ in the contradiction in Lemma~\ref{lem:rare} reflects two costs. The test in Lemma~\ref{lem:gaptest} has logarithmic rank $O(s^2)$, and the conditional bias argument uses degree $O(m/h)$. Can a different test or a direct estimate for all $m$ inner products reduce their product? An improvement here would shorten the first two inputs even with the same two-party function.
+
+\paragraph{More players.}
+For four foreheads, one can try to encode $x$ in three inputs. Once $z$ is fixed, the three factors involving $z$ form a three-variable cylinder intersection. The current argument would need a substitute for the rank estimate in Lemma~\ref{lem:block} that remains effective for tests constructed from such intersections. Does an exponential separation for total functions hold for each fixed number of players greater than three?
+
+\appendix
+
+\section{A lookup function based on random subspaces}\label{sec:lookup}
+
+We give the construction used in the first part of Corollary~\ref{cor:other}. It combines the vector in subspace problem~\cite{KR11}, the lookup construction~\cite{ABBGJKLS16} and the verification of an additively shared proof~\cite{BBCGI19,Gav26}. In this appendix $t$ is a power of two at least two. Set
+\begin{equation}\label{eq:lookup-param}
+ d=t^3,\qquad L=256t,\qquad k=\log L.
+\end{equation}
+The choice of $L$ in~\eqref{eq:lookup-param} determines the table size. This choice is enough to absorb the $O(t)$ exceptional cells in the entropy estimate below.
+
+\begin{proposition}\label{prop:lookup}
+There is an explicit total two-party function $H^{\rm sub}_t$ on $m$ bits per side, $t\le m=O(t^7\log^4t)$, with a quantum message of $O(\log^2t\,\log\log t)$ qubits and a classical reply of $O(\log t)$ bits, with error at most $1/50$. For all sufficiently large $t$ there are distributions $\mu_0,\mu_1$ satisfying~\eqref{eq:labels} and, for every rectangle $R$,
+\[
+ \mu_1(R)\ge\frac{1}{4L}\mu_0(R)-2^{-\Omega(t)} .
+\]
+\end{proposition}
+
+\subsection{Finite inputs and the address}
+
+Let $\tau=10+2\log d$ and $\cG=2^{-\tau}\Z\cap[-2,2)$. Represent $2^{-\tau}N$ by the $\tau+2$ bits of the signed integer $N$ in two's complement. Alice has $\bv=(v_i)_{i=1}^k$ with $v_i\in\cG^d$. Bob has $\bM=(M_i)_{i=1}^k$ with $M_i\in\cG^{d\times d}$. For each pair impose the two local conditions and one joint condition
+\begin{equation}\label{eq:valid}
+ \tfrac12\le \|v\|^2\le2,\qquad
+ \|M^\trp M-I\|_F\le\tfrac1{10},\qquad
+ |v^\trp Mv|\ge\tfrac12\|v\|^2.
+\end{equation}
+In~\eqref{eq:valid} the norms are Euclidean and Frobenius, respectively. Call the tuple valid if all three conditions hold at every position. Write $\Cross(\bv,\bM)$ for the conjunction of the joint conditions only. The address $j\in\{0,1\}^k$ has bits $j_i=\one[v_i^\trp M_i v_i>0]$. It is defined on every tuple.
+
+For $v=2^{-\tau}\bar v$, $M=2^{-\tau}\bar M$, the joint condition is
+\[
+ 2|\bar v^\trp\bar M\bar v|\ge2^\tau\|\bar v\|^2.
+\]
+All intermediate integers have $O(\log d)$ bits. Fix a uniform circuit for $\Cross$ with two-input XOR and AND gates, constants, and $s_0=O(d^2\log^3 d)$ wires, including inputs. For example, compute the $kd^2$ products by schoolbook signed multiplication and sum in row-major order by ripple-carry addition, then compare and conjoin. Each product uses $O(\log^2d)$ gates and addition uses $O(\log d)$ gates. Order wires topologically with the output last.
+
+\subsection{A certificate and its test}
+
+Let $r=\lceil\log(1024s_0)\rceil$ and $\K=\F_{2^r}$, represented using the lexicographically first monic irreducible polynomial of degree $r$ over $\F_2$. It can be found by enumeration and trial division in time polynomial in $s_0$. The certificate group is $\cP=\K^{s_0}\times\K^{2s_0}$. We view a certificate as $(y,P)$, with $y$ the vector of claimed wire values and $P$ a polynomial of degree less than $2s_0$ in coefficient form.
+
+For the $g$ AND gates assign distinct points $\alpha_i\in\K$ in gate order, using the first $g$ field elements in binary order. For each AND wire $i$ write $l(i),r(i)$ for its left and right input wires. Define $U_y,V_y$ by interpolation of degree less than $g$ so that
+\[
+ U_y(\alpha_i)=y_{l(i)},\qquad V_y(\alpha_i)=y_{r(i)} .
+\]
+If there are no such gates, take both polynomials to be zero.
+
+\begin{samepage}
+A certificate passes the exact verifier if the following conditions hold.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2em,itemsep=1pt]
+ \item Input and constant wires are correct, every XOR wire equals the sum of its inputs, and the output wire is one.
+ \item $P(\alpha_i)=y_i$ for every AND wire $i$.
+ \item $P=U_yV_y$ as polynomials over $\K$.
+\end{enumerate}
+\end{samepage}
+Let $y^*$ be the vector of true wire values and put $\pi(\bv,\bM)=(y^*,U_{y^*}V_{y^*})$. This belongs to $\cP$ by the degree bound. By (ii) and (iii) each AND wire has the product of its claimed inputs. Induction through the gates using (i) forces $y=y^*$, and then (iii) fixes $P$. Conversely $\pi$ passes whenever $\Cross=1$. Thus there is exactly one passing certificate if $\Cross=1$ and none otherwise.
+
+Suppose the players hold additive shares $w^A,w^B$ of $w=(y,P)$. Write (i) and (ii) as at most $2s_0$ affine equations $\chi_e=0$ numbered from zero. Each left side splits into Alice's and Bob's terms by linearity, allocating each input bit to its owner and constants to Alice. Put $\chi(T)=\sum_e\chi_eT^e$. Evaluation of $P,U_y,V_y$ at a given point also splits linearly, by interpolation. Bob samples fresh independent uniform $\zeta,\xi\in\K$ and sends the six elements
+\[
+ \zeta,\quad \xi,\quad \chi^B(\zeta),\quad P^B(\xi),\quad U^B(\xi),\quad V^B(\xi).
+\]
+Alice reconstructs the four evaluations and checks $\chi(\zeta)=0$ and $P(\xi)=U_y(\xi)V_y(\xi)$. A passing certificate succeeds surely. On a failing certificate, at least one of $\chi$ and $P-U_yV_y$ is nonzero of degree less than $2s_0$. The probability that both checks pass is at most $2s_0/|\K|\le1/512$.
+
+\subsection{The total function and its protocol}
+
+In addition to their base data the players hold tables $A=(A_j)$ and $B=(B_j)$ of $L$ certificates each. Set $H^{\rm sub}_t=1$ exactly when the tuple is valid and
+\begin{equation}\label{eq:pass}
+ A_j+B_j=\pi(\bv,\bM)\qquad\text{at the address }j=j(\bv,\bM).
+\end{equation}
+Use lexicographic cell order, and row-major order for the matrices. Ignoring extra bits on Alice's side, we have common length
+\[
+ m=kd^2(\tau+2)+3Ls_0r=O(t^7\log^4t).
+\]
+All bit patterns decode, arithmetic and interpolation take polynomial time, and invalid tuples give zero.
+
+The players first check their respective local conditions, sending a flag in their messages. If either check fails the output is zero. Otherwise Alice sends $N=\lceil32\ln(100k)\rceil$ copies, for each $i$, of
+\[
+ |\psi_i\rangle=\|v_i\|^{-1}\sum_{c=1}^d(v_i)_c\,|c\rangle
+\]
+with the $d$ basis vectors numbered from one. Bob measures each copy independently with the two effects $(I\pm D_i)/2$, where $D_i=(M_i+M_i^\trp)/4$. The local condition gives $\|M_i\|_{\rm op}^2\le1+\|M_i^\trp M_i-I\|_F\le11/10$, so $\|D_i\|_{\rm op}<1$. The mean of the outcome in $\{-1,1\}$ is
+\[
+ \langle\psi_i|D_i|\psi_i\rangle=\frac{v_i^\trp M_i v_i}{2\|v_i\|^2}.
+\]
+On a valid tuple it has absolute value at least $1/4$ and the required sign. Bob sets $\widehat j_i=1$ if a strict majority of outcomes are positive. By Hoeffding's inequality the bit error is at most $e^{-N/32}\le1/(100k)$, giving address error at most $1/100$.
+
+Bob sends $\widehat j$ and his certificate-test message for $B_{\widehat j}$, using fresh coins after choosing the address. Alice tests with her share $A_{\widehat j}$. If a joint condition fails, every certificate fails the exact verifier at every address. Thus even conditional on any estimate $\widehat j$, false acceptance has probability at most $1/512$. On valid tuples with the correct address the same bound applies to a wrong certificate, and a correct one passes surely. Hence the overall error is at most $1/100+1/512<1/50$. The first message costs $1+kN\log d$ qubits and the reply $1+k+6r$ bits, allowing fixed dummy registers on early termination.
+
+
+\subsection{The subspace inequality}
+
+Let $W$ be a uniform $d/2$-dimensional subspace of $\R^d$, $P_W$ its orthogonal projection, and $M_W=2P_W-I$. Round entries of vectors and matrices down to multiples of $2^{-\tau}$. Denote by $\nu_V$ the rounded uniform sphere law and by $\nu_M$ the law of the rounded $M_W$. For $b\in\{0,1\}$ let $\rho_b$ be the joint rounded law of $(u,M_W)$ when $u$ is uniform on the unit sphere of $W$ for $b=1$ and of $W^\perp$ for $b=0$. Rotation invariance gives the two stated marginals for each law.
+
+Every such rounded pair $(v,M)$ is valid and has address bit $b$. Indeed the original entries lie in $[-1,1]$, and both $\|v-u\|$ and $\|M-M_W\|_F$ are at most $d\,2^{-\tau}\le e_0=2^{-10}$. Thus $1-e_0\le\|v\|\le1+e_0$ and $\|M^\trp M-I\|_F\le 2e_0+e_0^2$. For $\widehat v=v/\|v\|$ we have $\|\widehat v-u\|\le2e_0$. Since $u^\trp M_Wu=2b-1$ and $M_W$ is orthogonal,
+\[
+ |\widehat v^\trp M\widehat v-(2b-1)|
+ \le \|M-M_W\|_{\rm op}+2\|\widehat v-u\|\le5e_0<1/2.
+\]
+
+By Klartag and Regev~\cite[Lemma~6.5 of the full version]{KR11}, there are constants $c,C>0$ such that for $\Delta_d=Ce^{-cd^{1/3}}$, whenever a measurable set of unit vectors and a measurable set of half-dimensional subspaces each have invariant measure at least $\Delta_d$, their incidence probability under the joint law of $(u,W)$ for $b=1$ is at least $0.8$ times the product of their measures. Applying this to inverse images under rounding gives, for $[0,1]$-valued functions $f,g$ on the rounded inputs,
+\begin{equation}\label{eq:kr}
+ \E_{\rho_b}[f(v)g(M)]
+ \ge\tfrac12\,\E_{\nu_V} f\,\E_{\nu_M} g-\Delta_d.
+\end{equation}
+For indicators the estimate is trivial if either marginal mass is below $\Delta_d$. For $b=0$ change $W$ to $W^\perp$ before rounding, so the inverse image on the matrix side uses the rounded $-M_W$. General functions follow by integrating indicators of their superlevel sets.
+
+Write $\nu_0=\nu_V^{\otimes k}\otimes\nu_M^{\otimes k}$ and $\rho_j^*=\bigotimes_{i=1}^k\rho_{j_i}$ for $j\in\{0,1\}^k$. For $[0,1]$-valued $f(\bv),g(\bM)$ we obtain
+\begin{equation}\label{eq:product}
+ \E_{\rho_j^*}[fg]\ge L^{-1}\E_{\nu_0}[fg]-2\Delta_d .
+\end{equation}
+In fact, replace the pairs successively by independent marginals. Fixing the other pairs permits~\eqref{eq:kr} at each replacement. The coefficients multiply to $2^{-k}=1/L$ and the errors sum to at most $\Delta_d\sum_{i=0}^{k-1}2^{-i}$.
+
+\subsection{Planting one table cell}
+
+Under $\mu_0$ take base data of law $\nu_0$ and independent uniform tables. Under $\mu_1$ choose a uniform address $j$, base data of law $\rho_j^*$, and uniform independent tables conditioned on~\eqref{eq:pass} at $j$. Both laws set unused bits to zero. The validity and address calculation gives $\mu_1(H^{\rm sub}_t=1)=1$. Under $\mu_0$, after the base data are fixed the sum in the addressed cell is uniform on $\cP$. Hence $\mu_0(H^{\rm sub}_t=1)\le1/|\cP|\le1/8$.
+
+We adapt the entropy argument of~\cite[Lemma~7.2]{Gav26}. Fix a rectangle $\mathcal S\times\mathcal T$. For uniform tables let
+\[
+ f(\bv)=\Pr_A[(\bv,A)\in\mathcal S],\qquad
+ g(\bM)=\Pr_B[(\bM,B)\in\mathcal T].
+\]
+Thus $\mu_0(\mathcal S\times\mathcal T)=\E_{\nu_0}[fg]$. Let $P_{\bv,j}$ be the law of $A_j$ conditional on $(\bv,A)\in\mathcal S$ with $\bv$ fixed, and $Q_{\bM,j}$ the analogous law for Bob. On empty fibers define the conditional laws to be uniform. Write $U$ for the uniform law on $\cP$.
+
+If $f(\bv)\ge2^{-t}$, subadditivity of entropy gives
+\begin{align*}
+ \sum_j \KL(P_{\bv,j}\|U)
+ &=L\log|\cP|-\sum_j H(P_{\bv,j})\\
+ &\le L\log|\cP|-\log(f(\bv)|\cP|^L)\le t .
+\end{align*}
+Here $H$ is entropy in bits and $\KL$ is relative entropy in bits. By Pinsker's inequality~\cite{CT06}, $\KL(P\|U)\ge 2\TV{P-U}^2$. Thus fewer than $50t$ cells have distance greater than $1/10$ from $U$. The same holds for Bob whenever $g(\bM)\ge2^{-t}$. Put
+\[
+ f_j(\bv)=f(\bv)\one\!\left[f(\bv)\ge2^{-t},\
+        \TV{P_{\bv,j}-U}\le1/10\right]
+\]
+and define $g_j$ analogously. If both fibers have density at least $2^{-t}$, at most $100t$ indices are discarded between them. Otherwise $fg<2^{-t}$. In either case
+\begin{equation}\label{eq:truncate}
+ \E_j[f_j(\bv)g_j(\bM)]\ge(1-100t/L)f(\bv)g(\bM)-2^{-t}.
+\end{equation}
+
+Fix $j,\bv,\bM$ under the planted law, abbreviate $\pi=\pi(\bv,\bM)$, and set $P(w)=P_{\bv,j}(w)$, $Q'(w)=Q_{\bM,j}(\pi+w)$. Since $\K$ has characteristic two, the conditional probability of the rectangle is
+\[
+ |\cP|\,f(\bv)g(\bM)\sum_{w\in\cP}P(w)Q'(w).
+\]
+Indeed, conditioning the independent tables on $A_j+B_j=\pi$ divides by an event probability of $|\cP|^{-1}$. When $f_jg_j>0$ both cell laws are within $1/10$ of uniform, so by Cauchy--Schwarz
+\[
+ |\cP|\sum_w P(w)Q'(w)
+ \ge\left(\sum_w\sqrt{P(w)Q'(w)}\right)^2
+ \ge\big(1-\TV{P-Q'}\big)^2\ge16/25.
+\]
+The conditional probability is therefore at least $f_jg_j/2$ in every case. Applying~\eqref{eq:product} separately for each $j$ and then~\eqref{eq:truncate} gives
+\begin{align*}
+ \mu_1(\mathcal S\times\mathcal T)
+ &\ge \tfrac12\E_j\E_{\rho_j^*}[f_jg_j]\\
+ &\ge \frac1{2L}\E_{\nu_0}\E_j[f_jg_j]-\Delta_d\\
+ &\ge \frac{1-100t/L}{2L}\,\mu_0(\mathcal S\times\mathcal T)
+              -\frac{2^{-t}}{2L}-\Delta_d .
+\end{align*}
+Now $L=256t$ and $d^{1/3}=t$, so the coefficient is at least $1/(4L)$ and the additive error is $2^{-\Omega(t)}$. This completes the proof of Proposition~\ref{prop:lookup}.\hfill$\square$
+
+\section*{Disclosure on AI Use}
+The author used ChatGPT (OpenAI) to study related work, check arguments, develop proofs and revise the exposition. ChatGPT supplied  parts of the random-shift argument and the likelihood-ratio test, including the pointwise estimate~\eqref{eq:pointwise}, with little input from the author. It also corrected the parameters in the application of Gavinsky's bound, revised the lookup construction, prepared Figure~\ref{fig:match}. The author assumes responsibility for all content.
+
+\begingroup
+\small
+\begin{thebibliography}{99}
+\setlength{\itemsep}{3pt plus 1pt minus 1pt}
+\setlength{\parskip}{0pt}
+\raggedright
+
+\bibitem{AW15}
+\textsc{J.~Alman and R.~Williams},
+\href{https://doi.org/10.1109/FOCS.2015.18}{\emph{Probabilistic polynomials and Hamming nearest neighbors}},
+in Proceedings of the 56th Annual IEEE Symposium on Foundations of Computer Science, 2015, pp.~136--150. Full version \arx{1507.05106}.
+
+\bibitem{AW17}
+\textsc{J.~Alman and R.~R. Williams},
+\href{https://doi.org/10.1145/3055399.3055484}{\emph{Probabilistic rank and matrix rigidity}},
+in Proceedings of the 49th Annual ACM Symposium on Theory of Computing, 2017, pp.~641--652. Full version \arx{1611.05558}.
+
+\bibitem{Anand26}
+\textsc{A.~Anand},
+\emph{One quantum message versus unlimited classical interaction for a total Boolean function},
+preprint, \hexp{2612.00289v1}, 2026.
+
+\bibitem{ABBGJKLS16}
+\textsc{A.~Anshu, A.~Belovs, S.~Ben-David, M.~G\"o\"os, R.~Jain, R.~Kothari, T.~Lee, and M.~Santha},
+\href{https://doi.org/10.1109/FOCS.2016.66}{\emph{Separations in communication complexity using cheat sheets and information complexity}},
+in Proceedings of the 57th Annual IEEE Symposium on Foundations of Computer Science, 2016, pp.~555--564.
+
+\bibitem{BNS92}
+\textsc{L.~Babai, N.~Nisan, and M.~Szegedy},
+\href{https://doi.org/10.1016/0022-0000(92)90047-M}{\emph{Multiparty protocols, pseudorandom generators for logspace, and time-space trade-offs}},
+J. Comput. System Sci., 45 (1992), pp.~204--232.
+
+\bibitem{BJK08}
+\textsc{Z.~Bar-Yossef, T.~S. Jayram, and I.~Kerenidis},
+\href{https://doi.org/10.1137/060651835}{\emph{Exponential separation of quantum and classical one-way communication complexity}},
+SIAM J. Comput., 38 (2008), pp.~366--384.
+
+\bibitem{Beh46}
+\textsc{F.~A. Behrend},
+\href{https://doi.org/10.1073/pnas.32.12.331}{\emph{On sets of integers which contain no three terms in arithmetical progression}},
+Proc. Natl. Acad. Sci. USA, 32 (1946), pp.~331--332.
+
+\bibitem{BPSW06}
+\textsc{P.~Beame, T.~Pitassi, N.~Segerlind, and A.~Wigderson},
+\href{https://doi.org/10.1007/s00037-007-0220-2}{\emph{A strong direct product theorem for corruption and the multiparty communication complexity of disjointness}},
+Comput. Complexity, 15 (2006), pp.~391--432.
+
+\bibitem{BBCGI19}
+\textsc{D.~Boneh, E.~Boyle, H.~Corrigan-Gibbs, N.~Gilboa, and Y.~Ishai},
+\href{https://doi.org/10.1007/978-3-030-26954-8_3}{\emph{Zero-knowledge proofs on secret-shared data via fully linear PCPs}},
+in Advances in Cryptology -- CRYPTO 2019, Part III, Lecture Notes in Comput. Sci. 11694, Springer, 2019, pp.~67--97.
+
+\bibitem{CFL83}
+\textsc{A.~K. Chandra, M.~L. Furst, and R.~J. Lipton},
+\href{https://doi.org/10.1145/800061.808737}{\emph{Multi-party protocols}},
+in Proceedings of the 15th Annual ACM Symposium on Theory of Computing, 1983, pp.~94--99.
+
+\bibitem{CT06}
+\textsc{T.~M. Cover and J.~A. Thomas},
+\href{https://doi.org/10.1002/047174882X}{\emph{Elements of Information Theory}},
+2nd ed., Wiley, 2006.
+
+\bibitem{Gav08}
+\textsc{D.~Gavinsky},
+\href{https://doi.org/10.1145/1374376.1374393}{\emph{Classical interaction cannot replace a quantum message}},
+in Proceedings of the 40th Annual ACM Symposium on Theory of Computing, 2008, pp.~95--102.
+
+\bibitem{Gav26}
+\textsc{D.~Gavinsky},
+\emph{On the quantum communication complexity of total functions},
+preprint, \arx{2608.18784v2}, 2026.
+
+\bibitem{GP08}
+\textsc{D.~Gavinsky and P.~Pudl\'ak},
+\href{https://doi.org/10.1109/CCC.2008.27}{\emph{Exponential separation of quantum and classical non-interactive multi-party communication complexity}},
+in Proceedings of the 23rd Annual IEEE Conference on Computational Complexity, 2008, pp.~332--339.
+
+\bibitem{Hoe63}
+\textsc{W.~Hoeffding},
+\href{https://doi.org/10.1080/01621459.1963.10500830}{\emph{Probability inequalities for sums of bounded random variables}},
+J. Amer. Statist. Assoc., 58 (1963), pp.~13--30.
+
+\bibitem{KR11}
+\textsc{B.~Klartag and O.~Regev},
+\href{https://doi.org/10.1145/1993636.1993642}{\emph{Quantum one-way communication can be exponentially stronger than classical communication}},
+in Proceedings of the 43rd Annual ACM Symposium on Theory of Computing, 2011, pp.~31--40. Full version \arx{1009.3640}.
+
+\bibitem{KT26}
+\textsc{S.~D. Kominers and J.~Thaler},
+\emph{Inner product is outside the communication polynomial hierarchy},
+preprint, \hexp{2612.01917v1}, 2026.
+
+\bibitem{LeG26}
+\textsc{F.~Le~Gall},
+\emph{Improved separations between quantum and classical communication complexity of total functions},
+preprint, \arx{2609.16726}, 2026.
+
+\bibitem{LSS09}
+\textsc{T.~Lee, G.~Schechtman, and A.~Shraibman},
+\href{https://doi.org/10.1109/CCC.2009.24}{\emph{Lower bounds on quantum multiparty communication complexity}},
+in Proceedings of the 24th Annual IEEE Conference on Computational Complexity, 2009, pp.~254--262.
+
+\bibitem{Raz99}
+\textsc{R.~Raz},
+\href{https://doi.org/10.1145/301250.301343}{\emph{Exponential separation of quantum and classical communication complexity}},
+in Proceedings of the 31st Annual ACM Symposium on Theory of Computing, 1999, pp.~358--367.
+
+\bibitem{Razb92}
+\textsc{A.~A. Razborov},
+\href{https://doi.org/10.1016/0304-3975(92)90260-M}{\emph{On the distributional complexity of disjointness}},
+Theoret. Comput. Sci., 106 (1992), pp.~385--390.
+
+\bibitem{RS78}
+\textsc{I.~Z. Ruzsa and E.~Szemer\'edi},
+\emph{Triple systems with no six points carrying three triangles},
+in Combinatorics, Vol.~II, Colloquia Mathematica Societatis J\'anos Bolyai 18, North-Holland, 1978, pp.~939--945.
+
+\bibitem{Wlift}
+\textsc{C.~Wang},
+\emph{Randomized lifting for one-way number-on-forehead communication},
+preprint, \arx{2609.32542}, 2026.
+
+\bibitem{WW26}
+\textsc{H.~Wang and P.~Wu},
+\emph{Exponential separation of one-way quantum and interactive classical communication for total functions},
+preprint, \hexp{2612.01869v1}, 2026.
+
+\bibitem{WWlift}
+\textsc{H.~Wang and P.~Wu},
+\href{https://doi.org/10.4230/LIPIcs.MFCS.2026.78}{\emph{Randomized and quantum lifting for one-way conservative NOF model}},
+in 51st International Symposium on Mathematical Foundations of Computer Science, LIPIcs 386, 2026, pp.~78:1--78:17.
+
+\bibitem{WWY26}
+\textsc{H.~Wang, P.~Wu, and G.~Yang},
+\emph{Exponential quantum advantage in numbers-on-forehead communication},
+preprint, \arx{2609.40273}, 2026.
+
+\bibitem{Wun12}
+\textsc{H.~Wunderlich},
+\href{https://doi.org/10.1007/s00037-011-0021-5}{\emph{On a theorem of Razborov}},
+Comput. Complexity, 21 (2012), pp.~431--477.
+
+\bibitem{YZlift}
+\textsc{G.~Yang and J.~Zhang},
+\emph{Deterministic lifting theorems for one-way number-on-forehead communication},
+preprint, \arx{2506.12420}, 2025.
+
+\bibitem{YZ25}
+\textsc{G.~Yang and J.~Zhang},
+\emph{Quantum versus classical separation in simultaneous number-on-forehead communication},
+preprint, \arx{2506.16804}, 2025.
+
+\bibitem{YZ26}
+\textsc{G.~Yang and J.~Zhang},
+\emph{Exponential separation of quantum and classical one-way numbers-on-forehead communication},
+preprint, \arx{2603.22795}, 2026.
+
+\bibitem{Yao93}
+\textsc{A.~C.-C. Yao},
+\href{https://doi.org/10.1109/SFCS.1993.366852}{\emph{Quantum circuit complexity}},
+in Proceedings of the 34th Annual IEEE Symposium on Foundations of Computer Science, 1993, pp.~352--361.
+
+\end{thebibliography}
+\endgroup
+\end{document}

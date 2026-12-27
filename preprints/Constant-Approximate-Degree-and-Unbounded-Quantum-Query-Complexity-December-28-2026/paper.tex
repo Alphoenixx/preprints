@@ -1,0 +1,896 @@
+
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[a4paper,top=25mm,bottom=26mm,left=27mm,right=27mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{tikz}
+\usepackage[font=small,labelfont=bf]{caption}
+\definecolor{ink}{RGB}{23,56,91}
+\definecolor{teal}{RGB}{8,90,88}
+\usepackage[colorlinks=true,linkcolor=ink,citecolor=teal,urlcolor=ink,
+  pdftitle={Constant approximate degree and unbounded quantum query complexity},
+  pdfsubject={Quantum query complexity of partial Boolean functions},
+  pdfkeywords={quantum query complexity, approximate degree, polynomial method, Hadamard code},
+  bookmarksnumbered=true]{hyperref}
+
+\numberwithin{equation}{section}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\adeg}{\widetilde{\deg}}
+\newcommand{\bdeg}{\deg_{\mathrm{bd}}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\Had}{\mathrm{Had}}
+\newcommand{\Enc}{\mathrm{Enc}}
+\newcommand{\cH}{\mathcal{H}}
+\newcommand{\cW}{\mathcal{W}}
+\newcommand{\cO}{\mathcal{O}}
+\newcommand{\cG}{\mathcal{G}}
+\newcommand{\cT}{\mathcal{T}}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Var}{Var}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:#1}}
+\setlength{\emergencystretch}{1em}
+\setlength{\parindent}{1.4em}
+\setlength{\textfloatsep}{15pt plus 3pt minus 3pt}
+\setlength{\intextsep}{14pt plus 3pt minus 3pt}
+\renewcommand{\topfraction}{0.86}
+\renewcommand{\textfraction}{0.12}
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\raggedbottom
+
+\title{\vspace{-1.6em}Constant approximate degree and\\ unbounded quantum query complexity}
+\author{(author: see paper.pdf)\\[3pt]
+{\small Department of Computer Science and Engineering}\\
+{\small Government College of Engineering and Ceramic Technology, Kolkata, India}}
+\date{\vspace{-1.6em}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+For partial Boolean functions, bounded-error quantum query complexity cannot be bounded by any function of approximate degree, even when the polynomial must take values in $[0,1]$ on the entire Boolean cube. We construct $n$-bit functions of approximate degree at most six and bounded exact degree at most twelve that require $\Omega(n^{1/9})$ queries. A second construction gives $\Omega(n^{1/6}/(\log n)^{1/12})$ queries with approximate degree at most six for any prescribed constant error in $(0,1/3]$ and bounded exact degree at most eighteen. For every fixed $\delta>0$, we also obtain $\Omega(n^{1/3-\delta})$ queries at bounded exact degree $O_\delta(1)$.
+
+The qualitative separation follows by applying Fourier sampling to the large-alphabet construction of Ambainis and Belovs. For the quantitative bounds we place translated affine constraints on lines over finite fields. A rank estimate controls the number of satisfied constraints on every assignment. A comparison of Fourier expansions under uniform and planted distributions gives the query lower bound.
+\end{abstract}
+
+\smallskip
+\noindent{\small\textbf{2020 Mathematics Subject Classification.} Primary 68Q12, 68Q17. Secondary 81P68.}\\
+{\small\textbf{Keywords.} Quantum query complexity, approximate degree, partial Boolean functions, polynomial method, Hadamard code.}
+
+\section{Introduction}\label{sec:intro}
+
+A quantum algorithm that makes $T$ queries to a Boolean input has an acceptance probability of degree at most $2T$ \cite{BBCMW}. This polynomial takes values in $[0,1]$ even on inputs that violate the promise. How many queries does the existence of such a polynomial guarantee?
+
+For a partial function $f\colon D\to\{0,1\}$, $D\subseteq\{0,1\}^n$, let $\adeg_\varepsilon(f)$ be the least degree of a real polynomial $p$ satisfying
+\begin{equation}\label{eq:degree}
+  |p(y)-f(y)|\le\varepsilon\quad(y\in D),\qquad
+  0\le p(y)\le1\quad(y\in\{0,1\}^n).
+\end{equation}
+We write $\adeg=\adeg_{1/3}$ and $\bdeg=\adeg_0$. The latter is the \emph{bounded exact degree}, called the exact polynomial degree in \cite{AB}. Let $Q_\varepsilon(f)$ be the minimum number of bit queries sufficient to compute $f$ with worst-case error at most $\varepsilon$, and put $Q=Q_{1/3}$. Thus $\adeg_\varepsilon(f)\le 2Q_\varepsilon(f)$. Both degree measures impose the global bound in \eqref{eq:degree}.
+
+For total functions, $Q(f)=O(\adeg(f)^4)$, and the exponent is optimal up to logarithmic factors \cite{ABKRT,ABK}. Aaronson \cite[Problem~5]{Aar} asked how large the gap can be for partial functions and, in particular, whether it can be exponential. Ambainis and Belovs \cite[Theorem~1 and Corollary~2]{AB} proved an exponential separation. Their construction has bounded exact degree at most nine over a large alphabet. Binary encoding gives bounded exact degree $O(\log n)$ and query complexity $\Omega((n/\log n)^{1/3})$. They asked whether the logarithmic degree could be improved \cite[Section~5]{AB}. Ben-David and Kundu \cite[Corollary~5]{BK} also obtained an exponential separation for approximate degree via total search problems.
+
+\subsection{Results}
+
+We first give a family with a small bounded exact degree. All input lengths in the statements count individual bits.
+
+\begin{theorem}\label{thm:main}
+For every integer $n\ge 2^{21}$ there is a partial Boolean function $f_n$ on $n$ bits with
+\[
+  \adeg(f_n)\le 6,\qquad \bdeg(f_n)\le 12,\qquad
+  Q(f_n)\ge \frac{n^{1/9}}{26}.
+\]
+\end{theorem}
+
+The length of the encoding can be reduced by splitting each symbol into $b$ blocks. The degree bounds then grow linearly in $b$.
+
+\begin{corollary}\label{cor:blocks}
+For each fixed positive integer $b$ there are partial Boolean functions $f_{n,b}$ on $n$ bits such that, for all sufficiently large $n$,
+\[
+  \adeg(f_{n,b})\le6b,\qquad \bdeg(f_{n,b})\le12b,\qquad
+  Q(f_{n,b})=\Omega_b\bigl(n^{b/(3b+6)}\bigr).
+\]
+In particular, for every fixed $\delta>0$ there is a family with $\bdeg(f_n)=O_\delta(1)$ and $Q(f_n)=\Omega_\delta(n^{1/3-\delta})$.
+\end{corollary}
+
+A second construction uses a smaller alphabet. It gives a stronger query bound at the same approximate degree and allows the approximation error to be any prescribed positive constant.
+
+\begin{theorem}\label{thm:balanced}
+Fix $0<\varepsilon\le1/3$ and an integer $b\ge1$. For all sufficiently large $n$ there is a partial Boolean function $F_{n,b,\varepsilon}$ on $n$ bits with
+\[
+ \adeg_\varepsilon(F_{n,b,\varepsilon})\le 6b,\qquad
+ \bdeg(F_{n,b,\varepsilon})\le 18b,\qquad
+ Q(F_{n,b,\varepsilon})=\Omega_{b,\varepsilon}\!\left(
+ \left(\frac{n}{\sqrt{\log n}}\right)^{\!b/(3b+3)}\right).
+\]
+\end{theorem}
+
+For $b=1$ the last bound is $\Omega_\varepsilon(n^{1/6}/(\log n)^{1/12})$. The family may depend on $\varepsilon$. Both constructions use the probabilistic method to choose fixed translations. Once chosen, these translations are part of the definition of the function and are known to the algorithm.
+
+\subsection{Consequences and related work}
+
+Theorem~\ref{thm:main} rules out any upper bound on $Q$ in terms of $\adeg$ alone, or even in terms of $\bdeg$ alone. The same holds for $Q_\eta$ for every fixed $0\le\eta<1/2$, since independent repetition and majority give $Q=O_\eta(Q_\eta)$. The quantifier on the error matters. A success probability that approaches $1/2$ is possible with just three queries on the first family (Remark~\ref{rem:bias}).
+
+Aaronson, Ambainis, Iraids, Kokainis and Smotrovs \cite[Section~3]{AAIKS} showed that a bounded quadratic approximant with constant bias yields a one-query algorithm with constant bias. They considered a conversion at degree $2k$ in which the output bias could depend on $k$ and the approximation error, uniformly in the function and its input length \cite[Section~4.1]{AAIKS}. Our result rules this out already for $k=3$, even if one allows any fixed number of queries. Corollary~\ref{cor:parity} prescribes the minimum approximate degree exactly, for every integer $d\ge6$.
+
+Arunachalam, Bri\"et and Palazuelos \cite{ABP} characterized quantum query algorithms using completely bounded forms. Bri\"et, Escudero Guti\'errez and Gribling \cite{BEG} showed that bounded quartic polynomials can resist approximation by two-query algorithms. A lower bound for approximating a specified polynomial leaves open the possibility that a different polynomial computes the same Boolean labels on the promise. Here the lower bounds apply to every algorithm that computes those labels.
+
+\subsection{Proof overview}
+
+\paragraph{From symbols to bits.}
+A Hadamard codeword can be decoded with one quantum query. On an arbitrary Boolean word the same procedure samples a probability distribution on the alphabet, with probabilities quadratic in the bits. We first reduce each monomial of a symbol polynomial to at most one indicator per position. Substitution of these probabilities then gives an average of values of the original polynomial, preserving its entire range. Proposition~\ref{prop:short} applies this observation to \cite{AB}, giving bounded exact degree at most $18$ and query complexity $\Omega(n^{1/39})$.
+
+\paragraph{Counting constraints.}
+We put one symbol at each point of a grid with $m$ columns. Each of $m$ slopes partitions the grid into $m$ lines. On every line we translate the symbols and test whether triples of the resulting values agree with an affine function of the row. A planted assignment passes all $M$ tests of one slope. It may also pass tests of other slopes. For the first construction we keep only counts $0$ and $M$ in the promise. To bound the degree we need the count to be less than $2M$ on \emph{every} assignment. The tests on a line have many linear dependencies. Section~\ref{sec:rank} bounds their joint contribution by the rank of the satisfied equations.
+
+\paragraph{Comparing quantum states.}
+We adapt the Fourier restrictions used for matchings by Belovs and Rosmanis \cite{BR} and Ambainis and Belovs \cite[Section~4]{AB}. For each slope we keep the characters supported on at most one point per line. They remain orthonormal under the planted distribution. A query can change whether a character of support size $t$ is kept for at most $t$ slopes. A direct comparison of the two runs of the algorithm gives an acceptance gap of $O(T^{3/2}/\sqrt m)$ after $T$ queries (Section~\ref{sec:compare}). Section~\ref{sec:small} applies these estimates to lines of length eight.
+
+\paragraph{Correcting the count.}
+For Theorem~\ref{thm:balanced} we use all triples on longer lines. The smaller alphabet makes accidental successes frequent. We append a string whose Hamming weight subtracts precisely the number of accidental successes. Section~\ref{sec:balanced} shows that this weight is concentrated near the same central value in both distributions. An overlap estimate lets us replace the correction string by one of fixed weight before using the comparison bound.
+
+\section{A range-preserving encoding}\label{sec:transfer}
+
+Write $\ind[E]$ for the indicator of an event $E$. Let $G$ be a binary vector space of dimension $k$ with a fixed basis, and put $q=2^k$. For a finite index set $V$ and $x\in G^V$, a \emph{symbol polynomial} is a real polynomial in the indicators
+\[
+ \iota_{v,a}=\ind[x_v=a]\qquad(v\in V,\ a\in G).
+\]
+We measure its degree in these variables and its range on $G^V$. For $a,u\in G$ write $a\cdot u$ for the binary dot product. The Hadamard encoding of $a$ is the $q$-bit string $\Had(a)=(a\cdot u)_{u\in G}$.
+
+For a positive integer $b\le k$, partition the $k$ coordinates into $b$ sets of sizes $k_j$ differing by at most one. Write $G_j=\F_2^{k_j}$ and $a=(a_1,\ldots,a_b)$. Define
+\[
+ \Enc_b(a)=\bigl(\Had(a_1),\ldots,\Had(a_b)\bigr),\qquad
+ s_b(q)=\sum_{j=1}^b 2^{k_j}.
+\]
+We use $\Enc_b$ coordinatewise on $G^V$. It is injective, since the inner products with the basis vectors recover the bits of $a$. In particular $s_1(q)=q$, and
+\begin{equation}\label{eq:length}
+  bq^{1/b}\le s_b(q)\le 2bq^{1/b}
+\end{equation}
+by the arithmetic--geometric mean inequality and $k_j\le k/b+1$.
+
+\begin{lemma}[Range preservation]\label{lem:transfer}
+If $P$ is a symbol polynomial of degree at most $d$ on $G^V$, there is a Boolean-input polynomial $\widetilde P$ of degree at most $2bd$ on $|V|s_b(q)$ bits such that
+\[
+ \widetilde P(\Enc_b(x))=P(x)\quad(x\in G^V),\qquad
+ \min_{x\in G^V}P(x)\le\widetilde P(y)\le\max_{x\in G^V}P(x)
+\]
+for every Boolean string $y$ of that length.
+\end{lemma}
+
+\begin{proof}
+For a binary vector space $B=\F_2^s$ of any dimension, a word $z\in\{0,1\}^B$ and $a\in B$, set
+\begin{equation}\label{eq:weights}
+ w_a(z)=\left(\frac1{|B|}\sum_{u\in B}(-1)^{a\cdot u}(1-2z_u)\right)^2 .
+\end{equation}
+These are the probabilities in Fourier sampling \cite{MdW}. A phase query to $z$ in a uniform superposition of addresses, followed by the binary Fourier transform, gives the amplitude inside the square at address $a$. By the identity $\sum_{a\in B}(-1)^{a\cdot u}=|B|\ind[u=0]$ we have
+\[
+ \sum_{a\in B}w_a(z)=\frac1{|B|}\sum_{u\in B}(1-2z_u)^2=1,\qquad
+ w_a(\Had(c))=\ind[a=c].
+\]
+For input blocks $y_{v,j}$, choose independent $G$-valued random variables $X_v$ with
+\[
+ \Pr[X_v=a]=W_{v,a}(y):=\prod_{j=1}^b w_{a_j}(y_{v,j}).
+\]
+Each probability has degree at most $2b$.
+
+On symbol assignments, $\iota_{v,a}^2=\iota_{v,a}$ and $\iota_{v,a}\iota_{v,a'}=0$ for $a\ne a'$. Applying these identities before substitution gives
+\[
+ P(x)=\sum_{\substack{S\subseteq V\\ |S|\le d}}\ \sum_{a\in G^S}
+ c_{S,a}\prod_{v\in S}\ind[x_v=a_v].
+\]
+Consequently
+\[
+ \widetilde P(y):=\E[P(X)]
+ =\sum_{\substack{S\subseteq V\\ |S|\le d}}\ \sum_{a\in G^S}
+ c_{S,a}\prod_{v\in S}W_{v,a_v}(y)
+\]
+has degree at most $2bd$. The expectation lies in the claimed interval. On $\Enc_b(x)$ the random vector $X$ equals $x$ with probability one.
+\end{proof}
+
+\begin{proposition}[A short separation from the large-alphabet theorem]\label{prop:short}
+There are partial Boolean functions on $n$ bits with $\bdeg\le18$ and $Q=\Omega(n^{1/39})$.
+\end{proposition}
+
+\begin{proof}
+Let $t$ be a power of two and set $q=t^{12}$. By \cite[Theorem~1]{AB} there is a partial Boolean-valued function $h$ on $[q]^{3t}$ with a bounded representing symbol polynomial of degree at most nine and quantum query complexity $\Omega(t^{1/3})$ in the symbol model. Identify $[q]$ with $\F_2^{\log_2 q}$ and restrict the Boolean domain to encodings of promised inputs. Lemma~\ref{lem:transfer} with $b=1$ gives bounded exact degree at most $18$.
+
+A bit query at $(v,u)$ can be simulated coherently by reading $x_v$ into a clean register, adding $x_v\cdot u$ to the answer bit modulo two, and undoing the read. This costs two symbol queries. Thus the encoded problem needs $\Omega(t^{1/3})=\Omega(N^{1/39})$ bit queries for $N=3t^{13}$. Successive lengths have ratio $2^{13}$, so appending fixed zeros gives all sufficiently large lengths. For a padded address, read any fixed symbol and skip the addition before undoing the read.
+\end{proof}
+
+The next sections reduce both the degree of the symbol polynomial and the alphabet size.
+
+\section{Affine constraints on lines}\label{sec:lines}
+
+\subsection{The grid and the tests}
+
+Let $m$ and $q$ be powers of two. Use the field $I=\F_m$ for point coordinates and the field $G=\F_q$ for symbols. Choose $h\ge3$ rows $H\subseteq I$ and an injection $\theta\colon H\to G$. Write $\theta_a=\theta(a)$. We require only that the labels be distinct. The grid is $V=H\times I$. For $s,i\in I$ put
+\begin{equation}\label{eq:lines}
+ L_{s,i}(a)=(a,i+as)\quad(a\in H),\qquad
+ L_{s,i}=\{L_{s,i}(a):a\in H\}.
+\end{equation}
+In \eqref{eq:lines}, $s$ is the slope and $i$ is the intercept. For a line $L$, write $L(a)$ for its point in row $a$.
+
+\begin{lemma}\label{lem:incidence}
+The $m$ lines of a fixed slope partition $V$. Two distinct points are together on at most one line.
+\end{lemma}
+
+\begin{proof}
+For fixed $s$ the point $(a,j)$ has unique intercept $j-as$. Distinct points in one row cannot share a line. For $a\ne a'$ the points $(a,j)$ and $(a',j')$ determine $s=(j-j')/(a-a')$ and hence the intercept.
+\end{proof}
+
+Let $\cT$ be a nonempty collection of distinct three-element subsets of $H$. Use the same $\ell=|\cT|$ triples on every line. For each line $L$ and row $a$ choose a translation $\xi_{L,a}\in G$. The translated values of an assignment $x\in G^V$ on $L$ are
+\[
+ Y_{L,a}=x_{L(a)}-\xi_{L,a}.
+\]
+For each $\{a,d,c\}\in\cT$, test the equation
+\begin{equation}\label{eq:test}
+  (\theta_d-\theta_a)Y_{L,c}
+  =(\theta_d-\theta_c)Y_{L,a}+(\theta_c-\theta_a)Y_{L,d}.
+\end{equation}
+This tests whether the three values are given by one affine function of their labels in $G$. The choice of ordering does not affect the test. Each of its three coefficients is nonzero.
+
+Write $K_\xi(x)$ for the total number of passed tests. We abbreviate it to $K(x)$ when the translations are fixed. There are $\ell m^2$ tests in all and
+\begin{equation}\label{eq:M}
+ M=\ell m
+\end{equation}
+of each slope. The indicator of \eqref{eq:test} is a symbol polynomial of degree at most three. Indeed, for given values $u,v$ at $L(a),L(d)$ let $\phi(u,v)$ be the unique required value at $L(c)$, including the translations. The indicator is
+\[
+  \sum_{u,v\in G}\iota_{L(a),u}\,\iota_{L(d),v}\,\iota_{L(c),\phi(u,v)}.
+\]
+Adding these polynomials and applying Lemma~\ref{lem:transfer} gives a polynomial $\widetilde K$ satisfying
+\begin{equation}\label{eq:countlift}
+ \deg\widetilde K\le 6b,\qquad
+ \widetilde K(\Enc_b(x))=K(x),\qquad
+ 0\le\widetilde K(y)\le\max_{x\in G^V}K(x)
+\end{equation}
+on the entire Boolean cube, where $\deg$ applied to a polynomial means its ordinary degree.
+
+\subsection{Two input distributions}\label{sec:laws}
+
+Hold $\xi$ fixed. Let $U$ denote the uniform law on $G^V$. To sample from the planted law $\mu_s$, independently for each $i\in I$ choose a uniform pair $(A_i,W_i)\in G^2$ and set
+\begin{equation}\label{eq:plant}
+ x_{L_{s,i}(a)}=\xi_{L_{s,i},a}+A_i+\theta_aW_i\qquad(a\in H).
+\end{equation}
+This assigns one symbol to each point by Lemma~\ref{lem:incidence}. All $M$ tests of slope $s$ hold. Let $\mu=m^{-1}\sum_s\mu_s$.
+
+\begin{lemma}[Accidental successes]\label{lem:hits}
+Under $\mu_s$ the tuples on the lines of slope $s$ are independent, and the symbols at any two distinct points of one such line are uniform on $G^2$. Under $U$ all test indicators are pairwise independent with mean $1/q$. Under $\mu_s$ the same holds for the tests of slopes other than $s$. In particular,
+\begin{equation}\label{eq:statistics}
+\begin{aligned}
+ \E_U K &=\ell m^2/q,  &\Var_U K &\le \ell m^2/q,\\
+ \E_{\mu_s}(K-M)&=\ell m(m-1)/q, &\Var_{\mu_s}(K-M)&\le\ell m(m-1)/q .
+\end{aligned}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+The line tuples in \eqref{eq:plant} use independent pairs. On two distinct rows $a,d$ the map from $(A_i,W_i)$ to the two symbols has linear part of determinant $\theta_d-\theta_a\ne0$. This proves the first assertion.
+
+Under $U$ a single test has probability $1/q$. Two distinct tests have distinct three-point supports, by Lemma~\ref{lem:incidence} and the choice of $\cT$. Their coefficient rows are therefore linearly independent, so the pair holds with probability $q^{-2}$.
+
+Under $\mu_s$ each test of a different slope meets every planted line in at most one point. The union of the supports of \emph{two} such tests meets each planted line in at most two points. The symbols on this union are jointly uniform by the first assertion. The calculation under $U$ thus applies to every single test and pair of tests of other slopes. Summing the means and variances gives \eqref{eq:statistics}.
+\end{proof}
+
+\subsection{A rank estimate for random translations}\label{sec:rank}
+
+For this step only, fix $x$ and draw all $\xi_{L,a}$ independently and uniformly from $G$. Then the translated values on each line are independent uniform elements of $G$. The tuples for different lines are independent even when the lines intersect, since translations are indexed by incidences.
+
+On one line let $Z$ be the number of passed tests and $R$ the rank over $G$ of their coefficient rows in the $h$ translated variables. All rows annihilate the two independent vectors $(1)_{a\in H}$ and $(\theta_a)_{a\in H}$, so $R\le h-2$. The following bounds apply to any choice of $\cT$.
+
+\begin{lemma}\label{lem:rank}
+For $1\le j\le h-2$,
+\begin{equation}\label{eq:ranktail}
+ \Pr[R=j]\le\binom{\ell}{j}q^{-j}.
+\end{equation}
+If $R=0$ then $Z=0$, and if $R=1$ then $Z=1$. For every outcome,
+\begin{equation}\label{eq:ranksupport}
+ Z\le\binom{3R}{3}.
+\end{equation}
+If $\cT$ consists of all triples, then also
+\begin{equation}\label{eq:rankanchors}
+ Z\le \tau R,\qquad \tau=\frac{h(h-1)}6=\frac{\ell}{h-2}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+If $R=j$ then some $j$ independent tests hold. Each specified independent set has probability $q^{-j}$ because its simultaneous solution space has codimension $j$ in $G^h$. A union bound proves \eqref{eq:ranktail}. The rows are nonzero and have distinct supports, so no two are proportional. This gives the assertions for ranks zero and one.
+
+Choose a basis from the satisfied rows. Its union of supports has size at most $3R$ and contains the support of every satisfied row. There is at most one test per triple, which proves \eqref{eq:ranksupport}. For \eqref{eq:rankanchors}, fix a pair of rows of the grid, called the anchors. Among tests containing that pair, each coefficient row has its own third coordinate with nonzero coefficient. These rows are independent, so at most $R$ such tests pass. Summing over the $\binom h2$ pairs counts each passed test three times.
+\end{proof}
+
+For $A>1$, independence across the $m^2$ lines, Markov's inequality and a union bound over all $q^{hm}$ assignments give, for every real $u$,
+\begin{equation}\label{eq:moment}
+ \Pr_\xi\!\left[\max_x K_\xi(x)\ge u\right]
+ \le q^{hm} A^{-u}\bigl(\E A^Z\bigr)^{m^2}.
+\end{equation}
+The one-line distribution here is the same for every fixed assignment. We will use \eqref{eq:moment} with two different choices of the tests and alphabet.
+
+\section{Comparing uniform and planted inputs}\label{sec:compare}
+
+In this section the translations are arbitrary and fixed. We prove a distributional bound that makes no assumption about the range of $K$. This lets us use the same query argument for both constructions.
+
+\subsection{Oracle and Fourier expansion}
+
+The standard bit oracle on a string $y$ maps $|j,c,\omega\rangle$ to $|j,c\oplus y_j,\omega\rangle$, where $\omega$ indexes a work register. A $T$-query algorithm starts in a fixed state, applies input-independent unitaries interleaved with $T$ oracle calls, and accepts according to an orthogonal projection $\Pi$. One can defer intermediate measurements by retaining their outcomes coherently. Let $\cW$ be the Hilbert space of all registers.
+
+Identify the additive group of $G$ with a binary vector space as in Section~\ref{sec:transfer}. For $\alpha\in G^V$ put
+\[
+ \chi_\alpha(x)=(-1)^{\sum_{v\in V}\alpha_v\cdot x_v},
+ \qquad \supp\alpha=\{v:\alpha_v\ne0\}.
+\]
+The $\chi_\alpha$ form an orthonormal basis under $U$ and $\chi_\alpha\chi_\beta=\chi_{\alpha+\beta}$. In the answer basis $|\pm\rangle=(|0\rangle\pm|1\rangle)/\sqrt2$, the oracle acts by $1$ on the plus component and by $(-1)^{y_j}$ on the minus component. A bit of $\Enc_b(x)$ is a binary inner product with one block of one $x_v$. Extending its mask by zeros gives a character supported on at most that point. Thus for $y=\Enc_b(x)$ the oracle has the form
+\begin{equation}\label{eq:oracle}
+ O(x)=\sum_\sigma\chi_{\delta^\sigma}(x)P_\sigma,\qquad
+ |\supp\delta^\sigma|\le1,
+\end{equation}
+where the $P_\sigma$ are mutually orthogonal projections summing to the identity, indexed by addresses and answer signs. Fixed extra bits are allowed. Their phases are input-independent and can be absorbed into a neighboring unitary.
+
+\begin{proposition}[Distributional query bound]\label{prop:compare}
+Let $p_0$ and $p_1$ be the mean acceptance probabilities of a $T$-query algorithm with oracle \eqref{eq:oracle} under $U$ and $\mu$, respectively. Then
+\begin{equation}\label{eq:compare}
+ \sqrt{p_1}\le\sqrt{p_0}+\sqrt{2/m}\,T^{3/2},
+ \qquad p_1-p_0\le 2\sqrt{2/m}\,T^{3/2}.
+\end{equation}
+The second inequality also holds after averaging over fixed auxiliary bits drawn independently of $x$ from the same law in both experiments.
+\end{proposition}
+
+\subsection{The comparison map}
+
+For each slope $s$ put
+\[
+ \cG_s=\{\alpha\in G^V:|\supp\alpha\cap L_{s,i}|\le1\text{ for every }i\in I\}.
+\]
+We call these indices good for $s$. If $\alpha,\beta\in\cG_s$, the support of $\alpha+\beta$ meets each line of slope $s$ at most twice. Lemma~\ref{lem:hits} gives uniformity on that support, so
+\begin{equation}\label{eq:ortho}
+ \E_{\mu_s}\chi_\alpha\chi_\beta=\E_{\mu_s}\chi_{\alpha+\beta}=\ind[\alpha=\beta]
+ \qquad(\alpha,\beta\in\cG_s).
+\end{equation}
+This restricted orthogonality is all that we use from the planted law in the comparison.
+
+Let $\cH_0=L^2(U;\cW)$ and let $\cH_1$ be the direct sum of the $L^2(\mu_s;\cW)$ with the average squared norm. Explicitly,
+\[
+ \norm{f}_0^2=\E_U\norm{f(x)}^2,\qquad
+ \norm{g}_1^2=\frac1m\sum_{s\in I}\E_{\mu_s}\norm{g_s(x)}^2.
+\]
+The slope remains part of the index in $\cH_1$. For $f\in\cH_0$ write
+\[
+ f=\sum_{\alpha\in G^V}\chi_\alpha\widehat f(\alpha),\qquad
+ \widehat f(\alpha)=\E_U[\chi_\alpha f],\qquad
+ \norm{f}_0^2=\sum_{\alpha\in G^V}\norm{\widehat f(\alpha)}^2.
+\]
+Define $J\colon\cH_0\to\cH_1$ by
+\begin{equation}\label{eq:J}
+ (Jf)_s(x)=\sum_{\alpha\in\cG_s}\chi_\alpha(x)\widehat f(\alpha)\qquad (x\in\supp\mu_s).
+\end{equation}
+Equation~\eqref{eq:ortho} implies
+\begin{equation}\label{eq:contract}
+ \norm{Jf}_1^2=\frac1m\sum_s\sum_{\alpha\in\cG_s}\norm{\widehat f(\alpha)}^2\le\norm{f}_0^2.
+\end{equation}
+The map $J$ preserves constant functions since $0\in\cG_s$. It commutes with every fixed operator $B$ on $\cW$, since $\widehat{Bf}(\alpha)=B\widehat f(\alpha)$. We write $\cO$ for pointwise application of $O(x)$ on either space. This is unitary in both norms.
+
+\subsection{The effect of one query}
+
+\begin{lemma}\label{lem:query}
+If $\widehat f(\alpha)=0$ for $|\supp\alpha|>t$, then
+\[
+ \norm{(\cO J-J\cO)f}_1^2\le\frac{2t}{m}\norm{f}_0^2 .
+\]
+\end{lemma}
+
+\begin{proof}
+Both $\cO$ and $J$ preserve each sector $P_\sigma\cW$ in \eqref{eq:oracle}. The squared norms add over these orthogonal sectors, and projecting onto one sector preserves the support condition. It suffices to work in one sector. There $\cO$ multiplies by $\chi_\delta$ with $\supp\delta\subseteq\{v\}$ for some point $v$.
+
+Fix $s$ and split the indices that change status into two sets,
+\[
+ E_s^+=\{\alpha\in\cG_s:\alpha+\delta\notin\cG_s\},\qquad
+ E_s^-=\{\alpha\notin\cG_s:\alpha+\delta\in\cG_s\}.
+\]
+Since $\delta+\delta=0$, multiplication by $\chi_\delta$ sends the coefficient at $\alpha$ to $\alpha+\delta$. Cancelling all the unchanged indices in \eqref{eq:J} gives
+\begin{equation}\label{eq:difference}
+ ((\cO J-J\cO)f)_s
+ =\chi_\delta\sum_{\alpha\in E_s^+}\chi_\alpha\,\widehat f(\alpha)
+  -\sum_{\alpha\in E_s^-}\chi_{\alpha+\delta}\,\widehat f(\alpha).
+\end{equation}
+In the first sum of \eqref{eq:difference} we can remove the common phase when taking the norm. In the second sum the shifted indices are distinct and good. By \eqref{eq:ortho} the squared norms of the two terms in $L^2(\mu_s;\cW)$ are therefore $\sum_{\alpha\in E_s^\pm}\norm{\widehat f(\alpha)}^2$, respectively. We use $\norm{a-b}^2\le2\norm{a}^2+2\norm{b}^2$ between them, without assuming orthogonality across the two sums. Thus
+\begin{equation}\label{eq:perslope}
+ \E_{\mu_s}\norm{((\cO J-J\cO)f)_s}^2
+ \le 2\sum_{\alpha\in E_s^+\cup E_s^-}\norm{\widehat f(\alpha)}^2.
+\end{equation}
+
+For an index $\alpha$ to change status, the line of slope $s$ through $v$ must contain a second point $w\in\supp\alpha\setminus\{v\}$. Indeed, every other line of that slope sees the same support before and after the shift, and a line containing only $v$ from the two supports is good in both cases. By Lemma~\ref{lem:incidence} each possible $w$ determines at most one slope. Hence
+\[
+ \bigl|\{s:\alpha\in E_s^+\cup E_s^-\}\bigr|
+ \le|\supp\alpha\setminus\{v\}|.
+\]
+Average \eqref{eq:perslope} over $s$ and sum first over $\alpha$. Each nonzero coefficient is counted at most $t$ times. Parseval's identity gives the result.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:compare}]
+Let $\psi_t\in\cH_0$ be the state as a function of $x$ after $t$ queries and the following unitary. Let $\varphi_t\in\cH_1$ be the same function restricted in component $s$ to $\supp\mu_s$. Both have norm one. With fixed unitaries $U_t$ we have
+\[
+ \varphi_0=J\psi_0,\qquad
+ \psi_t=U_t\cO\psi_{t-1},\qquad \varphi_t=U_t\cO\varphi_{t-1}.
+\]
+The initial state is constant. By \eqref{eq:oracle} each query changes at most one coordinate of a Fourier index within each sector. A fixed unitary leaves the Fourier indices unchanged. Induction gives $\widehat\psi_t(\alpha)=0$ for $|\supp\alpha|>t$.
+
+Put $e_t=\norm{\varphi_t-J\psi_t}_1$. Commuting $J$ past $U_t$ and applying Lemma~\ref{lem:query} yields
+\begin{align*}
+ e_t&\le \norm{\cO(\varphi_{t-1}-J\psi_{t-1})}_1
+           +\norm{(\cO J-J\cO)\psi_{t-1}}_1\\
+    &\le e_{t-1}+\sqrt{2(t-1)/m}.
+\end{align*}
+Since $e_0=0$, we obtain $e_T\le\sqrt{2/m}\,T^{3/2}$. Finally, for the accepting projection $\Pi$, commutation and \eqref{eq:contract} give
+\[
+ \sqrt{p_1}=\norm{\Pi\varphi_T}_1
+ \le\norm{J\Pi\psi_T}_1+e_T
+ \le\norm{\Pi\psi_T}_0+e_T=\sqrt{p_0}+e_T.
+\]
+The second inequality of \eqref{eq:compare} follows from $\sqrt{p_1}+\sqrt{p_0}\le2$. For the last assertion we condition on the auxiliary bits and average that inequality.
+\end{proof}
+
+The comparison is a direct state argument. Its use of restricted characters is related to the negative-weight adversary construction in \cite{AB}. The positive-weight adversary bound is at most quadratic in approximate degree even for partial functions \cite{ABKu}, so it stays bounded on each of our fixed-degree families.
+
+\section{Bounded exact degree twelve}\label{sec:small}
+
+\subsection{Two pairs of anchors}
+
+Fix an integer $r\ge1$ and take
+\[
+ m=8^r,\qquad q=8^{2r+3}=512m^2,\qquad h=8.
+\]
+Both fields contain a copy of $\F_8=\F_2[t]/(t^3+t+1)$. Take $H=\F_8\subseteq I$ and use the corresponding labels in $G$. Choose the two disjoint anchor pairs $\{0,1\}$ and $\{t,t+1\}$. For each pair use all six triples formed by adjoining one other row. No triple contains both pairs (Figure~\ref{fig:lines}). Thus $\ell=12$ and $M=12m$ by \eqref{eq:M}.
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[x=.52cm,y=.52cm,font=\scriptsize]
+  \foreach \c in {0,...,7}{
+    \foreach \r in {0,...,7}{\draw[black!27] (\c,-\r) rectangle (\c+1,-\r-1);}
+    \fill[black!14] (5.06,-\c-0.06) rectangle (5.94,-\c-0.94);
+  }
+  \foreach \c/\r in {1/0,3/1}{
+    \draw[ink,line width=.9pt,fill=white] (\c+.5,-\r-.5) circle (.205);}
+  \foreach \c/\r in {5/2,7/3}{
+    \draw[teal,line width=.9pt,fill=white] (\c+.31,-\r-.69) rectangle (\c+.69,-\r-.31);}
+  \foreach \c/\r in {2/4,0/5,6/6,4/7}{
+    \fill[ink] (\c+.5,-\r-.5) circle (.17);}
+  \foreach \r/\lbl in {0/{0},1/{1},2/{t},3/{t{+}1},4/{t^2},5/{t^2{+}1},6/{t^2{+}t},7/{t^2{+}t{+}1}}{
+    \node[anchor=east] at (-.04,-\r-.5) {$\lbl$};
+    \node[anchor=west,rotate=60] at (\r+.31,.07) {$\lbl$};}
+  \begin{scope}[shift={(9.6,-1.5)},font=\small]
+    \draw[ink,line width=.9pt,fill=white] (0,0) circle (.205);
+    \node[anchor=west] at (.48,0) {first pair of anchors on $L_{t,1}$};
+    \draw[teal,line width=.9pt,fill=white] (-.19,-1.54) rectangle (.19,-1.16);
+    \node[anchor=west] at (.48,-1.35) {second pair of anchors on $L_{t,1}$};
+    \fill[ink] (0,-2.7) circle (.17);
+    \node[anchor=west] at (.48,-2.7) {remaining points of $L_{t,1}$};
+    \fill[black!14] (-.38,-4.43) rectangle (.38,-3.67);
+    \node[anchor=west] at (.48,-4.05) {line $L_{0,t^2+1}$};
+  \end{scope}
+\end{tikzpicture}
+\caption{The grid for $r=1$. A point in row $a$ and column $j$ is $(a,j)$. On the marked line $j=1+at$, each anchor pair gives six tests, including two whose third point belongs to the other pair. The shaded line meets the marked line only at $(t,t^2+1)$.}
+\label{fig:lines}
+\end{figure}
+
+\begin{lemma}\label{lem:smallmax}
+There are translations for which $K(x)<24m$ for every assignment $x$.
+\end{lemma}
+
+\begin{proof}
+For a fixed anchor pair, all six coefficient rows are independent, by their distinct third coordinates. Thus $Z\le 2R$ in the notation of Lemma~\ref{lem:rank}. We also use the stronger fact $Z=1$ when $R=1$. Taking $A=8m^{3/4}$ gives $A^2/q=1/(8\sqrt m)$ and
+\begin{align*}
+ \E A^Z
+ &\le 1+\frac{12A}{q}
+     +\sum_{j=2}^6\binom{12}{j}\left(\frac{A^2}{q}\right)^j\\
+ &\le 1+\frac1m\left(\frac{12}{64}
+             +\sum_{j=2}^{12}\binom{12}{j}8^{-j}\right)
+ <1+\frac2m .
+\end{align*}
+In the last step the parenthesis equals $12/64+(9/8)^{12}-1-12/8<2$. Equation~\eqref{eq:moment} gives
+\[
+ \Pr_\xi[\max_x K_\xi(x)\ge24m]
+ \le (512m^2)^{8m}(8m^{3/4})^{-24m}(1+2/m)^{m^2}
+ \le (e^2/m^2)^m<1,
+\]
+since $m\ge8$. This proves existence.
+\end{proof}
+
+Fix any such translations. For definiteness one can take the first valid choice in a fixed ordering of the finite data. The proof gives no polynomial-time procedure for finding it.
+
+\subsection{The promise and the two polynomials}
+
+For $1\le b\le\log_2 q$ define $g_{m,b}$ only on encoded assignments with $K(x)\in\{0,M\}$, by
+\begin{equation}\label{eq:smallpromise}
+ g_{m,b}(\Enc_b(x))=K(x)/M.
+\end{equation}
+The first-moment bounds of Lemma~\ref{lem:hits} give
+\begin{equation}\label{eq:exception}
+ \Pr_U[K\ne0]\le\frac{12m^2}q=\frac3{128},\qquad
+ \Pr_{\mu_s}[K\ne M]\le\frac{12m(m-1)}q<\frac3{128}.
+\end{equation}
+In particular both labels occur. The second inequality allows the possibility of extra successes outside the planted slope.
+
+Set $z=\widetilde K/M$. By \eqref{eq:countlift} and Lemma~\ref{lem:smallmax}, $0\le z<2$ throughout the Boolean cube and $z=g_{m,b}$ on the promise. The two polynomials
+\begin{equation}\label{eq:smallpoly}
+ p=\frac{1+z}{3},\qquad P=z(2-z)=1-(1-z)^2
+\end{equation}
+take values in $[0,1]$ throughout that cube. On the promise $p$ takes the values $1/3,2/3$ and $P$ agrees with the label. Their degrees are at most $6b$ and $12b$, respectively.
+
+\begin{lemma}\label{lem:smallQ}
+Every algorithm computing $g_{m,b}$ with error at most $1/3$ uses at least $(m/128)^{1/3}$ queries. The same bound holds with any number of fixed padding bits.
+\end{lemma}
+
+\begin{proof}
+Use the notation of Proposition~\ref{prop:compare}. On inputs outside the promise we use only that the acceptance probability belongs to $[0,1]$. With $\rho=3/128$, \eqref{eq:exception} gives
+\[
+ p_0\le\tfrac13+\tfrac23\rho,\qquad p_1\ge\tfrac23(1-\rho),
+ \qquad p_1-p_0\ge\tfrac13-\tfrac43\rho=\tfrac{29}{96}>\tfrac14 .
+\]
+By \eqref{eq:compare}, $1/4\le 2\sqrt{2/m}\,T^{3/2}$, which gives $T^3\ge m/128$. Fixed bits are allowed in \eqref{eq:oracle}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+For $b=1$ the number of bits is $N=8mq=4096m^3=2^{12+9r}$. For $n\ge2^{21}$ choose the largest $r$ with $N\le n$. Extend the domain by appending $n-N$ zero bits and keep the value \eqref{eq:smallpromise}. Ignoring the extra bits in \eqref{eq:smallpoly} preserves the degree and range bounds. As $n<2^9N=2^{21}m^3$, Lemma~\ref{lem:smallQ} gives
+\[
+ Q(f_n)\ge(m/128)^{1/3}>\frac{n^{1/9}}{2^{14/3}}>\frac{n^{1/9}}{26}.\qedhere
+\]
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:blocks}]
+Fix $b$. For all sufficiently large $r$, we can split the $6r+9$ binary coordinates of $G$ into $b$ nonempty blocks. By \eqref{eq:length} the resulting length is
+\[
+ N_b=8m\,s_b(512m^2)=\Theta_b(m^{1+2/b}).
+\]
+The ratio of successive lengths is bounded by a constant depending only on $b$, since $m$ grows by a factor of eight. Padding from the largest admissible $r$ gives $n=\Theta_b(m^{1+2/b})$. Lemma~\ref{lem:smallQ} gives the exponent $1/(3+6/b)=b/(3b+6)$. The degree bounds follow from \eqref{eq:smallpoly}. Finally, $1/3-b/(3b+6)=2/(3b+6)$, so it suffices to choose $b$ with $2/(3b+6)\le\delta$.
+\end{proof}
+
+\begin{remark}[Vanishing bias]\label{rem:bias}
+For $b=1$ choose a uniformly random test. Recover its three symbols using one query each by Fourier sampling \eqref{eq:weights}. Accept if the test passes, and otherwise accept with probability $(m-1)/(2m-1)$. The pass probabilities on the two promise classes are $0$ and $1/m$. In both cases the success probability is $m/(2m-1)>1/2$, whose excess over $1/2$ tends to zero. This is consistent with the general characterization of unbounded-error query complexity in \cite{MNR}.
+\end{remark}
+
+\section{A smaller alphabet and a correction string}\label{sec:balanced}
+
+We now prove Theorem~\ref{thm:balanced}. We reduce $q$ from order $m^2$ to order $m$. The count must still be bounded on every assignment. At the same time, the expected number of accidental successes in Lemma~\ref{lem:hits} now grows with $m$. We address the first by testing all triples and the second by including a Hamming weight in the promise.
+
+\subsection{A uniform bound using all triples}
+
+Fix $0<\varepsilon\le1/3$. All logarithms in this section are natural. Choose a power of two $C>6/\varepsilon$ and set
+\begin{equation}\label{eq:params}
+ m=2^r,\qquad q=Cm,\qquad h=\left\lceil\sqrt{6\log m}\right\rceil,
+ \qquad \ell=\binom h3,\qquad M=\ell m.
+\end{equation}
+We take $r$ sufficiently large, choose any $h$ distinct rows in $I$ and any injection of their labels into $G$, and use all triples. All constants in this section may depend on the fixed parameters.
+
+\begin{lemma}\label{lem:allmax}
+For all sufficiently large $m$ in \eqref{eq:params} there are translations with
+\[
+ \max_x K(x)<(1+\varepsilon)M.
+\]
+\end{lemma}
+
+\begin{proof}
+Let $\tau=h(h-1)/6$ as in \eqref{eq:rankanchors}. Choose
+\[
+ \gamma=\frac{1+\varepsilon/2}{1+\varepsilon},\qquad
+ A=m^{\gamma/\tau}.
+\]
+Here $\gamma<1$, $\tau/\log m\to1$ and $A\to e^\gamma<3$. We claim that for the one-line count $Z$,
+\begin{equation}\label{eq:allmoment}
+ \E A^Z\le 1+\frac{3\ell}{Cm}+o(1/m).
+\end{equation}
+The contribution from $R=0$ is at most one. At $R=1$ we have $Z=1$, so the contribution is at most $A\ell/q\le3\ell/(Cm)$. Choose a fixed integer $j_0$ with $(1-\gamma)j_0>1$. For $2\le j<j_0$ use the bound $Z\le\binom{3j}{3}$ on $R=j$. By Lemma~\ref{lem:rank} these ranks contribute at most
+\[
+ \sum_{j=2}^{j_0-1}3^{\binom{3j}{3}}\left(\frac{\ell}{Cm}\right)^j
+ =o(1/m),
+\]
+since $j_0$ is fixed and $\ell=O((\log m)^{3/2})$. For $j\ge j_0$ we instead use $Z\le\tau j$ on $R=j$. Their total contribution is at most
+\[
+ \sum_{j\ge j_0}\left(\frac{\ell A^\tau}{q}\right)^j
+ =\sum_{j\ge j_0}\left(\frac{\ell}{Cm^{1-\gamma}}\right)^j
+ =o(1/m).
+\]
+The ratio tends to zero and the first term is $o(1/m)$ by the choice of $j_0$. This proves \eqref{eq:allmoment}.
+
+The logarithm of the right side of \eqref{eq:moment} at $u=(1+\varepsilon)M$ is at most
+\begin{align*}
+ hm\log(Cm)-(1+\varepsilon)M\log A+\frac{3\ell m}{C}+o(m)
+ &=hm\log(Cm)-(1+\varepsilon/2)(h-2)m\log m\\
+ &\hspace{15mm}+\frac{3\ell m}{C}+o(m),
+\end{align*}
+where we used $\ell/\tau=h-2$. Dividing by $hm\log m$, the last expression tends to
+\[
+ 1-(1+\varepsilon/2)+3/C<0,
+\]
+because $\ell/(h\log m)\to1$. The probability in \eqref{eq:moment} is therefore less than one for all sufficiently large $m$.
+\end{proof}
+
+\subsection{The corrected promise}
+
+Fix translations given by Lemma~\ref{lem:allmax}. Set $B=2M/C$ and $a_0=B/2=M/C$. Both are integers once $m$ is divisible by $C$. The input consists of $\Enc_b(x)$ and a string $w\in\{0,1\}^B$. Write $|w|$ for its Hamming weight. Define
+\begin{equation}\label{eq:corrected}
+ F(\Enc_b(x),w)=\frac{K(x)-|w|}{M}
+ \qquad\text{when } K(x)-|w|\in\{0,M\}.
+\end{equation}
+Only these inputs belong to the domain. For arbitrary Boolean inputs put
+\begin{equation}\label{eq:balancedz}
+ z(y,w)=\frac{\widetilde K(y)-\sum_{j=1}^B w_j}{M}.
+\end{equation}
+This polynomial has degree at most $6b$. Throughout the Boolean cube,
+\[
+ -\varepsilon\le -2/C\le z(y,w)<1+\varepsilon
+\]
+by \eqref{eq:countlift} and Lemma~\ref{lem:allmax}. On the promise $z=F$. The two polynomials
+\begin{equation}\label{eq:cubic}
+ p=\frac{z+\varepsilon}{1+2\varepsilon},\qquad
+ P=3z^2-2z^3
+\end{equation}
+give $\adeg_\varepsilon(F)\le6b$ and $\bdeg(F)\le18b$. Indeed, $p$ has range in $[0,1]$ and error $\varepsilon/(1+2\varepsilon)$ on the promise. The cubic has derivative $6z(1-z)$ and values $1,0,1,0$ at $-1/2,0,1,3/2$, respectively. It takes values in $[0,1]$ on that interval, which contains the range of \eqref{eq:balancedz} (Figure~\ref{fig:rescale}).
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[x=2.4cm,y=2.33cm,font=\small]
+  \begin{scope}
+    \draw[black!35,dashed] (0,1)--(2,1);
+    \draw[black!35,dashed] (1,0)--(1,1);
+    \draw[->] (-.11,0)--(2.19,0) node[right] {$z$};
+    \draw[->] (0,-.07)--(0,1.18);
+    \foreach \a in {0,1,2}{\node[below] at (\a,-.03) {$\a$};}
+    \node[left] at (-.02,1) {$1$};
+    \draw[ink,very thick,domain=0:2,samples=81] plot (\x,{\x*(2-\x)});
+    \fill[ink] (0,0) circle (1.7pt) (1,1) circle (1.7pt);
+    \node at (1,1.36) {$z(2-z)$};
+  \end{scope}
+  \begin{scope}[shift={(3.82,0)}]
+    \draw[black!35,dashed] (-.5,1)--(1.5,1);
+    \draw[black!35,dashed] (1,0)--(1,1);
+    \draw[->] (-.62,0)--(1.69,0) node[right] {$z$};
+    \draw[->] (0,-.07)--(0,1.18);
+    \node[below] at (-.5,-.03) {$-\tfrac12$};
+    \node[below] at (0,-.03) {$0$};
+    \node[below] at (1,-.03) {$1$};
+    \node[below] at (1.5,-.03) {$\tfrac32$};
+    \node[left] at (-.02,1) {$1$};
+    \draw[teal,very thick,domain=-.5:1.5,samples=101] plot (\x,{(3-2*\x)*\x*\x});
+    \fill[teal] (0,0) circle (1.7pt) (1,1) circle (1.7pt);
+    \node at (.5,1.36) {$3z^2-2z^3$};
+  \end{scope}
+\end{tikzpicture}
+\caption{Exact representations on intervals containing the two ranges of $z$. The uncorrected count is nonnegative, so the quadratic suffices. Subtracting a Hamming weight allows negative values of $z$. The cubic stays bounded on both sides of the two promise values, marked by dots.}
+\label{fig:rescale}
+\end{figure}
+
+\subsection{How much can the correction string reveal?}
+
+For each fixed $x$ the acceptance probability may depend on the entire auxiliary string. We compare its averages over two nearby weight classes. We include the argument, a form of the adversary method of Ambainis \cite{Amb}, to keep track of the dependence on the weight difference.
+
+\begin{lemma}[Changing a Hamming weight]\label{lem:weight}
+Fix all input bits outside a string of length $B$. For a $T$-query algorithm let $p(j)$ be its mean acceptance probability over uniformly random strings of weight $j$. If $0\le j<k\le B$, then
+\begin{equation}\label{eq:weight}
+ |p(j)-p(k)|\le 4\sqrt{\frac{T(k-j)}{\sqrt{(B-j)k}}}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Choose a uniform pair $(u,v)$ of strings with weights $j,k$ and $u\le v$ coordinatewise. Both marginals are uniform on their weight classes. The set $S$ of differing positions is a uniform $(k-j)$-subset of the zero positions of $u$ conditional on $u$, and a uniform $(k-j)$-subset of the one positions of $v$ conditional on $v$.
+
+For one query let $\psi_u,\psi_v$ denote the two states just before the oracle, and let $P_S$ project onto addresses in $S$. Since the oracles agree outside $S$ and preserve the address, the change of their inner product has absolute value at most
+\[
+ \bigl|\ip{\psi_u}{(O_u^*O_v-\mathrm{Id})\psi_v}\bigr|
+ \le 2\norm{P_S\psi_u}\,\norm{P_S\psi_v}.
+\]
+Conditioning on $u$ and on $v$, respectively, gives
+\[
+ \E\norm{P_S\psi_u}^2\le\frac{k-j}{B-j},\qquad
+ \E\norm{P_S\psi_v}^2\le\frac{k-j}{k}.
+\]
+Indeed, in the first expectation each zero address of $u$ is selected with probability $(k-j)/(B-j)$ and the total squared amplitude at those addresses is at most one. The other expectation is analogous. By Cauchy--Schwarz the mean absolute change per query is at most $2(k-j)/\sqrt{(B-j)k}$.
+
+The states start equal and common unitaries leave inner products unchanged. Thus the final states $\phi_u,\phi_v$ satisfy
+\[
+ \E\norm{\phi_u-\phi_v}^2
+ =2-2\operatorname{Re}\E\ip{\phi_u}{\phi_v}
+ \le\frac{4T(k-j)}{\sqrt{(B-j)k}}.
+\]
+The absolute difference of their acceptance probabilities is at most $2\norm{\phi_u-\phi_v}$. Taking expectations and using Cauchy--Schwarz proves \eqref{eq:weight}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:balanced}]
+It remains to prove the query bound for \eqref{eq:corrected} and convert to bit length. Consider the two experiments
+\[
+ x\sim U,\quad J_0=K(x),\qquad\qquad
+ x\sim\mu_s,\quad J_1=K(x)-M.
+\]
+By \eqref{eq:statistics} and $q=Cm$,
+\begin{equation}\label{eq:concentration}
+ \E J_0=a_0,\qquad \E J_1=a_0-\ell/C,\qquad
+ \Var J_0,\ \Var J_1\le a_0 .
+\end{equation}
+These estimates hold for every $s$. Put $\Delta=m^{3/5}$. Since $\ell=O((\log m)^{3/2})$, the shift $\ell/C$ is $o(\Delta)$ and $\Delta=o(B)$. Chebyshev's inequality applied to \eqref{eq:concentration} gives
+\[
+ \Pr[|J_i-a_0|>\Delta]\le\frac{4a_0}{\Delta^2}
+ =O\!\left(\frac{(\log m)^{3/2}}{m^{1/5}}\right)=o(1)
+ \qquad(i=0,1).
+\]
+In particular both promise classes are nonempty. Whenever $|J_i-a_0|\le\Delta$, every auxiliary string of weight $J_i$ is valid and yields label $i$.
+
+Suppose the algorithm has error at most $1/3$. We may assume $T\le m^{1/3}$, since otherwise the desired lower bound already holds. For each fixed $x$ on the event above, compare a uniform string of weight $J_i$ with one of weight $a_0$. Both weights are between $B/4$ and $3B/4$ for large $m$. Lemma~\ref{lem:weight} bounds the change of the mean acceptance probability by
+\begin{equation}\label{eq:swap}
+ 8\sqrt{T\Delta/B}=o(1),
+\end{equation}
+uniformly in $x$ and $s$. Indeed, $T\Delta\le m^{14/15}$ and $B=\Omega_\varepsilon(m)$. Equal weights give zero change.
+
+Now draw $w$ uniformly at weight $a_0$, independently of $x$ in both experiments. Under $U$ the mean acceptance probability is at most $1/3+o(1)$, by \eqref{eq:swap} on the typical event and the trivial upper bound one elsewhere. Under each $\mu_s$ it is at least $2/3-o(1)$ by the corresponding lower bound. Averaging over $s$ gives a gap of at least $1/3-o(1)$ between $\mu$ and $U$. The auxiliary string is now independent of the symbols, so Proposition~\ref{prop:compare} gives $T=\Omega(m^{1/3})$.
+
+Finally, by \eqref{eq:length} the number of bits is
+\[
+ N=hm\,s_b(Cm)+B
+   =\Theta_{b,\varepsilon}\bigl(m^{1+1/b}\sqrt{\log m}\bigr).
+\]
+Here $B=O_\varepsilon(m(\log m)^{3/2})$ is lower order for each fixed $b$. As $m$ doubles the ratio of consecutive lengths is bounded. Padding with fixed zero bits up to $n$ as in Section~\ref{sec:small} gives $n=\Theta_{b,\varepsilon}(N)$ and $\log m=\Theta_{b,\varepsilon}(\log n)$. Hence
+\[
+ T=\Omega_{b,\varepsilon}\!\left(
+   \left(\frac{n}{\sqrt{\log n}}\right)^{\!b/(3b+3)}\right).
+\]
+Together with \eqref{eq:cubic}, this proves the theorem.
+\end{proof}
+
+\subsection{Prescribing the minimum approximate degree}
+
+The degree bounds above are upper bounds. One can also prescribe the minimum approximate degree without losing the query exponent of Theorem~\ref{thm:balanced}. The point is to combine a hard restriction and a parity restriction while keeping the approximating polynomial bounded on the entire cube.
+
+\begin{corollary}\label{cor:parity}
+Fix an integer $d\ge6$ and put $b=\lfloor d/6\rfloor$. For all sufficiently large $n$ there are $n$-bit partial Boolean functions $H_n$ with
+\[
+ \adeg(H_n)=d,\qquad \bdeg(H_n)\le18b+1,\qquad
+ Q(H_n)=\Omega_d\!\left(\left(\frac{n}{\sqrt{\log n}}\right)^{\!b/(3b+3)}\right).
+\]
+\end{corollary}
+
+\begin{proof}
+Take the family $F$ of Theorem~\ref{thm:balanced} with $\varepsilon=1/3$ and this $b$. For an input length $N$, write $z$ for its polynomial \eqref{eq:balancedz}, ignoring any padding. It has degree at most $6b$, agrees with $F$ on its domain and takes values in $[-1/3,4/3]$ on the cube. Let $P=3z^2-2z^3$. Fix promised strings $y_0,y_1$ with $F(y_i)=i$.
+
+Use a selector bit $s$, two $N$-bit strings $y,y'$, and two $d$-bit strings $u,u'$. Write $\pi$ for parity on $d$ bits and fix $u_0,u_1$ with $\pi(u_i)=i$. Define the function on two sets of inputs by
+\[
+\begin{aligned}
+ (0,y,y,u_0,u_1)&\longmapsto F(y)  &&(y\in\operatorname{dom} F),\\
+ (1,y_0,y_1,u,u)&\longmapsto \pi(u) &&(u\in\{0,1\}^d).
+\end{aligned}
+\]
+The first restriction preserves the query lower bound. A query to either copy of $y$ or to a fixed bit can be simulated coherently with at most two queries to $y$ by reading and uncomputing a bit. On the second restriction, identifying the two copies of $u$ in any approximant leaves a parity approximant of no larger degree. Every monomial of degree below $d$ is orthogonal to $(-1)^\pi$ under the uniform distribution, whereas a parity approximant $p$ satisfies $(-1)^\pi(1-2p)\ge1/3$ pointwise. Hence the approximate degree is at least $d$.
+
+Conversely, parity has a degree-$d$ representation $\pi(u)=(1-\prod_j(1-2u_j))/2$. Consider
+\[
+ \frac{1+z(y)+z(y')+\pi(u)+\pi(u')}{6}.
+\]
+Its degree is at most $d$. Its range on the cube lies in $[1/18,17/18]$, and on either restriction it equals $(1+\text{output})/3$. This proves the matching upper bound. The polynomial $(1-s)P(y)+s\pi(u)$ represents the function exactly, stays in $[0,1]$ globally and has degree at most $18b+1$, since $d\le6b+5\le18b$. Taking $N=\lfloor(n-2d-1)/2\rfloor$ and padding by at most one zero bit finishes the proof.
+\end{proof}
+
+\section{Open questions}\label{sec:questions}
+
+\paragraph{The least degree.}
+Let $d_*$ be the least integer $d$ for which $Q$ is unbounded on partial Boolean functions with $\adeg\le d$. The one-query theorem of \cite{AAIKS} and Theorem~\ref{thm:main} give $3\le d_*\le6$. Does degree four suffice? The distinction between approximating a prescribed polynomial and computing a Boolean function is particularly relevant here.
+
+\paragraph{The largest query complexity at degree six.}
+Let $M_6(n)$ be the maximum of $Q(f)$ over $n$-bit partial Boolean functions with $\adeg(f)\le6$. By Theorem~\ref{thm:balanced} and the classical polynomial estimation bound of \cite[Corollary~13]{AAIKS},
+\[
+ c\,\frac{n^{1/6}}{(\log n)^{1/12}}\ \le\ M_6(n)\ \le\ C n^{5/6}
+\]
+for some absolute constants $c,C>0$ and all sufficiently large $n$. For the upper bound, estimating a bounded approximant within $1/12$ and thresholding at $1/2$ suffices. Can one improve either exponent? Can the lower bound from the corrected construction be achieved with bounded exact degree at most twelve?
+
+\paragraph{Explicit translations.}
+The query model allows the translations to be fixed nonuniformly. Can one compute translations satisfying Lemma~\ref{lem:smallmax} in time polynomial in $m$? The same question applies to Lemma~\ref{lem:allmax} for fixed $\varepsilon$.
+
+\section*{Disclosure on AI Use}
+\phantomsection
+\addcontentsline{toc}{section}{Disclosure on AI Use}
+
+The author used ChatGPT (OpenAI) to check arguments, study related work, prepare references and revise the exposition. ChatGPT supplied parts of the affine-line construction and the single-query estimate (Lemma~\ref{lem:query}) with limited input from the author. It also revised the \LaTeX{} figures and performed finite consistency checks. The author assumes responsibility for all content.
+
+\begin{thebibliography}{ABK{+}21}
+\addcontentsline{toc}{section}{References}
+\small
+\setlength{\itemsep}{4pt plus 1pt minus 1pt}
+
+\bibitem[Aar21]{Aar}
+S.~Aaronson.
+Open problems related to quantum query complexity.
+\emph{ACM Trans. Quantum Comput.} \textbf{2}(4), 14:1--14:9, 2021.
+\doi{10.1145/3488559}.
+
+\bibitem[AAI{+}16]{AAIKS}
+S.~Aaronson, A.~Ambainis, J.~Iraids, M.~Kokainis, and J.~Smotrovs.
+Polynomials, quantum query complexity, and Grothendieck's inequality.
+In \emph{CCC 2016}, LIPIcs \textbf{50}, 25:1--25:19, 2016.
+\doi{10.4230/LIPIcs.CCC.2016.25}.
+Numbering follows \arxiv{1511.08682v3}.
+
+\bibitem[ABK16]{ABK}
+S.~Aaronson, S.~Ben-David, and R.~Kothari.
+Separations in query complexity using cheat sheets.
+In \emph{STOC 2016}, 863--876, 2016.
+\doi{10.1145/2897518.2897644}.
+
+\bibitem[ABK{+}21]{ABKRT}
+S.~Aaronson, S.~Ben-David, R.~Kothari, S.~Rao, and A.~Tal.
+Degree vs.\ approximate degree and quantum implications of Huang's sensitivity theorem.
+In \emph{STOC 2021}, 1330--1342, 2021.
+\doi{10.1145/3406325.3451047}.
+
+\bibitem[Amb02]{Amb}
+A.~Ambainis.
+Quantum lower bounds by quantum arguments.
+\emph{J. Comput. System Sci.} \textbf{64}(4), 750--767, 2002.
+\doi{10.1006/jcss.2002.1826}.
+
+\bibitem[AB25]{AB}
+A.~Ambainis and A.~Belovs.
+An exponential separation between quantum query complexity and the polynomial degree.
+\emph{Comput. Complexity} \textbf{34}(2), Article~14, 2025.
+\doi{10.1007/s00037-025-00277-4}.
+Conference version in \emph{CCC 2023}, LIPIcs \textbf{264}, 24:1--24:13.
+Numbering follows \arxiv{2301.09218v2}.
+
+\bibitem[ABK21]{ABKu}
+A.~Anshu, S.~Ben-David, and S.~Kundu.
+On query-to-communication lifting for adversary bounds.
+In \emph{CCC 2021}, LIPIcs \textbf{200}, 30:1--30:39, 2021.
+\doi{10.4230/LIPIcs.CCC.2021.30}.
+
+\bibitem[ABP19]{ABP}
+S.~Arunachalam, J.~Bri\"et, and C.~Palazuelos.
+Quantum query algorithms are completely bounded forms.
+\emph{SIAM J. Comput.} \textbf{48}(3), 903--925, 2019.
+\doi{10.1137/18M117563X}.
+
+\bibitem[BBC{+}01]{BBCMW}
+R.~Beals, H.~Buhrman, R.~Cleve, M.~Mosca, and R.~de~Wolf.
+Quantum lower bounds by polynomials.
+\emph{J. ACM} \textbf{48}(4), 778--797, 2001.
+\doi{10.1145/502090.502097}.
+
+\bibitem[BR18]{BR}
+A.~Belovs and A.~Rosmanis.
+Quantum lower bounds for tripartite versions of the hidden shift and the set equality problems.
+In \emph{TQC 2018}, LIPIcs \textbf{111}, 3:1--3:15, 2018.
+\doi{10.4230/LIPIcs.TQC.2018.3}.
+
+\bibitem[BK24]{BK}
+S.~Ben-David and S.~Kundu.
+Separations in query complexity for total search problems.
+\arxiv{2410.16245}, 2024.
+
+\bibitem[BEG24]{BEG}
+J.~Bri\"et, F.~Escudero Guti\'errez, and S.~Gribling.
+Grothendieck inequalities characterize converses to the polynomial method.
+\emph{Quantum} \textbf{8}, 1526, 2024.
+\doi{10.22331/q-2024-11-18-1526}.
+
+\bibitem[MdW16]{MdW}
+A.~Montanaro and R.~de~Wolf.
+A survey of quantum property testing.
+\emph{Theory Comput. Library, Graduate Surveys} \textbf{7}, 1--81, 2016.
+\doi{10.4086/toc.gs.2016.007}.
+
+\bibitem[MNR11]{MNR}
+A.~Montanaro, H.~Nishimura, and R.~Raymond.
+Unbounded-error quantum query complexity.
+\emph{Theoret. Comput. Sci.} \textbf{412}(35), 4619--4628, 2011.
+\doi{10.1016/j.tcs.2011.04.043}.
+
+\end{thebibliography}
+\end{document}

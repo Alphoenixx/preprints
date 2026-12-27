@@ -1,0 +1,3105 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[unicode,hidelinks,bookmarksnumbered]{hyperref}
+\allowdisplaybreaks[1]
+\setlength{\emergencystretch}{1.25em}
+\clubpenalty=6000
+\widowpenalty=6000
+\displaywidowpenalty=6000
+\raggedbottom
+\hypersetup{
+  pdftitle={Undecidability of quantum state preparation without communication},
+  pdfsubject={Quantum information and computability},
+  pdfkeywords={Bell pairs, local state transformation, nonlocal games,
+    undecidability, arithmetical hierarchy}
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{construction}[theorem]{Construction}
+\numberwithin{equation}{section}
+\newcommand{\C}{\mathbb C}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pset}{\mathcal P}
+\newcommand{\Sym}{\mathcal S}
+\newcommand{\Obs}{\mathcal O}
+\newcommand{\W}{\mathcal W}
+\newcommand{\loss}{\delta_{\mathrm{me}}}
+\newcommand{\ket}[1]{\lvert #1\rangle}
+\newcommand{\bra}[1]{\langle #1\rvert}
+\newcommand{\nm}[1]{\lVert #1\rVert}
+\newcommand{\F}[1]{\lVert #1\rVert_{\mathrm F}}
+\newcommand{\tn}[1]{\lVert #1\rVert_1}
+\newcommand{\nr}[1]{\lVert #1\rVert_{2,r}}
+\newcommand{\op}[1]{\lVert #1\rVert_{\mathrm{op}}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\dist}{\operatorname{dist}_{\mathrm{pi}}}
+\newcommand{\Fin}{\mathrm{RE}}
+\newcommand{\T}{\mathsf T}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\dd}{\tfrac12}
+\newcommand{\doi}[2]{\href{https://doi.org/#1}{#2}}
+\newcommand{\Ecmp}{\mathcal E_{\mathrm{cmp}}}
+\newcommand{\Eeq}{\mathcal E_{\mathrm{eq}}}
+
+\title{Undecidability of quantum state preparation\\ without communication}
+\author{(author: see paper.pdf)\\[3pt]
+  \small Department of Computer Science and Engineering\\
+  \small Government College of Engineering and Ceramic Technology, Kolkata, India}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Alice and Bob share finitely many Bell pairs, with no bound on their
+number. Can they prepare one copy of a given bipartite state by local
+channels without communication? For real dyadic density matrices on
+two registers with the same number of qubits, exact preparation is
+\(\Sigma^0_1\)-complete even for positive definite targets. We give a
+computable reduction from halting. If the machine halts, a single
+finite number of pairs suffices for exact preparation throughout a
+neighborhood of the target. Otherwise every preparation has trace
+distance at least \(2^{-28}\) from it. When singular targets are
+allowed, preparation to arbitrary accuracy is \(\Pi^0_2\)-complete.
+A quantitative reduction associates to a two-player game a state
+whose distance
+from the preparable states is bounded above and below by constant
+multiples of the optimal loss on maximally entangled states. The
+constants depend only on the answer alphabet.
+\end{abstract}
+
+\begingroup\small
+\noindent\textbf{Keywords.} Local state transformation, Bell pairs,
+nonlocal games, undecidability, arithmetical hierarchy.\\
+\textbf{2020 Mathematics Subject Classification.}
+Primary 81P45. Secondary 03D25, 03D55.
+\par\endgroup
+
+\section{Introduction}
+
+Suppose Alice and Bob want to sample from a joint distribution on two
+finite sets. If they share Bell pairs, this is easy. They measure in
+the computational basis, obtain a common random string, and use it to
+sample the distribution to any prescribed accuracy. What if the desired
+output is a bipartite quantum state? Given its density matrix, can one
+decide whether local operations on sufficiently many Bell pairs will
+produce it?
+
+To make the question precise, write
+\[
+  \ket{\Phi_d}=\frac{1}{\sqrt d}\sum_{j=1}^d\ket j\ket j,
+  \qquad \Phi_d=\ket{\Phi_d}\bra{\Phi_d}.
+\]
+For two output spaces \(A,B\), let
+\begin{align}
+ \Pset_k&=\{(\mathcal A\otimes\mathcal B)(\Phi_{2^k}) :
+   \mathcal A,\mathcal B\ \text{channels to }A,B\},\notag\\
+ \Pset&=\bigcup_{k\ge0}\Pset_k,\qquad
+ D(\sigma)=\inf_{\rho\in\Pset}\dd\tn{\rho-\sigma}.
+ \label{eq:defD}
+\end{align}
+In the binary basis \(\Phi_{2^k}=\Phi_2^{\otimes k}\), so \(\Pset_k\)
+consists of the states that can be prepared from \(k\) Bell pairs. The
+only shared resource is the supply of Bell pairs. The parties can
+obtain shared random bits by measuring some of the pairs. They receive
+no questions and exchange no messages. The channels may have arbitrary
+complex coefficients. We use trace distance \(\dd\tn{\rho-\sigma}\), so
+\(D(\sigma)=0\) means \(\sigma\in\overline{\Pset}\).
+
+For \(\eta>0\) put
+\[
+ \mathcal B_{\mathrm F}(\sigma,\eta)=
+ \{\theta=\theta^*:\Tr\theta=1,\ \F{\theta-\sigma}\le\eta\}.
+\]
+This is the ball of radius \(\eta\) around \(\sigma\) in the affine
+space of trace-one Hermitian matrices, with the Frobenius norm. A dyadic
+number is an integer divided by a power of two. Unless an input is
+specified, halting means halting on the empty input.
+
+\begin{theorem}[Uniform gap]\label{thm:main}
+Let \(c=2^{-28}\). There is a computable map
+\(M\mapsto (L,\sigma_M)\) from Turing machines to bipartite states on
+\(\C^L\otimes\C^L\) such that \(L\) is a power of two, every entry of
+\(\sigma_M\) is real and dyadic, and \(\sigma_M\ge 2cI/L^2\). Moreover,
+\begin{align*}
+ M\ \text{halts}
+   &\ \Longrightarrow\
+   \mathcal B_{\mathrm F}(\sigma_M,c/L^2)\subseteq\Pset_k
+   \quad\text{for some }k,\\
+ M\ \text{does not halt}
+   &\ \Longrightarrow\ D(\sigma_M)\ge c .
+\end{align*}
+\end{theorem}
+
+In particular, the promise problem \(D(\sigma)=0\) versus
+\(D(\sigma)\ge c\) is undecidable even for positive definite targets.
+In the first case of the reduction one value of \(k\) works for the
+whole ball. The channels may depend on the state in the ball.
+
+We next classify two decision problems without a gap promise.
+Recall that \(\Sigma^0_1=\Fin\) consists of languages defined by an
+existential quantifier over a computable predicate. For \(\Pi^0_2\)
+the quantifiers are universal followed by existential. All reductions
+below are computable many-one reductions.
+
+\begin{theorem}[Exact preparation and closure]\label{thm:class}
+The inputs are real dyadic density matrices \(\theta\) on
+\(\C^L\otimes\C^L\), where \(L\) ranges over powers of two.
+\begin{enumerate}
+\item Deciding \(\theta\in\Pset\) is \(\Sigma^0_1\)-complete, even
+when the inputs are restricted to positive definite matrices.
+\item Deciding \(\theta\in\overline{\Pset}\), equivalently
+\(D(\theta)=0\), is \(\Pi^0_2\)-complete when singular inputs are
+allowed.
+\end{enumerate}
+\end{theorem}
+
+Even for exactly preparable positive definite inputs there is no
+computable bound in terms of \(L\) on the number of pairs sufficient
+for trace distance \(c/2\) (Corollary~\ref{cor:resource}).
+
+\paragraph{A distinction already visible for pure states.}
+Embed \(\Phi_3\) in two four-dimensional registers.
+Grouping the basis of \(\Phi_{2^k}\) into consecutive triples leaves
+at most two indices unused. The parties measure the block index.
+On a complete triple they obtain \(\Phi_3\) after relabeling, so
+\[
+     D(\Phi_3)\le\frac{2^k\bmod 3}{2^k}
+             \le\frac{2}{2^k}\quad(k\ge1),\qquad D(\Phi_3)=0.
+\]
+Now suppose that \(\Phi_3\) could be prepared exactly. By retaining the
+local environments of such a preparation, we would get local isometries
+\(J_A,J_B\) with
+\[
+ (J_A\otimes J_B)\ket{\Phi_{2^k}}=\ket{\Phi_3}\otimes\ket{\xi}
+ \quad\Longrightarrow\quad
+ 2^k=3\,\mathrm{SR}(\xi),
+\]
+where \(\mathrm{SR}\) is the Schmidt rank. No power of two is a multiple
+of three, and hence \(\Phi_3\notin\Pset\). This example has
+nondyadic entries. Corollary~\ref{cor:proper} gives a dyadic
+example and shows that the closure problem remains
+\(\Pi^0_2\)-hard even when exact preparation is ruled out in advance.
+
+\paragraph{A quantitative reduction from games.}
+A nonlocal game asks for a family of joint distributions conditioned
+on the two questions. Simply writing the questions and answers into
+a diagonal density matrix loses this conditioning. Any such joint
+distribution can be approximated with shared random bits. Our
+construction instead encodes all the measurement constraints in the
+support of a single state. Its entries can be computed without
+knowing a strategy.
+
+Let \(G\) be a two-player one-round game with classical questions and
+\(q\) answers per player. The referee samples uniformly from a list
+of \(n\ge1\) question pairs, with repetitions allowed. Each list
+entry carries a predicate on the two answers. The players see only
+their respective questions. We keep only questions in the list.
+Let \(\loss(G)\) be the infimum of the losing probability over
+all finite dimensions \(r\) and all local measurements on \(\Phi_r\).
+
+\begin{theorem}[From game loss to preparation error]\label{thm:transfer}
+For every \(q\ge2\) there is an explicit constant \(C_q\) with the
+following property. From \(G\) one can compute a real dyadic state
+\(\tau\) on \(\C^L\otimes\C^L\) and the rational orthogonal projection \(\Pi\) onto its support, with
+\(L=O_q(n)\) a power of two, such that
+\begin{equation}\label{eq:transfer}
+ \frac{\loss(G)}{C_q}
+ \ \le\ \inf_{\rho\in\Pset}\Tr((I-\Pi)\rho)
+ \ \le\ D(\tau)\ \le\ \loss(G).
+\end{equation}
+Moreover, \(\tau\in\Pset\) if and only if \(G\) has a perfect strategy
+on \(\Phi_{2^j}\) for some \(j\ge0\). For fixed \(q\) the construction
+takes polynomial time in the size of the explicit game list.
+\end{theorem}
+
+In particular, \(\loss(G)=0\) if and only if \(D(\tau)=0\), even
+when the infimum defining \(\loss(G)\) is not attained. The lower
+bound uses just one test, the projection onto the complement of the
+support. The formula for \(C_q\) is given in~\eqref{eq:C}.
+
+There are two uses of this theorem. A constant answer bound suffices
+to transfer a fixed undecidability gap. For the closure problem the
+answer bound may grow, since only the distinction between zero and
+positive loss matters. To obtain the explicit constant in
+Theorem~\ref{thm:main} we give a second construction
+(Theorem~\ref{thm:large}). Its lower bound is uniform in \(q\), and
+its upper bound uses a more restrictive class of strategies.
+
+\paragraph{How the reduction works.}
+To see how the game enters, let Alice and Bob retain the environments of
+their two channels. They then share a pure state, and up to
+normalization its coefficient matrix is a partial isometry. This allows
+us to test an equation in unitary matrices \(U_s\). We place two rows
+of \(h\) blocks in the coefficient matrix. The product of one row with
+the adjoint of the other is
+\[
+ \frac1h\begin{bmatrix} U_{a_1}&\cdots&U_{a_h}\end{bmatrix}
+ \begin{bmatrix} e_1 U_{b_1}^*\\ \vdots\\ e_h U_{b_h}^*\end{bmatrix}
+ =\frac1h\sum_{t=1}^h e_t U_{a_t}U_{b_t}^*,\qquad e_t=\pm1 .
+\]
+Each of the two rows has Gram matrix \(I\), so together they form a
+partial isometry exactly when this product is zero. In other words,
+orthogonality of the two rows is the desired equation. In an
+arbitrary preparation the blocks need not even be square.
+Other blocks allow us to recover unitaries on a common space, as long as
+the preparation lies nearly in the support of \(\tau\).
+
+Conversely, a strategy specifies matrices \(U_s\), and we use them to
+fill in the blocks. The entries of the reduced state then depend on the
+normalized traces of \(U_sU_t^*\). These traces vary from one strategy
+to another, whereas the target has to be fixed in advance. We remove
+the dependence with random signs. The equations of a game involve
+products \(F_iG_j^*\), where \(F_i\) comes from the measurements of Alice
+and \(G_j\) from those of Bob. We give each occurrence \(o\) of such a
+product its own sign \(\chi_o=\pm1\) and its own three matrices. Then
+\[
+ X_o=\chi_oF_i,\quad Y_o=\chi_oG_j,\quad Z_o=\chi_oI
+ \quad\Longrightarrow\quad
+ X_oY_o^*=F_iG_j^*,\quad X_oZ_o^*=F_i,\quad Y_oZ_o^*=G_j .
+\]
+The sign cancels in all three products. We can use them to write the
+game equations and to impose equality of \(X_o Z_o^*\) at occurrences
+of the same \(F_i\), and similarly for \(G_j\). The trace of
+\(X_oX_{o'}^*\) for distinct occurrences is multiplied by
+\(\chi_o\chi_{o'}\) and averages to zero. With two more
+signs to separate \(X_o,Y_o,Z_o\) from each other, the matrix of all
+these traces becomes the identity for every strategy.
+
+If the strategy is not perfect, the two block rows are not quite
+orthogonal, and we complete them to orthonormal rows. For a losing
+probability \(\lambda\) this can change the coefficient matrix by an
+amount of order \(\sqrt\lambda\). The reduced state changes less. A
+second average, this time over the two choices of unitary representing
+each effect, bounds the change in trace distance by \(\lambda\).
+
+For the numerical gap we need equations of bounded length even when
+the number of answers grows. Here we use the long code. The long code
+of an answer pair \(t\) records, for each subset \(z\) of answer pairs,
+a sign \(\chi_t(z)\) which is \(-1\) if \(t\in z\) and \(1\) otherwise.
+Let \(C_1,C_2,C_3\) partition the set of answer pairs, and write \(+\)
+for the symmetric difference. Since \(t\) lies in exactly one of the
+three classes,
+\[
+ \chi_t(z+C_1)+\chi_t(z+C_2)+\chi_t(z+C_3)
+   =(-1+1+1)\chi_t(z)=\chi_t(z).
+\]
+This equation has four terms, however many answers there are. We replace
+the signs by unitaries. In the intended solution each matrix entry is a
+linear combination of long codes. We test this condition by a random
+partition into three classes and recover the two measurements from the
+Fourier coefficients.
+
+\paragraph{Why adding noise can give exact preparation.}
+The game reduction may supply only a sequence of increasingly
+accurate preparations. We mix the target with two small portions of
+the maximally mixed state. In the first portion a separable ball
+allows the target to vary in every direction. A finite shared
+random string suffices to approximate each separable state in that
+ball to a fixed tolerance. In the second portion the parties prepare
+an exact correction to both approximation errors by varying their
+local states continuously. The number of Bell pairs can therefore
+be chosen uniformly over the neighborhood.
+
+\paragraph{Related work on local transformations.}
+Witsenhausen~\cite{Wit} studied agreement from correlated classical
+samples without communication. The more general problem of
+non-interactive simulation asks whether local functions of many
+samples can approximate a given joint distribution. Ghazi, Kamath
+and Sudan~\cite{GKS} obtained a decision procedure for binary outputs.
+De, Mossel and Neeman~\cite{DMN} and Ghazi, Kamath and
+Raghavendra~\cite{GKR} treated general finite output alphabets.
+
+Delgosha and Beigi~\cite{DB} studied the corresponding local state
+transformation problem and derived obstructions from
+hypercontractivity. One obstruction comes from Beigi's quantum
+maximal correlation \(\mu\)~\cite{Bei}. Data processing and
+tensorization give, for \(k\ge1\),
+\[
+ \sigma=(\mathcal A\otimes\mathcal B)(\psi^{\otimes k})
+ \quad\Longrightarrow\quad
+ \mu(\sigma)\le\mu(\psi^{\otimes k})=\mu(\psi).
+\]
+For a Bell pair this bound is vacuous. George and
+Chitambar~\cite{GC} study zero-communication transformations,
+including the role of shared randomness for pure states. Ao, Philip
+and Streltsov~\cite{APS} study asymptotic pure-state conversion. Here
+we fix the source, allow a variable number of copies, and ask for a
+single copy of a prescribed mixed or pure target.
+
+For games with noisy entanglement, Yao~\cite{Yao} treated binary
+answers and Qin and Yao~\cite{QY21} established computable copy
+bounds for sources with maximally mixed marginals and \(\mu<1\).
+Their extension to quantum questions and answers
+\cite[Section~1.3 and Theorem~16]{QY23} includes local state
+transformation by taking the question and reference spaces to be
+one-dimensional. In particular, for the family
+\[
+ \psi_p=p\Phi_2+(1-p)I_4/4,\qquad \mu(\psi_p)=p
+       \quad(0\le p\le1),
+\]
+one gets a copy bound at prescribed accuracy for fixed rational
+\(p<1\). Chen, Dong, Su and Yao~\cite{CDSY} announced an
+approximation algorithm for classical sources. These results concern
+approximation with an accuracy parameter. Exact realization and the
+single decision problem quantifying over all accuracies require
+separate arguments. Theorem~\ref{thm:main} shows that for \(p=1\)
+even a fixed gap is undecidable.
+
+\paragraph{Games and prescribed correlations.}
+Slofstra~\cite{Slo} proved that finite-dimensional quantum
+correlations need not form a closed set. Ji, Natarajan, Vidick,
+Wright and Yuen~\cite{JNVWY,JNVWYfull} proved
+\(\mathrm{MIP}^*=\Fin\). We use their halting reduction for the
+explicit gap and the constant-answer Bell-pair theorem of Dong
+et al.~\cite{Dong} for a shorter reduction. Dong, Jiang, Qin, Yao
+and Zhou~\cite{DJQYZ} give a dichotomy for interactive proofs with
+unital qubit noise. For a fixed two-qubit source with efficiently
+computable entries and maximally mixed marginals, entanglement
+and maximal correlation one together characterize the \(\Fin\)
+case in their model. Those verifiers send questions to the players. The long code of Bellare, Goldreich and
+Sudan~\cite{BGS}, its use in H{\aa}stad's tests~\cite{Has}, and the
+entangled-prover tests of Taller and Vidick~\cite{TV} are relevant
+to the four-term equations of Section~\ref{sec:numeric}.
+
+A related problem asks whether a \emph{specified} conditional
+probability table is quantum. Fu, Miller and Slofstra~\cite{FMS}
+proved undecidability even at constant size. Mastel and
+Slofstra~\cite[Proposition~9.12 and Corollary~9.16]{MS} construct
+a prescribed correlation with a separating score in the nonhalting
+case. Chen and Zhao~\cite[Section~4]{CZ} encode a unitary
+presentation with real coefficients in a synchronous binary
+correlation. Duman~\cite{Dum} uses auxiliary signs to prescribe
+a table independently of a winning strategy and reports
+\(\Sigma^0_1\) and \(\Pi^0_2\) classifications for finite quantum
+correlations and their closure on a rational quadratic curve.
+For the relation with Choi's constructions, see~\cite[Section~1]{Dum}.
+
+These constructions and ours share the need to specify the target
+without access to a witness. Here signs prescribe the trace inner
+products of the blocks of a purification. The partial isometry
+condition then lets us recover a strategy from leakage outside a
+fixed support, with a bound independent of the number of questions.
+For the closure classification we give two ways to obtain the
+synchronous games needed for hardness. One uses forced agreement
+probabilities~\cite{Force,Dum}. The other uses the compression
+framework of Mousavi, Nezhadi and Yuen~\cite{MNY}, with the coordinate
+check in Appendix~\ref{app:compression}.
+
+\paragraph{Organization.}
+Section~\ref{sec:game} expresses game loss by unitary equations.
+Section~\ref{sec:space} constructs the state and its support.
+Sections~\ref{sec:recover} and~\ref{sec:prepare} prove the two
+directions of Theorem~\ref{thm:transfer}. Section~\ref{sec:decide}
+gives the full-rank construction. Section~\ref{sec:numeric} proves
+Theorem~\ref{thm:main} using the partition test.
+Section~\ref{sec:class} proves Theorem~\ref{thm:class}, and
+Section~\ref{sec:end} discusses the positive definite case.
+
+\paragraph{Conventions and notation.}
+All Hilbert spaces are finite-dimensional and complex. We use fixed
+orthonormal bases, and \(T^*\) and \(T^\T\) denote the adjoint and the
+transpose. For a rectangular matrix \(T\) and an integer \(r>0\), write
+\[
+ \F{T}^2=\Tr(T^*T),\qquad
+ \nr{T}^2=\frac{\F{T}^2}{r},\qquad
+ \tr_r=\frac1r\Tr.
+\]
+The trace and operator norms are denoted by \(\tn{\cdot}\) and
+\(\op{\cdot}\). A measurement is a positive operator-valued measure
+(POVM), that is, a family of positive semidefinite matrices, called
+effects, that sum to the identity. Channels are completely positive
+trace-preserving maps.
+
+\section{Unitary equations for a game}\label{sec:game}
+
+In this section we rewrite a game as a system of equations between
+products \(F_iG_j^*\) of unitaries. We proceed in two steps. We first
+assign two unitaries to each answer, which accommodates arbitrary POVMs,
+and show that the residual of the equations is comparable to the losing
+probability. We then assign separate variables to the occurrences of
+each product. This allows us to prescribe all trace inner products,
+whatever the strategy is.
+
+Write \(\mathcal I\) for the list and \(e=(x,y)\) for an entry,
+with \(\mathcal L_e\) its set of losing answer pairs. Repeated
+entries are counted separately, even when their predicates coincide.
+We write the two measurements on
+\(\Phi_r\) as \((E_{xa})_a\) and \((H_{yb}^\T)_b\). With the transpose on
+Bob's side, the probabilities take the simple form
+\begin{align}
+ p_{ab|xy}
+  &=\Tr\bigl(\Phi_r(E_{xa}\otimes H_{yb}^\T)\bigr)
+    =\tr_r(E_{xa}H_{yb}), \notag\\
+ \lambda
+  &=\frac1n\sum_{e\in\mathcal I}
+    \sum_{(a,b)\in\mathcal L_e}p_{ab|xy},
+ \qquad \loss(G)=\inf_{r,E,H}\lambda.
+ \label{eq:loss}
+\end{align}
+
+\subsection{Two unitaries per answer}
+
+If \(E\) is a projection, then \(I-2E\) is unitary. For any effect
+\(0\le E\le I\) we can express \(I-2E\) as the average of a unitary
+and its adjoint. For \(u\in\{1,-1\}\), set
+\[
+  F^u(E)=I-2E+2\ii u\sqrt{E(I-E)} .
+\]
+Since \([E,\sqrt{E(I-E)}]=0\),
+\begin{align}
+ F^u(E)^*F^u(E)&=(I-2E)^2+4E(I-E)=I,\notag\\
+ \tfrac12\bigl(F^+(E)+F^-(E)\bigr)&=I-2E,\notag\\
+ (F^u(E)-I)^*(F^u(E)-I)&=2I-F^u(E)-F^u(E)^*=4E.
+ \label{eq:effects}
+\end{align}
+The last identity will turn norms into probabilities.
+
+All our equations have to be written in terms of products
+\(F_iG_j^*\), so we need two unitaries \(F_0,G_0\) that play the role of
+the identity. In addition we use, for each answer, two unitaries
+\(F_{xa}^u\) or \(G_{yb}^v\) according to the player. The superscripts
+\(u,v\in\{1,-1\}\) are labels. There are two kinds of equations.
+Those of the first kind express that the effects
+of each measurement sum to the identity. For every
+\(e=(x,y)\in\mathcal I\) we include the two equations
+\begin{align}
+ D_xG_0^*&=0, & D_x&=\sum_{a,u}F_{xa}^u-2(q-2)F_0,\notag\\
+ F_0D_y^{\prime *}&=0, & D'_y&=\sum_{b,v}G_{yb}^v-2(q-2)G_0 .
+ \label{eq:norm}
+\end{align}
+Those of the second kind express that losing answers do not occur. For
+each \((a,b)\in\mathcal L_e\) we include all four equations
+\begin{equation}
+ W_{ab|xy}^{uv}=(F_{xa}^u-F_0)(G_{yb}^v-G_0)^*=0
+ \qquad (u,v\in\{1,-1\}).
+ \label{eq:bad}
+\end{equation}
+Let \(m_0\) be the number of equations, and \(R_0\) the sum of the
+squared normalized Frobenius norms of their left sides. Multiplication
+by \(G_0^*\) or \(F_0\) does not change the norms of \(D_x\) and
+\(D'_y\). Thus
+\begin{align}
+ 2n\le m_0&=2n+4\sum_{e\in\mathcal I}|\mathcal L_e|
+                  \le (4q^2+2)n,\notag\\
+ R_0&=\sum_{e\in\mathcal I}
+ \left(\nr{D_x}^2+\nr{D'_y}^2+
+ \sum_{\substack{(a,b)\in\mathcal L_e\\u,v=\pm1}}
+                 \nr{W_{ab|xy}^{uv}}^2\right).
+ \label{eq:R0}
+\end{align}
+
+We now compare the residual \(R_0\) with the loss. The comparison holds
+in each dimension.
+
+\begin{lemma}\label{lem:game}
+A strategy on \(\Phi_r\) of loss \(\lambda\) gives \(r\times r\)
+unitaries with \(R_0=64n\lambda\). Conversely, any assignment of
+\(r\times r\) unitaries gives a strategy on \(\Phi_r\) of loss at
+most \(qR_0/n\).
+\end{lemma}
+
+\begin{proof}
+Given \(E,H\), choose signs \(\xi,\zeta\) and set
+\begin{equation}
+ F_0=G_0=I,\qquad F_{xa}^u=F^{u\xi}(E_{xa}),\qquad
+ G_{yb}^v=F^{v\zeta}(H_{yb}).
+ \label{eq:honest}
+\end{equation}
+Any choice of \(\xi,\zeta\) will do here. We keep them free for use in
+Section~\ref{sec:prepare}. By the second line of~\eqref{eq:effects},
+\begin{align*}
+ \sum_{a,u}F_{xa}^u
+  &=2qI-4\sum_a E_{xa}=2(q-2)I,\\
+ \sum_{b,v}G_{yb}^v
+  &=2qI-4\sum_b H_{yb}=2(q-2)I,
+\end{align*}
+so \(D_x=D'_y=0\). For \(F=F_{xa}^u\) and \(G'=G_{yb}^v\), cyclicity of
+the trace and the third line of~\eqref{eq:effects} give
+\begin{align}
+ \nr{W_{ab|xy}^{uv}}^2
+  &=\tr_r\bigl((F-I)^*(F-I)(G'-I)^*(G'-I)\bigr)\notag\\
+  &=16\tr_r(E_{xa}H_{yb})=16p_{ab|xy}.
+ \label{eq:16p}
+\end{align}
+Hence, by~\eqref{eq:loss} and~\eqref{eq:R0},
+\[
+ R_0=\sum_{e\in\mathcal I}
+     \sum_{(a,b)\in\mathcal L_e}\sum_{u,v}16p_{ab|xy}
+     =4\cdot16\,n\lambda .
+\]
+
+Conversely, let arbitrary unitaries be given. In the case just treated,
+\((F_{xa}^u-F_0)^*(F_{xa}^u-F_0)=4E_{xa}\) for both values of \(u\), so
+the effects can be read off from the differences \(F_{xa}^u-F_0\). We
+therefore put
+\[
+ A_{au}=\frac{F_{xa}^u-F_0}{\sqrt 8},
+ \qquad B_{bv}=\frac{G_{yb}^v-G_0}{\sqrt 8},
+\]
+and for each question form the block column
+\[
+ A_x=\operatorname{col}_{a,u}A_{au},\qquad
+ B_y=\operatorname{col}_{b,v}B_{bv}.
+\]
+If~\eqref{eq:norm} holds exactly, these columns are isometries. In
+general, since \(\sum_{a,u}F_{xa}^u=D_x+{2(q-2)F_0}\),
+\begin{align}
+ A_x^*A_x
+  &=\frac18\sum_{a,u}
+    \bigl(2I-F_0^*F_{xa}^u-(F_{xa}^u)^*F_0\bigr)\notag\\
+  &=\frac18\bigl(4qI-4(q-2)I-F_0^*D_x-D_x^*F_0\bigr)\notag\\
+  &=I-\frac18(F_0^*D_x+D_x^*F_0),\notag\\
+ B_y^*B_y
+  &=I-\frac18(G_0^*D'_y+(D'_y)^*G_0).
+ \label{eq:stack}
+\end{align}
+We next replace the two columns by nearby isometries. For \(T\) with
+\(r\) columns and at least \(r\) rows, use a thin singular value
+decomposition, completing the singular bases at zero,
+\[
+ T=U\operatorname{diag}(s_i)V^*,\quad U^*U=V^*V=I_r,\quad
+ \widehat T=UV^*,\quad \widehat T^*\widehat T=I_r.
+\]
+Since \(|1-s_i|\le|1-s_i|(1+s_i)=|1-s_i^2|\), we have
+\begin{equation}
+ \F{\widehat T-T}^2
+   =\sum_{i=1}^r(1-s_i)^2
+   \le\sum_{i=1}^r(1-s_i^2)^2=\F{I-T^*T}^2 .
+ \label{eq:polar}
+\end{equation}
+We apply this to \(T=A_x\) and \(T=B_y\), and write \(\widehat A_{au}\)
+and \(\widehat B_{bv}\) for the blocks of the two isometries.
+Fix one choice per local question and use it at every occurrence.
+By~\eqref{eq:stack} and~\eqref{eq:polar},
+\begin{align}
+ \sum_{a,u}\nr{\widehat A_{au}-A_{au}}^2
+    &\le\tfrac1{64}\nr{F_0^*D_x+D_x^*F_0}^2
+     \le \tfrac1{16}\nr{D_x}^2,\notag\\
+ \sum_{b,v}\nr{\widehat B_{bv}-B_{bv}}^2
+    &\le \tfrac1{16}\nr{D'_y}^2.
+ \label{eq:polarerrors}
+\end{align}
+The two isometries define measurements. Indeed, the effects
+\begin{align*}
+ E_{xa}&=\sum_u\widehat A_{au}^*\widehat A_{au},
+ &\sum_a E_{xa}&=\widehat A_x^*\widehat A_x=I_r,\\
+ H_{yb}&=\sum_v\widehat B_{bv}^*\widehat B_{bv},
+ &\sum_b H_{yb}&=\widehat B_y^*\widehat B_y=I_r
+\end{align*}
+sum to the identity. For the strategy \(E,H^\T\),
+\begin{align}
+ p_{ab|xy}&=\sum_{u,v}\tr_r
+    (\widehat A_{au}^*\widehat A_{au}\widehat B_{bv}^*\widehat B_{bv})
+     \notag\\
+   &=\sum_{u,v}\nr{\widehat A_{au}\widehat B_{bv}^*}^2 .
+ \label{eq:prob}
+\end{align}
+It remains to compare \(\widehat A_{au}\widehat B_{bv}^*\) with the left
+sides of~\eqref{eq:bad}. Suppressing \(au,bv\), we have
+\(\op A\le 2/\sqrt8\), \(\op{\widehat B}\le1\) and
+\(8AB^*=W_{ab|xy}^{uv}\). Thus
+\begin{align*}
+ \widehat A\widehat B^*
+   &=(\widehat A-A)\widehat B^*+A(\widehat B-B)^*+AB^*,\\
+ \nr{\widehat A\widehat B^*}^2
+   &\le3\left(\nr{\widehat A-A}^2+\nr{\widehat B-B}^2
+                     +\tfrac1{64}\nr{W_{ab|xy}^{uv}}^2\right).
+\end{align*}
+For fixed \(a,u\) there are at most \(2q\) choices of \(b,v\), and
+the same count holds with the roles reversed. Summing over the losing
+pairs, we get from~\eqref{eq:polarerrors} and~\eqref{eq:prob}
+\begin{align*}
+ \sum_{(a,b)\in\mathcal L_e}p_{ab|xy}
+ &\le 3\cdot2q\Bigl(\sum_{a,u}\nr{\widehat A_{au}-A_{au}}^2
+      +\sum_{b,v}\nr{\widehat B_{bv}-B_{bv}}^2\Bigr)
+     +\frac3{64}\sum_{\substack{(a,b)\in\mathcal L_e\\u,v=\pm1}}
+                   \nr{W_{ab|xy}^{uv}}^2\\
+ &\le\frac{3q}{8}\bigl(\nr{D_x}^2+\nr{D'_y}^2\bigr)
+     +\frac3{64}\sum_{\substack{(a,b)\in\mathcal L_e\\u,v=\pm1}}
+                   \nr{W_{ab|xy}^{uv}}^2 .
+\end{align*}
+Finally, summing over \(e=(x,y)\in\mathcal I\) gives
+\[
+ n\lambda\le\max\{3q/8,3/64\}\,R_0\le qR_0 .
+ \qedhere
+\]
+\end{proof}
+
+\subsection{Prescribing the trace inner products}
+
+In Section~\ref{sec:space} the unitaries of a solution become the blocks
+of a coefficient matrix, and the entries of the resulting state are
+determined by the numbers \(\tr_r(U_sU_t^*)\). Since the target must be
+computed from the game alone, these numbers have to be the same for all
+strategies. For the system above they are not. Even for perfect
+strategies the numbers \(\tr_r(F_iF_{i'}^*)\) can vary.
+
+If we could multiply each unitary by its own random sign, then all inner
+products between different unitaries would vanish on average. The
+equations do not allow this directly, since independently signing \(F_i\) and
+\(G_j\) can change \(F_iG_j^*\). We give each occurrence its
+own variables. The extra equations identify the products
+\(X_oZ_o^*\) and \(Y_oZ_o^*\) with the representatives of their
+respective indices. Thus an exact solution has
+\(X_o=F_iZ_o\) and \(Y_o=G_jZ_o\) for recovered unitaries \(F_i,G_j\).
+The common right factor \(Z_o\) may be any unitary. In the forward
+construction we choose this factor using signs.
+
+We use the following construction for two different systems of
+equations. Let \(h\ge4\) be a power of four. Consider \(m_0\ge1\)
+equations in two families of unitaries \(F_i,G_j\),
+\begin{equation}
+ T_\ell=\sum_{t=1}^h e_{\ell t}F_{i(\ell,t)}G_{j(\ell,t)}^*=0,
+ \qquad e_{\ell t}\in\{1,-1\},\qquad
+ R_0=\sum_{\ell=1}^{m_0}\nr{T_\ell}^2 .
+ \label{eq:raw}
+\end{equation}
+Mark a set of rows \(\mathcal J\) so that every left and right index
+occurs in an unmarked row. The marked rows are the ones that an
+imperfect strategy may violate. When constructing a preparation we use
+assignments with zero residual on the unmarked rows.
+
+For~\eqref{eq:norm} and~\eqref{eq:bad}, take the least power of four
+\(h\ge4q-4\). Write \(i=(x,a,u)\), \(j=(y,b,v)\) and include \(0\)
+on each side. The expanded lengths are \(4q-4\) and \(4\), and we pad
+each sum to \(h\) terms with pairs \(+F_0G_0^*,-F_0G_0^*\). We mark
+precisely the rows from~\eqref{eq:bad}. Every index occurs
+in~\eqref{eq:norm}, and \(R_0\) agrees with~\eqref{eq:R0}.
+
+We assign three variables \(X_o,Y_o,Z_o\) to a term \(o\) with product
+\(F_iG_j^*\). Here \(X_o\) stands for \(F_i\), \(Y_o\) for \(G_j\), and
+\(Z_o\) for the identity. The relation
+\begin{equation}
+        X_oY_o^*=(X_oZ_o^*)(Y_oZ_o^*)^*
+ \label{eq:factor}
+\end{equation}
+involves only products in which each variable is paired with another one
+at the same occurrence. We can therefore multiply all three variables by
+the same sign while preserving all three products.
+
+\begin{construction}\label{con:sign}
+Number the equations and their terms in list order. Write
+\[
+ \Obs=\{1,\ldots,m_0\}\times\{1,\ldots,h\},\qquad
+    o=(\ell,t)\longmapsto(i(o),j(o)),
+\]
+for the set of occurrences and the pair of indices at each of them. For
+every left index \(i\) and right index \(j\), let \(p(i)\) and \(s(j)\)
+be their first occurrences in unmarked rows. We call these occurrences
+representatives. For each \(o\in\Obs\), with \(i=i(o)\) and \(j=j(o)\),
+make the substitution
+\[
+                   eF_iG_j^*\longmapsto eX_oY_o^*,\qquad e=\pm1 ,
+\]
+and add the two equations
+\begin{align}
+ X_oZ_o^*-X_{p(i)}Z_{p(i)}^*&=0,\notag\\
+ Y_oZ_o^*-Y_{s(j)}Z_{s(j)}^*&=0,
+ \label{eq:copy}
+\end{align}
+which compare \(o\) with the representatives of its indices. We include
+these equations also when \(o\) is itself a representative. We pad each
+of them to \(h\) terms by \((h-2)/2\) copies of \(T-T\), where \(T\) is
+its first product.
+
+Writing \(\Sym=\{X_o,Y_o,Z_o:o\in\Obs\}\) for the symbols and \(U_s\)
+for the unitary assigned to \(s\), we obtain
+\begin{equation}
+ L_\ell(U)=\sum_{t=1}^h e_{\ell t} U_{a_{\ell t}}U_{b_{\ell t}}^*=0,
+ \qquad 1\le\ell\le m=(1+2h)m_0 ,
+ \label{eq:system}
+\end{equation}
+where \(a_{\ell t},b_{\ell t}\in\Sym\) and \(e_{\ell t}\in\{1,-1\}\).
+The first \(m_0\) equations are the replaced sums in list order, and
+they keep their marks. The other \(2hm_0\) equations are those
+in~\eqref{eq:copy}. We write \(X_o,Y_o,Z_o\) also for the assigned
+matrices.
+\end{construction}
+
+Let \(k_s\) count appearances of \(s\) as either factor in
+Construction~\ref{con:sign}. Each of the \(m\) equations contains \(h\)
+products of two factors, and so
+\begin{equation}
+ K:=\sum_{s\in\Sym}k_s=2hm,\qquad
+ k_{Y_o}\le h\quad(o=(\ell,t),\ \ell\in\mathcal J).
+ \label{eq:counts}
+\end{equation}
+For the second statement, observe that an occurrence in a marked row is
+never a representative. Thus \(Y_o\) appears once in the replaced sum,
+once in its own equation in~\eqref{eq:copy}, and \(h-2\) times in the
+padding of that equation,
+\[
+ o\ne s(j(o))\quad\Longrightarrow\quad
+ k_{Y_o}=1+1+(h-2)=h.
+\]
+
+We adjoin a symbol \(\star\) absent from the equations and put
+\(\Sym_*=\Sym\cup\{\star\}\). The matrix assigned to \(\star\) will
+serve as a common reference for all the others. For matrices of size
+\(r\) let
+\[
+                  R(U)=\sum_{\ell=1}^m\nr{L_\ell(U)}^2 .
+\]
+The next lemma compares the two systems. Passing to the new one does not
+increase the residual, and it allows us to make the trace matrix equal
+to the identity. In the other direction we lose at most a factor
+\(1+2h\).
+
+\begin{lemma}\label{lem:trace}
+An assignment of size \(r_0\) to~\eqref{eq:raw}
+gives unitaries of size \(r=2^j r_0\) for some \(j\ge0\) such that
+\begin{equation}
+ U_\star=I,\qquad
+ \tr_r(U_sU_t^*)=\mathbf 1_{\{s=t\}}\quad(s,t\in\Sym_*),
+ \qquad R(U)=R_0 .
+ \label{eq:orth}
+\end{equation}
+Conversely, any assignment of size \(r\) to~\eqref{eq:system} gives
+an assignment of the same size to~\eqref{eq:raw}
+with \(R_0\le(1+2h)R(U)\).
+\end{lemma}
+
+\begin{proof}
+We need one sign \(\chi_o\) per occurrence, and two more signs
+\(\alpha,\beta\) to tell the three variables of an occurrence apart. Put
+\(a_0=\lceil\log_2(|\Obs|+1)\rceil\) and choose distinct nonzero
+\(v_o\in\mathbb F_2^{a_0}\). For \(z\in\mathbb F_2^{a_0}\) and
+\(\alpha,\beta\in\{1,-1\}\), set
+\begin{align}
+ \chi_o(z)&=(-1)^{v_o\cdot z},\notag\\
+ X_o&=\alpha\chi_o(z)F_i,\qquad
+ Y_o=\beta\chi_o(z)G_j,\qquad Z_o=\chi_o(z)I .
+ \label{eq:signs}
+\end{align}
+Take the direct sum over all triples \((z,\alpha,\beta)\), with
+\(U_\star=I\). In each summand
+\begin{equation}
+  X_oY_o^*=\alpha\beta F_iG_j^*,\qquad
+  X_oZ_o^*=\alpha F_i,\qquad Y_oZ_o^*=\beta G_j .
+ \label{eq:cancel}
+\end{equation}
+The last two products depend only on \(i\) and on \(j\), respectively,
+so the residuals in~\eqref{eq:copy} vanish. Each remaining residual
+is multiplied by \(\alpha\beta\), so \(R(U)=R_0\).
+
+It remains to compute the traces. Let \(\gamma_s\) be the sign for
+symbol \(s\). Under the uniform distribution on \((z,\alpha,\beta)\),
+\begin{align*}
+ \gamma_\star&=1,\quad
+ (\gamma_{X_o},\gamma_{Y_o},\gamma_{Z_o})
+      =(\alpha\chi_o,\beta\chi_o,\chi_o),\\
+ \E_z[\chi_o\chi_{o'}]
+    &=2^{-a_0}\sum_z(-1)^{(v_o+v_{o'})\cdot z}
+      =\mathbf1_{\{o=o'\}},\qquad
+ \E_z[\chi_o]=\E[\alpha]=\E[\beta]=0,\\
+ \E_{z,\alpha,\beta}[\gamma_s\gamma_t]&=\mathbf1_{\{s=t\}} .
+\end{align*}
+If \(M_s\) is the matrix before multiplication by \(\gamma_s\)
+and \(r_0\) its size, then
+\[
+ \tr_r(U_sU_t^*)=\E[\gamma_s\gamma_t]\tr_{r_0}(M_sM_t^*)
+                 =\mathbf1_{\{s=t\}} .
+\]
+
+In the reverse direction we read off the unitaries at the
+representatives,
+\[
+ F_i=X_{p(i)}Z_{p(i)}^*,\qquad G_j=Y_{s(j)}Z_{s(j)}^* .
+\]
+Writing \(P_o=X_oZ_o^*,\,Q_o=Y_oZ_o^*\), we have
+\(X_oY_o^*=P_oQ_o^*\) by~\eqref{eq:factor}, and hence
+\begin{align*}
+ X_oY_o^*-F_iG_j^*
+   &=(P_o-F_i)Q_o^*+F_i(Q_o-G_j)^*,\\
+ \nr{X_oY_o^*-F_iG_j^*}
+   &\le\nr{P_o-F_i}+\nr{Q_o-G_j}.
+\end{align*}
+The two terms on the right are the norms of the left sides of the two
+equations in~\eqref{eq:copy} for \(o\). For an original equation with
+left side \(T\), let \(J\) consist of its replacement and the two
+equations in~\eqref{eq:copy} for each of its \(h\) occurrences. Then
+\(|J|=1+2h\), and by the triangle and Cauchy--Schwarz inequalities
+\[
+ \nr{T}^2\le\left(\sum_{\ell\in J}\nr{L_\ell(U)}\right)^2
+ \le(1+2h)\sum_{\ell\in J}\nr{L_\ell(U)}^2 .
+\]
+Since these sets partition the list in~\eqref{eq:system},
+\[
+ R_0\le (1+2h)\sum_J\sum_{\ell\in J}\nr{L_\ell(U)}^2
+     =(1+2h)R(U).
+ \qedhere
+\]
+\end{proof}
+
+\section{A subspace of coefficient matrices}\label{sec:space}
+
+We next construct \(\tau\) and \(\Pi\) from~\eqref{eq:system}. We have
+used products of the form \(U_sU_t^*\) because a local preparation from
+\(\Phi_d\) has a purification with a particularly simple coefficient
+matrix. This is the content of the first lemma.
+
+\subsection{Purifications of local outputs}
+
+For a rectangular matrix \(C\) write
+\(\ket C=\sum_{i,j} C_{ij}\ket i\ket j\).
+If the row and column spaces are indexed by \(AE\) and \(BF\), we
+group the tensor factors as \(AB,EF\) when taking the partial trace.
+In particular,
+\begin{align}
+ \ket{C\otimes T}&=\ket C_{AB}\otimes\ket T_{EF},\notag\\
+ \Tr_{EF}\bigl(\ket{C\otimes T}\bra{C'\otimes T'}\bigr)
+   &=\Tr(TT'^*)\ket C\bra{C'}.
+ \label{eq:vec}
+\end{align}
+A partial isometry is a matrix with singular values in \(\{0,1\}\).
+
+When the shared seed can be chosen freely, its minimum Schmidt
+rank is the minimum Schmidt rank of a purification~\cite{JSWZ}.
+Here the seed is prescribed. The purification must have exactly
+\(d\) nonzero Schmidt coefficients, all equal.
+
+\begin{lemma}\label{lem:pi}
+A state \(\rho\) is an output of local channels on \(\Phi_d\)
+if and only if there are spaces \(E,F\) and a partial isometry
+\(V:B\otimes F\to A\otimes E\) such that
+\begin{equation}
+ \rank V=d,\qquad \rho=\frac1d\Tr_{EF}\ket V\bra V .
+ \label{eq:V}
+\end{equation}
+Every such state belongs to \(\overline{\Pset}\).
+\end{lemma}
+
+\begin{proof}
+Given local channels, take isometries \(J_A:\C^d\to A\otimes E\) and
+\(J_B:\C^d\to B\otimes F\) dilating them
+\cite[Corollary~2.27]{Wat}. Then
+\begin{align*}
+ (J_A\otimes J_B)\ket{\Phi_d}
+   &=\frac1{\sqrt d}\sum_{i,j}\sum_{t=1}^d
+       (J_A)_{it}(J_B)_{jt}\ket i\ket j\\
+   &=d^{-1/2}\ket{J_AJ_B^\T},\\
+ V=J_AJ_B^\T\quad&\Longrightarrow\quad
+ VV^*=J_AJ_A^*,\qquad V^*V=\overline{J_B}J_B^\T.
+\end{align*}
+Thus \(V\) is a partial isometry of rank \(d\), and tracing out \(E,F\)
+gives \(\rho\). Conversely, a thin singular value decomposition of
+\(V\) gives
+\[
+ V=XY^*,\quad X^*X=Y^*Y=I_d
+ \quad\Longrightarrow\quad
+ J_A=X,\quad J_B=\overline Y,\quad V=J_AJ_B^\T.
+\]
+These are isometries, and tracing out \(E\) and \(F\) gives the two
+channels.
+
+For the approximation by Bell pairs, write \(2^k=td+s\), \(0\le s<d\).
+Let \(P_1,\ldots,P_t,P_0\) project onto consecutive coordinate
+blocks of sizes \(d,\ldots,d,s\). If both parties measure this
+partition, their outcomes agree, and on every block of size \(d\) they
+are left with a copy of \(\Phi_d\),
+\begin{align*}
+ \Pr[i,j]&=2^{-k}\Tr(P_iP_j^\T)
+             =2^{-k}\mathbf 1_{\{i=j\}}\rank P_i,\\
+ \frac{(P_i\otimes P_i)\ket{\Phi_{2^k}}}{\sqrt{d/2^k}}
+    &=\frac1{\sqrt d}\sum_{a=1}^d
+       \ket{(i-1)d+a}\ket{(i-1)d+a}\qquad(1\le i\le t).
+\end{align*}
+After relabeling, the parties apply the channels to \(\Phi_d\)
+on \(i>0\) and prepare a fixed product state \(\nu\) on \(i=0\).
+Hence
+\[
+ \rho_k=\frac{td}{2^k}\rho+\frac{s}{2^k}\nu\in\Pset_k,\qquad
+ \dd\tn{\rho_k-\rho}\le\frac{s}{2^k}<\frac d{2^k}.
+ \qedhere
+\]
+\end{proof}
+
+\subsection{Blocks for the equations}
+
+We now build a matrix \(\W(T)\) out of matrices \(T_s\), one for each
+symbol. It should be a partial isometry exactly when the \(T_s\) are
+unitaries between two common spaces and satisfy~\eqref{eq:system}. A
+direct sum is a partial isometry exactly when each of its summands is,
+so we can treat each requirement by a block of its own. Single blocks
+\([T_s]\) force each \(T_s\) to be a partial isometry. Blocks
+containing both \(T_s\) and \(T_\star\) compare the initial and final
+projections of \(T_s\) with those of \(T_\star\). Finally, there is one
+pair of block rows for each equation. The multiplicities of the blocks
+will account for the number of times each factor is used.
+
+\begin{construction}\label{con:matrix}
+Let \(T_s:F\to E\), \(s\in\Sym_*\), be arbitrary rectangular
+matrices of the same size.
+Define \(\W(T)\) as the rectangular direct sum of the following blocks,
+so that different blocks use disjoint sets of rows and columns.
+
+For each of the \(K=2hm\) factor appearances in~\eqref{eq:system},
+with symbol \(s\), include
+\begin{equation}
+ [T_s],\quad[T_\star],\quad
+ Z_s(T)=\frac12
+ \begin{bmatrix}T_s\\ T_s\\ T_\star\\ T_\star\end{bmatrix},\quad
+ Z'_s(T)=\frac12
+ \begin{bmatrix}T_s&T_s&T_\star&T_\star\end{bmatrix}.
+ \label{eq:compare}
+\end{equation}
+For each equation include the block
+\begin{equation}
+ [\,D_\ell(T)\ \ 0\,],\qquad
+ D_\ell(T)=
+ \frac1{\sqrt h}
+ \begin{bmatrix}
+  T_{a_{\ell1}} &\cdots&T_{a_{\ell h}}\\
+  e_{\ell1}T_{b_{\ell1}}&\cdots&e_{\ell h}T_{b_{\ell h}}
+ \end{bmatrix}.
+ \label{eq:block}
+\end{equation}
+The last block column has two zero entries of the same shape as
+\(T_s\). It gives us room to complete the rows in
+Section~\ref{sec:prepare}, when a strategy loses with positive
+probability.
+
+Let \(N\) be the smallest power of two at least \(4K+2m\) and put
+\(b=N-4K-2m\). Include \(b\) further blocks \([T_\star]\). Each factor
+appearance contributes \(1+1+4+1\) block rows and \(1+1+1+4\) block
+columns, so there are now
+\[
+   7K+2m+b\quad\text{block rows},\qquad
+   7K+(h+1)m+b\quad\text{block columns}.
+\]
+Let \(L\) be the least power of two at least \(7K+(h+1)m+b\).
+We pad both dimensions to \(L\) with zero blocks. The \(L\times L\)
+coefficient matrices \(C_s\) are given by
+\begin{equation}
+              \W(T)=\sum_{s\in\Sym_*} C_s\otimes T_s .
+ \label{eq:W}
+\end{equation}
+\end{construction}
+
+All nonzero entries of \(C_s\) belong to
+\(\{1,\tfrac12,\pm1/\sqrt h\}\). They are dyadic since \(h\) is a
+power of four. The \(C_s\) have disjoint entry supports. Each appearance
+of \(s\) contributes \(1\) from the single block, \(2/4\) from each of
+the two comparison blocks, and \(1/h\) from the equation, so
+\begin{align}
+ \F{C_s}^2&=k_s\left(1+\frac24+\frac24+\frac1h\right)
+             =(2+1/h)k_s \quad(s\in\Sym),\notag\\
+ \F{C_\star}^2&=2K+b,\notag\\
+ \sum_{s\in\Sym_*}\F{C_s}^2&=(2+1/h)K+2K+b=4K+2m+b=N.
+ \label{eq:weights}
+\end{align}
+In particular,
+\begin{equation}
+ \F{\W(T)}^2=(2+1/h)\sum_{s\in\Sym} k_s\F{T_s}^2
+                         +(2K+b)\F{T_\star}^2 .
+ \label{eq:isometrynorm}
+\end{equation}
+We take as our state and projection
+\begin{equation}
+ \tau=\frac1N\sum_{s\in\Sym_*}\ket{C_s}\bra{C_s},\qquad
+ \Pi=\sum_{s\in\Sym_*}\frac{\ket{C_s}\bra{C_s}}{\F{C_s}^2}.
+ \label{eq:target}
+\end{equation}
+By~\eqref{eq:weights}, \(\Tr\tau=1\), and since the \(C_s\) are
+orthogonal to each other, \(\Pi\) is the projection onto \(\supp\tau\).
+Moreover, \(N\) is a power of two, so \(\tau\) is dyadic, and \(\Pi\) is
+rational. For fixed \(h\), we have \(L=O_h(m_0)\) by~\eqref{eq:system}.
+In the case of~\eqref{eq:R0} this gives \(L=O_q(n)\).
+
+For the computational bound, each \(\sqrt h\,C_s\) is integral.
+Disjoint supports imply that at most one term contributes to any
+entry in either sum in~\eqref{eq:target}. The entries of \(\tau\)
+have common denominator \(hN\), and each nonzero entry of \(\Pi\)
+has denominator dividing \(h\F{C_s}^2\le hN\) for its contributing
+symbol. For fixed \(q\) the lists of equations and block positions
+have length \(O_q(n)\). Thus even writing both matrices in full takes
+polynomial time in the explicit input length. The halting reductions
+below may first expand a succinct game into a much larger list.
+
+Let us check that a solution of the equations gives a preparation of
+\(\tau\). For unitaries of size \(r\), the comparison blocks of
+Construction~\ref{con:matrix} satisfy
+\[
+ Z_s(U)^*Z_s(U)=Z'_s(U)Z'_s(U)^*
+     =\tfrac14(I_r+I_r+I_r+I_r)=I_r .
+\]
+For the equation blocks we obtain
+\begin{equation}
+ D_\ell(U)D_\ell(U)^*=
+  \begin{bmatrix} I_r & S_\ell \\ S_\ell^*&I_r \end{bmatrix},
+ \qquad S_\ell=\frac1h L_\ell(U).
+ \label{eq:gram}
+\end{equation}
+Thus
+\[
+ L_\ell(U)=0\quad(1\le\ell\le m)
+ \ \Longrightarrow\
+ \begin{cases}
+ \W(U)\W(U)^*\W(U)=\W(U),\\
+ \rank\W(U)=(4K+2m+b)r=Nr .
+ \end{cases}
+\]
+For any assignment satisfying~\eqref{eq:orth}, equations~\eqref{eq:vec}
+and~\eqref{eq:W} give
+\begin{align}
+ \frac1{Nr}\Tr_{EF}\ket{\W(U)}\bra{\W(U)}
+  &=\frac1N\sum_{s,t\in\Sym_*}
+      \tr_r(U_sU_t^*)\ket{C_s}\bra{C_t}=\tau .
+ \label{eq:partial}
+\end{align}
+If all equations hold, Lemma~\ref{lem:pi} therefore shows that \(\tau\)
+can be prepared from \(\Phi_{Nr}\). Note that~\eqref{eq:partial} holds
+even when \(R(U)>0\). The partial trace still gives the desired state. In this case
+\(\W(U)\) fails the partial isometry condition, because some
+\(S_\ell\ne0\) in~\eqref{eq:gram} precludes idempotence. We return to this case in Section~\ref{sec:prepare}.
+
+\section{Recovering a strategy from a preparation}\label{sec:recover}
+
+We now allow arbitrary local channels. Only the weight of their output
+outside \(\supp\tau\) will enter the estimate.
+
+It is instructive to look first at the case where this weight is zero.
+Then the coefficient matrix \(V\) of the preparation has the form
+\(\W(T)\) for some matrices \(T_s\). Since \(V\) is a partial isometry,
+each of its blocks is one too. The single blocks show that every
+\(T_s\) is a partial isometry. Let
+\(P_s=T_s^*T_s\) and \(Q_s=T_sT_s^*\) be its initial and final
+projections, and write \(P,Q\) for those of \(T_\star\). The Gram
+matrices of the remaining blocks are projections as well, so
+\begin{align*}
+ \Bigl(\frac{P_s+P}2\Bigr)^2=\frac{P_s+P}2
+  &\ \Longrightarrow\ (P_s-P)^2=0
+   \ \Longrightarrow\ P_s=P,\\
+ \Bigl(\frac{Q_s+Q}2\Bigr)^2=\frac{Q_s+Q}2
+  &\ \Longrightarrow\ (Q_s-Q)^2=0
+   \ \Longrightarrow\ Q_s=Q,\\
+ \begin{bmatrix}Q&S_\ell\\ S_\ell^*&Q\end{bmatrix}^2
+  =\begin{bmatrix}Q&S_\ell\\ S_\ell^*&Q\end{bmatrix}
+  &\ \Longrightarrow\ 2S_\ell=S_\ell
+   \ \Longrightarrow\ S_\ell=\frac1h L_\ell(T)=0 .
+\end{align*}
+Thus the \(T_s\) are unitaries from the range of \(P\) to the range of
+\(Q\), and they solve~\eqref{eq:system}.
+
+In general, \(V\) is only close to a matrix of the form \(\W(T)\). The
+matrices \(T_s\) obtained by projection onto the support are rectangular
+and may have very different ranks. We have to replace each of the three
+implications by an estimate that is linear in the weight and independent
+of the dimensions.
+
+\subsection{Distance to partial isometries}
+
+For a matrix \(T\) let \(\dist(T)\) be its Frobenius distance to the
+partial isometries of the same shape, including zero. If \(s_i\) are
+its singular values, then
+\begin{equation}
+    \dist(T)^2=\sum_i\min\{s_i^2,(1-s_i)^2\}.
+ \label{eq:dist}
+\end{equation}
+Indeed, write \(T=\sum_i s_i u_i v_i^*\) with \(s_i\) decreasing.
+For a rank-\(p\) partial isometry \(J\),
+\begin{align*}
+ |u_i^*Jv_i|&=|(J^*u_i)^*(J^*Jv_i)|
+        \le\nm{J^*u_i}\nm{Jv_i}\le1,\\
+ \sum_i|u_i^*Jv_i|&\le
+  \left(\sum_i\nm{J^*u_i}^2\right)^{1/2}
+  \left(\sum_i\nm{Jv_i}^2\right)^{1/2}\le p,\\
+ \operatorname{Re}\Tr(T^*J)
+   &\le\sum_i s_i|u_i^*Jv_i|\le\sum_{i\le p}s_i,\\
+ \F{T-J}^2&=\sum_i s_i^2+p-2\operatorname{Re}\Tr(T^*J)\\
+       &\ge \sum_{i\le p}(1-s_i)^2+\sum_{i>p}s_i^2 .
+\end{align*}
+Equality in the last line holds for \(J=\sum_{i\le p}u_i v_i^*\).
+Minimizing over \(p\) proves~\eqref{eq:dist}. In particular, squared
+distances add up over the blocks of a direct sum,
+\begin{equation}
+     \dist\left(\bigoplus_j T_j\right)^2=\sum_j\dist(T_j)^2 ,
+ \label{eq:add}
+\end{equation}
+since the extra zero singular values of a rectangular direct sum
+contribute zero.
+
+Let \(V\) represent a preparation \(\rho\) as in~\eqref{eq:V}, and
+set \(\varepsilon=\Tr((I-\Pi)\rho)\). We project \(V\) onto the range of
+\(\Pi\). By~\eqref{eq:target},
+\begin{align}
+ \ket{T_s}&=\frac{(\bra{C_s}\otimes I_{EF})\ket V}{\F{C_s}^2},
+       \qquad
+ \ket{\W(T)}=(\Pi\otimes I_{EF})\ket V,\notag\\
+ \F{V-\W(T)}^2
+   &=\bra V((I-\Pi)\otimes I_{EF})\ket V=d\varepsilon.
+ \label{eq:project}
+\end{align}
+For every \(s\in\Sym_*\) choose a nearest partial isometry \(J_s\)
+to \(T_s\), and write \(W_1=\W(J)\). Since \(V\) is a partial isometry,
+\(\dist(\W(T))\le\F{\W(T)-V}\). Keeping only the single blocks
+in~\eqref{eq:add} gives
+\begin{equation}
+ \sum_{s\in\Sym}k_s\F{T_s-J_s}^2+(K+b)\F{T_\star-J_\star}^2
+ \le\dist(\W(T))^2\le d\varepsilon .
+ \label{eq:singles}
+\end{equation}
+This controls the other blocks too, because they are built from the same
+matrices. Since \(2K+b\le2(K+b)\), by~\eqref{eq:isometrynorm}
+and~\eqref{eq:singles},
+\[
+ \F{W_1-\W(T)}^2\le (2+1/h)d\varepsilon .
+\]
+By~\eqref{eq:project}, \(\ket{W_1}-\ket{\W(T)}\) belongs to the
+range of \(\Pi\otimes I_{EF}\), whereas \(\ket{\W(T)}-\ket V\)
+is orthogonal to it. Hence the two squared errors add up,
+\begin{align}
+ \dist(W_1)^2\le\F{W_1-V}^2
+ &=\F{W_1-\W(T)}^2+\F{\W(T)-V}^2\notag\\
+ &\le (3+1/h)d\varepsilon\le\tfrac{13}4 d\varepsilon .
+ \label{eq:near}
+\end{align}
+
+\subsection{Compression to common initial and final spaces}
+
+The partial isometries \(J_s\) may still have different initial and
+final spaces. We will compress all of them to the initial and final
+spaces of \(J_\star\). Write
+\begin{align*}
+ P_s=J_s^*J_s,\qquad &Q_s=J_sJ_s^*,\\
+ P=J_\star^*J_\star,\qquad &Q=J_\star J_\star^*,\qquad r=\rank P=\rank Q,
+\end{align*}
+and for \(s\in\Sym\) put
+\[
+        \Delta_s=\F{(P_s-P)^2}^2+\F{(Q_s-Q)^2}^2.
+\]
+The comparison blocks have Gram matrices \((P_s+P)/2\) and
+\((Q_s+Q)/2\). Their defects control fourth powers of projection
+differences. These are precisely the powers needed when we compress
+\(J_s\) to a map from the range \(PF\) of \(P\) to the range \(QE\)
+of \(Q\).
+
+We separate the squared distances contributed by comparison blocks
+and equation blocks. Set
+\begin{align}
+ \Ecmp&=\sum_{s\in\Sym}k_s\bigl(\dist(Z_s(J))^2+
+                                    \dist(Z'_s(J))^2\bigr),\notag\\
+ \Eeq&=\sum_{\ell=1}^m\dist(D_\ell(J))^2,\notag\\
+ \Ecmp+\Eeq&=\dist(W_1)^2\le \tfrac{13}{4}d\varepsilon .
+ \label{eq:budget}
+\end{align}
+The equality follows from~\eqref{eq:add}. The single blocks are
+partial isometries and adjoining zero columns changes no nonzero
+singular value. The bound is~\eqref{eq:near}.
+
+\begin{lemma}[Comparison of two projections]\label{lem:compare}
+Let \(R,S\) be two self-adjoint projections on the same space.
+They need not commute. If \(Z^*Z=(R+S)/2\) or \(ZZ^*=(R+S)/2\), then
+\begin{equation}
+ \Tr\bigl((R-S)^4\bigr)\le 12\dist(Z)^2 .
+ \label{eq:pair}
+\end{equation}
+Moreover,
+\begin{equation}
+ 2\F{R(I-S)R}^2=\Tr\bigl((R-S)^4\bigr)+\rank R-\rank S .
+ \label{eq:ranks}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Put \(A=R-S\), \(B=(R+S)/2\). Multiplication gives
+\[
+  A^2=4B(I-B),\qquad BA=A(I-B).
+\]
+For \(0<x<1\), the map \(A\) takes the \(x\)-eigenspace of \(B\)
+isomorphically onto its \((1-x)\)-eigenspace, since \(A^2\) is
+\(4x(1-x)I\) on both spaces. Write
+\(f(x)=\min\{x,(1-\sqrt{x})^2\}\).
+By~\eqref{eq:dist}, \(\dist(Z)^2=\Tr f(B)\) in either case.
+
+A pair \(x,1-x\) with \(0<x<1/2\) contributes
+\(32x^2(1-x)^2\) to \(\Tr(A^4)\). If \(x\le1/4\) this is at most
+\(8x=8f(x)\). For \(1/4\le x<1/2\) the contribution is at most \(2\),
+and
+\[
+ f(x)+f(1-x)=3-2(\sqrt{x}+\sqrt{1-x})
+ \ge 3-2\sqrt2>1/6 .
+\]
+An eigenvalue \(1/2\) contributes \(1\le12f(1/2)\) on its own.
+The endpoints contribute zero. This proves~\eqref{eq:pair}.
+Finally, expanding the fourth power and using cyclicity gives
+\[
+ \Tr(A^4)=\rank R+\rank S-4\Tr(RS)+2\Tr(RSRS),
+\]
+which is~\eqref{eq:ranks} after expanding its left side.
+\end{proof}
+
+\begin{lemma}[Compression]\label{lem:corner}
+We have
+\begin{equation}
+ \sum_{s\in\Sym}k_s\Delta_s\le12\Ecmp\le39d\varepsilon,\qquad
+ \bigl|\F{W_1}^2-Nr\bigr|\le88d\varepsilon .
+ \label{eq:align}
+\end{equation}
+For \(H_s=QJ_sP:PF\to QE\) there are unitaries
+\(U_s:PF\to QE\) satisfying
+\begin{equation}
+                    \F{U_s-H_s}^2\le\Delta_s .
+ \label{eq:corner}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+In~\eqref{eq:compare} we have
+\[
+ Z_s(J)^*Z_s(J)=(P_s+P)/2,\qquad
+ Z'_s(J)Z'_s(J)^*=(Q_s+Q)/2 .
+\]
+Summing~\eqref{eq:pair} with multiplicities \(k_s\) and
+using~\eqref{eq:budget} proves the first bound. For the second,
+write \(r_s=\rank P_s=\rank Q_s\).
+Applying~\eqref{eq:ranks} in both orders gives
+\(\lvert r_s-r\rvert\le\Tr((P_s-P)^4)\le\Delta_s\).
+Hence by~\eqref{eq:weights} and~\eqref{eq:isometrynorm},
+\[
+ \bigl|\F{W_1}^2-Nr\bigr|
+ = (2+1/h)\left|\sum_{s\in\Sym}k_s(r_s-r)\right|
+ \le\tfrac94\sum_{s\in\Sym}k_s\Delta_s\le88d\varepsilon .
+\]
+
+For the last assertion, \(Q_sJ_s=J_s\) gives
+\begin{equation}
+ P-H_s^*H_s=P(I-P_s)P+PJ_s^*\bigl[Q_s(I-Q)Q_s\bigr]J_sP .
+ \label{eq:square}
+\end{equation}
+Both \(PF\) and \(QE\) have dimension \(r\), so the isometry
+in~\eqref{eq:polar} for \(H_s\) is a unitary \(U_s\).
+Since \(J_sP\) is a contraction, we obtain
+\begin{align*}
+ \F{U_s-H_s}^2
+ &\le \F{P-H_s^*H_s}^2\\
+ &\le 2\F{P(I-P_s)P}^2+2\F{Q_s(I-Q)Q_s}^2\\
+ &=\Tr((P-P_s)^4)+(r-r_s)+\Tr((Q_s-Q)^4)+(r_s-r)
+   =\Delta_s .
+\end{align*}
+In the last line the rank differences in~\eqref{eq:ranks} cancel.
+\end{proof}
+
+\subsection{The loss bound}
+
+If an equation fails, its block has a singular value above one.
+We bound the excess by comparing the block to a contraction. Choosing
+a nearest partial isometry for each equation block separately lets us
+use the two terms of~\eqref{eq:budget} just once each.
+
+\begin{proposition}\label{prop:decode}
+Let \(\rho\) be any output from \(\Phi_d\) and suppose
+\(\varepsilon=\Tr((I-\Pi)\rho)\le 2^{-16}\).
+There is an assignment to~\eqref{eq:raw} of size \(r\) such that
+\[
+     Nr\ge \tfrac{15}{16}d,\qquad
+     R_0\le \tfrac{416}{5}(1+2h)h^2N\varepsilon .
+\]
+If \(\varepsilon=0\), then \(Nr=d\).
+\end{proposition}
+
+\begin{proof}
+Since \(\F V^2=d\), inequality~\eqref{eq:near} gives
+\(\F{W_1}\ge\sqrt d(1-2\sqrt\varepsilon)\).
+Together with~\eqref{eq:align} this yields
+\begin{align}
+ Nr&\ge d\bigl((1-2\sqrt\varepsilon)^2-88\varepsilon\bigr)\notag\\
+   &\ge d\left(\left(1-\frac1{128}\right)^2-\frac{88}{65536}\right)
+      \ge\tfrac{15}{16}d .
+ \label{eq:rank}
+\end{align}
+Thus \(r>0\). Choose bases in \(PF,QE\) and use them for all
+\(H_s,U_s\) of Lemma~\ref{lem:corner}. The \(U_s\) now give an
+assignment of \(r\times r\) unitaries to~\eqref{eq:system}.
+
+For each \(\ell\) choose a nearest partial isometry \(Y_\ell\)
+to \(D_\ell(J)\), with no rank constraint. Its compression
+\[
+ V_\ell=(I_2\otimes Q)Y_\ell(I_h\otimes P):
+       (PF)^{\oplus h}\longrightarrow(QE)^{\oplus2}
+\]
+is a contraction. The same compression sends \(D_\ell(J)\) to
+\(D_\ell(H)\). By contractivity in Frobenius norm,~\eqref{eq:align}
+and~\eqref{eq:corner},
+\begin{align}
+ \sum_\ell\F{D_\ell(H)-V_\ell}^2
+    &\le\sum_\ell\F{D_\ell(J)-Y_\ell}^2=\Eeq,\notag\\
+ \sum_\ell\F{D_\ell(U)-D_\ell(H)}^2
+    &=\frac1h\sum_{s\in\Sym}k_s\F{U_s-H_s}^2
+      \le\frac{12}{h}\Ecmp .
+ \label{eq:compressed}
+\end{align}
+Apply the triangle inequality to the direct sum in~\eqref{eq:compressed},
+then Cauchy--Schwarz and~\eqref{eq:budget}. Since \(h\ge4\),
+\begin{align}
+ \sum_\ell\F{D_\ell(U)-V_\ell}^2
+ &\le\left(\sqrt{\Eeq}+\sqrt{12/h}\,\sqrt{\Ecmp}\right)^2\notag\\
+ &\le (1+12/h)(\Eeq+\Ecmp)\le13d\varepsilon .
+ \label{eq:13}
+\end{align}
+
+We now use that \(V_\ell\) is a contraction. For a fixed \(\ell\), let
+\(z_i\) be the singular values of \(S_\ell=L_\ell(U)/h\).
+By~\eqref{eq:gram} and a singular value decomposition of \(S_\ell\),
+\begin{equation}
+ D_\ell(U)D_\ell(U)^*
+ \ \simeq\ \bigoplus_{i=1}^r
+    \begin{bmatrix}1&z_i\\z_i&1\end{bmatrix}
+ \ \simeq\ \bigoplus_{i=1}^r
+    \begin{bmatrix}1+z_i&0\\0&1-z_i\end{bmatrix},
+ \label{eq:spectrum}
+\end{equation}
+where \(\simeq\) denotes unitary equivalence. By~\eqref{eq:spectrum},
+\(0\le z_i\le1\), and \(D_\ell(U)\) has the singular values
+\(\sqrt{1\pm z_i}\). For orthonormal right singular vectors \(v_i\)
+corresponding to \(\sqrt{1+z_i}\) we have
+\(\nm{D_\ell(U)v_i}=\sqrt{1+z_i}\ge1\ge\nm{V_\ell v_i}\), and hence
+\begin{align*}
+ \F{D_\ell(U)-V_\ell}^2
+ &\ge\sum_i\nm{(D_\ell(U)-V_\ell)v_i}^2\\
+ &\ge\sum_i\bigl(\nm{D_\ell(U)v_i}-\nm{V_\ell v_i}\bigr)^2\\
+ &\ge\sum_i(\sqrt{1+z_i}-1)^2
+   =\sum_i\frac{z_i^2}{(\sqrt{1+z_i}+1)^2}\\
+ &\ge\frac16\sum_i z_i^2
+   =\frac{\F{L_\ell(U)}^2}{6h^2}.
+\end{align*}
+Combining this estimate with~\eqref{eq:13} and~\eqref{eq:rank},
+and applying Lemma~\ref{lem:trace}, we obtain
+\begin{align*}
+ R(U)&\le6\cdot13h^2\frac dr\varepsilon
+       \le \tfrac{416}{5}h^2N\varepsilon,\\
+ R_0&\le(1+2h)R(U)
+       \le \tfrac{416}{5}(1+2h)h^2N\varepsilon .
+\end{align*}
+Finally, by~\eqref{eq:near} and~\eqref{eq:align},
+\[
+ \varepsilon=0\quad\Longrightarrow\quad W_1=V,\qquad Nr=\F V^2=d.
+ \qedhere
+\]
+\end{proof}
+
+We can now prove the first inequality in~\eqref{eq:transfer}. We apply
+Proposition~\ref{prop:decode} to~\eqref{eq:norm} and~\eqref{eq:bad}. Put
+\begin{equation}
+ C_q=168\,q h^2(8h+2)(1+2h)^2(4q^2+2).
+ \label{eq:C}
+\end{equation}
+For \(\varepsilon>2^{-16}\) we have \(\loss(G)\le1\le C_q\varepsilon\)
+since \(C_q\ge2^{16}\) for \(q\ge2\) and \(h\ge4\).
+Otherwise, since \(N<2(8h+2)m\), by~\eqref{eq:system}
+and~\eqref{eq:R0},
+\[
+ \frac Nn<2(8h+2)\frac mn
+    \le 2(8h+2)(1+2h)(4q^2+2).
+\]
+This bound does not involve the number of questions. By
+Lemma~\ref{lem:game}, the recovered strategy has loss
+\begin{align*}
+ \lambda
+ &\le \frac qn R_0
+   \le \tfrac{416}{5} qh^2(1+2h)\frac Nn\,\varepsilon\\
+ &\le \tfrac{832}{5} qh^2(8h+2)(1+2h)^2(4q^2+2)\varepsilon
+ \le C_q\varepsilon .
+\end{align*}
+As \((I-\Pi)\tau=0\), every \(\rho\in\Pset\) satisfies
+\begin{equation}
+ \frac{\loss(G)}{C_q}
+ \le\Tr((I-\Pi)\rho)=\Tr((I-\Pi)(\rho-\tau))
+ \le\dd\tn{\rho-\tau}.
+ \label{eq:lower}
+\end{equation}
+The last step holds because, for \(X=X^*\) of trace zero and
+\(0\le T\le I\),
+\[
+ \Tr(TX)=\Tr(TX_+)-\Tr(TX_-)\le\Tr X_+=\dd\tn X .
+\]
+
+\section{Preparing the state from a strategy}\label{sec:prepare}
+
+We now turn to the last inequality in~\eqref{eq:transfer}. By
+Lemma~\ref{lem:trace} and~\eqref{eq:partial}, an exact solution
+of~\eqref{eq:raw} yields a preparation from a maximally entangled
+state. For an approximate solution the two block rows of a violated
+equation are not orthogonal, and we change one block row per violated
+equation to make them so. The norm of the change in the purification can
+be of order \(\sqrt{\lambda}\) for a strategy of loss \(\lambda\). To
+get a bound linear in \(\lambda\), we first trace out the environments
+and then compute the cross terms.
+
+\subsection{Completing the block rows}
+
+We give the estimate for any list~\eqref{eq:raw}, since we need it for
+both of our systems. For an occurrence \(o=(\ell,t)\), put
+\(M_o=F_{i(o)}G_{j(o)}^*\). Write
+\[
+       B_\ell=\frac{T_\ell}{h}
+       =\frac1h\sum_{t=1}^h e_{\ell t}M_{(\ell,t)} .
+\]
+Thus \(B_\ell=0\) if the \(\ell\)-th equation holds. The bound involves
+only \(B_\ell\) and its inner products with the terms in its own
+equation.
+
+\begin{lemma}\label{lem:complete}
+Suppose \(F_i,G_j\) have size \(p\) and \(B_\ell=0\) for
+\(\ell\notin\mathcal J\). There is an output \(\rho\) from
+\(\Phi_{Nr}\), with \(r=2^{a_0+2}p\) and
+\(a_0=\lceil\log_2(|\Obs|+1)\rceil\), such that
+\begin{align}
+ \dd\tn{\rho-\tau}
+ &\le\frac1N\sum_{\ell\in\mathcal J}
+   \left(\frac{\F{B_\ell}^2}{p}
+     +\sqrt{2+1/h}\sum_{t=1}^h
+        \left|\tr_p(B_\ell^* M_{(\ell,t)})\right|\right).
+ \label{eq:complete}
+\end{align}
+\end{lemma}
+
+The first term is quadratic in \(B_\ell\). The second contains
+absolute values of linear functionals of \(B_\ell^*\). In the next
+subsection we control them by averaging before taking absolute values.
+
+\begin{proof}
+Use the direct sum in Lemma~\ref{lem:trace}, and put \(W=\W(U)\).
+By~\eqref{eq:cancel}, the matrix \(S_\ell\) in~\eqref{eq:gram}
+is the direct sum of \(\alpha\beta B_\ell\) over \(z,\alpha,\beta\)
+for \(\ell\le m_0\). The other \(S_\ell\) vanish. We compute the
+change in the reduced state in three steps.
+
+\medskip\noindent\textbf{Step 1. Completing the rows.}
+Write \(D_\ell(U)=\bigl[\begin{smallmatrix}A\\ B\end{smallmatrix}\bigr]\)
+for a single equation and \(S=AB^*=S_\ell\). By~\eqref{eq:gram},
+\(AA^*=BB^*=I_r\). We subtract from the second row its component
+\(S^*A=BA^*A\) along the first, and use the empty last column to make up
+for the lost norm. That is, in~\eqref{eq:block} we make the replacement
+\begin{equation}
+ \begin{bmatrix}A&0\\ B&0\end{bmatrix}
+ \ \longmapsto\
+ \begin{bmatrix}A&0\\ B-S^*A&S^*\end{bmatrix}.
+ \label{eq:repair}
+\end{equation}
+The two block rows on the right have Gram matrix \(I_{2r}\), since
+\begin{align*}
+ A(B-S^*A)^*&=S-AA^*S=0,\\
+ (B-S^*A)(B-S^*A)^*+S^*S
+   &=BB^*-BA^*S-S^*AB^*+S^*AA^*S+S^*S\\
+   &=I-S^*S-S^*S+S^*S+S^*S=I .
+\end{align*}
+We make this replacement in every equation block. If \(S_\ell=0\),
+nothing changes. The resulting matrix \(V=W+\Delta\) is a partial
+isometry of rank \(Nr\). By Lemma~\ref{lem:pi},
+\(\rho=(Nr)^{-1}\Tr_{EF}\ket V\bra V\) is therefore an output from
+\(\Phi_{Nr}\). Since \(AA^*=I_r\) in every row,
+\begin{align}
+ \frac{\F{\Delta}^2}{r}
+  &=\frac1r\sum_{\ell\in\mathcal J}
+     \left(\Tr(S_\ell^*AA^*S_\ell)+\Tr(S_\ell S_\ell^*)\right)\notag\\
+  &=2\sum_{\ell\in\mathcal J}\nr{S_\ell}^2
+    =2\sum_{\ell\in\mathcal J}\frac{\F{B_\ell}^2}{p}.
+ \label{eq:cost}
+\end{align}
+
+\medskip\noindent\textbf{Step 2. The cross terms.}
+Let \(w\) index a block of \(\Delta\) and \(\ket w\) the corresponding
+standard basis vector of \(\C^L\otimes\C^L\). Write \(\Delta_w\)
+for this \(r\times r\) block. By~\eqref{eq:vec},
+\begin{equation}
+ \Xi=\frac1r\Tr_{EF}\ket{\Delta}\bra W
+    =\sum_{w,s}\tr_r(\Delta_wU_s^*)\ket w\bra{C_s}.
+ \label{eq:Xi}
+\end{equation}
+The signs make almost all of these traces vanish. Fix
+\(\ell\in\mathcal J\). In the last column of~\eqref{eq:repair},
+\(\Delta_w=S_\ell^*\) has sign \(\alpha\beta\), orthogonal to all
+the characters in~\eqref{eq:signs} and to \(1\). Thus
+\(\tr_r(\Delta_w U_s^*)=0\) for every \(s\).
+
+In column \(t\le h\) of the changed row, with \(o=(\ell,t)\), we have
+\[
+ \Delta_w=-\frac1{\sqrt h}S_\ell^*X_o,\qquad
+ (\alpha\beta)(\alpha\chi_o)=\beta\chi_o .
+\]
+By~\eqref{eq:signs}, the only symbol with this character is \(Y_o\), so
+only the term \(s=Y_o\) survives. For \(i=i(o)\), \(j=j(o)\),
+\begin{align*}
+ \tr_r(\Delta_w Y_o^*)
+ &=-\frac1{\sqrt h}\E_{z,\alpha,\beta}
+   \tr_p\bigl((\alpha\beta B_\ell^*)(\alpha\chi_o F_i)
+                              (\beta\chi_o G_j^*)\bigr)\\
+ &=-\frac1{\sqrt h}\tr_p(B_\ell^* M_o).
+\end{align*}
+By~\eqref{eq:counts} and~\eqref{eq:weights},
+\[
+ \tn{\ket w\bra{C_{Y_o}}}=\F{C_{Y_o}}
+     =\sqrt{(2+1/h) k_{Y_o}}\le\sqrt{(2+1/h)h}.
+\]
+Substituting in~\eqref{eq:Xi} gives
+\begin{equation}
+ \tn{\Xi}\le\sqrt{2+1/h}\sum_{\ell\in\mathcal J}
+           \sum_{t=1}^h|\tr_p(B_\ell^*M_{(\ell,t)})|.
+ \label{eq:cross}
+\end{equation}
+
+\medskip\noindent\textbf{Step 3. Trace distance.}
+We expand \(\ket V\bra V\) with \(V=W+\Delta\). By~\eqref{eq:partial} the
+term without \(\Delta\) is \(\tau\). By positivity of the quadratic term,
+\begin{align*}
+ \rho-\tau
+   &=\frac1N\left(\Xi+\Xi^*
+       +\frac1r\Tr_{EF}\ket\Delta\bra\Delta\right),\\
+ \dd\tn{\rho-\tau}
+   &\le\frac1N\left(\tn{\Xi}+\frac{\F{\Delta}^2}{2r}\right).
+\end{align*}
+Now~\eqref{eq:cost} and~\eqref{eq:cross} give~\eqref{eq:complete}.
+\end{proof}
+
+\subsection{Averaging the two choices of unitary}
+
+We apply Lemma~\ref{lem:complete} to~\eqref{eq:norm}
+and~\eqref{eq:bad}. For a losing answer pair of probability \(p_\ell\),
+the matrix \(B_\ell\) has norm of order \(\sqrt{p_\ell}\), and the traces
+in~\eqref{eq:complete} can be equally large. For example, if both
+players answer uniformly at random, so that \(E_{xa}=H_{yb}=I/q\), then
+\(p_\ell=1/q^2\), but the term \(M_{(\ell,t)}=F_0G_0^*\) gives a trace of
+absolute value \(4/(qh)\). This is where we use the free signs
+in~\eqref{eq:honest}. Averaging over them replaces the unitary
+\(F^{u\xi}(E)\) by its mean \(I-2E\), and every trace
+in~\eqref{eq:complete} can then be computed in terms of the single
+probability \(p_\ell\).
+
+\begin{proposition}\label{prop:upper}
+From a strategy on \(\Phi_{r_0}\) of loss \(\lambda\) one obtains an
+output \(\rho\) from \(\Phi_{Nr}\), where \(r/r_0\) is a power of
+two, with
+\[
+           \dd\tn{\rho-\tau}\le\frac{28n}{N}\lambda .
+\]
+\end{proposition}
+
+\begin{proof}
+Use~\eqref{eq:honest} and take the direct sum over the four choices
+of \((\xi,\zeta)\). Thus \(p=4r_0\), and \(B_\ell=0\) off
+\(\mathcal J\). For \(\ell\in\mathcal J\) let
+\(p_\ell=p_{ab|xy}\) be the probability of the corresponding losing
+answer pair. Each losing pair gives four marked rows, one for each
+\(u,v\). By~\eqref{eq:16p},
+\[
+ \sum_{\ell\in\mathcal J}p_\ell=4n\lambda,\qquad
+ \frac{\F{B_\ell}^2}{p}=\frac{16p_\ell}{h^2}.
+\]
+In a single summand write \(F=F^{u\xi}(E_{xa})\) and
+\(G'=F^{v\zeta}(H_{yb})\). The restrictions to this summand are
+\[
+ B_\ell=\frac1h(F-I)(G'-I)^*,\qquad
+ M_o=fg^*,\quad f\in\{I,F\},\quad g\in\{I,G'\},
+\]
+including the padding terms. By cyclicity of trace and independence of
+\(\xi\) and \(\zeta\),
+\begin{align}
+ \tr_p(B_\ell^* M_o)
+   &=\frac1h\E_{\xi,\zeta}
+       \tr_{r_0}\bigl((G'-I)(F-I)^* f g^*\bigr)\notag\\
+   &=\frac1h\tr_{r_0}
+      \left(\E_\xi[(F-I)^*f]\ \E_\zeta[g^*(G'-I)]\right).
+ \label{eq:average}
+\end{align}
+Each of the two averages is now a multiple of an effect.
+By~\eqref{eq:effects},
+\begin{align*}
+ \E_\xi[(F-I)^*f]
+   &=\begin{cases}
+     \E_\xi[F^*-I]=-2E_{xa},& f=I,\\
+     \E_\xi[I-F]=2E_{xa},& f=F,
+    \end{cases}\\
+ \E_\zeta[g^*(G'-I)]
+   &=\begin{cases}
+     \E_\zeta[G'-I]=-2H_{yb},& g=I,\\
+     \E_\zeta[I-G'^*]=2H_{yb},& g=G'.
+    \end{cases}
+\end{align*}
+Thus, for every term \(o\) of row \(\ell\), by~\eqref{eq:average},
+\[
+  |\tr_p(B_\ell^* M_o)|=\frac4h\tr_{r_0}(E_{xa}H_{yb})
+                =\frac{4p_\ell}{h}.
+\]
+Since \(h\ge4\), Lemma~\ref{lem:complete} gives
+\begin{align*}
+ \dd\tn{\rho-\tau}
+   &\le\frac1N\sum_{\ell\in\mathcal J}
+         \left(\frac{16p_\ell}{h^2}
+               +\sqrt{2+1/h}\,h\,\frac{4p_\ell}{h}\right)\\
+   &\le\frac7N\sum_{\ell\in\mathcal J}p_\ell
+      =\frac{28n}{N}\lambda .
+ \qedhere
+\end{align*}
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:transfer}]
+By Lemma~\ref{lem:pi} the output in Proposition~\ref{prop:upper}
+belongs to \(\overline{\Pset}\). Since \(N\ge(8h+2)m\ge28n\),
+\[
+  D(\tau)\le\inf_{r_0,E,H}\frac{28n}{N}\lambda
+       \le\loss(G).
+\]
+Together with~\eqref{eq:lower} this proves~\eqref{eq:transfer}.
+
+It remains to characterize the case \(\tau\in\Pset\).
+If a perfect strategy exists with \(r_0=2^j\), then \(Nr\) in
+Proposition~\ref{prop:upper} is a power of two, so \(\tau\in\Pset\).
+Conversely, Proposition~\ref{prop:decode} with \(\varepsilon=0\) and
+Lemma~\ref{lem:game} yield
+\[
+ \tau\in\Pset_k
+ \ \Longrightarrow\
+ \lambda=0,\quad r=\frac{2^k}{N}=2^{k-\log_2 N}\in\mathbb N .
+ \qedhere
+\]
+\end{proof}
+
+\section{Full-rank targets and undecidability}\label{sec:decide}
+
+Theorem~\ref{thm:transfer} gives a target supported on a prescribed
+subspace. To obtain a target of full rank, we add a fixed fraction of
+the maximally mixed state. This also removes a second difficulty. When
+\(\loss(G)=0\), Theorem~\ref{thm:transfer} only tells us that \(\tau\)
+can be approximated by preparable states, whereas
+Theorem~\ref{thm:main} asks for exact preparations. With a finite shared
+random variable the parties can vary the added part of the output in
+every traceless Hermitian direction, and this freedom is enough to
+cancel the error of the approximation.
+
+\subsection{Exact preparation in a neighborhood}
+
+Throughout this section \(L\ge2\) is a power of two and \(\nu=I/L^2\) on
+\(\C^L\otimes\C^L\). Measuring \(t\) Bell pairs in the computational
+basis gives a uniform common label in \(\{1,\ldots,2^t\}\).
+For \(c=2^{-t}\), \(t\ge2\), reserve one label for each of the last
+two preparations below, and use the other labels for the first.
+Discarding unused pairs on each branch gives
+\begin{equation}
+ \rho_1,\rho_2,\rho_3\in\Pset_k
+ \quad\Longrightarrow\quad
+ (1-2c)\rho_1+c\rho_2+c\rho_3\in\Pset_{k+t}.
+ \label{eq:mix}
+\end{equation}
+The first branch will prepare an approximation of \(\tau\), and the
+second a separable state. The third is a correction, which removes the
+errors made in the other two.
+
+\begin{lemma}\label{lem:ball}
+Let \(\tau\in\overline{\Pset}\), \(c=2^{-t}\) with \(t\ge2\), and
+\(\sigma=(1-2c)\tau+2c\nu\). For some finite \(k'\) we have
+\begin{equation}
+         \mathcal B_{\mathrm F}(\sigma,c/L^2)\subseteq\Pset_{k'}.
+ \label{eq:open}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+We first give an exact preparation for the correction. With
+\(s=1+4\log_2 L\), we claim
+\begin{equation}
+ X=X^*,\quad \Tr X=0,\quad \tn X\le L^{-4}
+ \quad\Longrightarrow\quad \nu+X\in\Pset_s .
+ \label{eq:white}
+\end{equation}
+Let \(P_0=I,P_1,\ldots,P_{L^2-1}\) be the tensor products of the
+single-qubit Pauli matrices and the identity. Then
+\[
+ P_i=P_i^*,\quad P_i^2=I,\quad \Tr(P_iP_j)=L\mathbf 1_{\{i=j\}} .
+\]
+Expanding \(X\) in the product basis gives
+\begin{align*}
+ X &=\frac1{L^2}\sum_{i,j} x_{ij} P_i\otimes P_j,\qquad
+ x_{ij}=\Tr((P_i\otimes P_j)X),\\
+ x_{00}&=0,\qquad |x_{ij}|\le\tn X,\qquad
+ z_{ij}=L^4x_{ij}\in[-1,1].
+\end{align*}
+The idea is to prepare one term of this expansion at a time.
+Using the \(s\) pairs, choose \(i,j\) and a sign \(u\) uniformly
+and independently. Given the label \((i,j,u)\), the local factors
+of the product state are as follows, with \(z=z_{ij}\).
+\[
+\begin{array}{c|cc}
+       &\text{Alice}&\text{Bob}\\ \hline
+ i,j>0 &(I+uP_i)/L &(I+uzP_j)/L\\
+ i>0,\ j=0 &(I+zP_i)/L &I/L\\
+ i=0,\ j>0 &I/L &(I+zP_j)/L\\
+ i=j=0 &I/L&I/L
+\end{array}
+\]
+Each factor is a state. For \(i,j>0\) the terms linear in \(u\) cancel,
+\[
+ \frac12\sum_{u=\pm1}
+ (I+uP_i)\otimes(I+uzP_j)=I\otimes I+zP_i\otimes P_j .
+\]
+The same average, divided by \(L^2\), holds for the remaining rows
+since \(P_0=I\) and \(z_{00}=0\). Averaging over \(i,j\) gives
+\[
+ \frac1{L^4}\sum_{i,j}\frac{I\otimes I+z_{ij}P_i\otimes P_j}{L^2}
+     =\nu+X .
+\]
+This proves~\eqref{eq:white}.
+
+Next fix \(\theta\in\mathcal B_{\mathrm F}(\sigma,c/L^2)\). We absorb the
+difference \(\theta-\sigma\) into one of the two copies of \(\nu\), and
+put
+\[
+ \gamma=\nu+\frac{\theta-\sigma}{c},\qquad
+ \F{L^2\gamma-I}=\frac{L^2}{c}\F{\theta-\sigma}\le1.
+\]
+By Gurvits and Barnum~\cite[Theorem~1]{GB},
+\[
+ Y=Y^*,\quad \F Y\le1
+ \quad\Longrightarrow\quad I+Y\ \text{is separable}.
+\]
+With \(Y=L^2\gamma-I\) and \(\Tr\gamma=1\), this gives
+\[
+ \gamma=\sum_i w_i\,\alpha_i\otimes\beta_i,\qquad
+ w_i\ge0,\quad\sum_i w_i=1
+\]
+for local states \(\alpha_i,\beta_i\).
+
+The weights \(w_i\) need not be dyadic. To replace them by dyadic
+probabilities, take independent draws \(T_j\) from this decomposition.
+Put
+\[
+ B=4L^{10},\qquad \E T_j=\gamma,\qquad
+ \gamma_0=\frac1B\sum_{j=1}^B T_j .
+\]
+By independence the terms with \(i\ne j\) vanish, and
+\begin{align*}
+ \E\F{\gamma_0-\gamma}^2
+  &=\frac1{B^2}\sum_{i,j}
+        \E\Tr((T_i-\gamma)(T_j-\gamma))\\
+  &=\frac1B\bigl(\E\Tr(T_1^2)-\Tr(\gamma^2)\bigr)
+    \le\frac1B .
+\end{align*}
+Fix a list attaining at most the mean. Since \(B\) is a power of two, the
+parties can sample its index exactly, and
+\begin{equation}
+ \gamma_0\in\Pset_{\log_2 B},\qquad
+ \tn{\gamma-\gamma_0}\le L\F{\gamma-\gamma_0}
+       \le\frac L{\sqrt B}=\frac1{2L^4}.
+ \label{eq:empirical}
+\end{equation}
+
+Finally, choose \(\rho_0\in\Pset_k\), independently of \(\theta\), with
+\((1-2c)\tn{\tau-\rho_0}\le c/(2L^4)\). We collect the errors of
+\(\rho_0\) and \(\gamma_0\) in one matrix \(X\) and move them to the
+third branch,
+\begin{align*}
+ X&=\frac{1-2c}{c}(\tau-\rho_0)+\gamma-\gamma_0,\\
+ \Tr X&=0,\qquad \tn X\le\frac1{2L^4}+\frac1{2L^4}=L^{-4},\\
+ \theta&=(1-2c)\tau+c\gamma+c\nu\\
+       &=(1-2c)\rho_0+c\gamma_0+c(\nu+X).
+\end{align*}
+By~\eqref{eq:mix}, \eqref{eq:white} and~\eqref{eq:empirical},
+\(k'=t+\max\{k,s,\log_2 B\}\) works throughout the ball.
+\end{proof}
+
+\subsection{Transferring a gap to full-rank states}
+
+For any real dyadic target \(\tau\), whether preparable or not, put
+\begin{equation}
+ \sigma=(1-2c)\tau+2c\nu,\qquad c=2^{-t},\quad t\ge2 .
+ \label{eq:full}
+\end{equation}
+This is a real dyadic state with \(\sigma\ge 2cI/L^2\).
+Lemma~\ref{lem:ball} and the triangle inequality give
+\begin{align}
+ D(\tau)=0&\ \Longrightarrow\
+      \mathcal B_{\mathrm F}(\sigma,c/L^2)\subseteq\Pset_k
+      \quad\text{for some }k,\notag\\
+ D(\tau)\ge3c&\ \Longrightarrow\
+      D(\sigma)\ge D(\tau)-\dd\tn{\sigma-\tau}\ge c .
+ \label{eq:gapmix}
+\end{align}
+Indeed, \(\dd\tn{\sigma-\tau}=2c\cdot\dd\tn{\nu-\tau}\le2c\).
+We use this observation twice.
+
+\subsection{A reduction with a fixed number of answers}
+
+We first obtain the conclusions of Theorem~\ref{thm:main} with
+a positive dyadic constant depending on an external game gap.
+Section~\ref{sec:numeric} gives the stated numerical value by a
+separate reduction.
+
+We use the constant-answer theorem of Dong et al.\
+\cite[Theorem~3, pp.~30:3--30:4]{Dong},
+\[
+       \mathrm{MIP}^*[\mathrm{poly},O(1),\ket{\mathrm{EPR}}]=\Fin
+\]
+with completeness one and constant soundness \(s<1\). In this
+two-player one-round model the questions and answers are classical, of
+polynomial and of constant length, respectively, and the players share
+arbitrarily many Bell pairs.
+
+Apply the theorem to the halting problem. Fix a common answer bound
+\(q\ge2\) and a rational \(0<g\le1-s\). Let \(b(M)\) bound the number of
+random bits used by the polynomial-time verifier. We list the question
+pairs for all values of these bits,
+\[
+ \mathcal I_M=\bigl((x(M,z),y(M,z))\bigr)_{z\in\{0,1\}^{b(M)}},
+ \qquad n=2^{b(M)} .
+\]
+Retain repetitions. Each coin string fixes the predicate for its
+list entry, even if the verifier uses private randomness in the
+acceptance test. Pad the answer sets to size \(q\) with
+losing answers. Merging each added answer into an original answer
+cannot decrease the winning probability. Write \(G_M\) for this game
+and \(\lambda_r\) for the
+infimal loss on \(\Phi_r\). The theorem is about Bell pairs, that is,
+about \(\lambda_{2^k}\), whereas \(\loss\) allows every dimension. By the
+block measurement of Lemma~\ref{lem:pi} this makes no difference,
+\begin{align*}
+ \lambda_{2^k}&\le\lambda_r+(2^k\bmod r)/2^k
+                     \le\lambda_r+r/2^k,\\
+ \loss(G_M)&=\inf_r\lambda_r
+           \le\inf_k\lambda_{2^k}\le\inf_r\lambda_r .
+\end{align*}
+It follows that
+\begin{align}
+ M\ \text{halts}&\quad\Longrightarrow\quad \loss(G_M)=0,\notag\\
+ M\ \text{does not halt}&\quad\Longrightarrow\quad \loss(G_M)\ge g .
+ \label{eq:halt}
+\end{align}
+Apply Theorem~\ref{thm:transfer} to \(G_M\). Fix \(t\ge2\) with
+\(c_0=2^{-t}\le g/(3C_q)\). By~\eqref{eq:transfer} and~\eqref{eq:halt},
+the state \(\tau\) has \(D(\tau)=0\) in the halting case and
+\(D(\tau)\ge g/C_q\ge3c_0\) otherwise. Equations
+\eqref{eq:full}--\eqref{eq:gapmix} with \(c=c_0\) finish the reduction.
+
+\section{An explicit gap}\label{sec:numeric}
+
+The length of~\eqref{eq:norm} grows with \(q\), and with it the constant
+\(C_q\). We now give a different reduction in which every equation has
+four terms. The number of equations grows exponentially in \(q^2\), but
+this has no effect on the constants. We use the following restriction
+only in constructing a preparation from a strategy.
+
+Let \(\delta_{\rm pc}(G)\) be the infimum in~\eqref{eq:loss} with the
+additional conditions
+\begin{equation}
+ E_{xa}^2=E_{xa},\quad H_{yb}^2=H_{yb},\quad
+ [E_{xa},H_{yb}]=0\quad (e=(x,y)\in\mathcal I,\ a,b\in[q]),
+ \label{eq:pc}
+\end{equation}
+where \([q]=\{1,\ldots,q\}\). As before, Bob measures \(H_{yb}^{\T}\).
+No commutation condition is imposed for a pair of questions outside
+the support of the game.
+
+\begin{theorem}\label{thm:large}
+For every game \(G\) as in Theorem~\ref{thm:transfer}, one can compute
+a real dyadic state \(\tau\) on \(\C^L\otimes\C^L\) and its rational
+support projection \(\Pi\), with \(L\) a power of two and
+\(L=n\,2^{O(q^2)}\), such that
+\begin{equation}
+ \frac{\loss(G)}{\kappa}\le
+ \inf_{\rho\in\Pset}\Tr((I-\Pi)\rho)\le D(\tau)
+ \le\delta_{\rm pc}(G),\qquad
+ \kappa=44\,000\,000 .
+ \label{eq:large}
+\end{equation}
+\end{theorem}
+
+\subsection{Equations indexed by subsets}
+
+For a question pair \(e=(x,y)\), put \(\Omega=[q]^2\) and let
+\(\mathcal L_e\subseteq\Omega\) be the losing set.
+In a strategy satisfying~\eqref{eq:pc} the answer pairs have a joint
+projective measurement
+\[
+ P_{e,(a,b)}=E_{xa}H_{yb},\quad
+ P_{e,t}P_{e,t'}=\mathbf1_{\{t=t'\}}P_{e,t},\quad
+ \sum_{t\in\Omega}P_{e,t}=I .
+\]
+For a subset \(z\) and an element \(t\) write
+\(\chi_t(z)=(-1)^{\mathbf1_{\{t\in z\}}}\). As a function of \(z\), this
+is the long code of \(t\). Use \(+\) for symmetric difference. We encode
+the measurement by
+\begin{equation}
+ V_{e,z}=\sum_{t\in\Omega}\chi_t(z)P_{e,t},\qquad
+ V_{e,z}^*=V_{e,z},\qquad V_{e,z}^2=I .
+ \label{eq:encode}
+\end{equation}
+If \(C_1,C_2,C_3\) partition \(\Omega\), each \(t\) belongs to
+exactly one class. Hence
+\[
+ \sum_{j=1}^3 \chi_t(z+C_j)
+    =\chi_t(z)(-1+1+1)=\chi_t(z).
+\]
+By linearity the unitaries in~\eqref{eq:encode} satisfy the same
+identity. We impose it on \(V_{e,z}\) and test each coordinate of the
+answer pair separately.
+
+\begin{construction}\label{con:four}
+Take unitary variables \(U_{x,f},W_{y,g}\) for \(f,g\subseteq[q]\)
+and \(V_{e,z}\) for \(z\subseteq\Omega\). Use the same \(U_{x,f}\)
+at every occurrence of \(x\), and similarly for \(W_{y,g}\).
+For every entry \(e\) of the question list, enumerate all choices of
+\(z,f,g\) and all maps \(\Omega\to\{1,2,3\}\). Write \(C_j\) for the
+three color classes, allowing empty classes. Put
+\(f^\uparrow=f\times[q]\) and \(g^\rightarrow=[q]\times g\).
+Use the following equations with the indicated multiplicities.
+\begin{equation}
+\begin{array}{lr}
+ \text{left side, to be set equal to zero}&\text{copies}\\ \hline
+ V_{e,z+C_1}+V_{e,z+C_2}+V_{e,z+C_3}-V_{e,z} & 1\\
+ U_{x,f}V_{e,z}-V_{e,z+f^\uparrow} & 2\\
+ W_{y,g}V_{e,z}-V_{e,z+g^\rightarrow} & 2\\
+ V_{e,z}-V_{e,z+\mathcal L_e} & 1
+\end{array}
+\label{eq:tests}
+\end{equation}
+The first row is the identity above. The next two rows tie the first
+coordinate of the answer pair to a unitary that depends only on \(x\),
+and the second coordinate to one that depends only on \(y\). The last
+row excludes the losing pairs, since \(\chi_t(\mathcal L_e)=-1\) for
+\(t\in\mathcal L_e\).
+
+Only the last row is marked. For the left and right variables
+in~\eqref{eq:raw} take, respectively,
+\[
+     F_0,\ F^A_{x,f},\ F^B_{y,g}
+      \qquad\text{and}\qquad G_{e,z}.
+\]
+Set
+\[
+ U_{x,f}=F_0^*F^A_{x,f},\qquad W_{y,g}=F_0^*F^B_{y,g},\qquad
+ V_{e,z}=G_{e,z}^* .
+\]
+Multiply the rows of~\eqref{eq:tests} on the left by \(F_0\).
+For instance, the second row becomes
+\[
+ F_0(U_{x,f}V_{e,z}-V_{e,z+f^\uparrow})
+     =F^A_{x,f}G_{e,z}^*-F_0G_{e,z+f^\uparrow}^* .
+\]
+Pad each two-term row with a cancelling pair
+\(F_0G_{e,z}^*-F_0G_{e,z}^*\). Every index occurs in an unmarked
+row. Conversely, any \(U,W,V\) arise by taking \(F_0=I\).
+\end{construction}
+
+Put \(h=4\). We use Constructions~\ref{con:sign}
+and~\ref{con:matrix} with the list in Construction~\ref{con:four}.
+In this application,
+\begin{align}
+ m_0&=6n\,2^{q^2+2q}3^{q^2},\qquad m=9m_0,\notag\\
+ 306m_0&=(8h+2)m\le N<2(8h+2)m=612m_0 .
+ \label{eq:fourcount}
+\end{align}
+In particular \(L=O(m_0)\).
+
+For fixed \(e\), write \(\eta_e,\alpha_e,\beta_e,\gamma_e\)
+for the expected squared \(\nm{\cdot}_{2,r}\) norms of the four
+left sides of~\eqref{eq:tests}, in order. All choices in the
+enumeration are independent and uniform. Since multiplication
+by \(F_0\) preserves the norms,
+\begin{equation}
+ \frac{6R_0}{m_0}
+  =\frac1n\sum_{e\in\mathcal I}
+       \bigl(\eta_e+2\alpha_e+2\beta_e+\gamma_e\bigr).
+ \label{eq:mean}
+\end{equation}
+The right side is an average over the questions, and the number of
+equations no longer appears in it. We now bound the loss by the same
+average.
+
+\subsection{The partition test}
+
+In the intended solution~\eqref{eq:encode}, the function
+\(z\mapsto V_{e,z}\) has Fourier coefficients only at the singletons
+\(\{t\}\), and for a perfect strategy only at those with \(t\) winning.
+We show that the first and last equations of~\eqref{eq:tests}
+bound the Fourier mass outside the winning singletons.
+For a matrix-valued function \(A_z\) of a subset \(z\) of a finite set,
+write
+\[
+ \chi_S(z)=(-1)^{|S\cap z|},\qquad
+ \widehat A(S)=\E_z\chi_S(z)A_z,\qquad
+ A_z=\sum_S\chi_S(z)\widehat A(S).
+\]
+Here \(\chi_{\{t\}}=\chi_t\). By
+\(\E_z\chi_S(z)\chi_T(z)=\mathbf1_{\{S=T\}}\),
+\begin{align}
+ \E_z A_z^*A_z&=\sum_S\widehat A(S)^*\widehat A(S),\notag\\
+ \E_z A_z A_z^*&=\sum_S\widehat A(S)\widehat A(S)^* .
+ \label{eq:parseval}
+\end{align}
+
+Fix \(e=(x,y)\). Suppress the question indices, writing
+\(U_f,W_g,V_z\) for the unitaries. Set
+\[
+ B_S=\widehat V(S),\qquad B_t=\widehat V(\{t\})\quad(t\in\Omega).
+\]
+By~\eqref{eq:parseval} and \(\chi_S(z+C)=\chi_S(z)\chi_S(C)\),
+\begin{align}
+ \eta_e&=\sum_{S\subseteq\Omega}
+   \E_C\left|\sum_{j=1}^3\chi_S(C_j)-1\right|^2\nr{B_S}^2,\notag\\
+ \gamma_e&=\sum_{S\subseteq\Omega}|1-\chi_S(\mathcal L_e)|^2\nr{B_S}^2 .
+ \label{eq:weightsfour}
+\end{align}
+It remains to compute the weights. Let \(d\) be the number of classes
+meeting \(S\) in an odd number of points. Then
+\[
+ \left|\sum_{j=1}^3\chi_S(C_j)-1\right|^2
+ =(3-2d-1)^2=4(1-d)^2 .
+\]
+If \(|S|\) is even, \(d\in\{0,2\}\), so the weight is \(4\).
+For \(|S|=1\) it is zero. For odd \(j\) let \(p_j\) be the probability of
+three odd classes in a uniform coloring of \(j\) points.
+Starting with one odd class, two new points must fall in the two
+other classes in either order to give three odd classes. Starting
+with three, they must have the same color. Thus
+\[
+ p_1=0,\qquad p_{j+2}=\tfrac29(1-p_j)+\tfrac13p_j
+            =\tfrac29+\tfrac19p_j\ge\tfrac29 .
+\]
+Equivalently, \(p_j=(1-3^{1-j})/4\) for odd \(j\ge1\).
+For odd \(|S|\ge3\) only the colorings with \(d=3\) contribute, and each
+of them has weight \(16\). In summary,
+\[
+ \E_C\left|\sum_{j=1}^3\chi_S(C_j)-1\right|^2=
+ \begin{cases}
+  4,&|S|\ \text{even},\\
+  0,&|S|=1,\\
+  16p_{|S|}\ge32/9,&|S|\ge3\ \text{odd}.
+ \end{cases}
+\]
+For \(t\in\mathcal L_e\) we have \(|1-\chi_t(\mathcal L_e)|^2=4\).
+It follows from~\eqref{eq:weightsfour} that
+\begin{equation}
+ b_e:=\sum_{|S|\ne1}\nr{B_S}^2
+       +\sum_{t\in\mathcal L_e}\nr{B_t}^2
+       \le\tfrac9{32}\eta_e+\tfrac14\gamma_e .
+ \label{eq:bade}
+\end{equation}
+
+\subsection{Recovering the two measurements}
+
+We next use the two coordinate equations in~\eqref{eq:tests}. In the
+intended solution, \(U_{x,f}=\sum_i\chi_i(f)E_{xi}\), and the effects
+\(E_{xi}\) are the Fourier coefficients of \(U\) at the singletons. For
+arbitrary unitaries there can be other coefficients as well, and we
+assign each of them to one of the answers.
+With \(A_J=\widehat U(J)\) and \(D_K=\widehat W(K)\), for
+\(J,K\subseteq[q]\), choose a map \(a:2^{[q]}\to[q]\) with
+\[
+ a(\{i\})=i,\qquad a(J)=1\quad (|J|\ne1).
+\]
+Define the two families of effects by
+\begin{align}
+ E_{xi}&=\sum_{a(J)=i}A_J^*A_J,\qquad
+ H_{yj}=\sum_{a(K)=j}D_KD_K^*,\notag\\
+ \sum_i E_{xi}&=\E_f U_f^*U_f=I,\qquad
+ \sum_j H_{yj}=\E_g W_g W_g^*=I .
+ \label{eq:FourPOVM}
+\end{align}
+Thus \(E_{xi}\) depends only on \(x\), and \(H_{yj}\) only on \(y\).
+The order of the factors in~\eqref{eq:FourPOVM} gives
+\begin{equation}
+ \tr_r(E_{xi}H_{yj})
+   =\sum_{\substack{a(J)=i\\a(K)=j}}\tr_r(A_J^*A_JD_KD_K^*)
+   =\sum_{\substack{a(J)=i\\a(K)=j}}\nr{A_JD_K}^2 .
+ \label{eq:fourprob}
+\end{equation}
+
+For \(t=(i,j)\in\Omega\), define
+\[
+ l_{J,t}=\mathbf1_{\{J=\{i\}\}},\qquad
+ r_{K,t}=\mathbf1_{\{K=\{j\}\}}.
+\]
+We show that, on average, \(A_J\) and \(D_K\) act on \(B_t\) like the
+scalars \(l_{J,t}\) and \(r_{K,t}\). Since
+\(\chi_t(f^\uparrow)=\chi_i(f)\), the Fourier coefficient at \(\{t\}\) of
+\(z\mapsto V_{z+f^\uparrow}\) is \(\chi_i(f)B_t\). Applying~\eqref{eq:parseval} first in \(z\)
+and then in \(f\) gives
+\begin{align}
+ \alpha_e
+ &=\E_{f,z}\nr{U_fV_z-V_{z+f^\uparrow}}^2\notag\\
+ &=\sum_{S\subseteq\Omega}\E_f
+        \nr{(U_f-\chi_S(f^\uparrow)I)B_S}^2\notag\\
+ &\ge \sum_{t=(i,j)}\E_f\nr{(U_f-\chi_i(f)I)B_t}^2\notag\\
+ &=\sum_{t,J}\nr{(A_J-l_{J,t}I)B_t}^2 .
+ \label{eq:coord1}
+\end{align}
+Likewise \(\chi_t(g^\rightarrow)=\chi_j(g)\), so
+\begin{align}
+ \beta_e
+ &=\E_{g,z}\nr{W_gV_z-V_{z+g^\rightarrow}}^2\notag\\
+ &\ge\sum_{t=(i,j)}\E_g\nr{(W_g-\chi_j(g)I)B_t}^2
+   =\sum_{t,K}\nr{(D_K-r_{K,t}I)B_t}^2 .
+ \label{eq:coord2}
+\end{align}
+
+Let \(\Lambda_e=\{(J,K):(a(J),a(K))\in\mathcal L_e\}\).
+Since \(\sum_S B_SB_S^*=I\), we can insert the coefficients \(B_S\)
+in~\eqref{eq:fourprob}. The loss at \(e\) is
+\begin{align}
+ \lambda_e
+    &=\sum_{(J,K)\in\Lambda_e}\nr{A_J D_K}^2
+      =\sum_{S}\sum_{(J,K)\in\Lambda_e}\nr{A_J D_K B_S}^2 .
+ \label{eq:insert}
+\end{align}
+For each \(S\), by~\eqref{eq:parseval},
+\[
+ \sum_{J,K}\nr{A_J D_K B_S}^2
+  =\sum_K\nr{D_K B_S}^2
+  =\nr{B_S}^2 ,
+\]
+where \(\sum_J A_J^*A_J=\sum_K D_K^*D_K=I\).
+Hence the contribution of all \(S\) counted in~\eqref{eq:bade}
+is at most \(b_e\).
+
+The remaining \(S\) are the winning singletons \(S=\{t\}\),
+\(t=(i,j)\notin\mathcal L_e\). If \(J=\{i\}\) and \(K=\{j\}\), then
+\((a(J),a(K))=t\) is not a losing pair. Thus
+\[
+ (J,K)\in\Lambda_e\quad\Longrightarrow\quad l_{J,t}r_{K,t}=0.
+\]
+Consequently, for these \(J,K,t\),
+\begin{align*}
+ A_JD_KB_t
+   &=A_J(D_K-r_{K,t}I)B_t+r_{K,t}(A_J-l_{J,t}I)B_t,\\
+ \sum_{(J,K)\in\Lambda_e}\nr{A_JD_KB_t}^2
+   &\le 2\sum_{J,K}\nr{A_J(D_K-r_{K,t}I)B_t}^2\\
+   &\quad+2\sum_{J,K} r_{K,t}^2\nr{(A_J-l_{J,t}I)B_t}^2\\
+   &=2\sum_K\nr{(D_K-r_{K,t}I)B_t}^2\\
+   &\quad+2\sum_J\nr{(A_J-l_{J,t}I)B_t}^2 .
+\end{align*}
+Here \(\sum_K r_{K,t}^2=1\). Summing over winning pairs and
+using~\eqref{eq:bade} and~\eqref{eq:coord1}--\eqref{eq:insert} yields
+\begin{align}
+ \lambda_e &\le b_e+2\alpha_e+2\beta_e
+ \le\eta_e+2\alpha_e+2\beta_e+\gamma_e,\notag\\
+ \lambda&=\frac1n\sum_{e\in\mathcal I}\lambda_e
+            \le\frac{6R_0}{m_0}
+ \label{eq:newloss}
+\end{align}
+by~\eqref{eq:mean}. Neither projectivity nor commutation was
+used in recovering the strategy.
+
+\subsection{Bounds independent of the number of answers}
+
+We now combine~\eqref{eq:newloss} with Proposition~\ref{prop:decode}.
+In the other direction we use the joint projectors
+in~\eqref{eq:encode} to compute the cost of completing the rows.
+
+\begin{proof}[Proof of Theorem~\ref{thm:large}]
+Let \(\rho\in\Pset\) and \(\varepsilon=\Tr((I-\Pi)\rho)\).
+For \(\varepsilon\le 2^{-16}\), Proposition~\ref{prop:decode},
+\eqref{eq:newloss} and~\eqref{eq:fourcount} give
+\begin{align*}
+ \loss(G)&\le\frac{6R_0}{m_0}
+     \le 6\cdot\frac{416}{5}(1+2h)h^2\frac N{m_0}\,\varepsilon\\
+ &\le 6\cdot\frac{416}{5}\cdot9\cdot16\cdot612\,\varepsilon
+    =\frac{219\,967\,488}{5}\,\varepsilon
+    \le\kappa\varepsilon .
+\end{align*}
+For larger \(\varepsilon\), \(\loss(G)\le1\le\kappa\varepsilon\).
+The middle inequality in~\eqref{eq:large} follows from
+\((I-\Pi)\tau=0\) as in~\eqref{eq:lower}.
+
+For the upper bound, take a strategy of size \(p\) satisfying
+\eqref{eq:pc}. Use~\eqref{eq:encode} and
+\[
+ U_{x,f}=\sum_i\chi_i(f)E_{xi},\qquad
+ W_{y,g}=\sum_j\chi_j(g)H_{yj}.
+\]
+These matrices are unitaries. The unmarked equations hold since
+\begin{align*}
+ \sum_{k=1}^3 V_{e,z+C_k}
+     &=\sum_t\left(\sum_{k=1}^3\chi_t(C_k)\right)\chi_t(z)P_{e,t}
+       =V_{e,z},\\
+ U_{x,f}V_{e,z}
+     &=\sum_{t=(i,j)}\chi_i(f)\chi_t(z)P_{e,t}
+       =V_{e,z+f^\uparrow},\\
+ W_{y,g}V_{e,z}
+     &=\sum_{t=(i,j)}\chi_j(g)\chi_t(z)P_{e,t}
+       =V_{e,z+g^\rightarrow}.
+\end{align*}
+For a marked row \(\ell\) belonging to \(e\), let
+\(P_e^-=\sum_{t\in\mathcal L_e}P_{e,t}\). Its normalized trace is
+the loss \(\lambda_e\). With \(F_0=I\), the matrix \(B_\ell\)
+of Lemma~\ref{lem:complete} satisfies
+\begin{align*}
+ B_\ell&=\tfrac14(V_{e,z}-V_{e,z+\mathcal L_e})
+        =\tfrac12 V_{e,z}P_e^-,\\
+ \frac{\F{B_\ell}^2}p&=\tfrac14\tr_p P_e^-=\lambda_e/4,\\
+ |\tr_p(B_\ell^*M_o)|&\le \frac{\tn{B_\ell}}p\op{M_o}
+       =\tfrac12\tr_p P_e^-=\lambda_e/2 .
+\end{align*}
+Here \(B_\ell\) is a unitary times a multiple of a projection. The
+traces are therefore already linear in the loss, and no second average
+over signs is needed. Each entry \(e\) of the question list contributes
+\(m_0/(6n)\) marked rows. Lemmas~\ref{lem:pi} and~\ref{lem:complete} give
+\begin{align*}
+ D(\tau)
+ &\le\frac1N\frac{m_0}{6n}\sum_{e\in\mathcal I}
+     \left(\frac{\lambda_e}4+\sqrt{2+1/4}\cdot4
+                                   \frac{\lambda_e}2\right)\\
+ &=\frac{13m_0}{24N}\lambda\le\lambda .
+\end{align*}
+Taking the infimum over strategies satisfying~\eqref{eq:pc}
+proves~\eqref{eq:large}.
+\end{proof}
+
+\subsection{The explicit halting reduction}\label{sec:pcc}
+
+We use the game \(G_M\) of Ji, Natarajan, Vidick, Wright and
+Yuen~\cite[Theorem~12.6 and Definition~5.29]{JNVWYfull}.
+The game is computable from \(M\). The bounded-time question sampler
+can be tabulated by enumerating its random strings, including unused
+bits. This gives a finite list with repetitions. The decision
+predicate can likewise be tabulated. We may pad the two answer sets to
+the same size \(q\ge2\) with losing answers. A perfect strategy extends
+by zero projections, and merging a padded answer into a genuine one
+can only increase the winning probability.
+
+The halting case supplies a finite-dimensional perfect strategy that
+is projective, consistent and commuting (PCC). The nonhalting case
+bounds the winning probability of every finite-dimensional
+tensor product strategy by \(1/2\). We explain how these statements
+apply to the two different losses in~\eqref{eq:large}.
+
+\paragraph{From consistency to a normalized trace.}
+In a PCC strategy the two families of projectors \(A_{xa},B_{yb}\)
+act on a common space \(\mathcal H\). They need not be identical.
+For every sampled pair, \([A_{xa},B_{yb}]=0\) for all \(a,b\).
+By~\cite[Definitions~5.8--5.11]{JNVWYfull}, for every projector \(T\)
+in either family the shared unit vector
+\(\ket\psi\in\mathcal H\otimes\mathcal H\) satisfies
+\[
+ (T\otimes I)\ket\psi=(I\otimes T)\ket\psi .
+\]
+Let \(\Psi=\ket\psi\bra\psi\) and \(R=\Tr_2\Psi\).
+Consistency on the ket and bra, and cyclicity on the traced factor,
+give
+\[
+ TR=\Tr_2((I\otimes T)\Psi)
+   =\Tr_2(\Psi(I\otimes T))=RT .
+\]
+Moreover, moving \(B_{yb}\) to the first factor gives
+\begin{equation}
+ \bra\psi(A_{xa}\otimes B_{yb})\ket\psi
+   =\Tr(RA_{xa}B_{yb}).
+ \label{eq:pcc}
+\end{equation}
+For each positive eigenvalue \(u\) of \(R\), its eigenspace
+\(\mathcal H_u\) reduces every measurement. Write \(r_u=\dim\mathcal
+H_u\), and let \(E^{(u)}_{xa},H^{(u)}_{yb}\) be the restrictions of
+\(A_{xa},B_{yb}\) to this space. Then
+\[
+ \Tr(RA_{xa}B_{yb})
+ =\sum_{u>0}ur_u\,\tr_{r_u}(E^{(u)}_{xa}H^{(u)}_{yb}),
+ \qquad \sum_{u>0}ur_u=1 .
+\]
+Each normalized trace here is a probability obtained
+on \(\Phi_{r_u}\) with measurements \(E^{(u)}\) and
+\((H^{(u)})^\T\). All the restricted families satisfy~\eqref{eq:pc}.
+Their losses are nonnegative and have weighted average zero, so every
+one of them is perfect. In particular, \(\delta_{\rm pc}(G_M)=0\).
+
+\paragraph{Soundness for general measurements.}
+For completeness, a bound for projective measurements also applies
+to arbitrary POVMs. Given \(E,H^\T\) on \(\Phi_r\), let
+\(Jv=v\otimes\ket1\) and define
+\[
+ R_xv=\sum_a\sqrt{E_{xa}}\,v\otimes\ket a,\qquad
+ R_x^*R_x=\sum_a E_{xa}=I .
+\]
+Extending orthonormal bases gives a unitary \(Z_x\) with
+\(Z_xJ=R_x\). Hence
+\[
+ P'_{xa}=Z_x^*(I\otimes\ket a\bra a)Z_x,\qquad
+ J^*P'_{xa}J=R_x^*(I\otimes\ket a\bra a)R_x=E_{xa}.
+\]
+The same construction gives projections \(Q'_{yb}\) with
+\(J^*Q'_{yb}J=H_{yb}^{\T}\). Thus
+\begin{align*}
+ \ket{\psi'}&=(J\otimes J)\ket{\Phi_r},\\
+ \bra{\psi'}(P'_{xa}\otimes Q'_{yb})\ket{\psi'}
+ &=\bra{\Phi_r}(E_{xa}\otimes H_{yb}^{\T})\ket{\Phi_r}
+   =\tr_r(E_{xa}H_{yb}).
+\end{align*}
+We obtain
+\begin{align}
+ M\ \text{halts}&\quad\Longrightarrow\quad
+                  \delta_{\rm pc}(G_M)=0,\notag\\
+ M\ \text{does not halt}&\quad\Longrightarrow\quad
+                  \loss(G_M)\ge\tfrac12 .
+ \label{eq:haltnum}
+\end{align}
+The Lean formalization of the halting reduction gives another
+source for the game statement~\cite[Theorem~6.214]{Formal}, with the
+compression hypothesis supplied by \texttt{MIPRE.gapCompression}.
+The derivation above uses the PCC formulation of~\cite{JNVWYfull}.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Apply Theorem~\ref{thm:large} to \(G_M\) and set
+\[
+ c=2^{-28},\qquad \sigma_M=(1-2c)\tau+2cI/L^2 .
+\]
+This construction is computable, \(L\) is a power of two, and
+\(\sigma_M\) is real and dyadic with \(\sigma_M\ge2cI/L^2\).
+If \(M\) halts, then \(D(\tau)\le\delta_{\rm pc}(G_M)=0\).
+Otherwise, by~\eqref{eq:large} and~\eqref{eq:haltnum},
+\[
+ D(\tau)\ge\frac{1}{2\kappa}>3c,\qquad
+ 6\kappa=264\,000\,000<268\,435\,456=2^{28}.
+\]
+Both assertions now follow from~\eqref{eq:gapmix}.
+\end{proof}
+
+\section{Exact preparation and preparation to arbitrary accuracy}
+\label{sec:class}
+
+We work with the input class of Theorem~\ref{thm:class}.
+The dimension, dyadic entries, Hermiticity, trace and positivity
+conditions can all be checked exactly. Positive definiteness is
+decidable as well. Thus one may reject invalid encodings in either
+decision problem.
+
+\subsection{A test for a fixed number of pairs}
+
+Write \(T(k,\theta,\eta)\) for the assertion that some
+\(\rho\in\Pset_k\) satisfies \(\dd\tn{\rho-\theta}\le\eta\),
+where \(\eta\ge0\) is rational. We give a test that is uniform in
+all three arguments.
+
+Fix \(k\) and \(d=2^k\). By the rank bound for the dilation in
+\cite[Corollary~2.27]{Wat}, each environment in~\eqref{eq:V} can be
+taken to have dimension \(Ld\). Consequently \(T(k,\theta,\eta)\) is equivalent
+to the feasibility of
+\begin{align*}
+ J_A^*J_A=J_B^*J_B&=I_d,\qquad V=J_AJ_B^\T,\\
+ \frac1d\Tr_{EF}\ket V\bra V-\theta&=R-S,\qquad R,S\ge0,\\
+ \Tr R+\Tr S&\le2\eta .
+\end{align*}
+Indeed, for \(Z=Z^*\),
+\[
+ \tn Z=\Tr Z_++\Tr Z_-=
+ \min_{\substack{Z=R-S\\ R,S\ge0}}(\Tr R+\Tr S).
+\]
+For the lower bound in this minimum, take the trace of
+\(Z=R-S\) against the sign of \(Z\), a Hermitian contraction.
+The positive and negative parts attain equality.
+Substitute \(R=XX^*,\, S=YY^*\) and take real and imaginary parts.
+The resulting system of polynomial equalities and inequalities over
+\(\mathbb Q\) is decidable~\cite[pp.~505--532]{BPR}.
+
+\subsection{Exact membership}
+
+\begin{proof}[Proof of Theorem~\ref{thm:class}(1)]
+We have
+\begin{align*}
+ \theta\in\Pset
+    &\iff (\exists k)\ T(k,\theta,0),\\
+ M\ \text{halts}
+    &\iff \sigma_M\in\Pset
+      \qquad\text{by Theorem~\ref{thm:main}}.
+\end{align*}
+The first equivalence proves membership in \(\Sigma^0_1\).
+The second proves hardness even on the positive definite inputs,
+because every \(\sigma_M\) is positive definite.
+\end{proof}
+
+\begin{corollary}\label{cor:resource}
+Let \(c=2^{-28}\). There is no computable function \(f(L)\)
+such that every exactly preparable positive definite input of local
+dimension \(L\) admits a preparation within trace distance \(c/2\)
+using at most \(f(L)\) Bell pairs.
+\end{corollary}
+
+\begin{proof}
+If such a function were computable, we could discard surplus pairs
+and use Theorem~\ref{thm:main} to obtain
+\[
+     M\ \text{halts}\iff T(f(L),\sigma_M,c/2).
+\]
+The right side is decidable, a contradiction.
+\end{proof}
+
+\subsection{Membership in the closure}
+
+We reduce from the value-one problem for synchronous games. A game with a
+common question set and a common answer set is \emph{synchronous}
+if different answers to equal questions always lose. Write
+\(\omega_{\mathrm{fin}}(G)\) for the supremal winning probability
+over finite-dimensional tensor product strategies with arbitrary
+shared states.
+
+A finite-dimensional synchronous strategy uses projective
+measurements \(P_{xa}\) in a finite-dimensional unital
+\(C^*\)-algebra and a tracial state \(\varphi\) on it. Its
+probabilities are \(\varphi(P_{xa}P_{yb})\). Let
+\(\omega_{\mathrm{syn}}(G)\) be the supremum of its winning probability over
+such strategies.
+
+\begin{lemma}\label{lem:sync}
+For synchronous games with positive probability on every pair
+\((x,x)\),
+\[
+ \omega_{\mathrm{fin}}(G)=1\quad\Longleftrightarrow\quad
+ \omega_{\mathrm{syn}}(G)=1\quad\Longleftrightarrow\quad \loss(G)=0 .
+\]
+\end{lemma}
+
+\begin{proof}
+First,
+\begin{equation}
+ \omega_{\mathrm{syn}}(G)\le 1-\loss(G)\le\omega_{\mathrm{fin}}(G).
+ \label{eq:sync}
+\end{equation}
+The second inequality follows by allowing arbitrary shared states.
+For the first, write the finite-dimensional algebra as a direct sum
+of full matrix algebras \(\bigoplus_j M_{r_j}(\C)\). On each summand
+a tracial functional is a multiple of the normalized trace. Indeed,
+it vanishes on off-diagonal matrix units and has the same value on
+all diagonal matrix units. Thus for some \(w_j\ge0\) with
+\(\sum_j w_j=1\),
+\[
+ \varphi(P_{xa}P_{yb})
+   =\sum_j w_j\,\tr_{r_j}(P^{(j)}_{xa}P^{(j)}_{yb}).
+\]
+The strategy on \(\Phi_{r_j}\) using
+\(P^{(j)}_{xa}\) and \((P^{(j)}_{yb})^\T\) realizes the probabilities
+of block \(j\) by~\eqref{eq:loss}. Some block wins at least as often
+as the original strategy. Taking suprema proves~\eqref{eq:sync}.
+
+Suppose \(\omega_{\mathrm{fin}}(G)=1\). By compactness of the space
+of probability tables, a subsequence of the tables of a maximizing
+sequence converges to a perfect table in the quantum closure. Every
+diagonal pair is sampled, so this table is synchronous. By Kim,
+Paulsen and Schafhauser~\cite[Theorem~3.6]{KPS} it is the limit of
+exactly synchronous finite-dimensional quantum tables.
+
+Each such approximating table has a finite-dimensional tracial
+realization. Take a pure state and projective measurements,
+using purification and local dilation if necessary. On equal
+questions,
+\[
+ \nm{(A_{xa}\otimes I-I\otimes B_{xa})\ket\psi}^2
+   =\sum_{b\ne a}\bigl(p(a,b\mid x,x)+p(b,a\mid x,x)\bigr)=0 .
+\]
+As in~\eqref{eq:pcc}, this implies that \(R=\Tr_2\ket\psi\bra\psi\)
+commutes with every \(A_{xa}\) and
+\(p(a,b\mid x,y)=\Tr(RA_{xa}A_{yb})\).
+Thus \(X\mapsto\Tr(RX)\) is tracial on the algebra generated by
+Alice's measurements. The scores tend to one, proving
+\(\omega_{\mathrm{syn}}(G)=1\). Now~\eqref{eq:sync} finishes the proof.
+\end{proof}
+
+\begin{proposition}[Synchronous games of value one]\label{prop:source}
+For every \(\Pi^0_2\) language \(B\), one can compute from an input
+\(u\) a finite synchronous game \(G_u\), uniform on all ordered pairs
+of questions, such that
+\[
+ u\in B\quad\Longleftrightarrow\quad\omega_{\mathrm{fin}}(G_u)=1 .
+\]
+\end{proposition}
+
+This is the form of the value-one reduction
+of~\cite[Lemma~6.7 and Theorem~6.9]{MNY} that we need.
+Appendix~\ref{app:compression} gives a derivation from compression
+and addresses the consistency issue raised in~\cite[Section~5]{Dum}.
+We give a second derivation here, following the forced-agreement
+construction in that section. Either derivation suffices.
+
+\begin{proof}[Proof by forced agreement]
+Fix a total computable predicate \(R\) such that
+\(u\in B\) if and only if \((\forall i\ge1)(\exists j\ge1)\,R(u,i,j)\).
+Compute the rational sequence
+\[
+ d_s=\sum_{i=1}^s 2^{-i-1}
+     \mathbf1_{\{(\forall j\in\{1,\ldots,s\})\,\neg R(u,i,j)\}} .
+\]
+For each fixed \(i\) the indicator stabilizes, and the tail after
+\(i=m\) is at most \(2^{-m-1}\), uniformly in \(s\). Hence
+\[
+ d_s\longrightarrow z=
+ \sum_{\substack{i\ge1\\(\forall j\ge1)\,\neg R(u,i,j)}}2^{-i-1},
+ \qquad 0\le z\le\tfrac12,\qquad z=0\iff u\in B .
+\]
+Duman's construction~\cite[Theorem~6 and its proof]{Force}
+takes a program for a convergent rational sequence in \([0,1]\)
+and produces a finite synchronous game with a designated pair of
+questions \(x,y\). A perfect table in the closure of finite-dimensional
+quantum tables exists, and every such perfect table satisfies
+\(\sum_a p(a,a\mid x,y)=z\). The construction requires only the
+program for the sequence. In particular it does not require a
+modulus of convergence. Here \(x\ne y\) since \(z<1\).
+
+As in~\cite[Section~5]{Dum}, keep all original tests and require
+unequal answers at the designated pair and its reversal.
+Use the uniform law on ordered question pairs. For a perfect table
+of the original game the two agreement probabilities coincide by
+taking limits of the tracial tables in Lemma~\ref{lem:sync}. The added tests therefore admit a perfect
+table in the closure precisely when \(z=0\). For a finite game a
+perfect table in the closure exists precisely when the supremum is
+one, by compactness and continuity of the score. This proves the
+proposition.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:class}(2)]
+The upper bound follows from
+\begin{equation}
+ \theta\in\overline{\Pset}
+ \quad\Longleftrightarrow\quad
+ (\forall m\ge1)(\exists k\ge0)\ T(k,\theta,2^{-m}) .
+ \label{eq:pi2}
+\end{equation}
+Here \(k\) may depend on \(m\). The predicate on the right is
+decidable by the fixed-dimension test.
+
+For hardness take any \(\Pi^0_2\) language \(B\) and the game
+\(G_u\) of Proposition~\ref{prop:source}. We tabulate the predicate
+and list all ordered pairs. A losing answer may be added if needed
+to obtain at least two answers. Apply Theorem~\ref{thm:transfer} to
+obtain a real dyadic state \(\tau_u\) with power-of-two local
+dimension. By Lemma~\ref{lem:sync},
+\[
+ u\in B
+ \ \Longleftrightarrow\ \omega_{\mathrm{fin}}(G_u)=1
+ \ \Longleftrightarrow\ \loss(G_u)=0
+ \ \Longleftrightarrow\ D(\tau_u)=0 .
+\]
+The final equivalence uses both bounds in~\eqref{eq:transfer}.
+For each game \(C_q\) is finite, which suffices even when the answer
+alphabet grows with \(u\). This is a computable many-one reduction.
+\end{proof}
+
+\subsection{When exact preparation is excluded}
+
+\begin{corollary}\label{cor:proper}
+On the dyadic inputs of Theorem~\ref{thm:class}, membership in
+\(\overline{\Pset}\setminus\Pset\) is \(\Pi^0_2\)-complete. Hardness
+holds under reductions whose outputs always lie outside \(\Pset\).
+\end{corollary}
+
+\begin{proof}
+The upper bound follows by conjoining~\eqref{eq:pi2} with
+\((\forall j\ge0)\neg T(j,\theta,0)\).
+For hardness, we first produce a fixed dyadic state
+\(\xi\in\overline{\Pset}\setminus\Pset\). Let \(M_i\) be an effective
+enumeration of programs taking one integer input. Theorem~\ref{thm:class}(2)
+gives a computable map \(i\mapsto\theta_i\) with
+\[
+ \theta_i\in\overline{\Pset}
+ \quad\Longleftrightarrow\quad M_i(i)\text{ does not halt}.
+\]
+Indeed, diagonal nonhalting is already \(\Pi^0_1\).
+Let \(a\) index the program that, on input \(i\), searches for a
+\(k\) satisfying \(T(k,\theta_i,0)\) and halts upon finding one.
+If \(M_a(a)\) halted, then \(\theta_a\) would be in \(\Pset\)
+and outside \(\overline{\Pset}\). Thus \(M_a(a)\) runs forever and
+\(\xi=\theta_a\) has the required properties.
+
+Map \(\theta\) to \(\theta\otimes\xi\), grouping the two registers
+of each party together. The new state is real dyadic, and its local
+dimension is a power of two. It cannot be prepared exactly, since
+discarding the first pair of registers would prepare \(\xi\).
+Moreover,
+\begin{equation}
+                  D(\theta\otimes\xi)=D(\theta).
+ \label{eq:tensor}
+\end{equation}
+Discarding the second pair proves the lower bound by contractivity.
+For the upper bound independently prepare approximations to both
+factors on disjoint sets of Bell pairs. Their trace distance from
+the product target is at most the sum of the individual errors.
+Take infima and use \(D(\xi)=0\). Hence~\eqref{eq:tensor} reduces
+closure membership to the claimed problem.
+\end{proof}
+
+\section{Conclusion}\label{sec:end}
+
+The full-rank construction and the closure reduction use different
+features of the preparable set. The former turns an arbitrarily
+accurate preparation into exact preparations near a perturbed target.
+The latter preserves the distinction between zero loss and an
+arbitrarily small positive loss.
+
+There is a useful geometric consequence. In the affine space of
+trace-one Hermitian matrices, for each fixed power of two \(L\ge2\),
+\begin{equation}
+ \operatorname{int}\overline{\Pset}
+       =\bigcup_{k\ge0}\operatorname{int}\Pset_k .
+ \label{eq:interior}
+\end{equation}
+Indeed, let \(\theta\) be in the interior on the left and put
+\(\nu=I/L^2\). As \(c=2^{-t}\) tends to zero,
+\((\theta-2c\nu)/(1-2c)\) tends to \(\theta\) in the same affine
+space. For large enough \(t\) this matrix belongs to
+\(\overline{\Pset}\). Applying Lemma~\ref{lem:ball} to it puts
+\(\theta\) in the interior of some \(\Pset_k\). The reverse
+inclusion follows from \(\Pset_k\subseteq\overline{\Pset}\).
+
+It follows that every state approximable to arbitrary accuracy
+but lacking an exact preparation lies on the boundary of
+\(\overline{\Pset}\). Does membership in \(\overline{\Pset}\)
+remain \(\Pi^0_2\)-complete for positive definite real dyadic inputs?
+The perturbation in~\eqref{eq:full} preserves a known positive gap.
+To see the obstacle, take any \(\Pi^0_2\) language outside
+\(\Fin\), for example the complement of the halting problem.
+If every negative instance in a reduction to closure membership had
+distance bounded below by a common positive constant, searching for
+a preparation within a smaller fixed rational tolerance would
+enumerate the language. Thus a fixed perturbation cannot be justified
+by the gap estimate used for Theorem~\ref{thm:main}.
+
+\appendix
+\section{The value-one reduction via compression}\label{app:compression}
+
+We give a second derivation of Proposition~\ref{prop:source} from
+the compression results of Mousavi, Nezhadi and Yuen~\cite{MNY}.
+It is independent of the forced-agreement theorem. We specify a
+coordinate check in their question reduction, give the corresponding
+proof of their Lemma~4.5, and explain how to supply the games for
+their Theorem~6.2. Numbered results and tables in this appendix refer to the full
+version of~\cite{MNY} unless otherwise indicated.
+
+\subsection{The introspection test}
+
+A question pair is \emph{trivial} if every answer pair is accepted.
+A synchronous strategy is \emph{oracularizable} if its measurements
+commute on all nontrivial question pairs. Write \(D_0\) for the
+predicate of the game being compressed. On the question \(I\) of
+the introspection game, a player reports
+\((x_A,a_A,x_B,a_B)\). On \(I_W\), where \(W=A,B\), the other player
+reports \((z,c)\). As pointed out in~\cite[Section~5, p.~12]{Dum},
+the condition printed in Table~4 allows a trivial reported pair to
+pass without checking \(z=x_W\). The first step of Lemma~4.5 needs
+this check for every report.
+
+Keep the answer formats of Table~4. On \((I,I_W)\) and its
+reversal accept exactly when
+\begin{equation}
+ z=x_W\quad\text{and}\quad
+ \left[
+ \begin{array}{l}
+     (x_A,x_B)\text{ is trivial}\\
+     \text{or }\bigl(c=a_W\ \text{and }D_0(x_A,x_B,a_A,a_B)=1\bigr)
+ \end{array}\right].
+ \label{eq:corrected}
+\end{equation}
+All other tests remain unchanged. This adds a string comparison
+to the decision algorithm. It leaves the question and answer
+lengths and the set of tested pairs unchanged.
+
+\paragraph{Completeness.}
+In the strategy of Proposition~4.2 the two commuting sampling
+measurements have projections \(S^A_x,S^B_y\). For a trivial pair
+the \(I\)-measurement reports fixed dummy answers, with projector
+\(S^A_x S^B_y\otimes I\). The \(I_W\)-projector for \((z,c)\) is
+\(S^W_z\otimes N^z_c\), where \(N^z_c\) is an original answer
+projector. The projectors commute and their product vanishes when
+\(z\ne x_W\). Thus the added check has zero cost. On a nontrivial
+pair the rule already required coordinate agreement. The same
+oracularizable strategy therefore retains the score bound of
+Proposition~4.2, including for imperfect original strategies.
+
+\paragraph{Soundness.}
+Fix the game and let the error of synchronous strategies tend to
+zero. Write \(\varphi\) for the trace of a strategy and use
+\(A\simeq B\) in this appendix to mean
+\(\|A-B\|_{2,\varphi}=\varphi((A-B)^*(A-B))^{1/2}\to0\).
+Multiplication on either side by contractions preserves this
+relation. All the tested pairs have fixed positive probability,
+so their conditional losses tend to zero.
+
+Write \(P_{xayb}\) for the \(I\)-projectors and \(J_{xa},K_{yb}\)
+for the \(I_A,I_B\)-projectors. A dot denotes summation over
+that index. Put
+\[
+ P^A_x=P_{x\cdot\cdot\cdot},\quad P^B_y=P_{\cdot\cdot y\cdot},
+ \qquad J_x=\sum_a J_{xa},\quad K_y=\sum_b K_{yb}.
+\]
+If the conditional loss at \((I,I_A)\) is \(\eta_A\), then
+\[
+ \sum_x\|P^A_x-J_x\|_{2,\varphi}^2
+    =2\left(1-\sum_x\varphi(P^A_xJ_x)\right)\le2\eta_A
+\]
+by~\eqref{eq:corrected}. Likewise \(P^B_y\simeq K_y\). The
+\(I_W,S_W\) tests now give \(J_x\simeq S^A_x\) and
+\(K_y\simeq S^B_y\). Consequently
+\[
+ P_{x\cdot y\cdot}=P^A_xP^B_y\simeq S^A_x S^B_y,\qquad
+ \varphi(P_{x\cdot y\cdot})=|\mathcal X|^{-2}+o(1),
+\]
+where \(\mathcal X\) is the original question set. The trace
+estimate uses the sampling conclusion of Theorem~3.5.
+
+Fix a nontrivial pair \((x,y)\). If \(a'\ne a\), then
+\(\|J_{xa}P_{xa'yb'}\|_{2,\varphi}^2
+=\varphi(P_{xa'yb'}J_{xa})\le\eta_A\).
+If \(a'=a\), the same bound holds with \(I-J_{xa}\) in place
+of \(J_{xa}\), since every inconsistent reply loses. The analogous
+two statements hold on the right with \(K_{yb}\). Since
+\(J_{xa}J_x=J_{xa}\) and \(K_yK_{yb}=K_{yb}\), we get
+\[
+ J_{xa}K_{yb}
+ \simeq J_{xa}P^A_x P^B_y K_{yb}
+ =\sum_{a',b'} J_{xa}P_{xa'yb'}K_{yb}
+ \simeq P_{xayb}.
+\]
+This proves both conclusions of Lemma~4.5. Also,
+\(\varphi(P_{xayb})\le\eta_A\) for any losing report on a
+nontrivial pair, since every response then fails the test.
+
+These are the assertions about \(I\) used in the extraction in
+Proposition~4.3. The sampling and erasure tests are unchanged.
+Thus the soundness implication of Theorem~4.1 holds with
+\eqref{eq:corrected}. Its running-time bounds are unchanged as well.
+Composing with answer reduction (Theorem~5.1) gives the
+finite-dimensional completeness and soundness statements of
+Theorem~6.1 for this choice of predicate.
+
+\subsection{A uniform sequence of halting games}
+
+Fix \(B\) and a total computable predicate \(R\) with
+\(u\in B\) exactly when
+\((\forall i\ge1)(\exists j\ge1)\,R(u,i,j)\). Given \(u,n\), make a machine that searches for
+witnesses to \(R(u,i,j)\) for every \(1\le i\le n\) and halts when
+all have been found. Its description can be written in polynomial
+time in \(|u|+n\). Apply the efficient halting reduction
+of~\cite[Theorem~12.6]{JNVWYfull}. We describe a version of
+the input to super compression in which checking whether a question
+pair is nontrivial requires no search over a sampler's random strings.
+
+For a string \(z\) of sampler coins, let \(x(z),y(z)\) be the
+questions and \(D_z(a,b)\) the decision predicate. Introduce three
+kinds of questions \(A_x,B_y,C_z\). The first two request a local
+answer. The third requests a pair \((a,b)\). Use equality of answers
+on the diagonal. At \((C_z,A_{x(z)})\) require \(D_z(a,b)=1\) and
+agreement with \(a\), and at \((C_z,B_{y(z)})\) require the same
+predicate and agreement with \(b\). Include the reversed tests.
+All other distinct questions form trivial pairs. Encode questions
+by equal-length bit strings with distinct tags. Unused strings have
+only the diagonal test. Use a common answer alphabet with invalid
+formats rejected on the two types of off-diagonal tests. Include a
+dummy answer to ensure that every listed test is nontrivial.
+The uniform distribution on all ordered pairs gives a synchronous
+game \(H_n\). Both the decision predicate and the nontrivial-pair
+checker run in polynomial time in \(|u|+n\), by simulating the
+sampler on the given \(z\) and evaluating the predicate on one reply.
+
+If the machine halts, Section~\ref{sec:pcc} of the present paper
+gives projectors
+\(E_{xa},H_{yb}\) with zero loss and with commutation on every
+sampled pair. On \(C_z\) use the joint projectors
+\(E_{x(z)a}H_{y(z)b}\). They commute with the relevant local
+measurements, so this is a finite-dimensional perfect
+oracularizable synchronous strategy.
+
+Conversely, suppose \(\omega_{\mathrm{syn}}(H_n)=1\). Take a
+maximizing sequence. For each fixed \(z\), the two tests force the
+local measurements to approach the respective marginals of the
+\(C_z\)-measurement in tracial \(2\)-norm. Indeed the sum of squared
+distances is twice the disagreement probability, as in the proof
+above. Invalid answers can first be merged into fixed valid answers
+since they lose every associated off-diagonal test. Write
+\(T^z_{ab}\) for the resulting joint measurement. Then
+\[
+ \varphi(E_{x(z)a}H_{y(z)b})
+ =\varphi\left(\left(\sum_{b'}T^z_{ab'}\right)
+               \left(\sum_{a'}T^z_{a'b}\right)\right)+o(1)
+ =\varphi(T^z_{ab})+o(1).
+\]
+The total weight of pairs with \(D_z(a,b)=0\) tends to zero,
+since the joint reply is checked on either test.
+There are finitely many \(z\) for this \(n\). Averaging and passing
+to a matrix summand as in Lemma~\ref{lem:sync} of the present paper
+gives finite-dimensional strategies for the original game of score
+tending to one. This is impossible in the nonhalting case.
+
+\subsection{Applying super compression}
+
+For fixed \(u\) the preceding verifiers satisfy the polynomial time
+hypothesis of Theorem~6.2 with an effective exponent and starting
+index. Apply that theorem to \((H_n)\), using the corrected
+question reduction at each occurrence of Theorem~6.1. We recall
+the score argument to make the two types of supremum explicit.
+
+In the construction of Theorem~6.2, for every sufficiently large
+\(n\) the game \(K_n\) accepts on unequal branch bits, plays
+\(H_n\) when both bits are zero and plays the compressed game \(K'_{n+1}\)
+when both bits are one. These events have probabilities \(1/2,1/4,1/4\).
+The nontrivial-pair checker in Pseudocode~7 must return \(0\) on
+unequal bits, since these pairs always accept and Definition~2.15
+uses \(1\) for nontrivial pairs. This choice agrees with the decider
+in Pseudocode~6. Neither this choice nor the string comparison in
+\eqref{eq:corrected} changes the polynomial time construction or
+the effective choice of a sufficiently large initial index \(n_*\)
+in the proof of Theorem~6.2.
+
+For precision, when the two branches use different question lengths,
+pad the shorter questions with independent uniform bits, ignoring
+the suffixes in the branch predicate. Each original question then
+has the same number of copies. A strategy lifts by repeating its
+measurement on every copy. Conversely, choose one copy uniformly
+per question and use it for both players. The expected loss on
+distinct questions is unchanged. On equal questions a synchronous
+strategy using the same copy loses nothing. Hence some choice has
+loss at most the padded loss. A common answer alphabet can likewise
+be used by mapping extra symbols to a fixed answer of the branch,
+with equality of raw answers required on the diagonal. These
+conventions preserve the needed score bounds and allow the checker
+to use just the branch and the unpadded questions.
+
+Suppose \(u\in B\), so every \(H_n\) has a perfect strategy of
+the required kind. Let \(b_n\) be the supremum for \(K_n\) over
+finite-dimensional oracularizable synchronous strategies. By
+Theorem~6.1 a strategy of score \(v\) for \(K_{n+1}\) in this class
+gives one of score at least \((1+v)/2\) for \(K'_{n+1}\).
+Use the two branch strategies on separate tensor factors. Taking
+suprema gives
+\[
+ b_n\ge\tfrac12+\tfrac14+\tfrac14\cdot\frac{1+b_{n+1}}2
+      =\frac{7+b_{n+1}}8\qquad(n\ge n_*).
+\]
+Thus \(\inf_{n\ge n_*}b_n=1\), with no attainment assumption.
+
+If \(u\notin B\), then for all sufficiently large \(n\) we have
+\(\omega_{\mathrm{syn}}(H_n)<1\), and hence
+\(\omega_{\mathrm{syn}}(K_n)<1\) by restriction to the zero branch.
+Soundness in Theorem~6.1 gives \(\omega_{\mathrm{syn}}(K'_n)<1\).
+Restriction to the one branch of \(K_{n-1}\) propagates the strict
+inequality backwards to \(K_{n_*}\).
+
+The game \(K_{n_*}\) is computable and uniform on ordered pairs.
+By Lemma~\ref{lem:sync} of the present paper its finite-dimensional
+tensor product value is one exactly when \(u\in B\). This proves
+Proposition~\ref{prop:source} of the present paper.\hfill\(\square\)
+
+\pdfbookmark[1]{Disclosure of generative AI use}{ai}
+\section*{Disclosure of generative AI use}
+
+The author used ChatGPT (OpenAI) to check arguments, study related
+work, explore extensions and revise the exposition. Most arguments in
+the original manuscript were due to the author. ChatGPT supplied
+substantial parts of the compression argument in
+Lemma~\ref{lem:corner} and the estimate of the cross terms in
+Lemma~\ref{lem:complete}, with little input from the author.
+
+During revision, ChatGPT proposed and drafted the sharper comparison
+and compression estimates leading to \(2^{-28}\), the argument
+passing from PCC strategies to normalized traces, the
+closure classification and its proofs, Corollary~\ref{cor:proper}
+and the interior identity~\eqref{eq:interior}. This included the
+adaptation of the forced-agreement reduction, the modified game
+test and the construction with three types of questions in
+Appendix~\ref{app:compression}. ChatGPT
+also revised the exposition and bibliography. The author takes
+responsibility for the manuscript.
+
+\pdfbookmark[1]{References}{bib}
+\begin{thebibliography}{99}
+\setlength{\itemsep}{0.55em}
+
+\bibitem{APS}
+J.~Ao, A.~Philip and A.~Streltsov.
+\href{https://arxiv.org/abs/2612.36987}{Entanglement entropy is not
+all you need: Asymptotic conversion without communication}.
+Preprint, arXiv:2612.36987, 2026.
+
+\bibitem{BPR}
+S.~Basu, R.~Pollack and M.-F.~Roy.
+\doi{10.1007/3-540-33099-2}{\emph{Algorithms in Real Algebraic
+Geometry}}. Second edition, Algorithms and Computation in Mathematics
+\textbf{10}, Springer, 2006.
+
+\bibitem{Bei}
+S.~Beigi.
+\doi{10.1063/1.4818985}{A new quantum data processing inequality}.
+\emph{J. Math. Phys.} \textbf{54} (2013), 082202.
+
+\bibitem{BGS}
+M.~Bellare, O.~Goldreich and M.~Sudan.
+\doi{10.1137/S0097539796302531}{Free bits, PCPs, and
+nonapproximability---towards tight results}.
+\emph{SIAM J. Comput.} \textbf{27} (1998), 804--915.
+
+\bibitem{CDSY}
+Y.~Chen, Y.~Dong, Z.~Su and P.~Yao.
+\href{https://tqc-conference.org/2026/sessions/poster_monday/}{Local state
+transformations with classical source states are decidable}.
+Poster abstract, \emph{TQC 2026}.
+
+\bibitem{CZ}
+R.~Chen and Y.~Zhao.
+\href{https://arxiv.org/abs/2609.25117v2}{A non-robust quantum
+correlation self-test}. Preprint, arXiv:2609.25117v2, 2026.
+
+\bibitem{DMN}
+A.~De, E.~Mossel and J.~Neeman.
+\doi{10.1137/1.9781611975031.174}{Non interactive simulation of
+correlated distributions is decidable}.
+In \emph{Proceedings of SODA 2018}, pp.~2728--2746, 2018.
+
+\bibitem{DB}
+P.~Delgosha and S.~Beigi.
+\doi{10.1007/s00220-014-2105-y}{Impossibility of local state
+transformation via hypercontractivity}.
+\emph{Comm. Math. Phys.} \textbf{332} (2014), 449--476.
+
+\bibitem{Dong}
+Y.~Dong, H.~Fu, A.~Natarajan, M.~Qin, H.~Xu and P.~Yao.
+\doi{10.4230/LIPIcs.CCC.2024.30}{The computational advantage of
+\(\mathrm{MIP}^*\) vanishes in the presence of noise}.
+In \emph{Proceedings of CCC 2024}, LIPIcs \textbf{300},
+pp.~30:1--30:71, 2024.
+
+\bibitem{DJQYZ}
+Y.~Dong, Z.~Jiang, M.~Qin, P.~Yao and H.~Zhou.
+\href{https://arxiv.org/abs/2609.39318}{A dichotomy for
+\(\mathrm{MIP}^*\) in the presence of unital noise}.
+Preprint, arXiv:2609.39318, 2026.
+
+\bibitem{Force}
+A.~Duman.
+\href{https://hexagonmath.org/2612.04832v2}{Forced probabilities and
+computability on faces of synchronous quantum correlations}.
+Preprint, Hexagon 2612.04832v2, 2026.
+
+\bibitem{Dum}
+A.~Duman.
+\href{https://hexagonmath.org/2612.04833v2}{Exact complexity of
+quantum correlation membership on one rational quadratic curve}.
+Preprint, Hexagon 2612.04833v2, 2026.
+
+\bibitem{FMS}
+H.~Fu, C.~A.~Miller and W.~Slofstra.
+\doi{10.1007/s00220-024-05229-7}{The membership problem for
+constant-sized quantum correlations is undecidable}.
+\emph{Comm. Math. Phys.} \textbf{406} (2025), article~96.
+
+\bibitem{GC}
+I.~George and E.~Chitambar.
+\doi{10.1103/PhysRevA.109.062418}{Reexamination of quantum state
+transformations with zero communication}.
+\emph{Phys. Rev. A} \textbf{109} (2024), 062418.
+
+\bibitem{GKR}
+B.~Ghazi, P.~Kamath and P.~Raghavendra.
+\doi{10.4230/LIPIcs.CCC.2018.28}{Dimension reduction for polynomials
+over Gaussian space and applications}.
+In \emph{Proceedings of CCC 2018}, LIPIcs \textbf{102},
+article~28, 2018.
+
+\bibitem{GKS}
+B.~Ghazi, P.~Kamath and M.~Sudan.
+\doi{10.1109/FOCS.2016.65}{Decidability of non-interactive simulation
+of joint distributions}.
+In \emph{Proceedings of FOCS 2016}, pp.~545--554, 2016.
+
+\bibitem{GB}
+L.~Gurvits and H.~Barnum.
+\doi{10.1103/PhysRevA.66.062311}{Largest separable balls around the
+maximally mixed bipartite quantum state}.
+\emph{Phys. Rev. A} \textbf{66} (2002), 062311.
+
+\bibitem{Has}
+J.~H{\aa}stad.
+\doi{10.1145/502090.502098}{Some optimal inapproximability results}.
+\emph{J. ACM} \textbf{48} (2001), 798--859.
+
+\bibitem{JSWZ}
+R.~Jain, Y.~Shi, Z.~Wei and S.~Zhang.
+\doi{10.1137/1.9781611973105.108}{Efficient protocols for generating
+bipartite classical distributions and quantum states}.
+In \emph{Proceedings of SODA 2013}, pp.~1503--1512, 2013.
+
+\bibitem{JNVWY}
+Z.~Ji, A.~Natarajan, T.~Vidick, J.~Wright and H.~Yuen.
+\doi{10.1145/3485628}{\(\mathrm{MIP}^*=\mathrm{RE}\)}.
+\emph{Commun. ACM} \textbf{64} (2021), no.~11, 131--138.
+
+\bibitem{JNVWYfull}
+Z.~Ji, A.~Natarajan, T.~Vidick, J.~Wright and H.~Yuen.
+\href{https://arxiv.org/abs/2001.04383v4}{\(\mathrm{MIP}^*=\mathrm{RE}\)}.
+\emph{Ann. of Math.}, to appear. Accepted version,
+arXiv:2001.04383v4, 2026.
+
+\bibitem{KPS}
+S.-J.~Kim, V.~I.~Paulsen and C.~Schafhauser.
+\doi{10.1063/1.4996867}{A synchronous game for binary constraint
+systems}. \emph{J. Math. Phys.} \textbf{59} (2018), 032201.
+\href{https://arxiv.org/abs/1707.01016}{arXiv:1707.01016}.
+
+\bibitem{MS}
+K.~Mastel and W.~Slofstra.
+\doi{10.1145/3618260.3649702}{Two prover perfect zero knowledge for
+\(\mathrm{MIP}^*\)}.
+In \emph{Proceedings of STOC 2024}, pp.~991--1002, 2024.
+Full version, \href{https://arxiv.org/abs/2404.00926v2}{arXiv:2404.00926v2}.
+
+\bibitem{MNY}
+H.~Mousavi, S.~S.~Nezhadi and H.~Yuen.
+\doi{10.1145/3519935.3519949}{Nonlocal games, compression theorems,
+and the arithmetical hierarchy}.
+In \emph{Proceedings of STOC 2022}, pp.~1--11, 2022.
+Full version, \href{https://arxiv.org/abs/2110.04651v2}{arXiv:2110.04651v2}.
+
+\bibitem{QY21}
+M.~Qin and P.~Yao.
+\doi{10.1137/20M134592X}{Nonlocal games with noisy
+maximally entangled states are decidable}.
+\emph{SIAM J. Comput.} \textbf{50} (2021), 1800--1891.
+
+\bibitem{QY23}
+M.~Qin and P.~Yao.
+\doi{10.4230/LIPIcs.ICALP.2023.97}{Decidability of fully quantum
+nonlocal games with noisy maximally entangled states}.
+In \emph{Proceedings of ICALP 2023}, LIPIcs \textbf{261},
+article~97, 2023.
+
+\bibitem{Slo}
+W.~Slofstra.
+\doi{10.1017/fmp.2018.3}{The set of quantum correlations is not closed}.
+\emph{Forum Math. Pi} \textbf{7} (2019), e1, 1--41.
+
+\bibitem{TV}
+A.~Taller and T.~Vidick.
+\doi{10.1145/3859247}{Approximating the quantum value of an LCS
+game is \(\mathrm{RE}\)-hard}.
+\emph{ACM Trans. Quantum Comput.} (2026), article~3859247.
+\href{https://arxiv.org/abs/2507.22444}{arXiv:2507.22444}.
+
+\bibitem{Formal}
+T.~Vidick and contributors.
+\href{https://vidick.github.io/MIPRE-formalization/blueprint/ch-proof-structure.html}{\(\mathrm{MIP}^*=\mathrm{RE}\), a Lean formalization}.
+Theorem~6.214, 2026.
+\href{https://github.com/vidick/MIPRE-formalization/tree/5926bdff5db621f44682a101007ef2fe3ae8d970}{Source
+code at revision \texttt{5926bdff}}.
+
+\bibitem{Wat}
+J.~Watrous.
+\href{https://cs.uwaterloo.ca/~watrous/TQI/TQI.pdf}{\emph{The Theory
+of Quantum Information}}.
+Cambridge University Press, 2018.
+
+\bibitem{Wit}
+H.~S.~Witsenhausen.
+\doi{10.1137/0128010}{On sequences of pairs of dependent random variables}.
+\emph{SIAM J. Appl. Math.} \textbf{28} (1975), 100--113.
+
+\bibitem{Yao}
+P.~Yao.
+\href{https://arxiv.org/abs/1904.08832}{A doubly exponential upper
+bound on noisy EPR states for binary games}.
+Preprint, arXiv:1904.08832, 2019.
+
+\end{thebibliography}
+\end{document}
