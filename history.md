@@ -13,3 +13,5 @@ December 26: version 2 of *An Efficient Quantum Fourier Transform over Finite Ge
 December 26: added *Counterexamples to Structure Conjectures for Matroids Excluding a Uniform Minor* and *Hardness of Approximate Counting and Sampling in the Quantum Lovász Local Lemma Regime*.
 
 December 27: added seven preprints: *Positivity of Connected Kerov Polynomials for Jack Characters*, *Two Conjectures of Koolen and Bang on Geometric Distance-Regular Graphs*, *Wilf-Equivalence of Finite Sets of Patterns Is Undecidable*, *RE-Completeness and Exact Dimensions for Quantum Solutions of Modular Linear Systems*, *A Decidability Dichotomy for Homomorphism Indistinguishability over Minor-Closed Graph Classes*, *Free Energy and Dimensions of Random Young Diagrams*, *The Boundary of the Multidimensional Young Graph*.
+
+December 27: added *Entangled Values of Finite Nonlocal Games with Binary Answers* and *Zero-Error Transmission at Prescribed Block Lengths*.
