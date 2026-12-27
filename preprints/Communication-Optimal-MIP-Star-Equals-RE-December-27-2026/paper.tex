@@ -1,0 +1,4284 @@
+
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,microtype}
+\usepackage[width=154mm,top=29mm,bottom=29mm,headheight=14pt,headsep=14pt,footskip=26pt]{geometry}
+\usepackage{fancyhdr}
+\usepackage{tikz-cd}
+\usepackage[hidelinks,pdfencoding=auto,psdextra]{hyperref}
+\usepackage{bookmark}
+\hypersetup{pdftitle={Communication-optimal MIP* = RE},
+  pdfsubject={Logarithmic answers for entangled free games},
+  pdfkeywords={quantum complexity, nonlocal games, parallel repetition, Schmidt rank}}
+\newcommand{\shorttitle}{Optimal communication in quantum free games}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{}
+\fancyhead[R]{\small\itshape\shorttitle}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setcounter{tocdepth}{1}
+\bookmarksetup{depth=2}
+\setcounter{secnumdepth}{2}
+\raggedbottom
+\clubpenalty=8500
+\widowpenalty=8500
+\displaywidowpenalty=8500
+\predisplaypenalty=8500
+\emergencystretch=1em
+\newcommand{\proofstep}[2]{\par\smallskip\noindent
+  \textit{Step~#1. #2.}\enspace\ignorespaces}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{construction}[theorem]{Construction}
+\numberwithin{equation}{section}
+\allowdisplaybreaks[1]
+\newcommand{\arxivref}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\doiref}[1]{\href{https://doi.org/#1}{doi:#1}}
+
+\newcommand{\MIP}{\mathsf{MIP}^{*}}
+\newcommand{\AM}{\mathsf{AM}^{*}}
+\newcommand{\RE}{\mathsf{RE}}
+\newcommand{\C}{\mathbb C}
+\newcommand{\F}{\mathbb F}
+\newcommand{\E}{\mathbb E}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cK}{\mathcal K}
+\newcommand{\cS}{\mathcal S}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\EL}{\operatorname{EL}}
+\newcommand{\spn}{\operatorname{span}}
+\newcommand{\ket}[1]{\lvert #1\rangle}
+\newcommand{\bra}[1]{\langle #1\rvert}
+\newcommand{\norm}[1]{\lVert #1\rVert_2}
+\newcommand{\defect}{\operatorname{def}}
+\newcommand{\wstar}{\omega^{*}}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\op}[1]{\mathsf{#1}}
+\newcommand{\eps}{\varepsilon}
+
+\title{\bfseries Communication-optimal \(\boldsymbol{\MIP=\RE}\)}
+\author{(author: see paper.pdf)\\[0.35em]
+\small Department of Computer Science and Engineering\\
+\small Government College of Engineering and Ceramic Technology, Kolkata, India}
+\date{}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+Every recursively enumerable language has a one-round proof in which
+a classical verifier sends two entangled provers independent uniform
+questions from fixed finite sets and receives logarithmically many
+bits from each. This resolves the question of Natarajan and Zhang on
+the optimal communication for a constant gap. Given a machine and
+input of combined length \(n\), we construct the complete game table
+in polynomial time. If the machine halts, a finite-dimensional strategy
+wins with certainty. Otherwise the entangled value is at most \(1/e\).
+The construction uses a test for two Pauli bases with a constant
+number of questions. A spectral gap for an elementary matrix group
+makes the error bound independent of the number of qubits. We then
+reduce the answers twice. An interpolating curve replaces many
+circuit lookups by one evaluation, and an asymmetric repetition
+argument lets the verifier repeat the short tests while requesting
+the full evaluation only once. The Pauli test also yields free games
+with polynomial-dimensional perfect strategies in which success
+probability at least \(1/2\) requires Schmidt rank greater than \(n\).
+A counting argument establishes a matching lower bound on the order
+of communication.
+\end{abstract}
+
+\begingroup\small
+\noindent\textbf{Key words.} Quantum complexity, nonlocal games, parallel repetition, Schmidt rank.\par
+\smallskip
+\noindent\textbf{MSC 2020.} Primary 68Q12, 68Q15. Secondary 81P45.\par
+\endgroup
+\medskip
+\tableofcontents
+\clearpage
+
+\section{Introduction}\label{sec:intro}
+
+How many bits must a classical verifier exchange with two entangled
+provers to check that a Turing machine halts? Ji, Natarajan, Vidick,
+Wright and Yuen \cite{MIP} proved $\MIP=\RE$ with polynomial
+communication. Natarajan and Zhang \cite{NZ} reduced the questions to
+a constant number of bits and the answers to polylogarithmic length.
+Their lower bound rules out sublogarithmic communication for the
+whole class. They asked whether logarithmic communication suffices
+with a constant completeness--soundness gap
+\cite[Section~1.5, Question~2]{NZ}. We prove that it does, even with
+independent uniform questions of constant length.
+
+We recall the definitions needed to state the result. A two-player game
+$G$ is specified by finite question and answer sets, a distribution $\mu$ on pairs of questions $(x,y)$ and a
+Boolean predicate $V(x,y,a,b)$. The players may share a state before they
+receive their questions but cannot communicate afterwards, and they win
+if their answers $a$ and $b$ satisfy $V(x,y,a,b)=1$. The entangled value
+of the game is
+\[
+ \wstar(G)=\sup_{\psi,A,B}\;
+ \E_{(x,y)\sim\mu}\sum_{a,b}V(x,y,a,b)
+   \langle\psi|A_{x,a}\otimes B_{y,b}|\psi\rangle ,
+\]
+where the supremum ranges over all finite local dimensions, unit
+vectors $\psi$ and local positive operator-valued measurements
+$(A_{x,a})_a$ and $(B_{y,b})_b$. We write $\omega_d^*(G)$ for the
+same supremum with Schmidt rank at most $d$. Compression to the supports
+of the two reduced states shows that we may then take both local
+dimensions at most $d$.
+
+A game is \emph{free} if its questions are independent. We use
+$\AM(2)[q,a]$ for the languages with a polynomial-time classical verifier
+using one round, two entangled provers, independent uniform questions,
+and at most $q$ question bits and $a$ answer bits per prover.
+The completeness is one and the soundness is at most $1/2$.
+We write $\RE$ for the recursively enumerable languages.
+
+\begin{theorem}\label{thm:main}
+There are fixed finite sets $X_0,Y_0$ and a polynomial-time algorithm
+that, given a Turing machine $M$ and input $x$ of combined length $n$,
+outputs the full predicate table of a game $G_{M,x}$ with questions
+uniform on $X_0\times Y_0$ and at most $(n+2)^{O(1)}$ answers per player.
+If $M(x)$ halts, a finite-dimensional strategy wins with certainty.
+If $M(x)$ never halts, then $\wstar(G_{M,x})\leq e^{-1}<1/2$.
+In particular,
+\[
+                  \boxed{\AM(2)[O(1),O(\log n)]=\RE}.
+\]
+\end{theorem}
+
+The question sets can be taken to be
+\[
+          X_0=\bits^{9R},\qquad Y_0=\bits^{6R},\qquad R=2^{683}.
+\]
+The same sets work for every machine and every input. We make no
+attempt to minimize their sizes. With $a$ bits per answer, the
+predicate has
+$|X_0||Y_0|2^{2a}$ entries. A polylogarithmic bound on $a$ permits a
+quasipolynomial table. Theorem~\ref{thm:main} gives a polynomial bound.
+
+\begin{corollary}[Explicit game tables]\label{cor:table}
+Fix $X_0,Y_0$ as above. Among Boolean game tables with these uniform
+independent questions and finite answer alphabets, the language
+\[
+           \{G:\wstar(G)>1/2\}
+\]
+is $\RE$-complete under polynomial-time many-one reductions. Hardness
+holds even under the promise that a finite-dimensional strategy wins
+perfectly or that $\wstar(G)\leq e^{-1}$. In particular, no algorithm
+approximates $\wstar(G)$ to additive error $1/4$ on all promised tables.
+\end{corollary}
+
+\begin{proof}
+For hardness, fix a machine that halts exactly on a given language in
+$\RE$ and apply Theorem~\ref{thm:main} to each input. For membership,
+enumerate finite-dimensional strategies with rational complex data as
+in the proof of Theorem~\ref{thm:main} in Section~\ref{sec:finish}.
+A score strictly above $1/2$ has a witness in this dense set. Finally,
+an additive $1/4$ approximation would give an estimate at least $3/4$
+in the perfect case and at most $e^{-1}+1/4<3/4$ in the other case.
+Applying it to $G_{M,x}$ would decide the halting problem.
+\end{proof}
+
+\paragraph{Entanglement and communication.}
+Two consequences concern the size of a successful strategy.
+Corollary~\ref{cor:witness} constructs games directly from the Pauli test.
+They have perfect strategies of polynomial Schmidt rank, yet every
+strategy scoring at least $1/2$ has Schmidt rank greater than $n$.
+Corollary~\ref{cor:rank} replaces $n$ by any prescribed computable
+function $f(n)$ when only finite rank is required for the perfect
+strategy. Both families use the same fixed question sets and
+$O(\log(n+2))$ answer bits.
+
+Proposition~\ref{prop:lower} gives one doubly exponential time language
+for which every polynomial-time two-player one-round verifier with the
+stated gap requires $q(n)+a(n)\geq\frac12\log n-O(1)$ at all sufficiently
+large lengths, even with correlated questions and private randomness.
+Here $q(n)$ and $a(n)$ bound the fixed message lengths per player in
+the worst case at length $n$. Thus the answer length in
+Theorem~\ref{thm:main} is optimal up to a constant factor for the class
+with constant question length.
+
+\subsection{Prior work and scope}
+
+Interactive proofs with several provers were introduced by Ben-Or,
+Goldwasser, Kilian and Wigderson \cite{BGKW}. In this model the provers
+can agree on a strategy in advance but cannot communicate during the
+protocol, and Babai, Fortnow and Lund \cite{BFL} proved that it captures
+nondeterministic exponential time, $\mathsf{MIP}=\mathsf{NEXP}$.
+Correlated questions let the verifier select two views of the same
+object and compare the answers with high probability. Under independent
+sampling, the chance of obtaining two comparable views can be very
+small when the question sets grow.
+
+The provers may also share an entangled state. Cleve, H{\o}yer, Toner
+and Watrous \cite{CHTW} showed how this can change the value of a game,
+so that a protocol that is sound against classical provers need not be
+sound against entangled ones. Ito and Vidick \cite{IV} nevertheless
+proved $\mathsf{NEXP}\subseteq\MIP$, by showing that a multilinearity
+test remains sound when the provers are entangled.
+
+Aaronson, Impagliazzo and Moshkovitz \cite{AIM} studied independent
+questions and proved that in the classical setting
+$\mathsf{AM}(k)=\mathsf{AM}$ for polynomially many provers. Entangled
+provers behave differently, because they can generate correlated
+questions themselves by measuring their shared state. The verifier then
+has to control these measurements, as well as the information about the
+outcome on which each answer can depend. This technique, called
+introspection, was introduced by Natarajan and Wright \cite{NW} in their
+proof of $\mathsf{NEEXP}\subseteq\MIP$, and Ji et al.~\cite{MIP} combined
+it with recursive compression to prove $\MIP=\RE$.
+
+Table~\ref{tab:previous} compares the communication bounds. The
+zero-gap protocol in \cite[Theorem~47]{NZ} has a different soundness
+condition. On no instances the value can approach one. Fu, Mastel and
+Zhang \cite{FMZ} obtain perfect zero knowledge with a polylogarithmic
+bound on one of the messages.
+
+\begin{table}[htb]
+\centering\small
+\setlength{\belowcaptionskip}{5pt}
+\caption{Message lengths in bits per prover. The zero-gap row concerns a
+$\Pi^0_2$-complete language. All other rows apply to $\RE$.}
+\label{tab:previous}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lccc@{}}
+\toprule
+Protocol & Questions & Answers & Gap\\
+\midrule
+Ji et al.~\cite{MIP} & $\poly(n)$ & $\poly(n)$ & Constant\\
+Natarajan--Zhang \cite[Thm.~47]{NZ} & $O(1)$ & $O(\log n\log^* n)$ & Zero\\
+Natarajan--Zhang \cite[Thm.~58]{NZ} & $O(1)$ & $\poly(\log n)$ & Constant\\
+Fu et al.~\cite[Thm.~1.1]{FMZ} & $\poly(\log n)$ & $O(1)$ & Constant\\
+Fu et al.~\cite[Thm.~1.2]{FMZ} & $O(1)$ & $\poly(\log n)$ & Constant\\
+Theorem~\ref{thm:main} & $O(1)$ & $O(\log n)$ & Constant\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Ji \cite{Ji}
+developed compression for quantum multiprover proofs. Natarajan and
+Vidick \cite{NV} obtained a Pauli test with robustness independent of
+the number of qubits. De la Salle \cite[Theorem~3.11]{dlS} used a
+spectral gap to test two Pauli bases on $r$ qubits with $O(r^2)$
+possible questions and $r$ answer bits for synchronous strategies.
+
+Proposition~\ref{prop:pauli} uses a constant number of contexts and
+$O(r)$ answer bits. It replaces two distinguished measurements by the
+ideal ones in a tracial system while controlling all additional tests.
+The stronger rigidity question in \cite[Section~1.5, Question~3]{NZ}
+asks for a description of arbitrary successful strategies up to local
+isometries. Our conclusion concerns the two measurements needed for
+introspection.
+
+Dinur, Steurer and Vidick \cite{DSV} proved alphabet-independent
+parallel repetition for entangled projection games. Our use of
+repetition has an additional constraint. A single long answer must
+remain consistent with the repeated short answers, even though it
+is requested only once. Lemma~\ref{lem:prefix} separates the two
+errors. This separation allows us to absorb the dependence on the
+number of tensor factors in the quantum soundness theorem for tensor
+codes \cite{Tensor}.
+
+Theorem~\ref{thm:main} concerns communication with computationally
+unbounded provers. The games formulation of the quantum PCP conjecture
+discussed by Natarajan and Nirkhe \cite[Section~1.4]{NN} also asks
+for efficient honest provers and a different allocation of the bits,
+with logarithmic questions and constant answers.
+
+\subsection{Overview of the proof}
+
+We begin with the game of Ji et al.~\cite{MIP} and shorten the
+questions before we shorten the answers. Table~\ref{tab:stages}
+records the costs. At intermediate stages the questions name one
+of a bounded number of measurements and the answers specify its
+outcome.
+
+\begin{table}[htb]
+\centering\small
+\setlength{\belowcaptionskip}{5pt}
+\caption{Communication per player through the reduction.}
+\label{tab:stages}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llcc@{}}
+\toprule
+Stage & Sections & Question bits & Answer bits\\
+\midrule
+Starting game & \ref{sec:start} & $\poly(n)$ & $\poly(n)$\\
+Introspection & \ref{sec:pauli}, \ref{sec:introsp} & $O(1)$ & $\poly(n)$\\
+First answer reduction & \ref{sec:algebra}, \ref{sec:decode} & $O(1)$ & $\poly(\log n)$\\
+Second answer reduction & \ref{sec:curve} & $O(1)$ & $O(\log n)$\\
+Independent questions & \ref{sec:finish} & $O(1)$ & $O(\log n)$\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\paragraph{A constant number of questions.}
+In the honest implementation of introspection, each player holds two
+$r$-qubit registers, each maximally entangled with the corresponding
+register of the other player. The first supplies a common random seed.
+The second makes it possible to check the standard and Fourier
+measurements of the first with a constant number of questions.
+For $a,b\in\F_2^r$, let $Z(a)$ and $X(b)$ be
+the sign observables obtained by taking the parities $a\cdot z$ and
+$b\cdot x$ of the two $r$-bit outcomes $z$ and $x$, so that the relation
+to be tested is
+\[
+ X(b)Z(a)X(b)Z(a)=(-1)^{a\cdot b}I\qquad(a,b\in\F_2^r).
+\]
+Naming $a$ and $b$ in a question would require a growing question
+set. Instead, write $X_i,Z_i$ for the observables of register $i$.
+For an invertible binary matrix $g$, the observables
+\[
+ X_1(gb)X_2(b)\qquad\text{and}\qquad Z_1(g^{-\mathsf T}a)Z_2(a)
+\]
+commute for all $a,b$ because the two signs cancel in the product
+\[
+ (-1)^{(gb)\cdot(g^{-\mathsf T}a)}\,(-1)^{b\cdot a}=1 .
+\]
+All these observables can therefore be measured together, and two $r$-bit
+strings specify all their values. The question has to name only the
+matrix $g$, while $a$ and $b$ never appear in it.
+
+Now consider the signed product
+\[
+ F(a,b)=(-1)^{a\cdot b}X_1(b)Z_1(a)X_1(b)Z_1(a),
+\]
+which equals $I$ exactly when the desired relation holds at $(a,b)$.
+Comparing the test for $g$ with the test for the identity matrix gives
+\[
+ F(g^{-\mathsf T}a,gb)\approx F(a,b).
+\]
+The matrices come from a fixed generating set of an elementary group
+with property~\textup{(T)} \cite{EJ}. Its action permutes the pairs
+$(a,b)$. The spectral gap extends approximate invariance to every
+group element in mean square over these pairs, with a bound independent
+of $r$.
+
+The difficulty is that the magic square gives control on just one
+slice $b=e$, whose relative size is $2^{-r}$. To use this information,
+we first turn a slice estimate into an estimate on a translation of
+the entire function. In the normalized Hilbert--Schmidt norm,
+\eqref{eq:cocycle} gives
+\[
+ \E_{a,b}\norm{F(a,b+c)-F(a,b)}^2
+       =\E_a\norm{F(a,c)-I}^2.
+\]
+Every translation by a nonzero $c$ is conjugate to translation by $e$
+under our group action. Approximate invariance therefore controls the
+left side for every $c$ from its bound at $e$. The same identity
+then gives the required estimate on each slice, without any loss
+depending on its size.
+
+\paragraph{Hiding the rest of the seed.}
+In the original game a player sees only a function $L(z)$ of the random
+seed $z$, whereas a player who has measured the whole seed could use all
+of it. We therefore require the measurement that produces the answer to
+be compatible with two others. One of them measures $z$ in the standard
+basis, and the other measures $L(z)$ in the standard basis and the
+position of $z$ within the fiber of $L$ in the Fourier basis. If the
+answer operator has the diagonal blocks $B(z)$, compatibility with both
+measurements forces
+\[
+ B(z)\approx\frac1{|C|}\sum_{z'\in C}B(z'),\qquad
+ C=\{z':L(z')=L(z)\},
+\]
+in mean square. The right side depends on $z$ only through $L(z)$, which
+is precisely the dependence that the original game permits.
+
+\paragraph{Two rounds of answer reduction.}
+Answer reduction encodes a long answer by polynomials of low degree,
+together with an algebraic proof that the verifier's circuit accepts it,
+and a circuit of size $S$ then leads to answers of $\poly(\log S)$ bits.
+After one application with $S=\poly(n)$, the circuits of the new verifier
+have size $\poly(\log n)$, except that they still query large tables
+describing the original circuit. We arrange these tables as evaluations
+of a single polynomial $P$.
+
+The queries to $P$ are the obstacle to a second application. An address
+for one evaluation can have $\Theta(\log n)$ bits, and a circuit may make
+$\poly(\log n)$ evaluations, so an answer that listed all of them would
+be too long. If instead the table of $P$ were made part of the circuit,
+its size would again be polynomial in $n$ and nothing would be gained.
+Our solution is to replace all the evaluations by one. Let
+$u_1,\dots,u_l$ be the addresses in a claimed computation and
+$c_1,\dots,c_l$ the claimed replies, fix distinct field elements
+$\lambda_1,\dots,\lambda_l$, and let $\gamma$ be the interpolating curve
+with $\gamma(\lambda_i)=u_i$. The prover supplies the coefficients of a
+univariate polynomial $f$ that is claimed to be $P\circ\gamma$. The
+verifier checks that $f(\lambda_i)=c_i$ for every $i$, which involves
+only the short transcript, and then makes the single comparison
+\[
+                  f(t)=P(\gamma(t))
+\]
+at a random point $t$. If some reply $c_i$ is wrong, then $f$ and
+$P\circ\gamma$ are different polynomials of low degree, so they agree
+at few points. To justify this argument for an imperfect strategy, we
+compare the transcript at $t$ with a transcript sampled at an independent
+point $t'$. Their disagreement is controlled by the same consistency
+checks that enforce agreement on shared parts of the answers.
+
+\paragraph{Many short tests and one long answer.}
+The word $(\gamma(t),f(t))$ already uses $O(\log n)$ bits. We can
+afford to send it once. The short tests require high accuracy because
+the soundness theorem for tensor codes loses polynomial factors in the
+number of variables. We obtain this accuracy by repeating those tests
+$k$ times in parallel.
+In each coordinate Alice may be asked for one symbol of an encoding of
+$(\gamma(t),f(t))$, or for a fixed label that does not depend on Bob's
+answer, and each of these possibilities has constant probability. In a
+separate test the verifier chooses one of the $k$ coordinates and asks
+Alice for the whole word at that coordinate. Bob receives the same
+question in both tests.
+
+Suppose that a strategy on a maximally entangled state fails each test
+with probability at most $\eps\leq1/8$. To extract a strategy for a
+single coordinate, we condition Bob's measurement on the first $i$ of the
+labels that Alice should return, and we follow a squared norm $S_i$
+associated with the conditioned measurement. It satisfies
+\[
+ 1=S_0\geq S_1\geq\dots\geq S_k\geq(1-\eps)^2,\qquad
+ \frac1k\sum_{i=1}^k(S_{i-1}-S_i)\leq\frac{2\eps}{k},
+\]
+so the average decrease is at most $2\eps/k$. Two decompositions
+of this decrease into nonnegative terms control the errors in
+extracting one coordinate. The question with a fixed label forces
+the conditioned weights to be close to a common weight independent
+of the current questions. The resulting strategy has errors
+\[
+ \begin{aligned}
+ O\bigl(\sqrt{\eps/k}\bigr)&\quad\text{on the short comparisons},\\
+ O\bigl(\eps+\sqrt{\eps/k}\bigr)&\quad\text{on the full word}.
+ \end{aligned}
+\]
+By taking $k$ large, we can make the first bound as small as the tensor
+code theorem requires. The second is only a small constant, but this is
+enough, because the full word is compared only after the polynomials have
+been recovered. In the second application of answer reduction the answer
+length becomes
+\[
+  \underbrace{\poly(\log\log n)}_{\text{all short tests}}
+      +\underbrace{O(\log n)}_{\text{one evaluation}} .
+\]
+
+\paragraph{Independent questions.}
+The result of these steps is a projection game with a constant number of
+questions and $O(\log n)$ answer bits, whose value is one if the machine
+halts and is bounded away from one by a constant if it does not. We again
+include a question with a fixed required answer. The decrease
+$S_{i-1}-S_i$, now used at each coordinate separately, then gives
+exponential decay under parallel repetition. Finally we give the players
+independent uniform strings of questions. Since there are only constantly
+many questions, a pair of independent questions occurs in the projection
+game with constant probability, and the verifier checks the coordinates
+in which this happens and ignores the others. Conditioning on the set
+of checked coordinates and fixing both players' remaining questions
+turns any joint strategy into a strategy for that many repetitions.
+This argument works at every fixed Schmidt rank.
+
+\paragraph{Conventions and notation.}
+Logarithms are to base two unless indicated otherwise, and
+$[k]=\{1,\dots,k\}$. All Hilbert spaces are finite-dimensional
+and complex. Unspecified averages over finite sets are uniform.
+The notation $\poly(s)$ denotes a bound by a fixed polynomial in
+$s$. All constants in the error bounds are independent of the local
+dimensions and the answer alphabets, except where a parameter is
+displayed explicitly. Numbered references to results in papers with
+several versions refer to the arXiv versions listed in the bibliography.
+
+\section{Equality constraints and tracial strategies}\label{sec:contexts}
+
+We shall describe the verifier by a finite list of measurements, each
+with a local acceptance condition, and by pairs of measurements that are
+required to give the same answer to a specified question about their
+outcomes. This section collects the estimates that connect such lists
+with two-player games and that allow us to represent all the measurements
+in a common matrix algebra. None of the bounds depends on the dimension
+or on the number of outcomes.
+
+\subsection{Agreement of measurements}
+
+Write $\tau=\Tr/d$ on $M_d(\C)$ and $\norm{X}^2=\tau(X^*X)$.
+A measurement $A=(A_a)_a$ is a positive operator-valued measure
+(POVM), so that $A_a\geq0$ and $\sum_a A_a=I$, and it is projective
+(a PVM) if $A_a^2=A_a$ for every $a$. A map $f$ on the outcomes is called
+a readout, and applying $f$ to the outcome of $A$ gives the coarsening
+\[
+ A[f]_b=\sum_{a:f(a)=b}A_a.
+\]
+
+Suppose that two players share the maximally entangled state
+$\ket{\Phi_d}$ and measure $A$ and $B^{\mathsf T}$, respectively. For this
+\emph{tracial strategy} the normalized trace gives the probabilities via
+\[
+ \ket{\Phi_d}=d^{-1/2}\sum_{i=1}^d\ket i\otimes\ket i,\qquad
+ \bra{\Phi_d} A_a\otimes B_b^{\mathsf T}\ket{\Phi_d}=\tau(A_a B_b).
+\]
+For two measurements $A$ and $B$ on the same outcome set, put
+\[
+ \delta(A,B)=1-\sum_a\tau(A_aB_a),\qquad
+ \defect(A)=\delta(A,A).
+\]
+Thus $\delta(A,B)$ is the probability that the two players disagree. The
+number $\defect(A)=\sum_a\tau(A_a-A_a^2)$, which we call the defect of
+$A$, vanishes exactly when $A$ is projective. We shall constantly use the
+relations
+\begin{align}
+ \delta(A[f],B[f])&\leq\delta(A,B),\label{eq:coarse}\\
+ 2\delta(A,B)&=\sum_a\norm{A_a-B_a}^2+\defect(A)+\defect(B),
+                                                       \label{eq:delta}\\
+ \delta(A,C)&\leq 2\delta(A,B)+2\delta(B,C).             \label{eq:triangle}
+\end{align}
+Agreement on $a$ implies agreement on $f(a)$, giving
+\[
+ 1-\delta(A[f],B[f])
+ =\sum_{a,a':f(a)=f(a')}\tau(A_aB_{a'})
+ \geq\sum_a\tau(A_aB_a)=1-\delta(A,B).
+\]
+Expanding the squares in \eqref{eq:delta} gives
+\begin{align*}
+ \sum_a\norm{A_a-B_a}^2
+ &=\sum_a\tau(A_a^2)+\sum_a\tau(B_a^2)-2\sum_a\tau(A_aB_a)\\
+ &=\bigl(1-\defect(A)\bigr)+\bigl(1-\defect(B)\bigr)
+     -2\bigl(1-\delta(A,B)\bigr).
+\end{align*}
+For the third, we use
+$\norm{A_a-C_a}^2\leq2\norm{A_a-B_a}^2+2\norm{B_a-C_a}^2$
+and apply \eqref{eq:delta} three times to obtain
+\begin{align*}
+ 2\delta(A,C)
+ &=\sum_a\norm{A_a-C_a}^2+\defect(A)+\defect(C)\\
+ &\leq2\sum_a\norm{A_a-B_a}^2+2\sum_a\norm{B_a-C_a}^2
+       +\defect(A)+\defect(C)\\
+ &=4\delta(A,B)+4\delta(B,C)-\defect(A)-4\defect(B)-\defect(C)\\
+ &\leq4\delta(A,B)+4\delta(B,C).
+\end{align*}
+All terms on the right side of \eqref{eq:delta} are nonnegative, so each
+of them is at most $2\delta(A,B)$. If $A$ and $B$ are projective, the
+defects vanish and $\sum_a\norm{A_a-B_a}^2=2\delta(A,B)$.
+
+We also need two estimates for pairs of outcomes.
+Let $P$ and $Q$ have outcomes $(a,b)$ and marginals $P^1,P^2$
+and $Q^1,Q^2$. Since two different pairs differ in the first or in the
+second entry, we have
+\begin{equation}\label{eq:joint}
+ \delta(P,Q)\leq\delta(P^1,Q^1)+\delta(P^2,Q^2).
+\end{equation}
+Now let $P$ be a joint PVM that is supported on a relation $R$ except
+with probability $\rho$, that is,
+$\sum_{(a,b)\notin R}\tau(P_{a,b})\leq\rho$. For any two POVMs $A$ and $B$,
+possibly noncommuting, we claim that
+\begin{equation}\label{eq:relation}
+ \sum_{(a,b)\notin R}\tau(A_aB_b)
+ \leq 2\rho+8\bigl(\delta(A,P^1)+\delta(B,P^2)\bigr).
+\end{equation}
+To prove this we compare $\sqrt{A_a}\sqrt{B_b}$ with
+$P_{a,b}=P^1_aP^2_b$. Since $0\leq A_a\leq I$, we have
+$\sqrt{A_a}\geq A_a$ and therefore
+\begin{align*}
+ \sum_a\norm{\sqrt{A_a}-P^1_a}^2
+ &=\sum_a\tau(A_a)+\sum_a\tau(P^1_a)-2\sum_a\tau(\sqrt{A_a}P^1_a)\\
+ &=2-2\sum_a\tau(\sqrt{A_a}P^1_a)\\
+ &\leq2-2\sum_a\tau(A_aP^1_a)=2\delta(A,P^1).
+\end{align*}
+The same bound holds for $B$ and $P^2$. We now split the difference as
+\[
+ \sqrt{A_a}\sqrt{B_b}-P_{a,b}
+ =(\sqrt{A_a}-P^1_a)\sqrt{B_b}+P^1_a(\sqrt{B_b}-P^2_b)
+\]
+and sum the squares over $a$ and $b$, using $\sum_bB_b=I$ in the first
+term and $\sum_aP^1_a=I$ in the second, to obtain
+\begin{align*}
+ \sum_{a,b}\norm{\sqrt{A_a}\sqrt{B_b}-P_{a,b}}^2
+ &\leq 2\sum_a\norm{\sqrt{A_a}-P^1_a}^2
+       +2\sum_b\norm{\sqrt{B_b}-P^2_b}^2\\
+ &\leq4\bigl(\delta(A,P^1)+\delta(B,P^2)\bigr).
+\end{align*}
+Summing over the rejecting pairs now gives
+\begin{align*}
+ \sum_{(a,b)\notin R}\tau(A_aB_b)
+ &=\sum_{(a,b)\notin R}\norm{\sqrt{A_a}\sqrt{B_b}}^2\\
+ &\leq2\sum_{(a,b)\notin R}\norm{P_{a,b}}^2
+   +2\sum_{a,b}\norm{\sqrt{A_a}\sqrt{B_b}-P_{a,b}}^2\\
+ &\leq2\rho+8\bigl(\delta(A,P^1)+\delta(B,P^2)\bigr).
+\end{align*}
+
+\subsection{Rounding and spectral projections}
+
+A general strategy differs from a tracial strategy with projective
+measurements in two ways, since its measurements need not be projective
+and its state need not be maximally entangled. We treat these two points
+in turn. In both cases the new measurements act on the original space or
+on a subspace of it.
+
+The first lemma replaces a POVM by a PVM. By \eqref{eq:coarse}, its
+error bound also holds for every function of the outcome. We include
+the short finite-dimensional argument (cf.\ de la Salle
+\cite[Theorem~1.2]{ortho}).
+
+\begin{lemma}\label{lem:round}
+Every POVM $A$ on $\C^d$ admits a PVM $P$ on $\C^d$ with
+$\delta(A,P)\leq8\defect(A)$.
+\end{lemma}
+
+\begin{proof}
+Put $\eta=\defect(A)=\sum_a\tau(A_a(I-A_a))$. We first round each
+effect separately and set $F_a=\one_{[1/2,1]}(A_a)$. For $x\in[0,1]$ we
+have
+\[
+ |x-\one_{[1/2,1]}(x)|=\min(x,1-x)
+ =\frac{x(1-x)}{\max(x,1-x)}\leq2x(1-x),
+\]
+and hence
+\[
+ \sum_a\tau|A_a-F_a|\leq2\eta,\qquad
+ \left|\sum_a\rank F_a-d\right|
+ =\left|\sum_a\Tr(F_a-A_a)\right|\leq2d\eta .
+\]
+The ranks may add up to more than $d$. We therefore choose an orthonormal
+basis of the range of each $F_a$ and delete
+$\max(0,\sum_a\rank F_a-d)$ of these vectors, counted with multiplicity.
+Let $F'_a$ be the projection onto the span of the vectors that remain in
+the range of $F_a$, and let $V$ be the $d\times l$ matrix whose columns
+are all the remaining vectors, so that $l\leq d$ and
+$VV^*=\sum_aF'_a$. At most $2d\eta$ vectors are deleted, and each
+deletion changes the sum of the trace distances by at most $1/d$.
+Consequently
+\begin{align*}
+ \sum_a\tau|A_a-F'_a|&\leq2\eta+2\eta=4\eta,\\
+ \tau|VV^*-I|&=\tau\left|\sum_a(F'_a-A_a)\right|\leq4\eta .
+\end{align*}
+
+Next we make the columns of $V$ orthonormal. Since $l\leq d$, the polar
+factor of $V$ extends to an isometry $U$ with $V=U|V|$. Let
+$\sigma_1,\dots,\sigma_l$ be the singular values of $V$, so that the
+eigenvalues of $VV^*$ are the numbers $\sigma_j^2$ together with $d-l$
+zeros. Since $|\sigma-1|\leq\sigma+1$ for $\sigma\geq0$, we obtain
+\begin{align*}
+ d^{-1}\Tr (V-U)^*(V-U)
+ &=d^{-1}\Tr(|V|-I)^2
+  =d^{-1}\sum_{j=1}^l(\sigma_j-1)^2\\
+ &\leq d^{-1}\sum_{j=1}^l|\sigma_j^2-1|
+  \leq \tau|VV^*-I|\leq4\eta .
+\end{align*}
+
+Finally, group the columns of $U$ according to their labels $a$ and
+assign the orthogonal complement of $\im U$ to one label. This defines
+a PVM $P$. Let $v_j$ and $u_j$ be the columns of $V$ and $U$. If $j$ has
+the label $a$, then $u_j\in\im P_a$ and
+\[
+ \langle v_j,(I-P_a)v_j\rangle=\|(I-P_a)(v_j-u_j)\|^2
+ \leq\|v_j-u_j\|^2 .
+\]
+It follows that
+\begin{align*}
+ \delta(A,P)
+ &=\sum_a\tau(A_a(I-P_a))\\
+ &=\sum_a\tau((A_a-F'_a)(I-P_a))+\sum_a\tau(F'_a(I-P_a))\\
+ &\leq 4\eta+d^{-1}\sum_{j=1}^l\|v_j-u_j\|^2\leq8\eta .
+ \qedhere
+\end{align*}
+\end{proof}
+
+The second lemma passes from a general state to normalized traces on
+spectral subspaces, as in the analysis of almost synchronous
+correlations \cite[Section~3.2]{Vid}. The reader may think of $T$ as the
+diagonal matrix of Schmidt coefficients of the shared state, scaled so
+that $\tau(T^2)=1$, in which case $p_T(A,B)$ is the probability that
+players who measure $A$ and $B^{\mathsf T}$ agree. We shall also use the
+lemma for a measurement $B$ on whose defect we have no bound, and this is
+why only $q_T(A)$ appears on the right side of \eqref{eq:cut} below.
+
+\begin{lemma}\label{lem:cut}
+Let $T\geq0$, $\tau(T^2)=1$. For measurements $A,B$ put
+\[
+ \begin{gathered}
+ p_T(A,B)=\sum_a\tau(TA_aTB_a),\\
+ \delta_T(A,B)=1-p_T(A,B),\qquad q_T(A)=\delta_T(A,A).
+ \end{gathered}
+\]
+There is a distribution on nonzero spectral projections $\Pi$ of $T$
+such that, writing $A^\Pi_a=\Pi A_a\Pi$ on $\im\Pi$, and using the
+normalized trace $\tau_\Pi$ there, we have
+\begin{align}
+ \E_\Pi \tau_\Pi(A^\Pi_a)&=\tau(T^2A_a),                 \label{eq:unary}\\
+ \left|\E_\Pi\delta(A^\Pi,B^\Pi)-\delta_T(A,B)\right|
+ &\leq\sqrt{2q_T(A)},\qquad q_T(A)\leq2\delta_T(A,B). \label{eq:cut}
+\end{align}
+\end{lemma}
+
+\begin{proof}
+We begin with the bound on $q_T(A)$.
+Cauchy--Schwarz for the families $(T^{1/2}A_aT^{1/2})_a$ and
+$(T^{1/2}B_aT^{1/2})_a$ gives
+\[
+ p_T(A,B)^2\leq p_T(A,A)p_T(B,B)\leq p_T(A,A),
+\]
+since $p_T(B,B)=\sum_b\tau(TB_bTB_b)\leq\sum_b\tau(TB_bT)=1$. Thus
+\[
+ q_T(A)\leq1-p_T(A,B)^2
+ =\bigl(1+p_T(A,B)\bigr)\delta_T(A,B)\leq2\delta_T(A,B).
+\]
+The number $q_T(A)$ also controls the commutators of $T$ with the
+effects of $A$. Expanding the squares, we have
+\begin{align*}
+ \sum_a\norm{[T,A_a]}^2
+ &=2\sum_a\tau(T^2A_a^2)-2\sum_a\tau(TA_aTA_a)\\
+ &=2\sum_a\tau(T^2A_a^2)-2+2q_T(A),
+\end{align*}
+and $\sum_a\tau(T^2A_a)=\tau(T^2)=1$. Therefore
+\begin{equation}\label{eq:commdefect}
+ 2q_T(A)=\sum_a\norm{[T,A_a]}^2
+             +2\sum_a\tau\bigl(T^2(A_a-A_a^2)\bigr).
+\end{equation}
+
+We now define the distribution.
+Let $0=s_0<s_1<\dots<s_l$ list zero and the distinct positive
+eigenvalues of $T^2$, and for $1\leq j\leq l$ set
+\[
+ \Pi_j=\one_{[s_j,\infty)}(T^2),\qquad
+ \Pr[\Pi=\Pi_j]=(s_j-s_{j-1})\tau(\Pi_j).
+\]
+Since $\sum_j(s_j-s_{j-1})\Pi_j=T^2$, these probabilities add up to
+$\tau(T^2)=1$, and
+\[
+ \E_\Pi \tau_\Pi(A^\Pi_a)
+ =\sum_j(s_j-s_{j-1})\tau(\Pi_j)\,
+        \frac{\tau(\Pi_jA_a)}{\tau(\Pi_j)}
+ =\tau(T^2A_a),
+\]
+which is \eqref{eq:unary}.
+
+To prove \eqref{eq:cut}, take an eigenbasis in which $T=\diag(t_i)$.
+The probabilities of agreement before and after the compression are
+\begin{align*}
+ p_T(A,B)&=d^{-1}\sum_{a,i,h}t_it_h (A_a)_{ih}(B_a)_{hi},\\
+ \E_\Pi\sum_a\tau_\Pi(A^\Pi_a B^\Pi_a)
+ &=d^{-1}\sum_{a,i,h}\min(t_i^2,t_h^2)(A_a)_{ih}(B_a)_{hi}.
+\end{align*}
+Their coefficients differ by
+$|t_it_h-\min(t_i^2,t_h^2)|=\min(t_i,t_h)|t_i-t_h|$, so that by
+Cauchy--Schwarz
+\begin{align*}
+ \left|\E_\Pi\delta(A^\Pi,B^\Pi)-\delta_T(A,B)\right|
+ &\leq d^{-1}\sum_{a,i,h}|t_i-t_h|\,|(A_a)_{ih}|\cdot
+                         t_h\,|(B_a)_{hi}|\\
+ &\leq\left(\sum_a\norm{[T,A_a]}^2\right)^{1/2}
+      \left(\sum_a\tau(T^2B_a^2)\right)^{1/2}\\
+ &\leq\sqrt{2q_T(A)} ,
+\end{align*}
+where the last step uses \eqref{eq:commdefect} and
+$\sum_a B_a^2\leq I$.
+\end{proof}
+
+\subsection{From constraints to a projection game}
+
+We now describe verifiers in a form that separates the number of
+questions from the size of each answer. Every equality is counted once,
+even when it compares two long strings.
+
+\begin{definition}\label{def:system}
+A system has a finite nonempty set $J$ of contexts. Context $j$ has
+a finite nonempty outcome set $\mathcal A_j$ and a predicate $L_j$ on
+$\mathcal A_j$. Each edge $e=jj'$ between distinct contexts specifies
+readouts $f_{j,e},f_{j',e}$. Parallel edges are allowed.
+The two readouts take values in the same label set but may have
+different images.
+
+A solution with error $\eta$ consists of PVMs $P_j$ on one nonzero
+finite-dimensional space satisfying
+\begin{align*}
+ \sum_{a:L_j(a)=0}\tau(P_{j,a})&\leq\eta
+                              &&(j\in J),\\
+ \delta(P_j[f_{j,e}],P_{j'}[f_{j',e}])&\leq\eta
+                              &&(e=jj').
+\end{align*}
+A solution with error zero is called exact. A bounded system has a
+bounded number of contexts and edges, independently of the input.
+\end{definition}
+
+In an exact solution the two marginal PVMs on an edge coincide, by
+\eqref{eq:delta}.
+
+It is sometimes convenient to have the compared values written out in
+the answers. Given a system $\cS$, let $\cS^+$ be the system in which
+the answer at each endpoint $j$ of an edge $e$ contains an extra block
+$b_e$. The predicate at $j$ also checks that $b_e=f_{j,e}(a)$, and the
+edge now compares the two stored blocks. An exact solution of $\cS$
+extends to $\cS^+$ by evaluating the readouts.
+
+Conversely, suppose that a solution of $\cS^+$ has error $\eta$.
+For $e=jj'$ sample the complete outcomes $(a,\mathbf b)$ and
+$(a',\mathbf b')$ jointly, with probabilities given by the trace of the
+product of their projections. If the original labels differ, then one
+of the two local checks fails or the stored blocks differ. Forgetting all
+stored blocks therefore gives
+\begin{equation}\label{eq:forget}
+ \begin{aligned}
+ \Pr[f_{j,e}(a)\ne f_{j',e}(a')]
+ &\leq\Pr[f_{j,e}(a)\ne b_e]+\Pr[b_e\ne b'_e]\\
+ &\quad+\Pr[b'_e\ne f_{j',e}(a')]\leq 3\eta.
+ \end{aligned}
+\end{equation}
+The local error remains at most $\eta$.
+
+We associate the following incidence game with a system. Bob gets a
+context $j$ and gives an outcome $a$. Alice gets either the name $j$, in
+which case she should return a copy of the full answer $a$, or the name
+of an edge $e$ incident to $j$, in which case she should return
+$f_{j,e}(a)$. A pair of questions of either form is an incidence. The
+verifier samples uniformly among incidences, checks $L_j(a)=1$ and
+requires Alice's answer to be $a$ or $f_{j,e}(a)$, respectively. This is
+a projection game, since Bob's answer determines at most one accepting
+answer for Alice. On an edge question, Alice does not learn which
+endpoint Bob received.
+
+\begin{lemma}\label{lem:incidence}
+An exact solution gives a perfect finite-dimensional strategy for the
+incidence game. If a strategy for the incidence game with $b$
+incidences fails with probability $\eps$, the system has a solution
+of error at most $544 b^{3/2}\sqrt{\eps}$. If the shared pure state
+has Schmidt rank at most $d$, the solution can be taken on a space
+of dimension at most $d$.
+\end{lemma}
+
+\begin{proof}
+Given an exact solution, use a tracial strategy in which Bob measures
+$P_j$. For a full copy Alice measures $P_j$ as well, and for an edge
+$e=jj'$ she measures the common marginal
+$P_j[f_{j,e}]=P_{j'}[f_{j',e}]$. This strategy is perfect.
+
+For soundness, compress both families of effects to the Schmidt
+supports of the shared pure state and choose Schmidt bases there.
+Write $d$ for the common support dimension. If the Schmidt
+coefficients are $t_i/\sqrt d$ and the second player's effects are
+transposed, the joint probabilities have the form
+\[
+ \Pr[c,a\mid u,v]=\tau(TA_{u,c}T B_{v,a}),\qquad T=\diag(t_i),
+ \qquad \tau(T^2)=1.
+\]
+Each incidence has probability $1/b$, so its mismatch and
+local error are at most $x=\min(1,b\eps)$ each. We compress all
+measurements to the random spectral subspace of Lemma~\ref{lem:cut}.
+By \eqref{eq:unary} the expected local error does not change, and by
+\eqref{eq:cut} the expected mismatch is at most
+$x+\sqrt{2\cdot2x}=x+2\sqrt x$. Since $x\leq\sqrt x$, the expected sum
+of these errors over all incidences is at most
+\[
+ b(x+x+2\sqrt{x})\leq4b\sqrt x\leq4b^{3/2}\sqrt{\eps}=:\zeta .
+\]
+Fix a projection for which the sum, and hence each individual error, is
+at most $\zeta$. We work on its range throughout the rest of the proof,
+so the dimension never exceeds $d$.
+
+Write $A_j,B_j$ for the compressed measurements for a full copy,
+and $A_e$ for the one at edge $e$. By \eqref{eq:delta} and
+Lemma~\ref{lem:round}, there are PVMs $P_j$ with
+\[
+ \defect(B_j)\leq2\delta(A_j,B_j)\leq2\zeta,\qquad
+ \delta(P_j,B_j)\leq8\defect(B_j)\leq16\zeta.
+\]
+The probability of a local failure for $P_j$ is at most that for
+$B_j$ plus $\delta(P_j,B_j)$, hence at most $17\zeta$. On each edge,
+\eqref{eq:coarse} and \eqref{eq:triangle} give
+\[
+ \delta(P_j[f_{j,e}],A_e)
+ \leq 2\delta(P_j,B_j)+2\delta(B_j[f_{j,e}],A_e)\leq34\zeta.
+\]
+The measurement $A_e$ is the same at both endpoints of $e=jj'$, and a
+second application of \eqref{eq:triangle} gives
+\begin{align*}
+ \delta(P_j[f_{j,e}],P_{j'}[f_{j',e}])
+ &\leq2\delta(P_j[f_{j,e}],A_e)+2\delta(A_e,P_{j'}[f_{j',e}])\\
+ &\leq136\zeta=544b^{3/2}\sqrt\eps .
+ \qedhere
+\end{align*}
+\end{proof}
+
+\section{A constant-question test for two Pauli bases}
+\label{sec:pauli}
+
+To sample a long string inside a system, we need a measurement in
+the standard basis and another in the Fourier basis. The length of
+the string may grow, but the number of contexts must stay fixed.
+As outlined in the introduction, we test the relation between the two
+bases on two copies of the register and for all pairs $(a,b)$ at once.
+The spectral gap that we need is that of a matrix group acting on the
+\emph{indices} $(a,b)$ of these relations.
+
+Let $r=3m$, $m\geq1$, and $W=\F_2^r$. On $\ell^2(W)$ write
+\[
+ Z^0(a)\ket z=(-1)^{a\cdot z}\ket z,\qquad X^0(b)\ket z=\ket{z+b}.
+\]
+The corresponding PVMs are
+\[
+ \op Z^0_z=\ket z\bra z,\qquad
+ \op X^0_x=\ket{\widehat x}\bra{\widehat x},\qquad
+ \ket{\widehat x}=|W|^{-1/2}\sum_z(-1)^{x\cdot z}\ket z .
+\]
+For PVMs $\op U,\op V$ with outputs in $W$ we write
+$U(a)=\sum_z(-1)^{a\cdot z}\op U_z$ and similarly for $V(a)$. Then
+\begin{equation}\label{eq:fourier}
+ U(a)U(b)=U(a+b),\qquad
+ \norm{U(a)-V(a)}^2\leq4\delta(\op U,\op V).
+\end{equation}
+The first identity follows from $\op U_z\op U_{z'}=0$ for $z\ne z'$.
+The inequality holds for arbitrary signs. Indeed, for
+PVMs $A,B$ on the same outcome set and signs $\sigma$ we have
+\begin{equation}\label{eq:signs}
+ \begin{aligned}
+ A(\sigma)&=\sum_x\sigma_x A_x,\\
+ \norm{A(\sigma)-B(\sigma)}^2
+ &=2-2\sum_{x,y}\sigma_x\sigma_y\,\tau(A_xB_y)\\
+ &=\sum_{x,y}(\sigma_x-\sigma_y)^2\tau(A_x B_y)
+ \leq4\delta(A,B).
+ \end{aligned}
+\end{equation}
+
+We will use the following form of the test, which allows additional
+measurements in the system to act on the same space.
+
+\begin{proposition}\label{prop:pauli}
+For every $r=3m$ with $m\geq1$ there is a system with at most $34$
+contexts and $59$ edges, two distinguished contexts $\op Z_1,\op X_1$,
+and an exact solution in which these are $\op Z^0,\op X^0$ on the first
+of two copies of $\ell^2(W)$. All answers have $O(r)$ bits and all
+predicates and maps have circuits
+of size $\poly(r)$, constructible in $\poly(r)$ time.
+
+If a system containing these tests has a solution of error $\eps$,
+it has a solution of error at most $2^{52}\eps$ on a space
+$\ell^2(W)\otimes\cK$ with
+\[
+ \op Z_1=\op Z^0\otimes I_{\cK},\qquad
+ \op X_1=\op X^0\otimes I_{\cK}.
+\]
+If the given solution has dimension $d$ and $\nu=2^{40}\eps\leq1/32$,
+the new space satisfies
+\begin{equation}\label{eq:dimension}
+   (1-16\nu)d\leq 2^r\dim\cK\leq(1+16\nu)d,\qquad \dim\cK\geq1.
+\end{equation}
+The error bound is uniform in $r$ and in the dimension of the given
+solution.
+\end{proposition}
+
+The surrounding system may include other contexts and edges. We transfer every
+measurement to the same new space, so that every comparison with these
+other contexts is controlled as well. The two-sided dimension estimate
+will also give the direct dimension witness in
+Corollary~\ref{cor:witness}.
+
+\subsection{A transitive linear action}
+
+We first specify the matrices used by the verifier. Ershov and
+Jaikin-Zapirain \cite[Theorem~1.1]{EJ} proved that for a finitely
+generated associative ring $R$ with identity and $l\geq3$, the group
+$\EL_l(R)$ generated by elementary matrices has property~\textup{(T)}.
+Thus for any fixed finite generating set $S$ there is $\kappa>0$
+such that every unitary representation $\pi$ satisfies
+\begin{equation}\label{eq:kazhdan}
+ \kappa\|\xi-P_{\rm inv}\xi\|
+ \leq\max_{s\in S}\|\pi(s)\xi-\xi\|,
+\end{equation}
+where $P_{\rm inv}$ projects onto the invariant vectors. In other
+words, a vector that is almost fixed by the generators is close to a
+vector that is fixed by the whole group.
+
+We take $R=\F_2\langle u,v\rangle$, the free associative algebra, and
+\[
+ \Gamma=\EL_3(R),\qquad
+ S=\{e_{ij}(w):i\ne j,\ w\in\{1,u,v\}\},\qquad
+ e_{ij}(w)=I+wE_{ij}.
+\]
+For distinct $i,j,k$,
+\[
+ e_{ij}(a)e_{ij}(b)=e_{ij}(a+b),\qquad
+ e_{ik}(a)e_{kj}(b)e_{ik}(a)^{-1}e_{kj}(b)^{-1}=e_{ij}(ab).
+\]
+The second relation produces all words in $u,v$ by induction on the
+length, and the first produces their sums, so that $S$ generates
+$\Gamma$. For this set, \cite[eqs.~(6.1)--(6.2)]{EJ} gives
+\[
+ \kappa\geq \frac{1}{8(24+6+36\sqrt{2})}>10^{-3}.
+\]
+
+This is a statement about one infinite group, which we apply to binary
+matrices of arbitrary size by mapping $R$ onto a matrix algebra.
+On $\F_2^m$ let $U$ send each coordinate vector to the next cyclically
+and let $V$ project onto the first one. The substitution
+\[
+ u\longmapsto U,\quad v\longmapsto V,\qquad
+ U^i V U^{-j}=E_{i+1,j+1}\quad(0\leq i,j<m)
+\]
+maps $R$ onto $M_m(\F_2)$, since $U^{-1}=U^{m-1}$.
+Denote the resulting action on $W=(\F_2^m)^3$ by $\rho$ and put
+$\mathcal G=\{I\}\cup\rho(S)$. This set has at most $19$ elements for
+every $m$, and the constant $\kappa$ does not depend on $m$ either.
+
+The image $\rho(\Gamma)$ is transitive on $W\setminus\{0\}$. Indeed,
+if the block $w_j$ is nonzero, one can change any other block by
+\[
+ w_i\longmapsto w_i+A w_j,\qquad
+ \{Aw_j:A\in M_m(\F_2)\}=\F_2^m .
+\]
+Let $\mathbf e_1$ be the first coordinate vector of $\F_2^m$, let
+$w_j\ne0$ and let $i,k$ be the other two indices. Listing the blocks in
+the order $(i,j,k)$, we obtain in three steps
+\[
+ (w_i,w_j,w_k)\longmapsto(\mathbf e_1,w_j,w_k)
+ \longmapsto(\mathbf e_1,0,w_k)\longmapsto(\mathbf e_1,0,0).
+\]
+If $i\ne1$, the transfer in blocks $(1,i)$ uses the two steps
+\[
+ (0,\mathbf e_1)\longmapsto(\mathbf e_1,\mathbf e_1)
+ \longmapsto(\mathbf e_1,0).
+\]
+In particular, for $e=(1,0,\ldots,0)\in W$,
+\begin{equation}\label{eq:orbit}
+ \{\rho(\gamma)e:\gamma\in\Gamma\}=W\setminus\{0\}.
+\end{equation}
+
+\subsection{The joint measurements}
+
+We describe the system of Proposition~\ref{prop:pauli}. Requiring
+a joint measurement of two readouts means adding a context for the
+pair, with edges identifying its two marginals with the specified
+readouts. Such a context forces the two readouts to commute
+approximately. Let $A,B$ be the two readout PVMs, and let the joint PVM
+$J$ have marginals $J^1,J^2$ with
+$\delta(A,J^1),\delta(B,J^2)\leq\eps$. Then for any signs
+$\sigma,\lambda$ we have
+\begin{align}
+ J^1(\sigma)J^2(\lambda)
+ &=J^2(\lambda)J^1(\sigma)
+   =\sum_{x,y}\sigma_x\lambda_y J_{x,y},\notag\\
+ \norm{A(\sigma)B(\lambda)-J^1(\sigma)J^2(\lambda)}
+ &\leq\norm{A(\sigma)-J^1(\sigma)}
+       +\norm{B(\lambda)-J^2(\lambda)}\notag\\
+ &\leq4\sqrt{\eps}.                                           \label{eq:jointsign}
+\end{align}
+The same estimate holds in reverse order, and hence
+\[
+ \norm{A(\sigma)B(\lambda)-B(\lambda)A(\sigma)}\leq8\sqrt\eps .
+\]
+
+\begin{construction}\label{cons:pauli}
+The system has the following contexts and identifications.
+\begin{enumerate}
+\item Four contexts $\op Z_i,\op X_i$, $i=1,2$, with outputs
+ $z_i,x_i\in W$. The index $i$ refers to the copy of the register.
+\item Joint measurements for the four choices of one context from each
+ copy.
+\item For each $g\in\mathcal G$, a context with two $W$-valued outputs.
+ Its first marginal is identified with a readout of the joint $XX$
+ context, and its second with a readout of the joint $ZZ$ context,
+ using the maps
+ \begin{equation}\label{eq:bell}
+  (x_1,x_2)\longmapsto g^{\mathsf T}x_1+x_2,\qquad
+  (z_1,z_2)\longmapsto g^{-1}z_1+z_2 .
+ \end{equation}
+\item A joint measurement of the first bit of $x_1$ and the last $r-1$
+ bits of $z_1$.
+\item The six row and column contexts of the magic square
+ \cite[Section~3.2]{dlS}. Each reports three signs, with row products
+ $+1,+1,+1$ and column products $+1,+1,-1$. The two readings of every
+ cell are identified. The second cell of the first row and the first
+ cell of the second row are identified with $(-1)^{e\cdot x_1}$ and
+ $(-1)^{e\cdot z_1}$, respectively.
+\end{enumerate}
+\end{construction}
+
+There are at most $4+4+19+1+6=34$ contexts. The four joint contexts
+and the matrix contexts use two comparisons each. The mixed basis
+context uses two, the cells of the square use nine, and the two
+Pauli identifications use two. Thus there are at most
+$2(4+19)+2+9+2=59$ edges. The shifts, coordinate projections and
+binary matrix operations in these readouts have uniform polynomial-size
+circuits.
+
+In the exact solution use the two standard Pauli registers. The parity
+$b\cdot(g^{\mathsf T}x_1+x_2)$ of the first readout in \eqref{eq:bell}
+is $(gb)\cdot x_1+b\cdot x_2$, and the parity $a\cdot(g^{-1}z_1+z_2)$ of
+the second is $(g^{-\mathsf T}a)\cdot z_1+a\cdot z_2$. The Fourier
+observables of the two readouts are therefore
+\[
+ X_1(gb)X_2(b),\qquad Z_1(g^{-\mathsf T}a)Z_2(a).
+\]
+Interchanging them produces the sign
+\[
+ (-1)^{(gb)\cdot(g^{-\mathsf T}a)}(-1)^{b\cdot a}
+ =(-1)^{b\cdot a}(-1)^{b\cdot a}=1 .
+\]
+Hence they commute, and their joint spectral measurement provides the
+context for $g$. The measurements in the fourth item act on different
+qubits and commute as well.
+For the square, abbreviate $X_i=X_i(e)$ and $Z_i=Z_i(e)$ in the array
+\[
+ \begin{pmatrix}
+ X_2&X_1&X_2 X_1\\
+ Z_1&Z_2&Z_1 Z_2\\
+ X_2 Z_1&X_1 Z_2&(X_2 Z_1)(X_1 Z_2)
+ \end{pmatrix}.
+\]
+The entries in each row and column commute. All products along the rows
+and along the first two columns are $I$, while the last column has
+product $-I$ since
+\[
+ (X_2 Z_1)(X_1 Z_2)=-(X_2 X_1)(Z_1 Z_2).
+\]
+All the identifications use binary linear maps or fixed sign
+conditions. Every joint answer uses at most $2r$ bits. This proves the
+completeness and size assertions.
+
+\subsection{Propagation of the commutation relations}
+
+Suppose the error is at most $\eps$ and write $t=\sqrt{\eps}$. We derive
+the relation between the two bases first for one pair of observables,
+then for the vector $b=e$ and all $a$, and finally, by symmetry, for
+all $b$. All the sign observables have norm one as operators, so that we
+can compare their products by
+\[
+ \norm{U_1\cdots U_l-V_1\cdots V_l}
+ \leq\sum_{i=1}^l\norm{U_i-V_i}\qquad
+ (\|U_i\|_{\rm op},\|V_i\|_{\rm op}\leq1).
+\]
+
+\paragraph{The magic square.}
+For this calculation only, replace every
+outcome of incorrect parity in a row or column by one of the
+prescribed parity. After this replacement the probability of
+a disagreement at a cell is at most $\eps+2\eps=3\eps$, and by
+\eqref{eq:signs} its two readings differ in norm by at most
+$2\sqrt{3}\,t\leq4t$. Label the nine row readings by
+\[
+ \begin{pmatrix}
+ A&B&AB\\ C&D&CD\\ E&H&EH
+ \end{pmatrix}.
+\]
+Denote the column readings by a prime. The parity conditions on the
+columns are
+\[
+ E'=A'C',\qquad H'=B'D',\qquad (EH)'=-(AB)'(CD)'.
+\]
+Each of these equations involves three readings, and replacing a column
+reading by the row reading of the same cell costs $4t$. Thus
+\[
+ \norm{E-AC}\leq 12t,\qquad \norm{H-BD}\leq 12t,\qquad
+ \norm{EH+(AB)(CD)}\leq 12t .
+\]
+Since $(AC)(BD)+(AB)(CD)=A(CB+BC)D$ and $A,D$ are unitary,
+\begin{align*}
+ \norm{CB+BC}&=\norm{(AC)(BD)+(AB)(CD)}\\
+ &\leq\norm{(AC)(BD)-EH}+\norm{EH+(AB)(CD)}\\
+ &\leq(12t+12t)+12t=36t.
+\end{align*}
+The cells $B$ and $C$ are identified with $X_1(e)$ and $Z_1(e)$,
+respectively, so that $\norm{B-X_1(e)}$ and $\norm{C-Z_1(e)}$ are both at
+most $4t$. Therefore
+\[
+ \norm{X_1(e)Z_1(e)+Z_1(e)X_1(e)}\leq36t+16t=52t .
+\]
+
+\paragraph{The vector $b=e$.}
+For $a\in W$, the vector $a'=a+(a\cdot e)e$ has zero first coordinate.
+The joint measurement of the first $X$ bit and the remaining $Z$ bits
+gives $\norm{[X_1(e),Z_1(a')]}\leq8t$ by \eqref{eq:jointsign}. We use
+$Z_1(a)=Z_1(e)^{a\cdot e} Z_1(a')$ and conjugate the two factors
+separately to get
+\[
+ X_1(e)Z_1(a)X_1(e)
+ =\bigl(X_1(e)Z_1(e)X_1(e)\bigr)^{a\cdot e}\,X_1(e)Z_1(a')X_1(e).
+\]
+Here the first factor is within $52t$ of
+$(-1)^{a\cdot e}Z_1(e)^{a\cdot e}$ and the second is within $8t$ of
+$Z_1(a')$, which yields
+\begin{equation}\label{eq:onepauli}
+ \norm{X_1(e)Z_1(a)X_1(e)-(-1)^{a\cdot e}Z_1(a)}\leq60t.
+\end{equation}
+
+\paragraph{Comparing two matrices.}
+For $a,b\in W$ put
+\[
+ D_i(a,b)=X_i(b)Z_i(a)X_i(b)Z_i(a),\qquad
+ F(a,b)=(-1)^{a\cdot b}D_1(a,b).
+\]
+The exact relation between the two bases is $F(a,b)=I$.
+
+Let $B_g^X(b),B_g^Z(a)$ be the two parity observables of the
+context for $g$. Comparing them with the readouts \eqref{eq:bell} of the
+joint contexts costs $2t$ by \eqref{eq:signs}, and replacing the joint
+contexts by the original observables costs $4t$ by \eqref{eq:jointsign}.
+Thus
+\begin{align*}
+ \norm{B_g^X(b)-X_1(gb)X_2(b)}&\leq 2t+4t,\\
+ \norm{B_g^Z(a)-Z_1(g^{-\mathsf T}a)Z_2(a)}&\leq 2t+4t.
+\end{align*}
+Put $a_g=g^{-\mathsf T}a$, $b_g=gb$ and
+$U=X_1(b_g)X_2(b)Z_1(a_g)Z_2(a)$. The observables $B_g^X(b)$ and
+$B_g^Z(a)$ commute, so that $(B_g^X(b)B_g^Z(a))^2=I$, and replacing the
+four factors of this product gives
+\[
+ \norm{I-U^2}\leq4\cdot6t .
+\]
+To compare $U^2$ with the product grouped by register, write
+\begin{align*}
+ U^2&=X_1(b_g)X_2(b)Z_1(a_g)Z_2(a)\,X_1(b_g)X_2(b)Z_1(a_g)Z_2(a),\\
+ D_1(a_g,b_g)D_2(a,b)
+ &=X_1(b_g)Z_1(a_g)X_1(b_g)Z_1(a_g)\,X_2(b)Z_2(a)X_2(b)Z_2(a).
+\end{align*}
+This takes $3+2+1=6$ interchanges of factors from different copies, each
+of which uses one of the four joint measurements between the copies and
+costs $8t$. Hence
+\begin{align*}
+ \norm{U^2-D_1(a_g,b_g)D_2(a,b)}&\leq6\cdot8t,\\
+ \norm{D_1(a_g,b_g)-D_2(a,b)^*}
+ &=\norm{D_1(a_g,b_g)D_2(a,b)-I}\leq24t+48t=72t.
+\end{align*}
+The operator $D_2(a,b)^*$ does not involve $g$. Comparing with $g=I$
+and using $a_g\cdot b_g=a\cdot b$ for the signs, we obtain
+\begin{equation}\label{eq:generator}
+ \norm{F(g^{-\mathsf T}a,gb)-F(a,b)}\leq144t
+                                      \qquad(g\in\mathcal G).
+\end{equation}
+
+\paragraph{Invariance under the group.}
+Consider the Hilbert space of matrix-valued functions on $W^2$
+with norm $\|f\|_{\rm av}^2=\E_{a,b}\norm{f(a,b)}^2$.
+The permutations
+\[
+ R_g(a,b)=(g^{-\mathsf T}a,gb),\qquad T_c(a,b)=(a,b+c)
+\]
+of $W^2$ act on it by composition. In particular
+$\pi(\gamma)f=f\circ R_{\rho(\gamma)^{-1}}$ is a unitary
+representation of $\Gamma$. Since it only permutes the indices, it is an
+exact representation even though the operators $X_1(b),Z_1(a)$ satisfy
+the relations only approximately. Each generator is an involution, and
+therefore \eqref{eq:generator} says that
+$\|\pi(s)F-F\|_{\rm av}\leq144t$ for $s\in S$. By \eqref{eq:kazhdan},
+\begin{align*}
+ \|F-P_{\rm inv}F\|_{\rm av}&\leq144t/\kappa,\\
+ \sup_{g\in\rho(\Gamma)}\|F\circ R_g-F\|_{\rm av}
+ &\leq2\|F-P_{\rm inv}F\|_{\rm av}\leq288t/\kappa.
+\end{align*}
+
+\paragraph{From symmetries to translations.}
+Abbreviate $X_b=X_1(b)$ and $Z_a=Z_1(a)$. Since $X_b^2=Z_a^2=I$ and
+$X_bX_c=X_{b+c}$,
+\begin{align}
+ X_bF(a,c)X_bF(a,b)
+ &=(-1)^{a\cdot(b+c)}X_b(X_c Z_a X_c Z_a)X_b(X_b Z_a X_b Z_a)
+       \notag\\
+ &=(-1)^{a\cdot(b+c)}X_bX_c Z_a X_cX_bZ_a\notag\\
+ &=(-1)^{a\cdot(b+c)} X_{b+c}Z_aX_{b+c}Z_a=F(a,b+c).
+                                                               \label{eq:cocycle}
+\end{align}
+Both $X_b$ and $F(a,b)$ are unitary. Hence, for every $b$,
+\[
+ \norm{F(a,b+c)-F(a,b)}
+ =\norm{X_b(F(a,c)-I)X_bF(a,b)}=\norm{F(a,c)-I},
+\]
+and averaging the squares over $a$ and $b$ gives
+\[
+ \|F\circ T_c-F\|_{\rm av}^2=\E_a\norm{F(a,c)-I}^2 .
+\]
+For $c=e$ we know from \eqref{eq:onepauli} that
+$\norm{F(a,e)-I}\leq60t$ for every $a$, so that
+$\|F\circ T_e-F\|_{\rm av}\leq60t$. For an arbitrary $c\ne0$ we use
+\eqref{eq:orbit} to choose $g\in\rho(\Gamma)$ with $ge=c$, and then
+$R_g T_e R_g^{-1}=T_{ge}=T_c$. Since composition with $R_g$ and with
+$T_e$ preserves the norm,
+\begin{align*}
+ \|F\circ T_c-F\|_{\rm av}
+ &=\|F\circ R_g\circ T_e-F\circ R_g\|_{\rm av}\\
+ &\leq\|(F\circ R_g-F)\circ T_e\|_{\rm av}
+      +\|F\circ T_e-F\|_{\rm av}\\
+ &\quad+\|F-F\circ R_g\|_{\rm av}\\
+ &=2\|F\circ R_g-F\|_{\rm av}+\|F\circ T_e-F\|_{\rm av}\\
+ &\leq (576/\kappa+60)t\leq 2^{20}t.
+\end{align*}
+Consequently
+\begin{equation}\label{eq:weyl}
+ \begin{aligned}
+ \sup_c\E_a\norm{X_1(c)Z_1(a)X_1(c)-(-1)^{a\cdot c} Z_1(a)}^2
+ &=\sup_c\E_a\norm{F(a,c)-I}^2\\
+ &=\sup_c\|F\circ T_c-F\|_{\rm av}^2\leq 2^{40}\eps.
+ \end{aligned}
+\end{equation}
+
+\subsection{Extraction of the register}
+
+We finish the proof of Proposition~\ref{prop:pauli} by using
+\eqref{eq:weyl} to identify the whole measurement, including its
+fine outcomes, while keeping the other contexts on the same space.
+
+\begin{proof}[Completion of the proof of Proposition~\ref{prop:pauli}]
+Put $\nu=2^{40}\eps$. We may assume $\nu\leq 1/32$, since otherwise
+$2^{52}\eps\geq1$ and any choice of the other measurements on the
+ideal space suffices. Let $P_z=(\op Z_1)_z$ on $\cH=\C^d$. We embed
+$\cH$ into $\ell^2(W)\otimes\cH$, find a projection of product form near
+the image, and move all measurements to the range of that projection.
+
+\proofstep{1}{An approximate intertwiner} Define
+\[
+ V=\sum_z\ket z\otimes X_1(z)P_z,\qquad
+ V^*V=\sum_zP_zX_1(z)^2P_z=I,\qquad P=VV^* .
+\]
+For rectangular matrices and for operators on the larger space
+we use $\norm{Y}^2=d^{-1}\Tr(Y^*Y)$ with the original $d$, and
+we suppress identity factors on $\cH$. The isometry $V$ carries
+$\op Z_1$ exactly to the ideal measurement, since
+$VP_z=\op Z^0_z V$. For the other basis, the $z$th block row satisfies
+\begin{align*}
+ (\bra z\otimes I)(VX_1(c)-X^0(c)V)
+ &=X_1(z)P_zX_1(c)-X_1(z+c)P_{z+c}\\
+ &=X_1(z)\bigl(P_z X_1(c)-X_1(c) P_{z+c}\bigr).
+\end{align*}
+By Parseval's identity and \eqref{eq:weyl},
+\begin{align}
+ \norm{VX_1(c)-X^0(c)V}^2
+ &=\sum_z\norm{P_zX_1(c)-X_1(c)P_{z+c}}^2\notag\\
+ &=\E_a\norm{\sum_z(-1)^{a\cdot z}
+       \bigl(P_zX_1(c)-X_1(c)P_{z+c}\bigr)}^2\notag\\
+ &=\E_a\norm{Z_1(a)X_1(c)-(-1)^{a\cdot c}X_1(c)Z_1(a)}^2
+ \leq\nu.                                                    \label{eq:intertwine}
+\end{align}
+
+\proofstep{2}{A projection of product form}
+Since $\op Z^0_zVV^*=VP_zV^*=VV^*\op Z^0_z$, the projection $P$ commutes
+with $\op Z^0$. It is also almost invariant under translations. Writing
+$P=(VX_1(c))(VX_1(c))^*$ and
+$X^0(c)PX^0(c)=(X^0(c)V)(X^0(c)V)^*$, we get from
+\eqref{eq:intertwine}
+\[
+ \norm{P-X^0(c)PX^0(c)}
+ \leq 2\norm{VX_1(c)-X^0(c)V}\leq2\sqrt{\nu}.
+\]
+Averaging the translates of the block diagonal matrix $P$ makes all its
+diagonal blocks equal. Put
+\[
+ \bar P=\E_c X^0(c)PX^0(c)=I\otimes R_0,\qquad
+ Q=\one_{[1/2,1]}(\bar P)=I\otimes R .
+\]
+Then $\norm{\bar P-P}\leq2\sqrt\nu$. Moreover $Q$ is at least as close
+to $\bar P$ as any other projection $Q'$. Indeed,
+\[
+ d\norm{\bar P-Q'}^2=\Tr(\bar P^2)+\Tr((I-2\bar P)Q'),
+\]
+and in an eigenbasis of $\bar P$ the diagonal entries of $Q'$ lie in
+$[0,1]$, so that the choice $Q'=Q$ minimizes every summand of the second
+trace. Taking $Q'=P$, we find
+$\norm{\bar P-Q}\leq\norm{\bar P-P}\leq2\sqrt{\nu}$ and hence
+$\norm{P-Q}\leq4\sqrt\nu$. Since $\Tr P=\Tr V^*V=d$, this gives
+\begin{equation}\label{eq:corner}
+ \begin{gathered}
+ u=d^{-1}\Tr P(I-Q),\qquad v=d^{-1}\Tr Q(I-P),\\
+ u+v=\norm{P-Q}^2\leq16\nu,\qquad
+ \beta=d^{-1}\Tr Q=1-u+v\geq\tfrac12.
+ \end{gathered}
+\end{equation}
+Since $|\beta-1|\leq u+v$ and $Q=I\otimes R$, the nonzero space
+$\cK=\im R$ satisfies \eqref{eq:dimension}. In particular, the lower
+bound on the rank of $Q$ has no factor depending on the number of
+outcomes.
+
+\proofstep{3}{Moving a measurement to $\im Q$}
+For any context $M$, the operators $\widetilde M_a=VM_aV^*$ are
+projections with sum $P$. On $\im Q$ take the POVM
+\[
+ C_a=Q\widetilde M_a Q+\one_{\{a=a_0\}}Q(I-P)Q
+\]
+for a fixed output $a_0$. We first bound its distance from
+$\widetilde M$. The two terms of
+\[
+ \widetilde M_a-Q\widetilde M_a Q
+ =(I-Q)\widetilde M_a+Q\widetilde M_a(I-Q)
+\]
+are orthogonal, and each has squared norm at most
+$d^{-1}\Tr\bigl((I-Q)\widetilde M_a\bigr)$. Therefore
+\begin{align*}
+ \sum_a\norm{\widetilde M_a-Q\widetilde M_a Q}^2
+ &\leq 2d^{-1}\Tr P(I-Q)=2u,\\
+ \norm{Q(I-P)Q}^2&\leq d^{-1}\Tr Q(I-P)=v,\\
+ \sum_a\norm{\widetilde M_a-C_a}^2&\leq 4u+2v\leq64\nu.
+\end{align*}
+The same bounds hold for every coarsening of the outcomes, because a
+coarsening of $\widetilde M$ again consists of projections with sum
+$P$.
+
+Next we bound the defect of $C$. The map $Y\mapsto QYQ$ is an
+orthogonal projection for the Hilbert--Schmidt inner product, and
+$\sum_a\norm{\widetilde M_a}^2=d^{-1}\Tr P=1$. Hence
+\begin{align*}
+ \sum_a\norm{C_a}^2
+ &\geq\sum_a\norm{Q\widetilde M_aQ}^2\\
+ &=1-\sum_a\norm{\widetilde M_a-Q\widetilde M_aQ}^2
+ \geq 1-2u .
+\end{align*}
+In the normalized trace $\Tr/(\beta d)$ on $\im Q$, this and
+\eqref{eq:corner} give
+\[
+ \beta\defect(C)=\beta-\sum_a\norm{C_a}^2
+ \leq\beta-1+2u=u+v\leq16\nu .
+\]
+By Lemma~\ref{lem:round}, choose a PVM $M'$ there with
+$\beta\delta(C,M')\leq8\beta\defect(C)\leq128\nu$. For every readout
+$f$, \eqref{eq:coarse} and \eqref{eq:delta} give
+\begin{align}
+ \sum_a\norm{C[f]_a-M'[f]_a}^2&\leq2\beta\delta(C,M')\leq256\nu,\notag\\
+ \sum_a\norm{\widetilde M[f]_a-M'[f]_a}^2
+ &\leq 2(64+256)\nu=640\nu.                                \label{eq:move}
+\end{align}
+Here the matrices on $\im Q$ are extended by zero, and the norms
+still use $\Tr/d$.
+
+\proofstep{4}{The two distinguished measurements}
+For the contexts $\op Z_1$ and $\op X_1$ we want to take the ideal
+measurements in place of $M'$. For
+$M=\op X_1$, $M^0=\op X^0$, a second application of Parseval's identity,
+now to the variable $c$ in \eqref{eq:intertwine}, gives
+\[
+ \sum_x\norm{VM_x-M^0_x V}^2
+ =\E_c\norm{VX_1(c)-X^0(c)V}^2\leq\nu .
+\]
+Writing
+$\widetilde M_x-M^0_xQ=(VM_x-M^0_xV)V^*+M^0_x(P-Q)$, we obtain
+\[
+ \sum_x\norm{\widetilde M_x-M^0_x Q}^2
+ \leq2\sum_x\norm{VM_x-M^0_xV}^2+2\norm{P-Q}^2\leq34\nu.
+\]
+For $\op Z_1$ the first sum is zero. Coarsening either comparison
+can only decrease the sum of squares, since for two families of
+projections $\widetilde M_a$ and $M'_a$ with sums $P$ and $Q$ we have
+\[
+ \sum_a\norm{\widetilde M_a-M'_a}^2
+ =d^{-1}\Tr(P+Q)-2d^{-1}\sum_a\Tr(\widetilde M_a M'_a),
+\]
+and coarsening adds nonnegative cross terms to the last sum.
+Thus \eqref{eq:move} holds with the two ideal measurements on
+$\im Q=\ell^2(W)\otimes\im R$, and we take $\cK=\im R$.
+
+\proofstep{5}{The errors}
+For an edge, the original summed squared distance is at most
+$2\eps$, and for a local test the original rejecting projection has
+squared norm at most $\eps$. We apply \eqref{eq:move} to the two
+edge readouts and to the binary acceptance readout, respectively, and use
+the squared triangle inequality with three terms and with two terms.
+Returning to the normalized trace on $\im Q$ costs a factor $1/\beta$,
+and for PVMs the sum of squares is $2\delta$. Thus
+\[
+ \begin{aligned}
+ \text{edge error}&\leq \frac{3(640\nu+2\eps+640\nu)}{2\beta}
+                      \leq 2^{12}\nu,\\
+ \text{local error}&\leq\frac{2(640\nu+\eps)}{\beta}
+                      \leq 2^{12}\nu.
+ \end{aligned}
+\]
+This proves Proposition~\ref{prop:pauli}, since $2^{12}\nu=2^{52}\eps$.
+\end{proof}
+
+\section{Sampling the questions inside the game}\label{sec:introsp}
+
+A player who has measured the register of
+Proposition~\ref{prop:pauli} knows the entire random seed, and an
+answer could depend on all of it, whereas a player in the original game
+sees only a function of this seed. We remove the additional information
+by requiring the same answer measurement to be compatible with two
+bases which are mutually unbiased on each fiber of the question.
+
+\subsection{Questions specified by linear maps}
+
+It is convenient to allow several tests that use the same player
+measurement, because in Section~\ref{sec:prefix} it will be important
+that two different tests ask Bob the same question.
+
+\begin{definition}\label{def:roles}
+A list of tests has a common uniform seed $z\in W=\F_2^r$ and a bounded
+set of roles $h$. Each role has a question $L_h(z)$ and a fixed answer
+alphabet, and the decoding of its answer bits may depend on its
+question. A test specifies two roles $h,l$ and a predicate $V(z,a,b)$ on
+their answers. A strategy assigns a measurement $M^h_x$
+to each role and question, and in a tracial strategy the success
+probability of this test is
+\[
+ \E_z\sum_{a,b} V(z,a,b)\,
+    \tau\bigl(M^h_{L_h(z),a}M^l_{L_l(z),b}\bigr).
+\]
+An exact strategy is a tracial strategy with PVMs in which every
+test succeeds with probability one and the two PVMs used in that
+test commute for every $z$.
+\end{definition}
+
+In particular a role receives no information about the test beyond
+its question. We use a bounded number of tests. Each question is the
+full transcript of a bounded number $D$ of binary linear maps, which are
+chosen successively and may depend on the values of the previous ones.
+With the role suppressed, write
+\begin{equation}\label{eq:linear}
+ x_i=L_i(x_{<i})z,\qquad L(z)=(x_1,\ldots,x_D).
+\end{equation}
+The length of $x_i$ may depend on $x_{<i}$, and an
+injective recoding of the transcript gives the same question.
+We require the matrices to be computable from the prefix.
+For a possible prefix $x_{\leq i}$ let
+\begin{equation}\label{eq:fibers}
+ C_{x_{\leq i}}=\{z:L_{\leq i}(z)=x_{\leq i}\},\qquad
+ K_i=\bigcap_{j\leq i}\ker L_j(x_{<j}).
+\end{equation}
+Once $x_{<i}$ is fixed, the first $i$ maps are fixed linear maps, so that
+$K_i$ is known from $x_{<i}$ and $C_{x_{\leq i}}$ is a coset of $K_i$.
+Set $C_\emptyset=K_0=W$. Given a prefix, one can discard dependent
+rows and record just the new independent bits, since the original
+transcript can be recovered by substitution. Hence we may take its length
+to be at most $r$.
+
+The next proposition is the form of introspection we need. Adding
+dummy bits to the common seed, we take $r$ to be a positive multiple
+of three.
+
+\begin{proposition}\label{prop:introspect}
+Given a list as in Definition~\ref{def:roles} with questions
+\eqref{eq:linear} of bounded depth and at most $a$ bits per answer,
+one can construct a bounded system with $O(r+a)$ bits per outcome.
+An exact strategy gives an exact solution. A solution of error $\eps$
+gives a tracial strategy with failure probability at most
+$2^{D+64}\eps$ in every test, where $D$ is the maximum depth.
+
+The construction has polynomial cost in the lengths and circuit
+sizes of the given data. If the predicates use oracle gates,
+only the local tests of those predicates need the gates.
+\end{proposition}
+
+\subsection{Fourier measurements on affine fibers}
+
+We give the construction first for a single role. To measure in
+the Fourier basis of a coset $C=w+K$, use the vectors
+\[
+ \ket{C,\lambda}
+   =|K|^{-1/2}\sum_{v\in K}(-1)^{\lambda(v)}\ket{w+v},
+ \qquad \lambda\in K^*=\operatorname{Hom}(K,\F_2).
+\]
+Changing $w$ changes only a sign, and for fixed $C$ these vectors form an
+orthonormal basis of the span of the $\ket z$ with $z\in C$.
+
+Let $H_i^0$ be the measurement that reads the prefix $x_{\leq i}$ in
+the standard basis and the position of $z$ within the fiber
+$C_{x_{\leq i}}$ in the Fourier basis. This is the PVM with outcomes
+$(x_{\leq i},\lambda)$ and projections
+\[
+ (H_i^0)_{x_{\leq i},\lambda}
+   =\ket{C_{x_{\leq i}},\lambda}\bra{C_{x_{\leq i}},\lambda},
+ \qquad \lambda\in K_i^* .
+\]
+In particular $H_0^0=\op X^0$, using the dot product to identify
+$W$ with its dual. For example, on three bits take
+\[
+ x_1=z_1,\qquad
+ x_2=\begin{cases}z_2,&x_1=0,\\ z_3,&x_1=1.\end{cases}
+ \qquad
+ K_2=\begin{cases}\spn\{e_3\},&x_1=0,\\ \spn\{e_2\},&x_1=1.\end{cases}
+\]
+Here $e_1,e_2,e_3$ are the coordinate vectors. The last measurement
+$H_2^0$ reads the two selected bits in the standard basis and the
+remaining bit in the Fourier basis.
+
+The measurement $H_i^0$ can be computed from $H_{i-1}^0$ and the
+standard basis. For a fixed $x_{\leq i}$, use \eqref{eq:fibers} to write
+$C'=C_{x_{<i}}$, $C=C_{x_{\leq i}}$
+and $P_C=\sum_{z\in C}\ket z\bra z$, and coarsen $H_{i-1}^0$ by
+restricting its characters to $K_i$, obtaining
+\[
+ R_{x_{<i},\lambda}=
+ \sum_{\mu\in K_{i-1}^*:\,\mu|_{K_i}=\lambda}
+                  (H_{i-1}^0)_{x_{<i},\mu}.
+\]
+Fix one extension $\mu_0\in K_{i-1}^*$ of $\lambda$. The others are
+$\mu_0+\nu$, where $\nu$ runs over the $|K_{i-1}|/|K_i|$ characters of
+$K_{i-1}$ that vanish on $K_i$. For $z,z'\in C'$, character
+orthogonality gives
+\begin{align*}
+ \bra z R_{x_{<i},\lambda}\ket{z'}
+ &=\frac1{|K_{i-1}|}\sum_{\mu|_{K_i}=\lambda}(-1)^{\mu(z-z')}\\
+ &=\frac{(-1)^{\mu_0(z-z')}}{|K_{i-1}|}
+     \sum_{\nu|_{K_i}=0}(-1)^{\nu(z-z')}\\
+ &=\begin{cases}
+ |K_i|^{-1}(-1)^{\lambda(z-z')},&z-z'\in K_i,\\
+ 0,&z-z'\notin K_i .
+ \end{cases}
+\end{align*}
+The other entries vanish. Thus $R_{x_{<i},\lambda}$ is block diagonal
+with respect to the cosets of $K_i$, and its block at $C$ is the
+projection onto $\ket{C,\lambda}$. In particular,
+\begin{equation}\label{eq:stepfiber}
+ P_C R_{x_{<i},\lambda}=R_{x_{<i},\lambda}P_C
+      =(H_i^0)_{x_{\leq i},\lambda}.
+\end{equation}
+In other words, $H_i^0$ is the joint measurement of the prefix
+$x_{\leq i}$ and of a coarsening of $H_{i-1}^0$, which gives a test with
+two equalities per level.
+
+\begin{construction}\label{cons:roles}
+Use Construction~\ref{cons:pauli}. For each role set $H_0=\op X_1$
+and add contexts $H_i$ with the outcome sets of $H_i^0$. The arrows
+in Figure~\ref{fig:fiber} with a common target specify an equality
+of readouts.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzcd}[column sep=large,row sep=large,arrows={line width=1pt}]
+ \op Z_1 \arrow[d,"L_{\leq i}"'] &
+ H_i\arrow[dl,swap,"\text{prefix}"]
+     \arrow[dr,"\text{forget }x_i"] &
+ H_{i-1}\arrow[d,"\mu\mapsto\mu|_{K_i}"]\\
+ x_{\leq i} && (x_{<i},\lambda)
+\end{tikzcd}
+\caption{The comparisons defining $H_i$. Each bottom label must agree
+along its two incoming arrows. The restriction map is determined by the
+prefix $x_{<i}$.}\label{fig:fiber}
+\end{figure}
+
+For each role $h$ add two more contexts
+\[
+ S^h:\ (z,a),\qquad F^h:\ (x,\lambda,a).
+\]
+Compare their first readouts $z$ and $(x,\lambda)$ to $\op Z_1$
+and $H_D$, respectively, and compare their answers $a$ to each
+other. For each test $(h,l,V)$ add a context $J$ with outcome
+$(z,a,b)$, local predicate $V(z,a,b)$ and the two comparisons
+\[
+ J[(z,a)] = S^h,\qquad J[(z,b)] = S^l .
+\]
+Here and below a tuple inside square brackets denotes the map
+retaining that tuple.
+\end{construction}
+
+Thus $S^h$ reports the answer together with the whole seed, and $F^h$
+reports it together with the question and the Fourier data on the fiber.
+Requiring both to give the same answer is what removes the dependence
+on the rest of the seed.
+
+There are $O(1)$ contexts. A character is specified by its values
+on a basis obtained by elimination, and the possible prefixes and the
+restriction of a character are checked by solving binary linear
+systems. In every predicate and comparison we decode an invalid encoding
+to a fixed valid outcome, for which one can take, in the prefix contexts,
+the zero seed and the zero character. Thus all outcomes can be
+represented by fixed-length bit strings, and
+these operations give the size and uniformity assertions of
+Proposition~\ref{prop:introspect}.
+
+For an exact strategy use the ideal measurements on the seed
+register, leaving the second Pauli register implicit. With $x=L_h(z)$,
+the additional projections are
+\begin{align*}
+ S^h_{z,a}&=\op Z_z^0\otimes M^h_{x,a},\\
+ F^h_{x,\lambda,a}&=(H_D^0)_{x,\lambda}\otimes M^h_{x,a},\\
+ J_{z,a,b}&=\op Z_z^0\otimes
+             M^h_{L_h(z),a}M^l_{L_l(z),b}.
+\end{align*}
+The products in $J$ are projections by the commutation assumption.
+The two answer marginals coincide, because
+$\sum_\lambda(H_D^0)_{x,\lambda}=P_{C_x}$ implies
+\[
+ \sum_zS^h_{z,a}=\sum_xP_{C_x}\otimes M^h_{x,a}
+ =\sum_{x,\lambda}F^h_{x,\lambda,a}.
+\]
+Equation~\eqref{eq:stepfiber} gives the remaining comparisons.
+
+\subsection{Recovering a measurement for each question}
+
+For soundness we first recover the Fourier measurements. We then
+average each answer operator over its fiber by two successive
+orthogonal projections in the Hilbert--Schmidt inner product.
+
+\begin{proof}[Completion of the proof of Proposition~\ref{prop:introspect}]
+By Proposition~\ref{prop:pauli} we can assume that the two distinguished
+measurements are ideal, with all errors in Construction~\ref{cons:roles}
+bounded by $\zeta=2^{52}\eps$. We omit identity factors on $\cK$.
+
+\proofstep{1}{The Fourier measurements} We show by induction that
+$\delta(H_i,H_i^0)\leq3(2^i-1)\zeta$. For $i=0$ both measurements are
+equal to $\op X^0$. Let $i\geq1$. In Figure~\ref{fig:fiber}
+the two bottom labels together determine the output of $H_i$, and
+their ideal joint measurement is $H_i^0$ by \eqref{eq:stepfiber}.
+Thus \eqref{eq:joint}, \eqref{eq:coarse} and \eqref{eq:triangle} give
+\begin{align*}
+ \delta(H_i,H_i^0)
+ &\leq\delta(H_i[x_{\leq i}],\op Z_1[L_{\leq i}])
+   +\delta(H_i[(x_{<i},\lambda)],H_{i-1}^0[(x_{<i},\mu|_{K_i})])\\
+ &\leq\zeta+2\delta(H_i[(x_{<i},\lambda)],H_{i-1}[(x_{<i},\mu|_{K_i})])
+       +2\delta(H_{i-1},H_{i-1}^0)\\
+ &\leq 3\zeta+2\delta(H_{i-1},H_{i-1}^0)\\
+ &\leq3\zeta+6(2^{i-1}-1)\zeta= 3(2^i-1)\zeta.
+\end{align*}
+
+\proofstep{2}{Averaging an answer operator}
+Fix a role, omit its superscript and put
+\[
+ \begin{gathered}
+ B=S[a],\qquad B'=F[a],\qquad Z'=S[z],\\
+ H'=F[(x,\lambda)],\qquad Z=\op Z^0,\qquad H=H_D^0 .
+ \end{gathered}
+\]
+The two marginals of $S$ commute, and so do the two marginals of $F$.
+By construction and by Step~1,
+\begin{equation}\label{eq:compatible}
+ \begin{gathered}
+ [Z'_z,B_a]=[H'_{x,\lambda},B'_a]=0,\\
+ \delta(Z,Z'),\delta(B,B')\leq\zeta,\qquad
+ \delta(H,H')\leq2\zeta+6(2^D-1)\zeta\leq6\cdot2^D\zeta.
+ \end{gathered}
+\end{equation}
+For a PVM $P$ let $\cE_P(Y)=\sum_iP_iYP_i$, which is the orthogonal
+projection onto the operators that commute with $P$.
+If $[P'_i,A_a]=0$ for two PVMs $P',A$, then
+\begin{align*}
+ \sum_a\norm{A_a-\cE_P(A_a)}^2
+ &=\tfrac12\sum_{i,a}\norm{[P_i,A_a]}^2\\
+ &=\tfrac12\sum_{i,a}\norm{[P_i-P'_i,A_a]}^2\\
+ &\leq\sum_{i,a}\bigl(\norm{(P_i-P'_i)A_a}^2
+                     +\norm{A_a(P_i-P'_i)}^2\bigr)\\
+ &=2\sum_i\norm{P_i-P'_i}^2=4\delta(P,P').
+\end{align*}
+We apply this to $B$, which commutes with $Z'$, and to $B'$, which
+commutes with $H'$. Since both $\cE_P$ and $I-\cE_P$ are contractions,
+\eqref{eq:compatible} gives
+\begin{align*}
+ \sum_a\norm{B_a-\cE_Z(B_a)}^2&\leq4\delta(Z,Z')\leq4\zeta,\\
+ \sum_a\norm{B_a-\cE_H(B_a)}^2
+ &\leq2\sum_a\norm{B_a-B'_a}^2
+          +2\sum_a\norm{B'_a-\cE_H(B'_a)}^2\\
+ &\leq4\delta(B,B')+8\delta(H,H')\\
+ &\leq4\zeta+48\cdot2^D\zeta\leq52\cdot2^D\zeta.
+\end{align*}
+Set $\widehat B_a=\cE_H\cE_Z(B_a)$ and write
+\[
+ B_a-\widehat B_a
+ =\bigl(B_a-\cE_H(B_a)\bigr)+\cE_H\bigl(B_a-\cE_Z(B_a)\bigr).
+\]
+Since $\cE_H$ is contractive,
+\begin{align*}
+ \sum_a\norm{B_a-\widehat B_a}^2
+ &\leq 2\sum_a\norm{B_a-\cE_H(B_a)}^2
+        +2\sum_a\norm{B_a-\cE_Z(B_a)}^2\\
+ &\leq112\cdot2^D\zeta.
+\end{align*}
+
+\proofstep{3}{The measurement for one question}
+The two projections have an explicit composition. Write
+$B_a(z)= (\bra z\otimes I)B_a(\ket z\otimes I)$. The first projection
+keeps these diagonal blocks, and the second averages them over each
+fiber. Using $|\langle C_x,\lambda\mid z\rangle|^2=1/|C_x|$ for
+$z\in C_x$ gives
+\begin{align}
+ \cE_Z(B_a)&=\sum_z\op Z^0_z\otimes B_a(z),\notag\\
+ \widehat B_a
+ &=\sum_{x,\lambda}(H_D^0)_{x,\lambda}\otimes
+     \sum_{z\in C_x}|\langle C_x,\lambda\mid z\rangle|^2 B_a(z)\notag\\
+ &=\sum_x P_{C_x}\otimes M^h_{x,a},\qquad
+ M^h_{x,a}=\frac1{|C_x|}\sum_{z\in C_x} B_a(z).           \label{eq:answer}
+\end{align}
+For each possible $x$, $M^h_x$ is a POVM on $\cK$, and this is the
+measurement of role $h$ on the question $x$.
+
+It remains to compute the disagreement between $B$ and $\widehat B$. By
+\eqref{eq:answer}, $\widehat B_a$ is fixed by both $\cE_Z$ and $\cE_H$.
+Since these maps are self-adjoint,
+\[
+ \tau(B_a\widehat B_a)
+ =\tau(\cE_Z(B_a)\widehat B_a)
+   =\tau(\cE_H\cE_Z(B_a)\widehat B_a)=\tau(\widehat B_a^2).
+\]
+As $B$ is projective, $\sum_a\tau(B_a^2)=1$ and
+\[
+ \delta(B,\widehat B)
+ =\sum_a\bigl(\tau(B_a^2)-\tau(B_a\widehat B_a)\bigr)
+ =\sum_a\norm{B_a-\widehat B_a}^2\leq112\cdot2^D\zeta.
+\]
+The measurement $\widehat S^h_{z,a}=\op Z^0_z\otimes M^h_{L_h(z),a}$
+has marginals $Z,\widehat B$, so by \eqref{eq:joint}
+\[
+ \delta(S^h,\widehat S^h)\leq\delta(Z',Z)+\delta(B,\widehat B)\leq113\cdot2^D\zeta.
+\]
+
+\proofstep{4}{The tests}
+For the context $J$ of a test, take $R$ to be the pairs
+$((z,a),(z',b))$ with $z=z'$ and $V(z,a,b)=1$.
+By \eqref{eq:triangle} each marginal of $J$ disagrees with the
+corresponding $\widehat S$ with probability at most
+$2\zeta+226\cdot2^D\zeta\leq228\cdot2^D\zeta$, and
+\eqref{eq:relation} gives
+\begin{align*}
+ &\E_z\sum_{a,b:V(z,a,b)=0}
+       \tau_{\cK}\bigl(M^h_{L_h(z),a}M^l_{L_l(z),b}\bigr)\\
+ &\qquad=\sum_{z,a,b:V(z,a,b)=0}
+          \tau\bigl(\widehat S^h_{z,a}\widehat S^l_{z,b}\bigr)
+          \\
+ &\qquad\leq 2\zeta+16\cdot228\cdot2^D\zeta
+       \leq 2^{12}\cdot2^D\zeta=2^{D+64}\eps.
+\end{align*}
+The POVMs in \eqref{eq:answer} are the same in every use of role $h$.
+\end{proof}
+
+\subsection{The starting system}\label{sec:start}
+
+We use the fourth version of Ji, Natarajan, Vidick, Wright and Yuen
+\cite[Definitions~4.14, 5.8--5.11 and 5.31--5.33, Theorem~12.1,
+Lemma~12.2 and Theorem~12.6]{MIP}. We record the properties of their
+construction needed here.
+A machine on empty input is mapped in polynomial time to a game
+with a binary conditionally linear sampler of depth at most nine, where
+the sampler, including its factor and linear maps, and the decision
+predicate have polynomial running time. If the machine never halts,
+then $\wstar\leq1/2$. If it halts, there is a perfect finite-dimensional
+projective strategy on $\cH\otimes\cH$ with
+\begin{equation}\label{eq:pcc}
+ [A_{x,a},B_{y,b}]=0\quad\text{for sampled }(x,y),\qquad
+ (P\otimes I)\ket\psi=(I\otimes P)\ket\psi
+\end{equation}
+for every effect $P$ of either player. Here PCC means projective,
+consistent and commuting in the sense of \cite[Definition~5.11]{MIP}.
+Only commutation on sampled pairs is needed. We explain how to
+obtain the fixed answer lengths, the
+questions in \eqref{eq:linear} and the exact strategy required by
+Proposition~\ref{prop:introspect}.
+
+\paragraph{Answer length.}
+The answer sets in \cite[Definition~5.33]{MIP} consist of strings
+of length at most the actual worst-case running time $t$ of the
+decider at the chosen index. By \cite[Lemma~12.5]{MIP} there is a
+fixed polynomial $p$ with $t\leq p(n)$, uniformly over all answer
+strings. We allow strings of length up to $p(n)$, encoded by a length
+field and padded contents. Invalid encodings represent the empty
+string.
+
+To compare the values, truncate each decoded answer after $t$ bits.
+Under the sequential tuple encoding in \cite[Section~3.1]{MIP}, no
+symbol changed by either truncation can be inspected in $t$ steps.
+Thus any strategy for the enlarged alphabets gives a strategy for the
+original game with the same state and score by local coarsening.
+Conversely, the original answers have canonical padded encodings, which
+preserve the perfect strategy and its measurement relations. The
+constructor uses $p(n)$ alone. The number $t$ enters only in the proof
+of equality of values.
+
+\paragraph{Questions.}
+By \cite[Lemma~4.6 and Definition~4.14]{MIP}, stage $i$ acts
+linearly on a coordinate subspace $V_i(x_{<i})$, and on any path
+these subspaces have disjoint coordinate sets. The sampler returns
+the subspace given the prefix, and evaluation on its coordinate
+vectors gives the columns of the map. Extending by zero on the
+other coordinates gives \eqref{eq:linear}. The question in
+\cite{MIP} is the sum of the outputs in the ambient space, from which
+one recovers the transcript successively by
+\[
+ X=\sum_{i=1}^D x_i,\qquad x_i=\operatorname{proj}_{V_i(x_{<i})} X .
+\]
+
+\paragraph{Exact strategies.}
+We restrict the perfect strategy to the support of the reduced state
+$\sigma=\Tr_2\ket\psi\bra\psi$. By \eqref{eq:pcc},
+\begin{align*}
+ P\sigma&=\Tr_2\bigl((P\otimes I)\ket\psi\bra\psi\bigr)
+         =\Tr_2\bigl((I\otimes P)\ket\psi\bra\psi\bigr)\\
+        &=\Tr_2\bigl(\ket\psi\bra\psi(I\otimes P)\bigr)
+         =\Tr_2\bigl(\ket\psi\bra\psi(P\otimes I)\bigr)=\sigma P,
+\end{align*}
+so every effect preserves $\supp\sigma$.
+For a losing pair on sampled questions,
+\[
+ 0=\|(A_{x,a}\otimes B_{y,b})\ket\psi\|^2
+   =\|(A_{x,a}B_{y,b}\otimes I)\ket\psi\|^2
+   =\Tr(\sigma A_{x,a}B_{y,b}).
+\]
+The product is a projection. Hence its restriction to $\supp\sigma$
+is zero, and the restrictions of all the PVMs to this common space
+form an exact strategy in the sense of Definition~\ref{def:roles}.
+
+\smallskip
+Hardwire the given input into the machine, and let $N$ be any
+polynomially bounded padding parameter at least the combined length
+$n$. By Proposition~\ref{prop:introspect} we obtain a bounded system
+$\cS_0$ of circuit and answer size $\poly(N)$, which has an exact
+solution if $M(x)$ halts. Conversely, from a solution of error $\eps_0$
+we use the tracial strategy of Proposition~\ref{prop:introspect}
+on a maximally entangled state, transposing Bob's effects. Since
+the depth is at most nine, its failure probability is at most
+$2^{9+64}\eps_0$. With $A_0=2^{73}$ we obtain
+\begin{equation}\label{eq:base}
+ 1-\wstar(G^{\rm start}_{M,x})\leq A_0\eps_0,
+\end{equation}
+where $G^{\rm start}_{M,x}$ denotes the game of \cite[Theorem~12.6]{MIP}.
+Thus on nonhalting inputs $\eps_0\geq1/(2A_0)$.
+
+\section{Repeating short tests with one long answer}
+\label{sec:prefix}
+
+The tensor-code test in Section~\ref{sec:decode} needs very accurate
+agreement on individual symbols. Repeating all answers in parallel
+would also repeat one word of length $\Theta(\log n)$ in our second
+reduction. This would exceed the communication bound. We therefore
+repeat only the short tests. Lemma~\ref{lem:prefix} extracts a
+single-coordinate strategy that remains consistent with a separate
+measurement of the long word. Lemma~\ref{lem:repeat} uses the same
+calculation to amplify the final gap at fixed Schmidt rank.
+
+\subsection{The two tests}
+
+Let $(u,v)$ have a given finite distribution, where $u$ is Alice's
+question and $v$ is Bob's. For each pair in its
+support let $f_{uv}$ map Bob's answers $b$ to labels for Alice, and for
+each $v$ let $L_v(b)$ be a local predicate. Assume that one question
+$\perp$ has
+\begin{equation}\label{eq:anchor}
+ \Pr[u={\perp}\mid v]=\alpha>0,\qquad f_{\perp v}(b)=0 .
+\end{equation}
+Thus Alice receives $\perp$ with the same probability $\alpha$ whatever
+Bob is asked. This is a one-sided version of the anchoring operation of
+Bavarian, Vidick and Yuen \cite[Definition~1.1]{BVY}, in which only
+Alice receives the anchor $\perp$ and we require
+the fixed label $0$ on this question.
+
+An optional additional test asks Alice for an answer $y$ to $w=w(v)$.
+It checks a predicate $C_w(y)$ and the equality $h_v(y)=g_v(b)$. In our
+application $y$ is the long word.
+The readout $g_v$ must occur among the short tests, in the sense that
+for each $v$ there is $u_0(v)$ with
+\begin{equation}\label{eq:designated}
+ f_{u_0(v),v}=g_v,\qquad \Pr[u=u_0(v)\mid v]\geq\beta>0.
+\end{equation}
+Put $\Lambda=\max(\alpha^{-1},\beta^{-1})$, taking $\beta=1$
+when there is no additional test. In our application $\Lambda$
+is bounded by a constant.
+
+Sample $k$ independent copies $(\mathbf u,\mathbf v)$ and an
+independent uniform $i\in[k]$. The two tests use the same measurement
+$\mathbf B_{\mathbf v}$ with outcome $\mathbf b$.
+\[
+\begin{array}{ccl}
+ \text{Alice's question}&\text{reply}&\text{acceptance conditions}\\
+ \midrule
+ \mathbf u &\mathbf a&
+    a_j=f_{u_jv_j}(b_j),\ L_{v_j}(b_j)=1\quad(j\in[k])\\
+ (i,w(v_i))&y&C_{w(v_i)}(y)=1,\ h_{v_i}(y)=g_{v_i}(b_i)
+\end{array}
+\]
+Here the two questions to Alice correspond to distinct roles, and
+only the first test is needed if the additional test is absent.
+
+We will apply the next lemma with $k$ a large power of the logarithm
+of the circuit size. The short comparisons then become very accurate,
+whereas the error of the full-word comparison need only be a
+sufficiently small constant.
+
+\begin{lemma}\label{lem:prefix}
+Let $k\geq4/\alpha$. Suppose that a tracial strategy fails each
+test with probability at most $\eps\leq1/8$. Put $\theta=\eps/k$.
+There are measurements $A_u,D_v,E_w$ in a common matrix algebra with normalized
+trace $\tau$, with $A_u$ projective, such that
+\begin{align}
+ \E_{u,v}\delta(A_u,D_v[f_{uv}])&\leq2^{14}\Lambda\sqrt{\theta},             \label{eq:short}\\
+ \E_v\sum_{b:L_v(b)=0}\tau(D_{v,b})&\leq2^8\eps,                            \label{eq:local}\\
+ \E_v\left(\sum_{y:C_w(y)=0}\tau(E_{w,y})
+       +\delta(E_w[h_v],D_v[g_v])\right)&\leq2^9\Lambda(\eps+\sqrt{\theta}).
+                                                                       \label{eq:long}
+\end{align}
+If the additional test is absent, omit \eqref{eq:designated},
+$E_w$ and \eqref{eq:long}.
+All the measurements act on one space of dimension at most the
+original local dimension.
+\end{lemma}
+
+\subsection{Conditioning on a prefix of labels}
+
+We prove Lemma~\ref{lem:prefix} by first extracting measurements
+for one coordinate with a common positive weight $T$, which does not
+depend on the current questions, and then passing to a spectral
+subspace of this weight. Let
+$\mathbf A_{\mathbf u},\mathbf B_{\mathbf v},\mathbf E_{i,w}$
+be the three POVMs in the hypothesis. For fixed questions let
+$f_j=f_{u_jv_j}(b_j)$ be the label that Bob's answer prescribes at
+coordinate $j$. A constraint in square brackets denotes the sum of the
+effects that satisfy it. Following the squared norm approach to
+projection games \cite[Section~3.1]{DSV}, define
+\begin{align}
+ B_l(c)&=\E_{v_{\leq l}\mid u_{\leq l}}
+               \mathbf B_{\mathbf v}[f_{\leq l}=c],\notag\\
+ S_l&=\E_{u_{\leq l},v_{>l}}\sum_c\tau(B_l(c)^2),
+                       \qquad 0\leq l\leq k .                 \label{eq:potential}
+\end{align}
+Thus $B_l$ is a POVM depending on $(u_{\leq l},v_{>l})$, which gives the
+first $l$ labels when Bob's first $l$ questions are averaged
+conditionally on those of Alice. The number $S_l$ is the probability
+that two players who both measure $B_l$ obtain the same labels.
+
+We have $S_0=1$, because the empty prefix is the only outcome of $B_0$,
+and $S_k$ is also close to one. Indeed, dropping the local predicates
+from the repeated test and using Cauchy--Schwarz gives
+\begin{align*}
+ 1-\eps
+ &\leq\E_{\mathbf u}\sum_c\tau(\mathbf A_{\mathbf u,c}B_k(c))\\
+ &\leq\left(\E_{\mathbf u}\sum_c\tau(\mathbf A_{\mathbf u,c}^2)\right)^{1/2}
+       S_k^{1/2}\leq S_k^{1/2}.
+\end{align*}
+Hence $1-S_k\leq2\eps$, and on average over the $k$ coordinates the
+decrease $S_{i-1}-S_i$ is at most $2\eps/k$. We now express this decrease
+by operators that belong to the $i$th coordinate.
+
+For a fixed $i$ write $\omega=(u_{<i},v_{>i},c_{<i})$ and use the
+finite sum
+\[
+ \mathcal M_i X=\E_{u_{<i},v_{>i}}\sum_{c_{<i}}X(\omega),\qquad
+ \mathcal M X=k^{-1}\sum_{i=1}^k\mathcal M_i X .
+\]
+The prefix labels have counting measure, and the current pair $(u,v)$
+is independent of the other questions. Suppressing $(i,\omega)$, put
+\begin{align*}
+ M_v^b&=\E_{v_{<i}\mid u_{<i}}
+       \mathbf B_{(v_{<i},v,v_{>i})}[f_{<i}=c_{<i},\ b_i=b],&
+ M_v&=\sum_b M_v^b,\\
+ H_{uv}^a&=\sum_{b:f_{uv}(b)=a}M_v^b,&
+ T&=\E_v M_v,\\
+ N_u^a&=\E_{v\mid u}H_{uv}^a,& N_u&=\E_{v\mid u}M_v .
+\end{align*}
+The operator $M_v$ belongs to the event that the first $i-1$ labels are
+$c_{<i}$, when Bob's current question is $v$. We split it according to
+Bob's current answer $b$ into the parts $M_v^b$, and according to the
+label $a$ that this answer prescribes for $u$ into the parts
+$H_{uv}^a$, so that $\sum_aH_{uv}^a=M_v$ for every $u$. The operators
+$N_u^a$ and $N_u$ are the averages of $H_{uv}^a$ and $M_v$ given
+Alice's current question, and $T$ is the average of $M_v$ over all
+questions.
+
+In this notation, two consecutive terms of \eqref{eq:potential} are
+\[
+ S_{i-1}=\mathcal M_i\E_v\norm{M_v}^2,\qquad
+ S_i=\mathcal M_i\E_u\sum_a\norm{N_u^a}^2 .
+\]
+For $H^a\geq0$ and $H=\sum_a H^a$ write
+\[
+ d(H^\bullet)=\norm{H}^2-\sum_a\norm{H^a}^2
+              =\sum_{a\ne a'}\tau(H^a H^{a'})\geq0 .
+\]
+For each $u$, the operators $N_u^a$ and $N_u$ are conditional means.
+Expanding the squares, we obtain
+\begin{align*}
+ \E_{v\mid u}\sum_a\norm{H_{uv}^a-N_u^a}^2
+ &=\E_{v\mid u}\sum_a\norm{H_{uv}^a}^2-\sum_a\norm{N_u^a}^2,\\
+ \E_{v\mid u}\norm{M_v-N_u}^2
+ &=\E_{v\mid u}\norm{M_v}^2-\norm{N_u}^2 .
+\end{align*}
+Inserting $\sum_a\norm{H_{uv}^a}^2$ or $\norm{N_u}^2$ between the
+two terms gives two decompositions of the decrease,
+\begin{align*}
+ S_{i-1}-S_i
+ &=\mathcal M_i\E_{u,v}
+   \Bigl(\norm{M_v}^2-\sum_a\norm{N_u^a}^2\Bigr)\\
+ &=\mathcal M_i\E_{u,v}
+   \Bigl(\norm{M_v}^2-\sum_a\norm{H_{uv}^a}^2
+        +\sum_a\norm{H_{uv}^a}^2-\sum_a\norm{N_u^a}^2\Bigr)\\
+ &=\mathcal M_i\E_{u,v}
+   \Bigl(\norm{M_v}^2-\norm{N_u}^2
+        +\norm{N_u}^2-\sum_a\norm{N_u^a}^2\Bigr).
+\end{align*}
+Since $\sum_a H_{uv}^a=M_v$ and $\sum_a N_u^a=N_u$, the last two lines
+are
+\begin{align}
+ S_{i-1}-S_i
+ &=\mathcal M_i\E_{u,v}
+   \left(d(H_{uv}^\bullet)+\sum_a\norm{H_{uv}^a-N_u^a}^2\right)
+                                                              \label{eq:loss1}\\
+ &=\mathcal M_i\E_{u,v}
+   \left(\norm{M_v-N_u}^2+d(N_u^\bullet)\right).              \label{eq:loss2}
+\end{align}
+All terms are nonnegative. In particular
+$1=S_0\geq S_1\geq\cdots\geq S_k\geq (1-\eps)^2$.
+
+The first expression compares Bob's labels with their averages given
+Alice's question, and the second compares the total weights $M_v$ and
+$N_u$. To collect the terms, put for each $(i,\omega)$
+\begin{align*}
+ R_{uv}&=\sum_a\norm{H_{uv}^a-N_u^a}^2,\qquad
+ D_{uv}^{\rm err}=d(H_{uv}^\bullet)+d(N_u^\bullet),\\
+ W_{uv}&=\norm{M_v-T}^2+\norm{N_u-T}^2 .
+\end{align*}
+Summing \eqref{eq:loss1} and \eqref{eq:loss2} over $i$ gives
+\begin{equation}\label{eq:var1}
+ \mathcal M\E_{u,v}(D_{uv}^{\rm err}+R_{uv})
+ \leq\frac{2(1-S_k)}{k}\leq4\theta .
+\end{equation}
+To bound $W_{uv}$ we use the anchor. By \eqref{eq:anchor} the question
+$\perp$ carries no information about $v$, and hence
+$N_\perp=\E_{v\mid\perp}M_v=\E_vM_v=T$. Keeping only $u={\perp}$ in the
+first term of \eqref{eq:loss2}, we get
+\begin{align}
+ \alpha\mathcal M\E_v\norm{M_v-T}^2
+ &\leq\mathcal M\E_{u,v}\norm{M_v-N_u}^2
+       \leq(1-S_k)/k\leq2\theta,\notag\\
+ \mathcal M\E_u\norm{N_u-T}^2
+ &\leq\mathcal M\E_v\norm{M_v-T}^2\leq2\theta/\alpha.           \label{eq:var2}
+\end{align}
+The second line uses $N_u-T=\E_{v\mid u}(M_v-T)$. So for a typical
+choice of the current questions, the weights $M_v$ and $N_u$ are both
+close to $T$.
+
+We also need a lower bound on the total weight.
+Since $\mathcal M_i\E_v\tau M_v=1$, we have
+\begin{align}
+ Z_*:=\mathcal M\tau(T^2)
+ &=\mathcal M\E_v\norm{M_v}^2-\mathcal M\E_v\norm{M_v-T}^2\notag\\
+ &= k^{-1}\sum_i S_{i-1}-\mathcal M\E_v\norm{M_v-T}^2\notag\\
+ &\geq1-2\eps-2\theta/\alpha\geq\tfrac12,                      \label{eq:mass}\\
+ \mathcal M\E_v\tau(M_v-M_v^2)
+ &=1-k^{-1}\sum_i S_{i-1}\leq2\eps.                               \label{eq:gentle}
+\end{align}
+The last step of \eqref{eq:mass} uses $\eps\leq1/8$ and
+$\theta/\alpha=\eps/(k\alpha)\leq\eps/4$.
+
+\subsection{Normalizing the measurements}
+
+To obtain measurements for the current coordinate, we divide the
+families $(M_v^b)_b$ and $(N_u^a)_a$ by their totals. These totals depend
+on the current questions, whereas we want the same weight $T$ for all of
+them. The following calculation bounds the cost of replacing each $M_v$
+and $N_u$ by $T$ after normalization.
+
+Let $H=\sum_a H^a\geq0$ be a positive decomposition.
+On its support set $P_a=H^{-1/2}H^aH^{-1/2}$ and assign the
+kernel to one outcome. We call $(P_a)_a$ the normalization of
+$(H^a)_a$. Then $H^{1/2}P_aH^{1/2}=H^a$, so that
+$\tau(P_aHP_aH)=\norm{H^a}^2$. As in \eqref{eq:commdefect},
+\begin{align}
+ \tfrac12\sum_a\norm{[P_a,H]}^2
+       +\sum_a\tau\bigl(H^2(P_a-P_a^2)\bigr)
+ &=\tau(H^2)-\sum_a\tau(P_aHP_aH)\notag\\
+ &=d(H^\bullet).                                             \label{eq:normalized}
+\end{align}
+Thus $P_a$ almost commutes with $H$ if $d(H^\bullet)$ is small, and then
+$P_aH$ is close to $H^a=H^{1/2}P_aH^{1/2}$. Indeed, in an
+eigenbasis of $H$ with eigenvalues $s_j$,
+\[
+ (P_aH-H^a)_{ij}=(s_j-\sqrt{s_i s_j})(P_a)_{ij},
+ \qquad |s_j-\sqrt{s_i s_j}|\leq|s_j-s_i|,
+\]
+and the entries of $[P_a,H]$ are $(s_j-s_i)(P_a)_{ij}$.
+Thus by \eqref{eq:normalized},
+\[
+ \sum_a\norm{P_aH-H^a}^2\leq\sum_a\norm{[P_a,H]}^2\leq2d(H^\bullet).
+\]
+Now let $T\geq0$ be arbitrary. We write $T=(T-H)+H$ and use
+$\sum_a P_a^2\leq I$ in the first estimate and
+$\sum_a(P_a-P_a^2)\leq I$ in the second to obtain
+\begin{align}
+ \sum_a\norm{P_aT-H^a}^2
+ &\leq2\sum_a\norm{P_a(T-H)}^2+2\sum_a\norm{P_aH-H^a}^2\notag\\
+ &\leq2\norm{T-H}^2+4d(H^\bullet),\notag\\
+ \sum_a\tau\bigl(T^2(P_a-P_a^2)\bigr)
+ &=\sum_a\norm{(P_a-P_a^2)^{1/2}T}^2\notag\\
+ &\leq2\sum_a\norm{(P_a-P_a^2)^{1/2}(T-H)}^2
+      +2\sum_a\tau\bigl(H^2(P_a-P_a^2)\bigr)\notag\\
+ &\leq2\norm{T-H}^2+2d(H^\bullet).                            \label{eq:replace}
+\end{align}
+
+We apply this to both players. For each $(i,\omega)$ let $A_u$ be the
+normalization of $(N_u^a)_a$ and $D_v$ that of $(M_v^b)_b$, where the
+kernel of $M_v$ is filled with one fixed $b$. Write
+$D^a=(D_v[f_{uv}])_a$.
+Then $D^a$ is the normalization of $H_{uv}^a$, with the same
+kernel convention after applying $f_{uv}$. We insert $N_u^a$ and
+$H_{uv}^a$ to write
+\[
+ A_{u,a}T-TD^a=(A_{u,a}T-N_u^a)+(N_u^a-H_{uv}^a)+(H_{uv}^a-TD^a).
+\]
+By \eqref{eq:replace} for the totals $N_u$ and $M_v$,
+\begin{align*}
+ &\sum_a\norm{A_{u,a}T-TD^a}^2\\
+ &\quad\leq 3\sum_a\bigl(\norm{A_{u,a}T-N_u^a}^2
+                       +\norm{N_u^a-H_{uv}^a}^2
+                       +\norm{D^aT-H_{uv}^a}^2\bigr)\\
+ &\quad\leq3\bigl(2\norm{T-N_u}^2+4d(N_u^\bullet)+R_{uv}
+                 +2\norm{T-M_v}^2+4d(H_{uv}^\bullet)\bigr)\\
+ &\quad=3(2W_{uv}+4D_{uv}^{\rm err}+R_{uv}).
+\end{align*}
+Put $\mathcal L_{uv}=\tau(T^2)-\sum_a\tau(TA_{u,a}TD^a)$. This is the
+probability, multiplied by $\tau(T^2)$, that $A_u$ and $D_v[f_{uv}]$
+give different labels on the state with weight $T$. Expanding the
+square, we have the identity
+\begin{align*}
+ 2\mathcal L_{uv}
+ &=\sum_a\norm{A_{u,a}T-TD^a}^2\\
+ &\quad+\sum_a\tau\bigl(T^2(A_{u,a}-A_{u,a}^2)\bigr)\\
+ &\quad+\sum_a\tau\bigl(T^2(D^a-(D^a)^2)\bigr).
+\end{align*}
+By the second line of \eqref{eq:replace}, the last two sums together are
+at most $2W_{uv}+2D_{uv}^{\rm err}$, and we obtain the pointwise bound
+\begin{equation}\label{eq:pointwise}
+ \begin{aligned}
+ 2\mathcal L_{uv}
+ &\leq3(2W_{uv}+4D_{uv}^{\rm err}+R_{uv})+2W_{uv}+2D_{uv}^{\rm err}\\
+ &=8W_{uv}+14D_{uv}^{\rm err}+3R_{uv}.
+ \end{aligned}
+\end{equation}
+Consequently \eqref{eq:var1} and \eqref{eq:var2} yield
+\begin{equation}\label{eq:onecoord}
+ \begin{aligned}
+ \mathcal M\E_{u,v}\mathcal L_{uv}
+ &\leq\mathcal M\E_{u,v}\bigl(4W_{uv}+7(D_{uv}^{\rm err}+R_{uv})\bigr)\\
+ &\leq 4\cdot\frac{4\theta}{\alpha}+7\cdot4\theta
+  =(16/\alpha+28)\theta .
+ \end{aligned}
+\end{equation}
+In particular the error in \eqref{eq:onecoord} contains no additive
+term of order $\eps$ from \eqref{eq:gentle}, and this is what makes the
+short comparisons accurate for large $k$.
+
+\subsection{Keeping the additional comparison}
+
+For each fixed $i$, retain the original measurement
+$E_w=\mathbf E_{i,w}$. It depends on the additional question $w=w(v)$
+alone once $i$ is fixed. In particular, it is independent of
+$\omega=(u_{<i},v_{>i},c_{<i})$. This independence will allow us to
+sum over the prefix labels while keeping $E_w$ unchanged.
+For each $v$ and positive semidefinite $X$ put
+\[
+ \mu_X(b,y)=\tau(XD_{v,b}X E_{w,y})
+   =\norm{D_{v,b}^{1/2}X E_{w,y}^{1/2}}^2 .
+\]
+If there is no additional comparison, take the one-outcome
+measurement $E_w=I$. For a set of outcomes $\mathcal B$ write
+$\mu_X(\mathcal B)=\sum_{(b,y)\in\mathcal B}\mu_X(b,y)$.
+We shall see that the weight $X=M_v^{1/2}$ gives the probabilities in
+the original strategy, whereas the strategy for one coordinate has the
+weight $X=T$. To pass from one weight to the other, let $X,Y\geq0$. The
+squared triangle inequality and completeness of both POVMs give
+\begin{align}
+ \mu_X(\mathcal B)
+ &\leq 2\mu_Y(\mathcal B)
+      +2\sum_{b,y}\norm{D_{v,b}^{1/2}(X-Y)E_{w,y}^{1/2}}^2\notag\\
+ &=2\mu_Y(\mathcal B)+2\norm{X-Y}^2.                            \label{eq:transfer}
+\end{align}
+We need this for $X=T$ and $Y=M_v^{1/2}$. For $0\leq x\leq1$ we have
+$(\sqrt x-x)^2=x(1-\sqrt x)^2\leq x(1-x)$, and since $0\leq M_v\leq I$
+this implies $(M_v^{1/2}-M_v)^2\leq M_v-M_v^2$. By \eqref{eq:var2}
+and \eqref{eq:gentle},
+\begin{equation}\label{eq:weights}
+ \begin{aligned}
+ \mathcal M\E_v\norm{T-M_v^{1/2}}^2
+ &\leq2\mathcal M\E_v\norm{T-M_v}^2
+      +2\mathcal M\E_v\norm{M_v-M_v^{1/2}}^2\\
+ &\leq 4\theta/\alpha+2\mathcal M\E_v\tau(M_v-M_v^2)\\
+ &\leq 4\theta/\alpha+4\eps .
+ \end{aligned}
+\end{equation}
+The probabilities for the weight $M_v^{1/2}$ are those of the original
+strategy, since by construction
+\begin{align}
+ \mu_{M_v^{1/2}}(b,y)
+ &=\tau(M_v^{1/2}D_{v,b}M_v^{1/2}\mathbf E_{i,w,y})
+  =\tau(M_v^b\mathbf E_{i,w,y}),\notag\\
+ \mathcal M_i M_v^b
+   &=\E_{\mathbf v_{-i}}\mathbf B_{\mathbf v}[b_i=b]
+                                    \quad(v_i=v).            \label{eq:recover}
+\end{align}
+In \eqref{eq:recover} the sum over $c_{<i}$ removes the prefix
+constraint and the average over $u_{<i}$ restores the original
+law of $v_{<i}$. Thus these are the original marginal probabilities
+for the test at a uniform coordinate. Let
+\[
+ \mathcal B_v=\{(b,y): L_v(b)=0\text{ or } C_w(y)=0
+                       \text{ or } h_v(y)\ne g_v(b)\},
+\]
+with just the first condition if there is no additional test.
+The probability of a local failure at $i$ is at most the failure
+probability of the repeated test, and by \eqref{eq:recover} the other
+two conditions have union probability at most $\eps$ after
+averaging over $i$. Hence \eqref{eq:transfer} and \eqref{eq:weights}
+give
+\begin{align}
+ \mathcal M\E_v \mu_{M_v^{1/2}}(\mathcal B_v)&\leq2\eps,\notag\\
+ \mathcal M\E_v \mu_T(\mathcal B_v)
+ &\leq2\cdot2\eps+2(4\theta/\alpha+4\eps)
+  =12\eps+8\theta/\alpha.
+                                                               \label{eq:marginal}
+\end{align}
+
+\begin{proof}[Conclusion of the proof of Lemma~\ref{lem:prefix}]
+We choose a coordinate and a prefix, pass to a spectral subspace of
+$T$, and finally make Alice's measurements projective.
+
+\proofstep{1}{The weighted strategy}
+Let $m_{i,\omega}$ be the coefficient of $(i,\omega)$ in
+$\mathcal M$. Sample $(i,\omega)$ according to
+\[
+ \Pr[i,\omega]=m_{i,\omega}\,\tau(T^2)/Z_* .
+\]
+This is a probability distribution by \eqref{eq:mass}. Its weights
+are determined before either current question is sampled. In
+particular, conditioning on $(i,\omega)$ leaves the prescribed law
+of $(u,v)$ unchanged. On its support put $T'=T/\sqrt{\tau(T^2)}$. Then
+$\delta_{T'}(A_u,D_v[f_{uv}])=\mathcal L_{uv}/\tau(T^2)$, and the
+factor $\tau(T^2)$ cancels in the average over $(i,\omega)$. By
+\eqref{eq:mass} and \eqref{eq:onecoord}, with expectation over these
+choices and the current questions,
+\[
+ \E\delta_{T'}(A_u,D_v[f_{uv}])
+ =Z_*^{-1}\mathcal M\E_{u,v}\mathcal L_{uv}
+ \leq 2(16/\alpha+28)\theta\leq88\Lambda\theta.
+\]
+By \eqref{eq:marginal}, the weighted probability of $\mathcal B_v$
+averages at most
+\[
+ 2(12\eps+8\theta/\alpha)\leq28\eps,
+\]
+since $k\geq4/\alpha$. This bounds each unary error and also the
+additional mismatch. When the additional test is absent, we
+omit all estimates involving $g_v,h_v$ or $C_w$ below.
+
+To apply Lemma~\ref{lem:cut} we need bounds on $q_{T'}$ for Alice's
+measurements and for Bob's readout $D_v[g_v]$. The second bound comes
+from the designated question $u_0(v)$, on which Alice is asked for the
+value of $g_v$. By \eqref{eq:designated} and \eqref{eq:cut},
+\begin{align*}
+ \E q_{T'}(A_u)&\leq2\E\delta_{T'}(A_u,D_v[f_{uv}])
+                   \leq176\Lambda\theta,\\
+ \E q_{T'}(D_v[g_v])
+ &\leq2\E\delta_{T'}(A_{u_0(v)},D_v[g_v])\\
+ &\leq(2/\beta)\E\delta_{T'}(A_u,D_v[f_{uv}])
+                   \leq176\Lambda^2\theta.
+\end{align*}
+
+\proofstep{2}{A maximally entangled state}
+Apply the same random spectral projection of Lemma~\ref{lem:cut}
+to all measurements. By \eqref{eq:unary} the sum of the two expected
+unary errors is at most $56\eps$. Using $\E\sqrt q\leq\sqrt{\E q}$
+in \eqref{eq:cut}, we get
+\begin{align*}
+ \E\delta(A_u^\Pi,D_v^\Pi[f_{uv}])
+ &\leq88\Lambda\theta+\sqrt{352\Lambda\theta}
+   \leq107\Lambda\sqrt\theta,\\
+ \E\delta(D_v^\Pi[g_v],E_w^\Pi[h_v])
+ &\leq28\eps+\sqrt{352\Lambda^2\theta}
+   \leq28\eps+19\Lambda\sqrt\theta .
+\end{align*}
+For the second bound we used \eqref{eq:cut} with $D_v[g_v]$ in the role
+of $A$, so that no bound on the defect of $E_w$ is needed.
+
+For fixed $(i,\omega,\Pi)$ average the short mismatch, the
+additional mismatch and the sum of the unary errors over the
+current questions. For each nonzero mean, Markov's inequality bounds
+the chance of exceeding four times that mean by $1/4$. An error with
+zero mean vanishes almost surely. A union bound thus gives a single
+$(i,\omega,\Pi)$ meeting all three bounds. The local and additional
+errors are bounded, respectively, by
+\[
+ 4\cdot56\eps\leq2^8\eps,\qquad
+ 4(84\eps+19\Lambda\sqrt\theta)\leq2^9\Lambda(\eps+\sqrt\theta).
+\]
+These are \eqref{eq:local} and \eqref{eq:long}.
+
+\proofstep{3}{Projective measurements for Alice}
+Drop the superscripts $\Pi$. By Lemma~\ref{lem:round} choose PVMs
+$\widetilde A_u$ satisfying
+\[
+ \delta(\widetilde A_u,A_u)
+ \leq8\defect(A_u)\leq16\delta(A_u,D_v[f_{uv}]).
+\]
+Finally \eqref{eq:triangle} gives
+\begin{align*}
+ \E_{u,v}\delta(\widetilde A_u,D_v[f_{uv}])
+ &\leq2\E_{u,v}\delta(\widetilde A_u,A_u)
+      +2\E_{u,v}\delta(A_u,D_v[f_{uv}])\\
+ &\leq34\E_{u,v}\delta(A_u,D_v[f_{uv}])\\
+ &\leq34\cdot4\cdot107\Lambda\sqrt\theta
+ \leq2^{14}\Lambda\sqrt\theta.
+\end{align*}
+The measurements $D_v,E_w$ are unchanged. All measurements act on
+the range of the same $\Pi$, and the rounding leaves that space
+unchanged. This proves \eqref{eq:short}, with $\widetilde A_u$ in
+place of $A_u$.
+\end{proof}
+
+\subsection{Parallel repetition with an anchor}\label{sec:repeat}
+
+Dinur, Steurer and Vidick \cite[Theorem~1 and Section~4.1]{DSV} prove
+exponential decay under parallel repetition of entangled projection
+games, with linear dependence on the gap for expanding games.
+The anchor in \eqref{eq:anchor} gives this expansion directly.
+In the two-step walk $v\to u\to v'$ obtained from the conditional laws,
+the event $u=\perp$ has probability $\alpha$ at every $v$ and redraws
+$v'$ from its marginal law. Hence the transition operator is
+$\alpha\Pi+(1-\alpha)K$, where $\Pi$ averages over that law and $K$
+is a Markov operator preserving it. On mean-zero functions the norm
+is at most $1-\alpha$. When $\alpha=1$ the walk is simply $\Pi$.
+
+For our application we need an explicit constant and the same bound
+at each fixed Schmidt rank. We derive both directly from
+\eqref{eq:pointwise} by comparing $S_{i-1}-S_i$ with $S_{i-1}$.
+We write $H^{\otimes k}$ for $k$ independent plays in which each
+player receives all questions at once and must win every coordinate.
+
+\begin{lemma}\label{lem:repeat}
+Let $H$ have question distribution $(u,v)$ and sole acceptance
+condition $a=f_{uv}(b)$, with $f_{uv}$ defined on every allowed
+answer of Bob. Assume \eqref{eq:anchor}. For all $k\geq1$,
+\begin{equation}\label{eq:repeat}
+ \wstar(H^{\otimes k})\leq
+ \left(1-\frac{1-\wstar(H)}{9/\alpha+14}\right)^{k/2}.
+\end{equation}
+The same estimate holds with $\omega^*_d$ on both sides for
+each $d\geq1$.
+\end{lemma}
+
+\begin{proof}
+Take an arbitrary finite-dimensional strategy for $H^{\otimes k}$
+of value $p$. As in Lemma~\ref{lem:incidence}, write its joint
+probabilities as $\tau(T_0\mathbf A_{\mathbf u,\mathbf a}
+T_0\mathbf B_{\mathbf v,\mathbf b})$ with $T_0\geq0$ and
+$\tau(T_0^2)=1$. We absorb the state into the effects and define
+\[
+ \mathcal A_{\mathbf u,\mathbf a}
+   =T_0^{1/2}\mathbf A_{\mathbf u,\mathbf a}T_0^{1/2},\qquad
+ \mathcal B_{\mathbf v,\mathbf b}
+   =T_0^{1/2}\mathbf B_{\mathbf v,\mathbf b}T_0^{1/2}.
+\]
+Each family is a positive decomposition of $T_0$, and the joint
+probabilities are
+$\tau(\mathcal A_{\mathbf u,\mathbf a}\mathcal B_{\mathbf v,\mathbf b})$.
+Use $\mathcal B$ in place of $\mathbf B$ in \eqref{eq:potential}
+and in the definitions of $M_v^b,H_{uv}^a,N_u^a,T$. Then
+\[
+ \begin{aligned}
+ S_0&=\tau(T_0^2)=1,\\
+ p^2&=\left(\E_{\mathbf u}\sum_c
+                \tau(\mathcal A_{\mathbf u,c}B_k(c))\right)^2\\
+ &\leq \left(\E_{\mathbf u}\sum_c\norm{\mathcal A_{\mathbf u,c}}^2\right)
+         S_k
+ \leq \tau(T_0^2)S_k=S_k.
+ \end{aligned}
+\]
+Here the last inequality follows by dropping the nonnegative cross
+terms in the squared norm of
+$\sum_c\mathcal A_{\mathbf u,c}=T_0$.
+
+Fix $i$ and put $\Delta_i=S_{i-1}-S_i$. Equations~\eqref{eq:loss1}
+and \eqref{eq:loss2} use only the positive decompositions and
+conditional expectations. Applying them at this $i$ gives
+\begin{align*}
+ \mathcal M_i\E_{u,v}(D_{uv}^{\rm err}+R_{uv})&\leq 2\Delta_i,\\
+ \mathcal M_i\E_v\norm{M_v-T}^2
+ &\leq \alpha^{-1}\mathcal M_i\E_{u,v}\norm{M_v-N_u}^2
+   \leq\Delta_i/\alpha,\\
+ \mathcal M_i\E_{u,v}W_{uv}&\leq 2\Delta_i/\alpha,\\
+ \mathcal M_i\tau(T^2)
+ &= S_{i-1}-\mathcal M_i\E_v\norm{M_v-T}^2
+   \geq S_{i-1}-\Delta_i/\alpha.
+\end{align*}
+The normalization in \eqref{eq:normalized}--\eqref{eq:pointwise}
+is valid for arbitrary positive totals. Thus
+\[
+ \mathcal M_i\E_{u,v}\mathcal L_{uv}
+ \leq\mathcal M_i\E_{u,v}\bigl(4W_{uv}+7(D_{uv}^{\rm err}+R_{uv})\bigr)
+ \leq (8/\alpha+14)\Delta_i .
+\]
+This bounds the losing probability at coordinate $i$ from above. For
+a lower bound we note that the normalized operators form a strategy for
+$H$. For fixed $(i,\omega)$ with $T\ne0$, use $A_u,D_v$
+and transpose Bob's effects. The state and joint probabilities are
+\[
+ \ket{\psi_T}=\frac{\sum_{s,t} T_{st}\ket s\otimes\ket t}{\sqrt{\Tr(T^2)}},
+ \qquad
+ \Pr[a,b\mid u,v]=\frac{\tau(T A_{u,a} T D_{v,b})}{\tau(T^2)}.
+\]
+The state is independent of the
+current questions, $A_u$ depends only on $u$ and $D_v$ only on $v$.
+With $\lambda=1-\wstar(H)$ this gives
+\[
+ \E_{u,v}\mathcal L_{uv}\geq\lambda\tau(T^2),
+\]
+also true for $T=0$. Combining the bounds and using $\lambda\leq1$,
+\begin{align*}
+ \lambda(S_{i-1}-\Delta_i/\alpha)
+ &\leq\lambda\mathcal M_i\tau(T^2)
+  \leq\mathcal M_i\E_{u,v}\mathcal L_{uv}
+  \leq(8/\alpha+14)\Delta_i,\\
+ \lambda S_{i-1}&\leq(9/\alpha+14)(S_{i-1}-S_i),\\
+ S_i&\leq\left(1-\frac{\lambda}{9/\alpha+14}\right)S_{i-1}.
+\end{align*}
+Iterating from $S_0=1$ and using $p^2\leq S_k$ proves
+\eqref{eq:repeat}. If the initial Schmidt rank is at most $d$, work
+on the Schmidt supports from the start. Then $T$ acts on a space
+of dimension at most $d$, so the same proof applies with
+$\lambda=1-\omega^*_d(H)$.
+\end{proof}
+
+\section{Checking a circuit by polynomial evaluations}\label{sec:algebra}
+
+Our starting point is the answer reduction of \cite[Section~10]{MIP} and
+\cite[Section~5.1.2]{NZ}, in which a long answer is replaced
+by evaluations of its low-degree encoding, together with further
+polynomials which show that the verifier's circuit accepts it. Since we
+apply the construction twice, we need to keep track of two quantities
+separately, namely the address length for the polynomials describing the
+circuit and the length of an answer that is checked outside the circuit.
+We give the full construction and use Lemma~\ref{lem:prefix} for the
+error estimates.
+
+\subsection{Circuits with shared blocks}
+
+In Section~\ref{sec:curve} a context $j$ will have many versions indexed
+by the field element $t$ at which the verifier checks a curve. Most of
+the answer must agree across all versions. The following definition also
+covers the first reduction, which has just one version of each context.
+
+\begin{definition}\label{def:indexed}
+Let $J$ be a nonempty set of bounded size and let
+$\mathcal T=\F_2^b$ for some $b\geq0$. We pad $J$ to a binary
+cube by adding dummy contexts with trivial predicates.
+
+At $(j,t)$
+an answer consists of a bounded number of bit strings called blocks. Each block is either private to $(j,t)$ or
+has a name $\ell$ and a set of owners $J_\ell\subseteq J$ of size
+one or two. A named block occurs once at every $(j,t)$ with
+$j\in J_\ell$ and has the same length at all its occurrences.
+
+A Boolean circuit $L_{j,t}$ checks the answer. We may also
+designate a private block $y$ at each $(j,t)$ for a separate
+predicate $C_{j,t}(y)$. If only some of the indices need such a
+check, we use the empty word and the constant predicate $1$ at the
+others.
+
+A solution assigns to each $(j,t)$ a PVM $P_{j,t}$
+on a common space, with the possible answers as outcomes.
+Let $p_{j,t}$ denote the probability, in normalized trace, that
+$L_{j,t}$ or $C_{j,t}$ rejects, taking an absent predicate to be
+identically true. The error of the solution is the
+maximum of the numbers $\E_t p_{j,t}$ for $j\in J$ and
+\begin{equation}\label{eq:sharing}
+ \E_{t,t'}\delta(P_{j,t}[\ell],P_{j',t'}[\ell])
+      \qquad(\ell,\ j,j'\in J_\ell).
+\end{equation}
+Here $t,t'$ are independent and uniform, and $j=j'$ is allowed.
+\end{definition}
+
+For $j=j'$ a small value of \eqref{eq:sharing} means that the block
+$\ell$ hardly depends on $t$, while for $j\ne j'$ it is the comparison
+along an edge. A system in Definition~\ref{def:system} has this form with
+$|\mathcal T|=1$ after storing the edge readouts as in
+Section~\ref{sec:contexts}.
+
+Let $S\geq 16$ bound the circuit size, the total answer length
+and $|\mathcal T|$. The cost of evaluating $C_{j,t}$ is
+accounted for separately. In its presence let $B\geq 1$ bound the
+length of $y$, and otherwise set $B=0$. Put $s=\lceil\log S\rceil$, and
+let $L_*$ bound the number of blocks at each $(j,t)$, including
+one extra block for gate values. We take the number of tags to be
+\[
+ T_*=2^{\lceil\log(4+3L_*+|J|L_*)\rceil}.
+\]
+
+\begin{proposition}\label{prop:reduce}
+There is a reduction from the data of Definition~\ref{def:indexed}
+to a bounded system with outcome length
+\begin{equation}\label{eq:reducedlength}
+ O\bigl(s^{K+2}+B\bigr) \qquad\text{for an absolute integer }K.
+\end{equation}
+Exact solutions give exact solutions. For all sufficiently large
+$S$, a solution of the reduced system of error $\eps$ yields a
+solution in Definition~\ref{def:indexed} of error at most
+\begin{equation}\label{eq:answererror}
+  2^{85} L_* T_* |J|\,(\eps+s^{-2}).
+\end{equation}
+The constants depend only on fixed bounds on the numbers of contexts
+in $J$ and blocks per context.
+
+For $|\mathcal T|=1$ and $B=0$, all local circuits and edge maps of
+the reduced system have size $\poly(\log S)$ with access to one
+polynomial $P$ on $\F_q^p$, where
+\begin{equation}\label{eq:address}
+ q=\poly(\log S),\qquad p\log q=O(\log S),\qquad
+ \deg P=\poly(\log S).
+\end{equation}
+The polynomial, the circuits and the maps can be constructed in
+$\poly(S)$ time. In general the cost is polynomial in $S$,
+$|\mathcal T|$ and the description and evaluation costs of the
+separate predicates.
+\end{proposition}
+
+The important feature of \eqref{eq:reducedlength} is that $B$ enters
+additively and is not multiplied by a power of $s$, since in the second
+application $s$ will be of order $\log\log n$ and $B$ of order $\log n$.
+
+\subsection{The grid and the circuit equations}
+
+We specify the parameters so that a point has only $O(\log S)$
+bits even after passing to a field of polynomially larger cardinality.
+Set
+\begin{equation}\label{eq:params}
+ \begin{gathered}
+ h=2^{\lceil\log s\rceil},\qquad
+ m=2^{\lceil\log\lceil s/\log h\rceil\rceil},\qquad D=4m,\\
+ d=8h,\qquad q=h^C,\qquad k=h^K ,
+ \end{gathered}
+\end{equation}
+where $C,K$ are sufficiently large absolute integers. In particular
+\[
+ h^m\geq S,\qquad m=O(s/\log s),\qquad
+ D\log q=O(s),\qquad q^D=S^{O(1)} .
+\]
+We use fields of characteristic two. A field of the required size
+can be constructed in time polynomial in its cardinality by searching
+for an irreducible polynomial and testing trial divisors. We fix a
+binary basis and a subset $H\subseteq\F_q$ of size $h$.
+
+\paragraph{Encoding the blocks.}
+Fix $(j,t)$. We use an additional private block for the gate values
+of $L_{j,t}$, where we count gates in the basis consisting of binary AND,
+unary NOT, constants and copies, with one gate designated as output.
+Thus the gate block has length at most $S$. We pad the list to
+$L_*$ positions with empty private blocks. The gate block and,
+when present, $y$ have fixed positions. At a fixed $j$ we place
+each named block in the same position for all $t$, then fill the
+remaining positions with the private blocks. When a name has two owners,
+they may use different positions. When a name occurs as a subscript in a
+local expression, it denotes its position at that owner.
+
+We index
+each block by an initial segment of $H^m$ in a fixed order.
+For a word $w$ let $\bar w$ be its extension by zeros to
+$H^m$. Its interpolation polynomial is
+\begin{equation}\label{eq:lde}
+ \operatorname{Enc}(w)(u)=
+ \sum_{v\in H^m}\bar w(v)
+ \prod_{i=1}^m\prod_{\lambda\in H\setminus\{v_i\}}
+                  \frac{u_i-\lambda}{v_i-\lambda}.
+\end{equation}
+It takes the values $\bar w(v)$ on $H^m$, and its
+individual degrees are at most $h-1$.
+
+An AND gate involves three positions, two for its inputs and one for
+its output, and we therefore use three copies of every block, in
+independent variables. Write $z=(z_1,z_2,z_3,z_4)\in(\F_q^m)^4$ and
+denote its scalar
+coordinates by $z^{(1)},\ldots,z^{(D)}$. For each block $\ell$,
+including the gate block, use three polynomials $G_{\ell,p}$,
+$1\leq p\leq3$, where $\ell$ also serves as a local index for private
+blocks. The intended values are
+\begin{equation}\label{eq:slots}
+ G_{\ell,p}(z)=\operatorname{Enc}(w_\ell)(z_p).
+\end{equation}
+The fourth group of coordinates pads $D$ to a power of two.
+
+\paragraph{Equations on the grid.}
+We describe a bounded list of equations on $H^D$. For a fixed
+relation $R$ on grid points let $I_R(z)$ be the interpolation of its
+indicator, of degree less than $h$ in each variable. Each equation
+has the form $F_\nu(z,G(z))=0$. The first equations enforce bits,
+agreement, padding and acceptance, and their left sides are
+\begin{align*}
+ &G_{\ell,p}(G_{\ell,p}-1) &&(p=1,2,3),\\
+ &I_{\{z_1=z_p\}}(G_{\ell,1}-G_{\ell,p}) &&(p=2,3),\\
+ &I_{\{z_1\text{ outside block }\ell\}}G_{\ell,1},\\
+ &I_{\{z_1\text{ indexes the output gate}\}}(G_{\rm gate,1}-1).
+\end{align*}
+The other equations describe the gates. For AND gates with inputs in
+two fixed blocks $\ell_1,\ell_2$, let $R$ consist
+of the triples $(z_1,z_2,z_3)$ for which gate $z_3$ is the AND of
+bit $z_1$ of $\ell_1$ and bit $z_2$ of $\ell_2$. Either input block
+may itself be the gate block. The equation is
+\[
+ I_R(z)\bigl(G_{\rm gate,3}(z)
+       -G_{\ell_1,1}(z)G_{\ell_2,2}(z)\bigr)=0 .
+\]
+For NOT, constant and copy gates the corresponding differences are
+\[
+ G_{\rm gate,3}-(1-G_{\ell_1,1}),\qquad
+ G_{\rm gate,3}-c,\qquad G_{\rm gate,3}-G_{\ell_1,1},
+ \quad c\in\bits .
+\]
+Unused grid coordinates are free in each relation. There is one
+indicator per type and choice of block names, independently of the
+number of gates, so that the circuit enters only through a bounded number
+of polynomials $I_R$. If every $G_{\ell,p}$ depends only on $z_p$, the
+equations on the grid say precisely that the three copies agree,
+the blocks encode bits with the specified padding, and the circuit
+accepts with the supplied gate values.
+
+\paragraph{From the grid to a random point.}
+Set $Z_H(X)=\prod_{a\in H}(X-a)$. This polynomial vanishes on $H$, so
+every combination $\sum_iZ_H(z^{(i)})Q_i(z)$ vanishes on $H^D$. To
+verify the grid equations we ask for further polynomials $Q_{\nu,i}$
+and check simultaneously at one point $z$ that
+\begin{equation}\label{eq:quotient}
+ F_\nu(z,G(z))=\sum_{i=1}^D Z_H(z^{(i)})Q_{\nu,i}(z)
+                      \qquad\text{for every }\nu .
+\end{equation}
+For an accepting circuit assignment, including the correct gate
+values, let $G$ be as in \eqref{eq:slots}. Each left side vanishes
+on $H^D$ and has individual degrees at most $3(h-1)$. Starting with
+$R_0=F_\nu(z,G(z))$, we divide successively by the monic polynomials
+$Z_H(z^{(i)})$ to obtain
+\[
+ R_{i-1}=Z_H(z^{(i)})Q_{\nu,i}+R_i,\qquad
+ \deg_{z^{(j)}}R_i<h\quad(j\leq i).
+\]
+The other individual degrees do not increase. Adding these identities
+gives
+\[
+ F_\nu(z,G(z))=\sum_{i=1}^DZ_H(z^{(i)})Q_{\nu,i}(z)+R_D(z).
+\]
+Since $R_D$ vanishes
+on $H^D$ and has degree less than $h$ in each variable, interpolation
+gives $R_D=0$ identically, and
+in particular the honest $G,Q$ have individual degrees at most $d$.
+Conversely, \eqref{eq:quotient} as a polynomial identity implies
+all the required grid equations by substitution.
+
+\subsection{Questions for the polynomial test}
+
+We next describe one coordinate of Lemma~\ref{lem:prefix}. The
+whole tuple of $G$'s and $Q$'s will be tested as one word. Pad the
+number of its components to a common $m_\Sigma=O(D)$ and write
+$\Sigma=\F_q^{m_\Sigma}$, so that a point answer is in $\Sigma$.
+
+Bob is asked for the values of the tuple at one point $z$, on one line
+through $z$ and at one further point $z'$. Alice is asked for one piece
+of this information, which is selected by a tag, and her question
+contains only the data that identify this piece.
+
+\begin{construction}\label{cons:code}
+Bob's question consists of independent uniform choices
+\[
+ v=(j,t,z,a,l,\gamma),\quad
+ (j,t)\in J\times\mathcal T,\quad z,\gamma\in\F_q^D,\quad a,l\in[D].
+\]
+Let
+\[
+ \Delta=(\gamma^{(1)},\ldots,\gamma^{(l)},0,\ldots,0),
+ \qquad z'=z+\Delta .
+\]
+Write $\mathcal L_a(z)$ for the axis-parallel line through $z$
+in direction $a$. Bob reports a point value $b_z\in\Sigma$, a
+tuple of $m_\Sigma$ polynomials of degree at most $d$ on
+$\mathcal L_a(z)$ in the parameter $z^{(a)}$, and values on the unordered
+pair $\{z,z'\}$. The line and the pair must both have value $b_z$ at $z$,
+and we impose this by the answer format. Writing the tuple as
+$\sum_{i=0}^d c_i X^i$ with $c_i\in\Sigma$,
+Bob sends $c_1,\ldots,c_d$ and the verifier sets
+\[
+ c_0=b_z-\sum_{i=1}^d c_i(z^{(a)})^i .
+\]
+For the pair Bob reports the value at the other point. If $\Delta=0$,
+we ignore this extra value and use $b_z$ for both entries.
+The predicate $L_v$ checks \eqref{eq:quotient} on $b_z$.
+
+An independent uniform tag among $T_*$ choices selects Alice's
+question and the required projection of Bob's answer, and the tag is
+included in $u$. The fourth row of the table has a tag for each
+local block position and each $p$, and the fifth a tag for each
+named block. There are at most $|J|L_*$ such names.
+\[
+\begin{array}{lll}
+ \toprule
+ \text{tag}&\text{data in }u& f_{uv}(b)\\
+ \midrule
+ \text{point} & j,t,z & b_z\\
+ \text{line} & j,t,a,z^{(-a)} & \text{line polynomial}\\
+ \text{pair} & j,t,l,\Delta,\ z\bmod\spn_{\F_2}\{\Delta\}
+                     &\text{two values}\\
+ (\ell,p)\text{ local} & j,t,z_p & (b_z)_{G_{\ell,p}}\\
+ \ell\text{ shared} & [j]_\ell,z_1 &(b_z)_{G_{\ell,1}}\\
+ \perp & \text{empty}&0\\
+ \bottomrule
+\end{array}
+\]
+Here $z^{(-a)}$ omits scalar coordinate $a$. The pair values are
+ordered lexicographically by their points. For a single owner let
+$[j]_\ell=j$. For owners $j_0\ne j_1$ use
+\[
+ [j]_\ell=j\bmod\spn_{\F_2}\{j_0+j_1\}.
+\]
+The two owners give exactly the same question, and no other context
+has their coset. On a shared tag the required answer is zero for
+nonowners, and on a local tag we read the indicated component even
+for an empty block. Each spare tag gives a question consisting of
+the tag alone, with projection zero. The tag $\perp$ satisfies
+\eqref{eq:anchor}.
+
+If a separate predicate is present, Alice's additional question
+is $w=(j,t)$ and her answer is the entire designated block $y$.
+Along with $C_{j,t}(y)$ the verifier checks
+\begin{equation}\label{eq:outside}
+ \operatorname{Enc}(y)(z_1)=(b_z)_{G_{\rm ext,1}},
+\end{equation}
+where $\rm ext$ denotes this block. Its local tag with $p=1$
+supplies \eqref{eq:designated}.
+\end{construction}
+
+The rows of the table have different purposes. The point, line and pair
+questions form the test for tensor codes. A local question does not
+reveal the coordinates outside $z_p$, and this will show that
+$G_{\ell,p}$ depends only on $z_p$. A shared question reveals neither $t$
+nor the owner, and this will show that a named block is the same for all
+$t$ and for both owners.
+
+Each question determines how to decode arbitrary answer bits.
+Both players ignore unused bits and duplicate the value at a repeated
+point. Bob's line and pair therefore agree with $b_z$ at $z$ for every
+answer, even if the local predicate fails.
+
+We use the $k$-fold short test and the single additional comparison
+of Lemma~\ref{lem:prefix}, with $k$ as in \eqref{eq:params}. To
+check Definition~\ref{def:roles}, we have to express the cosets in the
+table by linear maps. Choose
+$i(w)=\min\{i:w_i=1\}$ for each nonzero binary vector $w$. A
+linear representative of the coset of $x$ modulo $\spn_{\F_2}\{w\}$
+is given by
+\[
+ \pi_w(x)=
+ \begin{cases}
+ x+x_{i(w)}w,&w\ne0,\\
+ x,&w=0,
+ \end{cases}
+ \qquad \ker\pi_w=\spn_{\F_2}\{w\}.
+\]
+For the pair tag this coset is precisely $\{z,z'\}$. For each
+short coordinate Alice receives successively
+\begin{enumerate}
+\item the tag,
+\item the indices in its row,
+\item the truncated difference $\Delta$ for a pair,
+\item the indicated linear image of $z$.
+\end{enumerate}
+In the shared row the only
+index is $[j]_\ell$ and the final image is $z_1$, so that
+neither $t$ nor a choice of owner is disclosed on that row.
+All coordinates at a given stage are read in parallel. Bob gets
+$\mathbf v$ by a coordinate projection, and the additional role reads
+$i$ and then $(j_i,t_i)$. Neither the tags nor $i$ occur in Bob's
+question. Thus the maximum depth in \eqref{eq:linear} is four,
+independently of $k$.
+
+Applying Proposition~\ref{prop:introspect} to this list defines
+the system in Proposition~\ref{prop:reduce}. For an exact solution
+of Definition~\ref{def:indexed}, Bob uses $P_{j,t}$ and computes the
+gate values, interpolations and quotients by fixed algorithms. Alice's
+point, line, pair and local answers are functions of $P_{j,t}$
+depending only on her question, and for a shared tag the appropriate
+marginal is common to all owners and all $t$ by \eqref{eq:sharing}.
+For each sampled pair, Alice's and Bob's measurements are therefore
+coarsenings of the same $P_{j,t}$, and so is the designated word.
+Tensoring $k$ copies and using the $i$th copy for the
+additional question gives the required exact strategy.
+
+\subsection{The cost of describing the circuit}
+
+Each coordinate uses
+$O(\log|\mathcal T|+D\log q)$ seed bits and
+$O(m_\Sigma(d+1)\log q)$ answer bits, and the additional question adds
+$O(\log k)$ seed bits and $B$ answer bits once. The total length after
+introspection is
+\begin{equation}\label{eq:truecost}
+ O\bigl(k(\log|\mathcal T|+D\log q+m_\Sigma(d+1)\log q)+\log k+B\bigr).
+\end{equation}
+By \eqref{eq:params},
+\[
+ \begin{aligned}
+ \log|\mathcal T|+D\log q&=O(s),\\
+ m_\Sigma(d+1)\log q
+ &=O\bigl((s/\log s)\,s\log s\bigr)=O(s^2),\\
+ k&=h^K\leq(2s)^K.
+ \end{aligned}
+\]
+Substituting in \eqref{eq:truecost} gives \eqref{eq:reducedlength}.
+
+For $|\mathcal T|=1$ and $B=0$ the only computations in
+Construction~\ref{cons:code} depending on the large circuit are
+evaluations of the indicator polynomials, which we combine into one
+polynomial by adding a variable. Index the bounded list
+of all indicators for all $j$ by distinct $\lambda_\nu\in\F_q$. After
+increasing the lower bound on $S$, if necessary, we may assume that there
+are enough field elements. Define
+\begin{equation}\label{eq:table}
+ P(z,u)=\sum_\nu I_\nu(z)
+       \prod_{\mu\ne\nu}\frac{u-\lambda_\mu}{\lambda_\nu-\lambda_\mu}.
+\end{equation}
+Then $P(z,\lambda_\nu)=I_\nu(z)$,
+$p=D+1$ and $\deg P\leq D(h-1)+O(1)$, so that
+\eqref{eq:address} holds. The entire grid, and even $\F_q^p$,
+has size $S^{O(1)}$, and enumerating the grid and interpolating
+constructs $P$ in $\poly(S)$ time.
+
+All computations on a point, a line and a coset, including
+\eqref{eq:quotient} with these oracle gates, take $\poly(s)$ time, and
+the same holds for computing the matrices of the question maps.
+Proposition~\ref{prop:introspect} therefore gives circuits of size
+$\poly(s)$ with $\poly(s)$ calls to $P$ when $B=0$.
+For general $(j,t)$ we can construct the indicator tables separately
+and select the table by $(j,t)$. Computing \eqref{eq:lde} on the
+designated word uses $S^{O(1)}$ operations. This proves the claimed
+construction costs.
+
+\section{Decoding the answers}\label{sec:decode}
+
+We prove the soundness assertion of Proposition~\ref{prop:reduce}.
+First we recover one joint measurement of all the polynomials in a
+context, and here we use the accurate bound \eqref{eq:short}, since the
+tensor code test requires a small consistency error. Once the
+polynomials are outcomes of a single measurement, we can compare them
+at a random point and use that distinct polynomials of low degree
+rarely agree. Only at this later stage do we use \eqref{eq:local}
+and \eqref{eq:long}, whose errors are of order $\eps$.
+
+\subsection{The tensor code test}
+
+We state the consequence of the tensor code theorem of Ji,
+Natarajan, Vidick, Wright and Yuen
+\cite[Section~2, Definition~3.2, Theorem~4.1 and the proof of Lemma~4.4]{Tensor}
+that we will use. Let a linear code of length $q$ and minimum distance
+$q-d$ over a finite field admit linear interpolation of arbitrary
+values at any $d+1$ coordinates. For $D\geq2$ its $D$-fold tensor code consists of
+the arrays whose restrictions to all axis-parallel lines belong to
+the original code.
+
+Suppose that a tracial strategy has PVMs $A_z$ for points,
+$B_{\mathcal L}$ for lines with answers in the code, and $P_{z,z'}$
+for pairs with two symbol answers. Choose $z$ uniformly, choose a
+uniform direction $a$ and take $\mathcal L=\mathcal L_a(z)$.
+For a pair, choose $l$ uniformly in $[D]$ and resample the first
+$l$ coordinates of $z$ independently to obtain $z'$. Suppose
+\begin{align*}
+ \E\delta(A_z,B_{\mathcal L}[\text{value at }z])&\leq\eps,\\
+ \E\delta(A_z,P_{z,z'}[1])+
+ \E\delta(A_{z'},P_{z,z'}[2])&\leq\eps ,
+\end{align*}
+where $[1],[2]$ select the first and second symbols.
+For every integer $r_0\geq12D(d+1)$ there is a PVM $G$ on tensor
+codewords in the same matrix algebra such that
+\begin{equation}\label{eq:tensor}
+ \begin{aligned}
+ \E_z\delta(A_z,G[g(z)])&\leq\eta,\\
+ \eta&\leq c_0\bigl(D(d+1)r_0\bigr)^{c_1}
+   \bigl(\eps^{c_2}+q^{-c_2}+\exp(-c_3r_0/D^2)\bigr).
+ \end{aligned}
+\end{equation}
+Here $g$ denotes an outcome of $G$. The constants are universal
+and positive, and we may take $c_0,c_1,1/c_2$ to be positive integers
+and $c_3$ rational.
+
+In the notation of \cite{Tensor}, the length is $q$, the dimension
+of the grid is $D$ and the interpolation parameter is
+$q-(q-d)+1=d+1$. The subcube there has $D-j+1$ free coordinates,
+so that $l=D-j+1$. Conditional on the fixed suffix, the two points
+are independent and uniform in the subcube. The stated hypotheses give
+failure probability at most $\eps$ in that test. We use the tracial
+form of the theorem throughout. In particular, the rounding in its
+proof produces a PVM in the original algebra. Bounding its polynomial
+factors by powers as in \cite[proof of Lemma~4.4]{Tensor} gives
+\eqref{eq:tensor}.
+
+\paragraph{One codeword for the whole tuple.}
+We want to apply the theorem once to all $m_\Sigma$ polynomials. To this
+end we identify $\Sigma=\F_q^{m_\Sigma}$ with $\F_{q^{m_\Sigma}}$ as a
+vector space over $\F_q$ and take the code
+\[
+ \mathcal C=\bigl\{(f(u))_{u\in\F_q}: f\in\F_{q^{m_\Sigma}}[X],\
+                                   \deg f\leq d\bigr\}.
+\]
+Its distance is $q-d$, and Lagrange interpolation is linear over
+$\F_{q^{m_\Sigma}}$, where all the interpolation coefficients for
+evaluation at points of $\F_q$ lie in $\F_q$. Interpolating successively
+in each coordinate gives
+\begin{equation}\label{eq:pack}
+ \mathcal C^{\otimes D}
+ \ \longleftrightarrow\
+ \bigl\{(g_1,\dots,g_{m_\Sigma}):g_j\in\F_q[Z_1,\dots,Z_D],\
+                         \deg_{Z_i}g_j\leq d\bigr\}.
+\end{equation}
+Indeed, interpolation on a product of $D$ sets of $d+1$ points
+recovers every line in turn, and uniqueness follows from $d<q$.
+Thus \eqref{eq:tensor} applies once to the whole tuple, with the
+same constants for all $m_\Sigma$. The extension field in this argument
+is needed only to identify the alphabet.
+
+\subsection{From the repeated test to a joint measurement}
+
+Suppose the bounded system in Proposition~\ref{prop:reduce} has
+a solution of error $\eps$. Since the depth is at most four,
+Proposition~\ref{prop:introspect} gives a tracial strategy for the tests
+of Section~\ref{sec:prefix} with error at most
+$\eps'=2^{68}\eps$. We may assume $\eps'\leq1/8$, since otherwise
+\eqref{eq:answererror} exceeds one.
+
+Take $k\geq4T_*$. The hypotheses of Lemma~\ref{lem:prefix} hold
+with $\alpha=1/T_*$ and $\Lambda\leq T_*$, since every tag has
+probability $1/T_*$. In its notation
+$A_u$ is a PVM, $D_v$ is Bob's POVM and $E_{j,t}$ is the additional
+POVM if present. Fix a short tag $\sigma$ with question $u_\sigma(v)$
+and projection $f_{\sigma,v}$. Conditioning on this tag costs a factor
+$T_*$, so that \eqref{eq:short} gives
+\begin{equation}\label{eq:each}
+ \E_v\delta\bigl(A_{u_\sigma(v)},D_v[f_{\sigma,v}]\bigr)
+ \leq 2^{14}T_*^2\sqrt{\eps'/k}\leq \chi,\qquad
+ \chi=2^{14}T_*^2 k^{-1/2}.
+\end{equation}
+All estimates in this subsection average over $(j,t)$ unless the
+indices are fixed.
+
+\paragraph{Lines.}
+Use Alice's point and line PVMs from the corresponding tags.
+Write $A_z$ for the point PVM with $(j,t)$ implicit, $D_v^0=D_v[b_z]$,
+and $B_{\mathcal L}^z$ for the line PVM coarsened to the value at $z$.
+The line in Bob's answer agrees
+with $b_z$ by construction, for every answer. Hence, by
+\eqref{eq:triangle}, \eqref{eq:coarse} and \eqref{eq:each},
+\begin{align*}
+ \E\delta(A_z,B_{\mathcal L}^z)
+ &\leq2\E\delta(A_z,D_v^0)+2\E\delta(D_v^0,B_{\mathcal L}^z)
+ \leq4\chi .
+\end{align*}
+Only the point and line comparisons enter this estimate.
+
+\paragraph{Pairs.}
+For the pair tag let $P_{l,\{z,z'\}}^z$ be the marginal at $z$. In the
+same way,
+\[
+ \E\delta(A_z,P_{l,\{z,z'\}}^z)
+ \leq 2\E\delta(A_z,D_v^0)
+         +2\E\delta(D_v^0,P_{l,\{z,z'\}}^z)\leq4\chi .
+\]
+The marginal at $z'$ satisfies the same bound by symmetry. Indeed
+$\Delta$ is uniform on the first $l$ coordinates,
+and the change $z\mapsto z+\Delta$ preserves the law and Alice's
+question while it exchanges $z$ and $z'$. Therefore
+\[
+ \E\delta(A_{z'},P_{l,\{z,z'\}}^{z'})
+ =\E\delta(A_z,P_{l,\{z,z'\}}^z)\leq4\chi .
+\]
+For the tensor-code test we use a measurement indexed by the pair
+alone. Fix $(j,t)$ and an unordered pair. For each possible $l$, the
+pair determines $\Delta$ by addition in characteristic two, and also
+determines its coset. Choose an $l$ minimizing the sum of the two
+marginal errors for that pair, with ties broken by the least index.
+The minimum is at most the conditional average, so the resulting sum
+of marginal errors has expectation at most $8\chi$. Return the values
+in the requested order. This constructs a PVM $P_{z,z'}$ for each
+ordered pair. At $z=z'$ both marginals are the same.
+
+\paragraph{Applying the theorem.}
+For fixed $(j,t)$ the point, line and selected pair measurements are
+all PVMs in Alice's tracial algebra. Bob's POVMs entered only in the
+comparisons. Denote by $\eps_{j,t}$ the minimum of one and the sum
+of the three marginal errors (the line error and the two pair errors).
+Then $\E_{j,t}\eps_{j,t}\leq12\chi$. If $\eps_{j,t}<1$, apply
+\eqref{eq:tensor} with $r_0=s^5$. When $\eps_{j,t}=1$ we can use
+any codeword PVM and $\eta_{j,t}=1$, which satisfies the same bound
+after taking $c_0\geq1$.
+By \eqref{eq:params}, for all sufficiently large $s$,
+\[
+ D\leq8s,\qquad d+1\leq17s,\qquad 12D(d+1)\leq s^5 .
+\]
+Hence $D(d+1)r_0\leq136s^7$ and $r_0/D^2\geq s^3/64$.
+The exponent $c_2$ lies in $(0,1]$. We average over $(j,t)$ before
+fixing any context. Concavity of $x^{c_2}$, $q\geq s^C$ and $k\geq s^K$
+give
+\begin{equation}\label{eq:choose}
+ \begin{aligned}
+ \frac{\E_{j,t}\eta_{j,t}}{c_0(136s^7)^{c_1}}
+ &\leq (\E_{j,t}\eps_{j,t})^{c_2}+q^{-c_2}+\exp(-c_3s^3/64)\\
+ &\leq (2^{18}T_*^2)^{c_2}s^{-Kc_2/2}
+              +s^{-Cc_2}+\exp(-c_3s^3/64).
+ \end{aligned}
+\end{equation}
+This shows how large the field and the number of repetitions have to
+be. We take
+\begin{equation}\label{eq:powers}
+ C=1+\left\lfloor\frac{7c_1+2}{c_2}\right\rfloor,\qquad K=2C .
+\end{equation}
+Since $\min(C,K/2)c_2>7c_1+2$, for all sufficiently large $s$,
+\begin{equation}\label{eq:small}
+ \E_{j,t}\eta_{j,t}\leq s^{-2},\qquad
+ \chi\leq s^{-2},\qquad D(2d+h)/q\leq\tfrac12.
+\end{equation}
+A threshold for $s$ can be chosen using only $T_*$ and the constants
+in \eqref{eq:tensor}. For instance, one can bound the exponential in
+\eqref{eq:choose} by $b!(64/c_3)^b s^{-3b}$ with $b=7c_1+3$.
+
+Denote the resulting PVMs by $G_{j,t}$.
+Each outcome $g$ is an entire tuple as in \eqref{eq:pack}.
+By \eqref{eq:triangle}, \eqref{eq:tensor} and \eqref{eq:each},
+\begin{equation}\label{eq:decoded}
+ \E_v\delta(G_{j,t}[g(z)],D_v^0)
+ \leq2\E_{j,t}\eta_{j,t}+2\E_v\delta(A_z,D_v^0)\leq4s^{-2}.
+\end{equation}
+In particular we can now transfer predicates of the entire point
+answer with a single error term.
+
+For the rest of the proof fix $j$ and put
+\begin{equation}\label{eq:xi}
+ \xi=2^{10}T_* |J|\,(\eps'+s^{-2}).
+\end{equation}
+Conditioning on $j$ costs at most the factor $|J|$. Since
+$\sqrt{\eps'/k}\leq s^{-2}$, each of \eqref{eq:local},
+\eqref{eq:long}, \eqref{eq:each} and \eqref{eq:decoded} has left
+side at most $\xi$ after conditioning, with the other questions
+still averaged.
+
+\subsection{Recovering the grid words}
+
+We use the elementary polynomial bound
+\begin{equation}\label{eq:sz}
+ P\ne0,\quad\deg P\leq b
+       \quad\Longrightarrow\quad
+ \Pr_{z\in\F_q^a}[P(z)=0]\leq b/q.
+\end{equation}
+Indeed, write $P=\sum_{j=0}^l P_j(z_1,\ldots,z_{a-1})z_a^j$
+with $P_l\ne0$. By induction on the number of variables, $P_l$ vanishes
+with probability at most $(b-l)/q$, and if it does not vanish, then $P$
+has at most $l$ zeros in $z_a$. The two probabilities add up to at most
+$(b-l)/q+l/q$.
+
+\paragraph{The grid equations.}
+Let $g_{\ell,p}$ and $g_{\nu,i}^{Q}$ be the components corresponding
+to $G_{\ell,p}$ and $Q_{\nu,i}$. In what follows $g$ is sampled
+with probability $\tau(G_{j,t,g})$, independently of $z$ given
+$(j,t)$. By \eqref{eq:local}, Bob's value $b_z$ satisfies
+\eqref{eq:quotient} except with probability $\xi$, and by
+\eqref{eq:decoded} it differs from $g(z)$ with probability at most
+$\xi$. Thus
+\begin{equation}\label{eq:idsuccess}
+ \Pr_{t,g,z}\bigl[\exists\nu:
+ F_\nu(z,g(z))\ne
+             \textstyle\sum_i Z_H(z^{(i)})g^Q_{\nu,i}(z)\bigr]\leq 2\xi.
+\end{equation}
+The difference in each identity has total degree at most
+$D(2d+h)$, since an indicator has degree at most $D(h-1)$,
+each component has degree at most $Dd$ and $\deg Z_H=h$.
+If some difference is nonzero, fix the first such difference before
+choosing $z$. By \eqref{eq:sz} it is nonzero at $z$ with probability at
+least $1-D(2d+h)/q$, and \eqref{eq:idsuccess} gives
+\[
+ \Pr_{t,g}[\text{some difference is a nonzero polynomial}]
+       \bigl(1-D(2d+h)/q\bigr)\leq2\xi .
+\]
+By \eqref{eq:small} all grid equations hold except with probability
+at most $4\xi$.
+
+\paragraph{The variables of a block polynomial.}
+We must still show that each purported block polynomial uses the
+right group of coordinates. Fix a local position $\ell$ in the
+padded list and $p\in\{1,2,3\}$. Write $U_{\ell,p}(z)$ for the readout
+$G_{j,t}[g_{\ell,p}(z)]$, and $A^{\ell,p}_{j,t,z_p}$ for Alice's
+local block measurement. By \eqref{eq:triangle}, \eqref{eq:each} and
+\eqref{eq:decoded},
+\begin{equation}\label{eq:slotmatch}
+ \E_{t,z}\delta(U_{\ell,p}(z),A^{\ell,p}_{j,t,z_p})
+ \leq 2\xi+2\xi=4\xi .
+\end{equation}
+Choose $\tilde z$ with $\tilde z_p=z_p$ and independent uniform
+remaining coordinates, so that Alice's question is the same for $z$ and
+for $\tilde z$. Since the two readouts come from the same
+PVM, \eqref{eq:triangle} and \eqref{eq:slotmatch} give
+\begin{align}
+ \Pr[g_{\ell,p}(z)\ne g_{\ell,p}(\tilde z)]
+ &=\E\delta(U_{\ell,p}(z),U_{\ell,p}(\tilde z))\notag\\
+ &\leq2\E\delta(U_{\ell,p}(z),A^{\ell,p}_{j,t,z_p})
+      +2\E\delta(A^{\ell,p}_{j,t,z_p},U_{\ell,p}(\tilde z))\notag\\
+ &=4\E\delta(U_{\ell,p}(z),A^{\ell,p}_{j,t,z_p})\leq16\xi.
+                                                               \label{eq:resample}
+\end{align}
+As a formal polynomial in $u,v,v'$, the difference
+\[
+ g_{\ell,p}(u,v)-g_{\ell,p}(u,v'),\qquad u=z_p,
+\]
+vanishes identically exactly when $g_{\ell,p}$ is independent of
+the remaining coordinates $v$. Otherwise its degree is at most
+$Dd$, and \eqref{eq:sz} and \eqref{eq:resample} give
+\[
+ (1-Dd/q)\Pr[g_{\ell,p}\notin\F_q[z_p]]\leq16\xi .
+\]
+There are at most $3L_*$ such polynomials. Thus the probability
+that any one uses an unintended coordinate or that a grid equation
+fails is at most
+\[
+ 3L_*\cdot32\xi+4\xi=(96L_*+4)\xi .
+\]
+
+\paragraph{The decoded words.}
+Define $W_\ell(g)$ by restricting the first copy to the block
+indices in $H^m$, setting the other groups of coordinates to zero.
+We interpret $0,1$ as bits and replace any other field value by $0$.
+The zero vector used in the unused slots need not lie in $H^m$.
+Once the dependence conditions hold, substituting any fixed vectors in
+those slots gives the same result. Let $W(g)$ consist of the original
+answer blocks, omitting the gate values and padding. Whenever the
+grid equations and dependence conditions hold, $W(g)$
+and the decoded gate values satisfy every gate equation, including
+the output constraint. Consequently
+\begin{equation}\label{eq:acceptdecoded}
+ \Pr_{t,g}\bigl[L_{j,t}(W(g))=0\bigr]\leq(96L_*+4)\xi .
+\end{equation}
+Our PVM for $(j,t)$ is $G_{j,t}[W]$.
+
+\subsection{Agreement across contexts and with the long answer}
+
+The same polynomial bound applies to two different measurements
+because the two polynomials can be sampled jointly with probabilities
+$\tau(G_{j,t,g}G_{j',t',g'})$. These probabilities have the required
+marginals even when the measurements do not commute.
+
+\paragraph{Shared blocks.}
+Fix a named block $\ell$ and two owners $j,j'\in J_\ell$, possibly
+equal. The shared tag supplies the same PVM $A^\ell_{z_1}$ at
+both owners for all $t,t'$. Thus, for independent uniform $t,t'$
+and a common uniform
+$z$, by \eqref{eq:each}, \eqref{eq:decoded} and \eqref{eq:triangle},
+\begin{align*}
+ \E_{t,z}\delta(G_{j,t}[g_{\ell,1}(z)],A^\ell_{z_1})&\leq4\xi,\\
+ \E_{t,t',z}\delta(G_{j,t}[g_{\ell,1}(z)],
+                         G_{j',t'}[g'_{\ell,1}(z)])
+ &\leq2\cdot4\xi+2\cdot4\xi=16\xi.
+\end{align*}
+For a pair with $W_\ell(g)\ne W_\ell(g')$ the two polynomials
+are distinct. Since the joint distribution is independent of $z$,
+\eqref{eq:sz} gives
+\begin{align*}
+ &(1-Dd/q)\E_{t,t'}\delta(G_{j,t}[W_\ell],G_{j',t'}[W_\ell])\\
+ &\qquad\leq\E_{t,t',z}\delta(G_{j,t}[g_{\ell,1}(z)],
+                           G_{j',t'}[g'_{\ell,1}(z)])\leq16\xi.
+\end{align*}
+Thus \eqref{eq:sharing} for the decoded blocks is at most $32\xi$.
+
+\paragraph{The long answer.}
+Finally, suppose that \eqref{eq:outside} is present.
+Equations~\eqref{eq:long} and \eqref{eq:decoded} give
+\[
+ \E_{t,z}\delta\bigl(G_{j,t}[g_{\rm ext,1}(z)],
+                     E_{j,t}[\operatorname{Enc}(y)(z_1)]\bigr)\leq4\xi.
+\]
+The joint law $\tau(G_{j,t,g}E_{j,t,y})$ is independent of $z$.
+If $W_{\rm ext}(g)\ne y$, take an index in $H^m$ where the bits
+differ and set the other three groups of variables to zero.
+By \eqref{eq:lde}, $g_{\rm ext,1}$ and $\operatorname{Enc}(y)(z_1)$
+have different values there. They are therefore distinct polynomials,
+and by \eqref{eq:sz}
+\begin{align*}
+ (1-Dd/q)\Pr[W_{\rm ext}(g)\ne y]&\leq4\xi,\\
+ \Pr[C_{j,t}(W_{\rm ext}(g))=0]
+ &\leq\Pr[W_{\rm ext}(g)\ne y]+\Pr[C_{j,t}(y)=0]\\
+ &\leq8\xi+\xi=9\xi .
+\end{align*}
+Combining with \eqref{eq:acceptdecoded}, we obtain for the error
+of the decoded solution, by \eqref{eq:xi} and $\eps'=2^{68}\eps$,
+\[
+ \begin{aligned}
+ \max\{32\xi,(96L_*+13)\xi\}
+ &\leq 2^7L_*\xi\\
+ &=2^{17}L_*T_*|J|\,(2^{68}\eps+s^{-2})\\
+ &\leq 2^{85} L_* T_* |J|\,(\eps+s^{-2}).
+ \end{aligned}
+\]
+This proves Proposition~\ref{prop:reduce}.
+
+\section{One evaluation for all the circuit lookups}\label{sec:curve}
+
+After the first reduction the local circuits make $\poly(\log N)$
+queries to a large table, with $O(\log N)$ bits per address.
+Including the table in the next circuit would return its size to
+$\poly(N)$. Listing every query separately could also exceed the
+answer budget. We interpolate a curve through the addresses in one
+context. The separate predicate of Definition~\ref{def:indexed} will
+check one value on this curve.
+
+\subsection{The transcript of an oracle circuit}
+
+Take $\cS_0$ from Section~\ref{sec:start}, store its edge readouts
+as in Section~\ref{sec:contexts}, and choose $S_1=N^{a_1}$ with
+$a_1$ a fixed integer large enough to bound the size of $\cS_0^+$.
+Use Proposition~\ref{prop:reduce} with a singleton index set and
+no separate predicate, and let $\mathcal R_1$ be its output. We store
+the new edge readouts as well, so that the only tests between
+contexts compare blocks of the answers. Thus
+\begin{equation}\label{eq:stageone}
+ \cS_0
+ \xrightarrow{\text{store}}\cS_0^+
+ \xrightarrow{\text{Prop.~\ref{prop:reduce}}}\mathcal R_1
+ \xrightarrow{\text{store}}\cS_1=\mathcal R_1^+ .
+\end{equation}
+Put $s_1=\lceil\log S_1\rceil$. The outcomes of $\cS_1$ have
+$\poly(s_1)$ bits and its circuits have size $\poly(s_1)$ over the
+oracle $P:\F_q^p\to\F_q$ of \eqref{eq:table}, since we only
+added a bounded number of circuits for the edge readouts.
+
+Let $b$ bound the total degree of $P$, with $b\geq1$, and pad
+every local circuit to the same number $l\geq1$ of oracle gates.
+We have
+\begin{equation}\label{eq:cost1}
+ b,l,q=\poly(s_1),\qquad q\geq s_1^C,\qquad p\log q=O(s_1).
+\end{equation}
+By \eqref{eq:cost1} we can choose a fixed positive integer $a$ so
+that for all sufficiently large $s_1$ the extension field $\mathbb K=\F_{q^a}$ satisfies
+\begin{equation}\label{eq:curvedeg}
+ |\mathbb K|>4bl .
+\end{equation}
+We realize $\mathbb K$ by adjoining a root of a monic irreducible
+polynomial of degree $a$ over $\F_q$, which can be found by trial
+division in $q^{O(a)}$ operations. This gives an embedding of $\F_q$ and
+a binary basis for $\mathbb K$. Fix distinct
+$\lambda_1,\dots,\lambda_l\in\mathbb K$ and interpret the
+polynomial \eqref{eq:table} over $\mathbb K$.
+
+For a context $j$ consider an outcome $a_j$ including its edge
+blocks. Supply claimed oracle replies $c_1,\dots,c_l\in\F_q$ and
+replace the gates by these replies in topological order.
+This determines the addresses
+\[
+ u_i=u_i(a_j,c_1,\dots,c_{i-1})\in\F_q^p
+                         \qquad(1\leq i\leq l)
+\]
+and the output of the local circuit. The claims to be verified are the
+$l$ equations $P(u_i)=c_i$. To combine them, define the curve
+\begin{equation}\label{eq:curve}
+ \gamma(T)=\sum_{i=1}^l u_i
+       \prod_{h\ne i}\frac{T-\lambda_h}{\lambda_i-\lambda_h}
+       \in\mathbb K[T]^p .
+\end{equation}
+Then $\gamma(\lambda_i)=u_i$ and
+\[
+ \deg(P\circ\gamma)\leq b(l-1)=:b_* .
+\]
+The player also supplies the coefficients of a polynomial
+$f\in\mathbb K[T]$ of degree at most $b_*$. If $f=P\circ\gamma$,
+then
+\[
+ f(\lambda_i)=P(\gamma(\lambda_i))=P(u_i)\qquad(1\leq i\leq l).
+\]
+This lets the local circuit check all the replies against $f$ without
+further oracle calls. The separate predicate checks $f=P\circ\gamma$
+at a single random point. For $l=1$ the curve and $f$ are constant
+and the same test checks the unique reply.
+
+\begin{construction}\label{cons:curve}
+Use the index set $\mathcal T=\mathbb K$ in
+Definition~\ref{def:indexed}. Give context $j$ a named block
+\[
+ W_j=(a_j,c_1,\dots,c_l,f)
+\]
+with sole owner $j$. For each edge keep a separate named block
+with its two endpoints as owners, and check that the edge copies agree
+with those in $a_j$. For each $t\in\mathbb K$ use a private block
+$y=(u,c)\in\mathbb K^p\times\mathbb K$.
+The local circuit at $(j,t)$ requires that the simulation with
+the claimed replies accept and that
+\begin{equation}\label{eq:curvechecks}
+ f(\lambda_i)=c_i\quad(1\leq i\leq l),\qquad
+ (u,c)=(\gamma(t),f(t)).
+\end{equation}
+The separate predicate is
+\begin{equation}\label{eq:external}
+ C_{j,t}(u,c)=\one_{\{P(u)=c\}} .
+\end{equation}
+\end{construction}
+
+The transcript $W_j$ is a shared block and should not depend on $t$,
+whereas the word $y$ does.
+
+All circuits other than \eqref{eq:external} have size $\poly(s_1)$.
+In particular \eqref{eq:curve} can be evaluated at the supplied
+index by field operations. The only word read by the separate
+predicate has length
+\begin{equation}\label{eq:bword}
+ B=(p+1)\log|\mathbb K|=a(p+1)\log q=O(s_1).
+\end{equation}
+Even the entire table of $P$ on $\mathbb K^p$ has
+$|\mathbb K|^p=2^{O(s_1)}$ entries, and we evaluate the interpolation
+formula \eqref{eq:table} over $\mathbb K$ to construct this table
+in $\poly(N)$ time. In particular we use the specified polynomial
+representative of $P$.
+
+\subsection{Removing the extra index}
+
+If the players could choose the transcript after seeing $t$, they could
+adapt a wrong polynomial $f$ to the point at which it is checked, and
+this is why the block $W_j$ has to be shared. The following proof
+compares the check at $t$ with a transcript sampled at an independent
+index.
+
+\begin{lemma}\label{lem:curve}
+An exact solution of $\cS_1$ yields an exact solution of
+Construction~\ref{cons:curve}. Solutions of the construction of
+error $\eps$ yield solutions of $\cS_1$ of error at most $60\eps$.
+\end{lemma}
+
+\begin{proof}
+For an exact solution compute the actual oracle replies, set
+$f=P\circ\gamma$, and return $y=(\gamma(t),f(t))$.
+The common block is a function of $a_j$ alone, and every answer is a
+refinement by deterministic functions of the same measurement.
+
+For soundness write $R_{j,t}$ for the given PVMs,
+$U_{j,t}=R_{j,t}[W_j]$ and $\bar U_j=\E_t U_{j,t}$, so that $\bar U_j$
+returns the transcript at a random index.
+By \eqref{eq:sharing},
+\begin{equation}\label{eq:mean}
+ \defect(\bar U_j)
+  =\E_{t,t'}\Bigl(1-\sum_W\tau(U_{j,t,W}U_{j,t',W})\Bigr)
+  =\E_{t,t'}\delta(U_{j,t},U_{j,t'})\leq\eps.
+\end{equation}
+
+\proofstep{1}{An independent evaluation point}
+Fix $j$ and let $A_t(W)$ be the indicator that there exist
+private and edge blocks completing $W$ to a locally accepting
+outcome at $t$, including \eqref{eq:external}. Sample the outcomes $W$
+of $U_{j,t}$ and $W'$ of $U_{j,t'}$ jointly with probabilities
+$\tau(U_{j,t,W}U_{j,t',W'})$. If $A_t(W')=0$, then $A_t(W)=0$ or
+$W\ne W'$. Therefore
+\begin{align}
+ \E_t\sum_W(1-A_t(W))\tau(\bar U_{j,W})
+ &\leq\E_t\sum_W(1-A_t(W))\tau(U_{j,t,W})\notag\\
+ &\quad+\E_{t,t'}\delta(U_{j,t},U_{j,t'})\leq2\eps.              \label{eq:fresh}
+\end{align}
+
+\proofstep{2}{The local predicate}
+Suppose the $a_j$ in $W$ fails the original local predicate
+with the true oracle. If the claimed simulation rejects or some
+$f(\lambda_i)\ne c_i$, then $A_t(W)=0$ for all $t$.
+Otherwise the claimed simulation accepts. If all replies were correct,
+induction in topological order would show that it is the true
+computation, and the original predicate would accept $a_j$. Hence there
+is an $i$ with $P(u_i)\ne c_i$, and for this $i$
+\[
+ (P\circ\gamma-f)(\lambda_i)=P(u_i)-c_i\ne0 .
+\]
+Thus $P\circ\gamma-f$ is a nonzero polynomial of degree at most $b_*$.
+On the other hand, $A_t(W)=1$ requires by \eqref{eq:curvechecks} and
+\eqref{eq:external} that
+\[
+ P(\gamma(t))=P(u)=c=f(t).
+\]
+With \eqref{eq:curvedeg} we obtain
+\begin{equation}\label{eq:curvesound}
+ \Pr_t[A_t(W)=1]\leq
+ \Pr_t[(P\circ\gamma-f)(t)=0]\leq b_*/|\mathbb K|<1/4 .
+\end{equation}
+The law $\tau(\bar U_{j,W})$ in \eqref{eq:fresh} is independent of
+$t$. Writing $L_j^P$ for the original predicate, we obtain from
+\eqref{eq:curvesound}
+\begin{align*}
+ \tfrac34\sum_{W:L_j^P(a_j)=0}\tau(\bar U_{j,W})
+ &\leq\sum_W\tau(\bar U_{j,W})\,\Pr_t[A_t(W)=0]
+ \leq 2\eps.
+\end{align*}
+
+\proofstep{3}{The edges}
+For each edge $e=jj'$ let $V_{j,t}$ and $V_{j',t'}$ denote
+the two PVMs for the separate edge blocks. Let $[e]$ select the
+copy within $a_j$ or $a_{j'}$. Sample the complete outcomes of
+$R_{j,t}$ and $R_{j',t'}$ jointly using the trace of the product
+of their projections. By the two local checks and \eqref{eq:sharing},
+\begin{align*}
+ \delta(\bar U_j[e],\bar U_{j'}[e])
+ &=\E_{t,t'}\delta(U_{j,t}[e],U_{j',t'}[e])\\
+ &\leq\eps+\E_{t,t'}\delta(V_{j,t},V_{j',t'})+\eps\leq3\eps .
+\end{align*}
+
+\proofstep{4}{Projective measurements}
+By Lemma~\ref{lem:round} and \eqref{eq:mean}, choose a PVM $Q_j$
+with $\delta(Q_j,\bar U_j)\leq8\eps$. It follows that
+\[
+ \Pr_{Q_j}[L_j^P(a_j)=0]\leq(8+8/3)\eps .
+\]
+By \eqref{eq:coarse} and two applications of \eqref{eq:triangle},
+\begin{align*}
+ \delta(Q_j[e],Q_{j'}[e])
+ &\leq2\delta(Q_j[e],\bar U_j[e])+2\delta(\bar U_j[e],Q_{j'}[e])\\
+ &\leq2\delta(Q_j,\bar U_j)+4\delta(\bar U_j[e],\bar U_{j'}[e])
+      +4\delta(\bar U_{j'},Q_{j'})\\
+ &\leq 2\cdot8\eps+4\cdot3\eps+4\cdot8\eps=60\eps .
+\end{align*}
+Forgetting $c_1,\ldots,c_l,f$ gives the desired solution of $\cS_1$.
+\end{proof}
+
+\subsection{The second application of answer reduction}
+
+Choose $S_2=s_1^{a_2}$ with $a_2$ a fixed integer large enough
+to bound the lengths, the local circuit sizes and $|\mathbb K|$
+in Construction~\ref{cons:curve}, where \eqref{eq:external} is counted
+separately. With $s_2=\lceil\log S_2\rceil$,
+Proposition~\ref{prop:reduce} gives a bounded system $\cS_2$.
+Let $k_2$ be the repetition count at this scale. Since
+$s_1=\lceil a_1\log N\rceil$ and $s_2=\lceil a_2\log s_1\rceil$,
+the outcome length is, by \eqref{eq:truecost},
+\eqref{eq:reducedlength} and \eqref{eq:bword},
+\begin{align}
+ O(k_2s_2^2+B)
+ &=O(s_2^{K+2}+s_1)\notag\\
+ &=O\bigl((\log\log N)^{K+2}+\log N\bigr)\notag\\
+ &=O(\log N).                                                \label{eq:finalbits}
+\end{align}
+Only one comparison uses the full $B$ bits. All operations,
+including the construction of the separate predicate, have total
+cost $\poly(N)$.
+
+By the completeness assertions of Proposition~\ref{prop:reduce}
+and Lemma~\ref{lem:curve}, halting implies that $\cS_2$ has an exact
+solution. In the other direction we fix a solution of $\cS_2$ with
+error $\eps_2$ and follow the error back to $\cS_0$. Use common upper
+bounds for the two applications of
+\eqref{eq:answererror} and put
+\[
+ A_2=2^{85}L_*T_*|J|,\qquad A_3=60 .
+\]
+The second reduction and Lemma~\ref{lem:curve} give solutions of
+Construction~\ref{cons:curve} and $\cS_1$ with respective errors
+\[
+ \eps_{\rm curve}\leq A_2(\eps_2+s_2^{-2}),\qquad
+ \eps_1\leq A_3\eps_{\rm curve}.
+\]
+We now follow \eqref{eq:stageone} backwards. Applying
+\eqref{eq:forget} to $\mathcal R_1^+$, then \eqref{eq:answererror}
+and finally \eqref{eq:forget} to $\cS_0^+$, we obtain with $A_1=16 A_2$
+\begin{align*}
+ \eps(\mathcal R_1)&\leq3\eps_1,\\
+ \eps(\cS_0^+)&\leq A_2(3\eps_1+s_1^{-2}),\\
+ \eps_0&\leq3A_2(3\eps_1+s_1^{-2})
+        \leq A_1(\eps_1+s_1^{-2})\\
+ &\leq A_1A_2A_3(\eps_2+s_2^{-2}+s_1^{-2}).
+\end{align*}
+Here $\eps(\mathcal R_1)$ and $\eps(\cS_0^+)$ denote the errors
+of the intermediate solutions. Thus for all sufficiently large
+$N$, by \eqref{eq:base},
+\begin{equation}\label{eq:allerrors}
+ 1-\wstar(G^{\rm start}_{M,x})
+ \leq A_0A_1A_2A_3(\eps_2+s_2^{-2}+s_1^{-2}).
+\end{equation}
+
+\section{Free games and the communication bound}
+\label{sec:finish}
+
+The system $\cS_2$ still specifies which pairs of readouts should
+be compared, so the questions in its incidence game are correlated. To
+obtain a free game we choose the two questions independently and check
+only those pairs that form an incidence, which happens with constant
+probability because the number of questions is constant. We repeat the
+game in parallel and apply
+Lemma~\ref{lem:repeat} on the coordinates in which the independent
+questions form an incidence. We first count the question types.
+
+\subsection{The size and gap of the incidence game}
+
+By Construction~\ref{cons:pauli}, the Pauli test has at most $34$
+contexts and $59$ edges.
+In Construction~\ref{cons:roles} each role of depth $D$ adds
+$D+2$ contexts and $2D+3$ edges, and each test adds one context and
+two edges. For example, $\cS_0$ has at most $34+2\cdot11+1=57$ contexts
+and $59+2\cdot21+2=103$ edges. We therefore have the following upper
+bounds before padding.
+\[
+\begin{array}{cccccc}
+ \toprule
+ \text{system}&\text{depth}&\text{roles}&\text{tests}
+       &\text{contexts}&\text{edges}\\
+ \midrule
+ \cS_0&9&2&1&57&103\\
+ \cS_1&4&2&1&47&83\\
+ \cS_2&4&3&2&54&96\\
+ \bottomrule
+\end{array}
+\]
+Pad each context set to $64$ by isolated contexts with one legal
+outcome. In the first reduction we need at most $103+2$ blocks,
+including the original outcome and the gate values, and in the second
+at most $83+3$, including $W_j,y$ and the gate values.
+Thus in both applications we may use
+\[
+  \begin{gathered}
+ |J|=64,\qquad L_*=128,\qquad T_*=2^{14},\\
+ A_2=2^{85+7+14+6}=2^{112},\qquad A_1=2^{116}.
+ \end{gathered}
+\]
+
+Let $H_N$ be the incidence game of the padded $\cS_2$. Each context
+gives one incidence for its full copy and each edge gives two, so that
+the number $b$ of incidences satisfies
+\[
+ 64\leq b\leq64+2\cdot96=256.
+\]
+If a finite-dimensional strategy for $H_N$ fails with probability
+$\delta$, Lemma~\ref{lem:incidence} provides a solution of $\cS_2$ with
+error $\eps_2\leq544b^{3/2}\sqrt\delta$. Inserting this in
+\eqref{eq:allerrors}, we obtain
+\begin{equation}\label{eq:gapcalc}
+ \begin{aligned}
+ 1-\wstar(G^{\rm start}_{M,x})
+ &\leq A(\sqrt\delta+s_1^{-2}+s_2^{-2}),\\
+ 544b^{3/2}A_0 A_1 A_2 A_3
+ &\leq 544\cdot 2^{12}\cdot2^{73+116+112}\cdot60
+  <2^{329}=:A.
+ \end{aligned}
+\end{equation}
+Choose a constant $N_0$ so that for $N\geq N_0$ the size bounds
+in Section~\ref{sec:curve} hold and $\min(s_1^2,s_2^2)\geq8A$.
+Increase $N_0$ so that at both scales there are enough field
+elements for \eqref{eq:table}, $k\geq4T_*$, $s^5\geq12D(d+1)$
+and \eqref{eq:small} holds.
+Use $N=n+N_0$. Then $A(s_1^{-2}+s_2^{-2})\leq\tfrac14$, and since for a
+nonhalting input the left side of \eqref{eq:gapcalc} is at least
+$\tfrac12$, we have
+\[
+ \tfrac12\leq A\sqrt\delta+\tfrac14,\qquad
+ \delta\geq (4A)^{-2}=2^{-662}=:\eta .
+\]
+This estimate holds for every finite dimension. In summary,
+\begin{equation}\label{eq:gap}
+ \begin{aligned}
+ M(x)\text{ halts}&\ \Longrightarrow\
+       H_N\text{ has a perfect strategy},\\
+ M(x)\text{ never halts}&\ \Longrightarrow\ \wstar(H_N)\leq1-\eta.
+ \end{aligned}
+\end{equation}
+
+\subsection{Sampling independent uniform questions}\label{sec:free}
+
+We describe a conversion that also applies to the dimension witness
+below. Start with any system padded to $64$ contexts and having at
+most $96$ edges. Denote its incidence game by $H_N$ for now. The
+conversion equalizes Bob's degrees, adds an anchor and then samples
+uniform questions independently. For the system $\cS_2$,
+\eqref{eq:finalbits} allows us to enumerate all locally legal answers
+in polynomial time. If a context has no legal answer, output the
+always rejecting game with the same fixed question sets and answer
+length $\ell_N=0$. For $\cS_2$ this can happen only on a nonhalting
+input, by \eqref{eq:gap}. Otherwise restrict Bob's answer at $j$ to
+the nonempty set $\{a:L_j(a)=1\}$.
+
+\paragraph{The augmented game.}
+Let $Y=\F_2^6$ index the $64$ contexts. In $X=\F_2^9$ reserve one
+name for each of Alice's full copies and edges, one for the anchor
+$\perp$ and $127$ for auxiliary questions. There is room since
+\[
+ 64+96+1+127<512 .
+\]
+At a context $j$ the number $d_j$ of original incidences is at most
+$1+96$. Add $(\perp,j)$ and pair $j$ with the first $127-d_j$
+auxiliary names, so that $j$ has exactly $128$ incidences. Each added
+incidence requires the answer zero
+from Alice, irrespective of Bob's answer. Write $\mathcal I_N$
+for the augmented set of incidences and $\widehat H_N$ for the
+game uniform on $\mathcal I_N$. We have
+\begin{equation}\label{eq:augmented}
+ \begin{aligned}
+ |\mathcal I_N|&=64\cdot128,\qquad
+ \Pr_{\widehat H_N}[u={\perp}\mid v=j]=1/128,\\
+ \Pr_{\widehat H_N}[\text{original incidence}]
+   &=b/(64\cdot128)\geq1/128.
+ \end{aligned}
+\end{equation}
+On each incidence the required answer is now a total function
+$f_{uj}$ of Bob's answer. Write $\mathcal B_j$ for the list of
+legal answers at $j$ and take Alice's answer list to be
+\[
+ \mathcal A_u=\bigcup_{j:(u,j)\in\mathcal I_N} f_{uj}(\mathcal B_j),
+\]
+using $\{0\}$ for an unused question. An original question has at most
+two incident contexts, and all added incidences require only $0$.
+For $\cS_2$ it follows from \eqref{eq:finalbits} that
+\[
+ \begin{gathered}
+ D_N=\max_j|\mathcal B_j|\leq 2^{O(\log N)},\qquad
+ \max_u|\mathcal A_u|\leq 2D_N,\\
+ \ell_N=\lceil\log(2D_N)\rceil=O(\log N).
+ \end{gathered}
+\]
+Both players send $\ell_N$ bits indexing their lists in lexicographic
+order, with any excess indices mapped to the first entry. Summing the
+effects over each fiber of the decoding map preserves the score.
+
+A perfect strategy arising from an exact solution uses only legal
+answers and their readouts and extends by answering zero on the new
+names. Suppose now that $\wstar(H_N)\leq1-\eta$. This holds on
+nonhalting inputs by \eqref{eq:gap}. Restricting any strategy to the
+original incidences gives
+\[
+ 1-\wstar(\widehat H_N)\geq
+ \frac{b}{64\cdot128}(1-\wstar(H_N))\geq2^{-7}\cdot2^{-662}=2^{-669}.
+\]
+We apply Lemma~\ref{lem:repeat} with $\alpha=1/128$ from
+\eqref{eq:augmented}. Since $9\cdot128+14\leq2^{11}$,
+\begin{align}
+ \wstar(\widehat H_N^{\otimes l})
+ &\leq \left(1-\frac{2^{-669}}{9\cdot128+14}\right)^{l/2}
+ \leq \rho^l,\qquad \rho=\sqrt{1-2^{-680}}.                 \label{eq:shortgap}
+\end{align}
+
+\paragraph{The free game.}
+Set $R=2^{683}$. Denote the resulting free game by $\mathcal F(H_N)$,
+which is $G_{M,x}$ for the system $\cS_2$. Alice receives a uniform
+$\mathbf u\in X^R$ and Bob an independent uniform $\mathbf v\in Y^R$.
+The players return one answer per coordinate. On the decoded
+answers the predicate is
+\begin{equation}\label{eq:actualgame}
+ \begin{aligned}
+ I(\mathbf u,\mathbf v)
+ &=\{i\in[R]:(u_i,v_i)\in\mathcal I_N\},\\
+ V(\mathbf u,\mathbf v,\mathbf a,\mathbf b)
+ &=\prod_{i\in I(\mathbf u,\mathbf v)}\one_{\{a_i=f_{u_iv_i}(b_i)\}} .
+ \end{aligned}
+\end{equation}
+In particular an empty product means acceptance. For each $i$,
+\[
+ p=\Pr[i\in I]=\frac{64\cdot128}{512\cdot64}=\tfrac14 .
+\]
+
+Condition on the set $I$ of incident coordinates and fix both
+questions in every coordinate outside $I$. The remaining question
+pairs are independent and uniform on $\mathcal I_N$. If in each
+player's measurement we insert the fixed questions and sum over the
+answers outside $I$, we obtain a strategy for
+$\widehat H_N^{\otimes |I|}$, even if the original measurement
+acted jointly on all coordinates. Thus for every strategy in
+$\mathcal F(H_N)$, writing $U_{I^c},V_{I^c}$ for the questions outside $I$,
+\[
+ \Pr[\text{accept}\mid I,U_{I^c},V_{I^c}]
+ \leq \wstar(\widehat H_N^{\otimes |I|}),
+ \qquad \wstar(\widehat H_N^{\otimes0})=1.
+\]
+
+When $\wstar(H_N)\leq 1-\eta$ we average over $l=|I|$, which has a
+binomial distribution. By \eqref{eq:shortgap} and
+$1-\rho=2^{-680}/(1+\rho)\geq2^{-681}$,
+\begin{align}
+ \wstar(\mathcal F(H_N))
+ &\leq\sum_{l=0}^R\binom Rl p^l(1-p)^{R-l}\rho^l\notag\\
+ &=(1-p(1-\rho))^R\notag\\
+ &\leq\exp(-Rp(1-\rho))
+ \leq\exp(-2^{683-2-681})=e^{-1}<\tfrac12 .                  \label{eq:half}
+\end{align}
+A perfect strategy for $H_N$ has zero probability of every locally
+illegal outcome and of every answer outside the corresponding list.
+After restriction to the Schmidt supports those effects vanish. The
+strategy therefore extends to $\widehat H_N$ by returning zero on the
+new names. Taking its $R$-fold tensor product and answering arbitrarily
+on unused questions gives a perfect strategy for $\mathcal F(H_N)$.
+An initial Schmidt rank $D$ becomes $D^R$.
+
+The same estimates apply at fixed Schmidt rank. Restriction to the
+original incidences, fixing outside questions and coarsening answers
+leave the state unchanged. Using the rank bound in
+Lemma~\ref{lem:repeat} in \eqref{eq:shortgap}--\eqref{eq:half}, we
+obtain, for every such incidence game $H$ and every $d\geq1$,
+\begin{equation}\label{eq:freerank}
+ \omega_d^*(H)\leq 1-\eta
+ \quad\Longrightarrow\quad
+ \omega_d^*(\mathcal F(H))\leq e^{-1},
+ \qquad \eta=2^{-662}.
+\end{equation}
+If a context has no legal answer, the conclusion follows immediately
+from the definition of the output game.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+The algorithm hardwires $x$ into $M$ and constructs $\cS_0$.
+With $N=n+N_0$ the two reductions are
+\[
+ \cS_0
+ \xrightarrow[\ S_1=N^{a_1}\ ]{\eqref{eq:stageone}}
+ \cS_1
+ \xrightarrow{\text{Constr.~\ref{cons:curve}}}
+ \{L_{j,t},C_{j,t}\}_{j,t}
+ \xrightarrow[\ S_2=s_1^{a_2}\ ]{\text{Prop.~\ref{prop:reduce}}}
+ \cS_2 .
+\]
+For $\cS_2$ it enumerates the legal answers and outputs
+\eqref{eq:actualgame} with $X_0=X^R$, $Y_0=Y^R$, or the
+always rejecting game if a list is empty. The circuit bounds,
+the exponents in \eqref{eq:powers},
+the padding $N_0$ and the repetition count $R$ can all be fixed
+before reading the input.
+By \eqref{eq:finalbits} the communication satisfies
+\[
+ \begin{aligned}
+ \text{question bits per player}
+ &\leq9\cdot2^{683}=O(1),\\
+ \text{answer bits per player}
+ &\leq R\ell_N=O(\log(n+2)).
+ \end{aligned}
+\]
+In either case the table has
+\[
+ |X_0|\,|Y_0|\,2^{2R\ell_N}
+   =2^{15R}\bigl(2^{\ell_N}\bigr)^{2R}
+   =2^{15R}N^{O(1)}=(n+2)^{O(1)}
+\]
+entries. The decision predicate takes polynomial time per entry, so we can
+write the whole table. The distribution is exactly uniform on
+$X^R\times Y^R$. Completeness and soundness follow from
+\eqref{eq:gap}--\eqref{eq:half}.
+
+For $L\in\RE$ use a fixed machine that halts precisely on $L$. This
+gives $\RE\subseteq\AM(2)[O(1),O(\log n)]$.
+
+For the reverse inclusion we describe one enumeration that also proves
+the membership assertion of Corollary~\ref{cor:table}. In every pair
+of finite local dimensions, enumerate nonzero vectors over $\mathbb Q(i)$
+and rational complex Hermitian POVMs. Positivity is decidable by
+principal minors. To see density of these POVMs, first mix each POVM
+with a small positive multiple of the uniform one, making every effect
+positive definite. Approximate all but the last effect by rational
+Hermitian matrices and set the last to the complement of their sum.
+Sufficiently small perturbations preserve positivity. Divide each score
+computed with an unnormalized vector by its squared norm. This uses
+only rational arithmetic, including the average over any private random
+tapes. Dovetail over dimensions and strategies. By continuity this
+search finds a score above a given rational threshold exactly when the
+supremum exceeds that threshold. Taking the threshold to be $1/2$
+proves $\AM(2)[O(1),O(\log n)]\subseteq\RE$.
+\end{proof}
+
+\subsection{Schmidt rank and dimension witnesses}\label{sec:rank}
+
+We first record how soundness passes through the full construction.
+
+\begin{proposition}[Soundness at fixed Schmidt rank]\label{prop:ranktransfer}
+For every $d\geq1$,
+\[
+ \omega_d^*(G^{\rm start}_{M,x})\leq\tfrac12
+ \quad\Longrightarrow\quad
+ \omega_d^*(G_{M,x})\leq e^{-1}.
+\]
+\end{proposition}
+
+\begin{proof}
+By \eqref{eq:freerank}, it suffices to show that if
+$\omega_d^*(H_N)>1-\eta$, then
+$\omega_d^*(G^{\rm start}_{M,x})>1/2$. Choose a strategy for $H_N$
+with Schmidt rank at most $d$ and error $\delta<\eta$.
+Lemma~\ref{lem:incidence} produces a solution on a space of
+dimension at most $d$.
+
+Consider one application of Proposition~\ref{prop:introspect} to a
+solution of dimension $d'$ and error $\eps$. If $\nu=2^{40}\eps\leq
+1/32$, then \eqref{eq:dimension} gives
+\[
+ \dim\cK\leq 2^{-r}(1+16\nu)d'\leq d'.
+\]
+The recovered measurements in \eqref{eq:answer} act on $\cK$.
+For $\nu>1/32$ the error bound in Proposition~\ref{prop:introspect}
+exceeds one and a one-dimensional strategy suffices.
+Lemma~\ref{lem:prefix} uses a single spectral subspace,
+\eqref{eq:tensor} gives a PVM in the original algebra, and the
+roundings and coarsenings preserve the space. In each case of a vacuous error bound we may choose a
+one-dimensional solution. Thus the recovered strategy for the
+starting game has Schmidt rank at most $d$. Applying the estimates
+leading to \eqref{eq:gapcalc} to this strategy, before taking the
+supremum, bounds its loss by
+\[
+ A(\sqrt{\delta}+s_1^{-2}+s_2^{-2})
+ < A\sqrt{\eta}+\tfrac14=\tfrac12 .
+\]
+\end{proof}
+
+\paragraph{A direct witness.}
+Natarajan and Zhang \cite[Section~1.5, Question~4]{NZ} ask for a
+constant number of questions that force large Schmidt rank even
+at success probability $1/2$. The Pauli test already supplies such
+games, with a polynomial bound on the dimension of a perfect strategy.
+This application uses neither the starting game nor answer reduction.
+
+\begin{corollary}[A robust dimension witness]\label{cor:witness}
+For each $n\geq1$, a polynomial-time algorithm on input $1^n$ outputs
+the table of a game $D_n$ with independent uniform questions on
+$X_0,Y_0$ and $O(\log(n+2))$ answer bits per player. It satisfies
+\[
+    \omega_n^*(D_n)\leq e^{-1}<\tfrac12,
+\]
+and has a perfect strategy of Schmidt rank less than $(16n)^{2R}$.
+\end{corollary}
+
+\begin{proof}
+Take $r$ to be the least positive multiple of three with $2^r\geq 2n$.
+Then $2n\leq 2^r<16n$. Pad Construction~\ref{cons:pauli} with isolated
+one-outcome contexts to obtain $64$ contexts. There are at most $59$
+edges, so its incidence game $H$ has $b\leq64+2\cdot59\leq256$
+incidences. Set $D_n=\mathcal F(H)$ using Section~\ref{sec:free}.
+The readouts have circuits of size $\poly(r)$ and every outcome has
+$O(r)$ bits. Enumeration of the legal answers and the whole repeated
+predicate table therefore takes $2^{O(r)}=\poly(n)$ time, since $R$
+is fixed. The two ideal registers give an exact solution of dimension
+$2^{2r}$. The strategy of Lemma~\ref{lem:incidence} and its $R$-fold
+tensor product have ranks $2^{2r}$ and $2^{2rR}<(16n)^{2R}$,
+respectively.
+
+Suppose $\omega_n^*(H)>1-\eta$. Choose a strategy of rank at most $n$
+and error $\delta<\eta$. By Lemma~\ref{lem:incidence}, the Pauli
+system has a solution of dimension $d'\leq n$ and error $\eps$ with
+\[
+ \nu=2^{40}\eps
+ \leq 2^{40}\cdot544b^{3/2}\sqrt{\delta}
+ < 2^{40}\cdot544\cdot2^{12}\cdot2^{-331}<1/32 .
+\]
+The space $\cK$ in \eqref{eq:dimension} is nonzero. Consequently,
+\[
+        2n\leq2^r\leq2^r\dim\cK
+          \leq(1+16\nu)d'\leq\tfrac32 n ,
+\]
+a contradiction. Thus $\omega_n^*(H)\leq 1-\eta$, and
+\eqref{eq:freerank} proves the claim.
+\end{proof}
+
+\paragraph{Arbitrary computable bounds.}
+If we give up the polynomial upper bound on the honest dimension,
+a separate argument forces the required rank to exceed any prescribed
+computable function. The argument uses only a uniform reduction,
+attained perfect completeness and soundness strictly below $1/2$.
+It does not require Proposition~\ref{prop:ranktransfer}.
+\begin{corollary}[Computable rank bounds]\label{cor:rank}
+For every total computable $f:\mathbb N\to\mathbb N_{\geq1}$,
+there is a polynomial-time algorithm which on input $1^n$ produces
+a game $K_n$ with independent uniform questions in $X_0,Y_0$ and
+$O(\log(n+2))$ answer bits per player such that
+\[
+ K_n\text{ has a perfect finite-dimensional strategy},
+ \qquad \omega^*_{f(n)}(K_n)<\tfrac12 .
+\]
+\end{corollary}
+
+The idea is to apply Theorem~\ref{thm:main} to a machine that searches
+for a proof that its own game has no good strategy of Schmidt rank at
+most $f(n)$.
+
+\begin{proof}
+We first show that for fixed $d$ and a finite game $G$ with rational
+probabilities there is a machine that halts exactly when
+$\omega^*_d(G)<1/2$. We use the compression to Schmidt supports
+from Section~\ref{sec:intro}.
+Write each effect as $C^*C$, and use as variables the real
+and imaginary parts of the entries of these factors and of a
+unit state in $\C^d\otimes\C^d$. The factors may be taken to be
+positive square roots of effects, so that all variables lie in $[-1,1]$.
+The normalization equations and the inequality on the score give
+rational polynomials $F_j$ with
+\[
+ \omega^*_d(G)\geq\tfrac12
+ \iff \exists z\in[-1,1]^m\quad F_j(z)\geq0\quad\text{for every }j .
+\]
+Here the maximum is attained by compactness, and each equation
+is written as two inequalities.
+
+For $F_j(z)=\sum_\alpha c_{j,\alpha}z^\alpha$ put
+\[
+ L=\max_j\sum_\alpha |c_{j,\alpha}|\,|\alpha|,\qquad
+ D_k=[-1,1]^m\cap (2^{-k}\mathbb Z)^m .
+\]
+By telescoping each monomial,
+$|F_j(z)-F_j(z')|\leq L\|z-z'\|_\infty$. Hence
+\[
+ \omega^*_d(G)<\tfrac12
+ \iff \exists k\quad
+       \max_{z\in D_k}\min_j F_j(z)<-L2^{-k}.
+\]
+Indeed a feasible point rounds to a grid point within $2^{-k}$,
+and in the infeasible case $\max_{[-1,1]^m}\min_j F_j<0$.
+The right side is a search over finite rational computations.
+
+Fix a machine $T$ that on input $(t,1^n)$ computes $d=f(n)$,
+constructs $G_{t,(t,1^n)}$ and performs this search. We identify
+machines with their binary descriptions. Set
+\[
+ K_n=G_{T,(T,1^n)} .
+\]
+Thus $T$ on input $(T,1^n)$ performs the search for $K_n$ itself.
+The constructor embeds the fixed description of $T$ and the input
+$(T,1^n)$ in the reduction of Theorem~\ref{thm:main}. It never runs
+the search or evaluates $f(n)$, so its running time is polynomial
+in $n$.
+By the definition of $T$ and \eqref{eq:half},
+\begin{align*}
+ T(T,1^n)\text{ never halts}
+ &\ \Longrightarrow\ \omega^*_{f(n)}(K_n)\geq\tfrac12,\\
+ T(T,1^n)\text{ never halts}
+ &\ \Longrightarrow\ \omega^*(K_n)\leq e^{-1}<\tfrac12 .
+\end{align*}
+Since $\omega^*_{f(n)}\leq\omega^*$, these two conclusions contradict
+each other, and the machine halts.
+The corollary follows from the search condition and perfect
+completeness.
+\end{proof}
+
+The index convention matters here. If $T$ receives the binary expansion
+of $n$ in place of $1^n$ throughout the proof, the reduction is applied
+to an input of length $O(\log(n+2))$. The answer length then becomes
+$O(\log\log(n+4))$. This observation concerns a single family indexed
+by integers. The lower bound below concerns verifiers that must handle
+every binary input of a given length.
+
+\subsection{A logarithmic lower bound on communication}\label{sec:lower}
+
+Natarajan and Zhang \cite[Theorem~64]{NZ} rule out an eventual bound
+$q(n)+a(n)\leq\gamma\log n$, with $\gamma<1/2$, for a class containing
+all of doubly exponential time. We give a direct counting argument for
+one language at every sufficiently large length. Perfect completeness
+lets us describe the accepting transcripts by one bit each, even when
+the verifier uses private randomness.
+
+\begin{proposition}\label{prop:lower}
+There is a language in doubly exponential time with the following
+property. Let a polynomial-time two-player one-round verifier decide
+the language with completeness one and soundness at most $1/2$.
+On each input let $X,Y,A,B$ be its fixed-length bit-string alphabets
+and put $Q=|X||Y|$ and $H=|A||B|$. Define
+\[
+  h(n)=4\bigl\lceil\log(1+\lfloor\log n\rfloor)\bigr\rceil
+       \qquad(n\geq2).
+\]
+At every sufficiently large length $n$, some input satisfies
+\[
+                         QH+3Q>n-2-h(n).
+\]
+Questions may be correlated and the decision may be randomized.
+If the questions are uniform on $X\times Y$, then $QH>n-2-h(n)$
+even with a randomized decision rule.
+\end{proposition}
+
+\begin{proof}
+We first construct a language against which every sufficiently fast
+short description fails. Enumerate deterministic machines that output
+strings in order of description length, breaking ties lexicographically.
+At length $n\geq2$, simulate the first $n$ machines on every $n$-bit
+input for at most $2^{2^n}$ steps apiece. Replace a timeout or an
+output longer than $n-2$ by the empty string. For each machine in turn
+choose the lexicographically first pair of distinct unused inputs
+yielding the same output, put the first in the language and the second
+outside it, and mark both as used. Such a pair always exists when
+\[
+                  2^n-2(n-1)>2^{n-1}-1 ,
+\]
+since the right side counts all strings of length at most $n-2$.
+Reject unassigned inputs and all inputs at lengths for which this
+procedure is not specified. Simulation and comparison take at most
+$2^{2^{O(n)}}$ time. Thus every fixed machine running in
+$2^{\poly(n)}$ time has a collision between opposite membership
+classes at every sufficiently large length, after the output cutoff.
+
+Fix the verifier and an input. Let $\mu_{xy}$ be the question
+probability and $w_{xyab}$ the probability over the verifier's
+random tape that it asks $(x,y)$ and accepts replies $(a,b)$.
+For $\mu_{xy}>0$ define
+\[
+           D_{xyab}=\one_{\{w_{xyab}=\mu_{xy}\}} .
+\]
+Set $D_{xyab}=0$ for pairs of zero probability. Thus $D$ accepts a
+transcript precisely when every random tape producing that question
+pair accepts those replies, on the support of $\mu$.
+
+Write $v(p)$ and $v_D(p)$ for the scores of a strategy $p$ before
+and after replacing the decision rule by $D$, keeping $\mu$ fixed.
+We have $v_D(p)\leq v(p)$. Let $\lambda$ be the least positive
+conditional rejection probability over all supported transcripts,
+or one if every such transcript is accepted. The sets are finite, so
+$\lambda>0$ and
+\[
+                 1-v(p)\geq\lambda(1-v_D(p)).
+\]
+Consequently $\sup_p v_D(p)=1$ on yes inputs, even if that supremum
+is not attained. On no inputs it is at most $1/2$.
+
+We now store the $QH$ bits of $D$ and the $Q$ integers
+$m_{xy}=\lfloor 2Q\mu_{xy}\rfloor$. They determine a score
+\[
+ \widetilde v(p)=\sum_{x,y}\frac{m_{xy}}{2Q}
+                    \sum_{a,b}D_{xyab}\,p(a,b\mid x,y).
+\]
+There is no need to renormalize these weights. Uniformly in $p$,
+\[
+ 0\leq v_D(p)-\widetilde v(p)
+   \leq\sum_{x,y}\left(\mu_{xy}-\frac{m_{xy}}{2Q}\right)<\frac12 .
+\]
+The last sum is a fixed number for the input. Thus
+$\sup_p\widetilde v(p)>1/2$ on yes inputs and
+$\sup_p\widetilde v(p)\leq1/2$ on no inputs. Equal descriptions
+determine equal suprema without any need to compute them.
+
+Encoding $m$ as $1^m0$ costs at most $Q+\sum_{x,y}m_{xy}\leq3Q$
+bits in total. If $QH\leq n$, each of the four message lengths is
+at most $\lfloor\log n\rfloor$, so a fixed-width header of $h(n)$
+bits specifies all four lengths. We use lexicographic order for the
+table and the integers. If $QH>n$ the description machine may simply
+output the empty string. Enumerating the random tapes and possible
+transcripts takes $2^{\poly(n)}$ time.
+
+If $QH+3Q\leq n-2-h(n)$ held for every input at a sufficiently
+large length, none of these descriptions would be cut off. The
+collision constructed for this machine would give two opposite
+membership decisions with the same rounded supremum, a contradiction.
+For questions uniform on $X\times Y$, a second machine stores
+only the header and $D$. They determine the score $v_D$ exactly
+because every question pair has weight $1/Q$. Its supremum still
+separates the two cases. The same collision argument for this machine
+and the same language gives the stronger bound.
+\end{proof}
+
+Since $H\geq1$, we have $4QH\geq QH+3Q$. Thus some input at each
+sufficiently large length satisfies $QH>n/5$. If the question and
+answer lengths are at most
+$q(n)$ and $a(n)$ per player, then
+\[
+  2^{2(q(n)+a(n))}>n/5,\qquad
+  q(n)+a(n)>\frac{\log n-\log 5}{2}.
+\]
+For constant question length $Q=O(1)$, so the bound on $QH+3Q$
+already gives $QH\geq n-O(\log\log n)$ on some input at each
+sufficiently large length. Hence the order of the answer length in
+Theorem~\ref{thm:main} is optimal.
+
+\section*{Disclosure on AI Use}
+\begingroup\footnotesize
+The author used ChatGPT (OpenAI) to check proofs, study related work,
+suggest extensions, and revise the exposition. Most of the original
+arguments are due to the author. ChatGPT supplied substantial parts of
+two arguments in the original manuscript, with little input from the
+author. These were the passage from approximate invariance under the
+group action to the uniform estimate~\eqref{eq:weyl} through the
+identity~\eqref{eq:cocycle} in Proposition~\ref{prop:pauli}, and the
+argument in Section~5.4 establishing that the additional comparison
+with the long answer survives conditioning on a prefix and passage to
+a spectral subspace in Lemma~\ref{lem:prefix}.
+
+During revision, ChatGPT proposed and drafted the $\RE$-completeness
+result for explicit game tables in Corollary~\ref{cor:table} and the
+direct construction of robust dimension witnesses in
+Corollary~\ref{cor:witness}. It also developed the sharper encoding
+argument in Proposition~\ref{prop:lower} and assisted with the analysis
+of soundness at fixed Schmidt rank, literature searches, numerical
+checks of operator identities and constants, references, editing and
+typesetting. The authors assume responsibility for all content.\par
+\endgroup
+\phantomsection
+\addcontentsline{toc}{section}{References}
+\begingroup
+\small
+\begin{thebibliography}{99}
+\setlength{\itemsep}{0.42em plus 0.1em minus 0.1em}
+
+\bibitem{AIM}
+S.~Aaronson, R.~Impagliazzo and D.~Moshkovitz.
+\emph{AM with multiple Merlins}.
+In Proceedings of the 29th IEEE Conference on Computational
+Complexity, 2014, pp.~44--55. \arxivref{1401.6848}.
+
+\bibitem{BFL}
+L.~Babai, L.~Fortnow and C.~Lund.
+\emph{Non-deterministic exponential time has two-prover interactive protocols}.
+Comput. Complexity, 1 (1991), pp.~3--40. \doiref{10.1007/BF01200056}.
+
+\bibitem{BVY}
+M.~Bavarian, T.~Vidick and H.~Yuen.
+\emph{Anchored parallel repetition for nonlocal games}.
+SIAM J. Comput., 51 (2022), pp.~214--253.
+\doiref{10.1137/21M1405927}. \arxivref{1509.07466v2}.
+
+\bibitem{BGKW}
+M.~Ben-Or, S.~Goldwasser, J.~Kilian and A.~Wigderson.
+\emph{Multi-prover interactive proofs: How to remove intractability assumptions}.
+In Proceedings of the 20th ACM Symposium on Theory of Computing,
+1988, pp.~113--131. \doiref{10.1145/62212.62223}.
+
+\bibitem{CHTW}
+R.~Cleve, P.~H{\o}yer, B.~Toner and J.~Watrous.
+\emph{Consequences and limits of nonlocal strategies}.
+In Proceedings of the 19th IEEE Conference on Computational
+Complexity, 2004, pp.~236--249. \arxivref{quant-ph/0404076}.
+
+\bibitem{ortho}
+M.~de la Salle.
+\emph{Orthogonalization of positive operator valued measures}.
+C.~R. Math. Acad. Sci. Paris, 360 (2022), pp.~549--560.
+\doiref{10.5802/crmath.326}. \arxivref{2103.14126v2}.
+
+\bibitem{dlS}
+M.~de la Salle.
+\emph{Spectral gap and stability for groups and non-local games}.
+J. \'Ec. polytech. Math., 12 (2025), pp.~1417--1444.
+\doiref{10.5802/jep.314}. \arxivref{2204.07084v2}.
+
+\bibitem{DSV}
+I.~Dinur, D.~Steurer and T.~Vidick.
+\emph{A parallel repetition theorem for entangled projection games}.
+Comput. Complexity, 24 (2015), pp.~201--254.
+\doiref{10.1007/s00037-015-0098-3}. \arxivref{1310.4113v2}.
+
+\bibitem{EJ}
+M.~Ershov and A.~Jaikin-Zapirain.
+\emph{Property \textup{(T)} for noncommutative universal lattices}.
+Invent. Math., 179 (2010), pp.~303--347.
+\doiref{10.1007/s00222-009-0218-2}. \arxivref{0809.4095v2}.
+
+\bibitem{FMZ}
+H.~Fu, K.~Mastel and X.~Zhang.
+\emph{Succinct perfect zero-knowledge for $\MIP$}.
+Preprint, 2025. \arxivref{2503.04517v2}.
+
+\bibitem{IV}
+T.~Ito and T.~Vidick.
+\emph{A multi-prover interactive proof for NEXP sound against entangled provers}.
+In Proceedings of the 53rd IEEE Symposium on Foundations of Computer
+Science, 2012, pp.~243--252. \arxivref{1207.0550}.
+
+\bibitem{Ji}
+Z.~Ji.
+\emph{Compression of quantum multi-prover interactive proofs}.
+In Proceedings of the 49th ACM Symposium on Theory of Computing,
+2017, pp.~289--302. \arxivref{1610.03133}.
+
+\bibitem{MIP}
+Z.~Ji, A.~Natarajan, T.~Vidick, J.~Wright and H.~Yuen.
+\emph{$\MIP=\RE$}. To appear in Ann. of Math. (2).
+Preprint, 2020, revised 2026. \arxivref{2001.04383v4}.
+
+\bibitem{Tensor}
+Z.~Ji, A.~Natarajan, T.~Vidick, J.~Wright and H.~Yuen.
+\emph{Quantum soundness of testing tensor codes}.
+Discrete Anal., 2022, Paper No.~17, 73~pp.
+\doiref{10.19086/da.55554}. \arxivref{2111.08131v3}.
+
+\bibitem{NN}
+A.~Natarajan and C.~Nirkhe.
+\emph{The status of the quantum PCP conjecture (games version)}.
+Preprint, 2024. \arxivref{2403.13084}.
+
+\bibitem{NV}
+A.~Natarajan and T.~Vidick.
+\emph{A quantum linearity test for robustly verifying entanglement}.
+In Proceedings of the 49th ACM Symposium on Theory of Computing,
+2017, pp.~1003--1015. Preprint entitled
+\emph{Robust self-testing of many-qubit states}, \arxivref{1610.03574}.
+
+\bibitem{NW}
+A.~Natarajan and J.~Wright.
+\emph{NEEXP is contained in $\MIP$}.
+In Proceedings of the 60th IEEE Symposium on Foundations of Computer
+Science, 2019, pp.~510--518. \arxivref{1904.05870}.
+
+\bibitem{NZ}
+A.~Natarajan and T.~Zhang.
+\emph{Quantum free games}.
+In Proceedings of the 55th ACM Symposium on Theory of Computing,
+2023, pp.~1603--1616. \arxivref{2302.04322v1}.
+
+\bibitem{Vid}
+T.~Vidick.
+\emph{Almost synchronous quantum correlations}.
+J. Math. Phys., 63 (2022), 022201.
+\doiref{10.1063/5.0056512}. \arxivref{2103.02468v3}.
+\end{thebibliography}
+\endgroup
+\end{document}

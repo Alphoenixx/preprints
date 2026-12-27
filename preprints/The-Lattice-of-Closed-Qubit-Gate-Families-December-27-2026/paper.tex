@@ -1,0 +1,3900 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage{microtype}
+\usepackage[hidelinks,bookmarksnumbered,bookmarksdepth=2,linktoc=all]{hyperref}
+\hypersetup{pdftitle={The lattice of closed qubit gate families},
+  pdfsubject={Quantum circuit universality with restored auxiliary qubits},
+  pdfkeywords={Qubit gate families, quantum circuit universality, Post's lattice,
+    auxiliary qubits, Clifford groups, monomial unitaries}}
+\ifdefined\pdfgentounicode
+  \input{glyphtounicode}
+  \pdfgentounicode=1
+\fi
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\raggedbottom
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\newcommand{\C}{\mathbb C}
+\newcommand{\R}{\mathbb R}
+\newcommand{\F}{\mathbb F}
+\newcommand{\T}{\mathbb T}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\UU}{\mathcal U}
+\newcommand{\LL}{\mathcal L}
+\newcommand{\MM}{\mathcal M}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\RR}{\mathcal R}
+\newcommand{\Cl}{\mathcal C\ell}
+\newcommand{\Eg}{\mathcal E}
+\newcommand{\DD}{\mathcal D}
+\newcommand{\Id}{\mathrm{id}}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\ket}[1]{\lvert #1\rangle}
+\newcommand{\bra}[1]{\langle #1\rvert}
+\newcommand{\proj}[1]{\ket{#1}\!\bra{#1}}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\ad}{\operatorname{Ad}}
+\newcommand{\End}{\operatorname{End}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\Span}{\operatorname{span}}
+\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\SU}{\mathrm{SU}}
+\newcommand{\SO}{\mathrm{SO}}
+\newcommand{\PU}{\mathrm{PU}}
+\newcommand{\GL}{\mathrm{GL}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\HS}{\mathrm{HS}}
+\newcommand{\eph}[1]{\mathrm e(#1)}
+\newcommand{\cnot}{\mathrm{CNOT}}
+\newcommand{\sw}{\mathsf S}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+% Section-level contents on the title page. PDF bookmarks include subsections.
+\makeatletter
+\newcommand{\articlecontents}{%
+  \begingroup
+  \small
+  \renewcommand{\l@section}{\@dottedtocline{1}{0pt}{2.1em}}%
+  \renewcommand{\l@subsection}[2]{}%
+  \pdfbookmark[1]{Contents}{contents}%
+  \tableofcontents
+  \endgroup}
+\makeatother
+\title{The lattice of closed qubit gate families}
+\author{(author: see paper.pdf)\\[3pt]
+\small Department of Computer Science and Engineering\\
+\small Government College of Engineering and Ceramic Technology, Kolkata, India}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+We classify qubit gate families closed under composition, tensor products,
+wire permutations, norm limits at each arity and exact return of an arbitrary
+auxiliary state. A norm limit may itself be used in the return rule.
+Up to a common change of basis, the maximal proper families are the local
+gates with wire permutations, the monomial gates, the Clifford gates and
+the gates preserving Hamming weight. We describe all closed subfamilies,
+give a finite inclusion test and characterize finite generation.
+The main step proves that a family finite modulo scalars at each arity
+must be local, monomial or Clifford in a single basis. The proof passes
+from the fourth moment of a large irreducible constituent to a common
+Pauli frame using an invariant tensor of order fourteen.
+We also classify the families closed under vanishing joint error on the
+data and auxiliary registers. If a nonuniversal set becomes universal
+under this relaxation, one of its gates alone is then universal.
+Under either rule any prescribed nonlocal gate of a universal set belongs
+to a universal subset of size at most three. The bound is sharp under both rules.
+
+\medskip
+\noindent\textbf{Keywords}\enspace Qubit gate families, quantum circuit
+universality, Post's lattice, auxiliary qubits, Clifford groups, monomial
+unitaries.
+
+\smallskip
+\noindent\textbf{MSC 2020}\enspace Primary 81P65. Secondary 81P68, 20C15, 22E15.
+\end{abstract}
+
+\articlecontents
+\clearpage
+\section{Introduction}
+
+Which operations can a collection of qubit gates generate if a circuit
+may borrow a register in an arbitrary state and must return it unchanged?
+Even the distinction between exact and approximate return matters. A
+permutation preserving Hamming weight cannot flip one data bit and restore
+the auxiliary state exactly, since the expected total weight would change.
+Yet a sequence of such permutations can implement a flip with vanishing
+error on the joint output. We classify the closed families for both
+conventions and determine precisely when the choice affects universality.
+
+\paragraph{The classification problem.}
+\phantomsection\label{idx:post}Post's lattice \cite{Post} describes the systems of Boolean functions
+closed under composition and containing the projections. Reversible
+circuits do not have free copying or deletion. Aaronson, Grier and Schaeffer
+\cite[Theorem~3 and \S10]{AGS} classified reversible bit operations with
+restored basis ancillas and asked for the corresponding quantum lattice.
+They described the goal of classifying all sets of qubit gates as
+``something that could be to quantum computing theory almost what the
+Classification of Finite Simple Groups was to group theory''
+\cite[\S1, p.~3]{AGS}. A classification would explain every way a gate
+set can fail to be universal and identify exactly which operations it can
+still generate.
+
+Grier and Schaeffer \cite[Theorem~1, \S11 and Appendix~B]{GS} classified qubit
+Clifford gates and analyzed classical reversible gates with quantum
+ancillas. They asked in particular which other discrete gate classes
+are possible. Theorem~\ref{finite} answers this question for families
+finite modulo scalars at every arity, even without an auxiliary return rule.
+Theorem~\ref{main} determines the full lattice for the closure rules below.
+
+\paragraph{Two notions of universality.}
+\phantomsection\label{idx:eventual}%
+Eventual universality requires density on the \emph{whole} register for
+every sufficiently large number of wires. Jeandel \cite{Jeandel} gave
+six-qubit gates that are not dense on six wires but are dense on nine
+\cite[Appendix~C]{KFG}. Ivanyos \cite{Ivanyos} bounded the register size
+needed to decide eventual universality. Karamchedu, Fox and Gottesman
+\cite{KFG} improved the bound using fourth moments.
+
+Here a gate need only act as prescribed on the subspace with the chosen
+auxiliary state. For example, Hadamard and Toffoli are real, so their
+circuits cannot be dense projectively on the whole register. With exact
+return, Toffoli generates all monomial gates in the computational basis
+by Lemma~\ref{nonaff}. In particular it gives controlled NOT and all
+one-qubit diagonal gates. Conjugating the latter by Hadamard gives
+rotations about a second axis. These gates generate every unitary
+\cite{Barenco}. Section~\ref{sec:rules} specifies the order in which
+limits and returns are allowed.
+
+\paragraph{Methods and small generating sets.}
+Our finite-group argument uses the polynomial ideal of
+Ivanyos \cite[\S3.1]{Ivanyos} in the commutant formulation of
+Karamchedu, Fox and Gottesman \cite[Theorem~12 and Appendix~A]{KFG}.
+The dimension of the commutant may grow with the number of wires.
+Section~\ref{sec:fourth} isolates the part that determines a large
+irreducible constituent. Section~\ref{sec:outline} outlines the argument.
+
+Two earlier three-gate bounds concern related questions. Grier and
+Schaeffer \cite[Corollary~20]{GS} showed that three members suffice to
+generate the same Clifford class. Liu and Meng \cite[Corollary~1.2]{LM}
+obtained a three-gate witness for hardness of exact amplitude evaluation
+with computational-basis boundaries. Here we seek a universal subset
+containing a prescribed nonlocal gate, allowing arbitrary common changes
+of basis. Section~\ref{sec:amplitudes} gives a gate separating the amplitude
+and universality criteria.
+
+\subsection{The closure rules}\label{sec:rules}
+
+Write $V=\C^2$, $V_n=V^{\otimes n}$ and $V_0=\C$. A family
+$K=(K_n)_{n\ge1}$ consists of norm-closed subsets $K_n\subseteq\PU(V_n)$.
+For matrices we use the same notation for their full inverse images in the
+unitary groups. Write $P_\pi$ for the unitary that permutes the wires
+by $\pi$. For $m,n\ge1$, $r\ge0$ and $a\in V_r$ the rules are
+\begin{align}
+ &P_\pi\in K_n,\qquad K_nK_n\subseteq K_n,\qquad
+ K_m\otimes K_n\subseteq K_{m+n},                                      \label{rules}\\
+ &W\in K_{n+r},\quad W(\xi\otimes a)=U\xi\otimes a\quad(\xi\in V_n),
+ \quad \norm a=1\quad\Longrightarrow\quad U\in K_n .                 \label{return}
+\end{align}
+By \eqref{rules}, wires may be permuted and gates may be composed in sequence
+and in parallel. In particular a gate may be \emph{padded} by identities on
+further wires. Condition \eqref{return} is the rule for auxiliary wires. If
+$W$ returns the state $a$ for every input $\xi$, then the gate $U$ that it
+induces on the data wires belongs to the family. We call a family satisfying
+\eqref{rules} and \eqref{return} a \emph{closed family}. The number $n$ of
+wires is also called the degree, or the arity, of a gate in $K_n$.
+
+Write $\mathcal C(G)$ for the intersection of all closed families
+containing a collection $G$. We call $G$ \emph{universal} if
+$\mathcal C(G)$ contains every unitary in every arity. Closure under
+limits and \eqref{return} may be applied in any order. In particular,
+$W$ may be a norm limit on a fixed register even if the approximating
+circuits do not themselves return $a$ exactly. Requiring exact return
+by each finite circuit before taking a final closure would be a separate
+definition. Section~\ref{sec:error} instead lets the auxiliary register
+grow as the joint approximation error decreases.
+
+\phantomsection\label{idx:lattice}%
+Ordered by aritywise inclusion, the closed families form a complete
+lattice. The meet of a collection is its aritywise intersection, and the
+join is the closed family generated by its union. These operations refer
+to concrete families in fixed coordinates. We use a common change of
+basis to describe the list, retaining the relative bases when testing
+inclusion.
+
+Two consequences of the rules will be used without further mention. First,
+each $K_n$ is a group. For $u\in K_n$, compactness gives a subsequence
+$u^{m_j}\to v$ with $m_{j+1}-m_j\ge2$, and then
+\[
+ u^{m_{j+1}-m_j-1}\longrightarrow vv^{-1}u^{-1}=u^{-1}.
+\]
+The exponents on the left are positive, so $u^{-1}\in K_n$.
+
+\phantomsection\label{idx:mixed}%
+Second, mixed auxiliary states add nothing to \eqref{return}. Suppose the
+auxiliary input is $\rho=\sum_j p_j\proj{a_j}$, with $(a_j)$ an orthonormal
+basis of its support and $p_j>0$. Suppose that on each unit data input $\xi$
+the output has marginals $\proj{U\xi}$ and $\rho$. Each pure component
+$W(\xi\otimes a_j)$ must then lie in $U\xi\otimes V_r$, since the data
+marginal has rank one. Applying this to basis vectors $e_i,e_l$ and their
+normalized sum gives
+\[
+ W(e_i\otimes a_j)=Ue_i\otimes b_{ij},\qquad b_{ij}=b_{lj}=b_j,\qquad
+ \sum_j p_j\proj{b_j}=\rho .
+\]
+The vectors $b_j$ are orthonormal by unitarity of $W$ and span the support
+of $\rho$ by the last identity. Thus $Ra_j=b_j$ defines a unitary on this
+support. For a unit eigenvector $a$ of $R$, with $Ra=\mu a$, we obtain
+\[
+ W(\xi\otimes a)=U\xi\otimes Ra=\mu\,U\xi\otimes a ,
+\]
+which is \eqref{return} up to a phase.
+
+\subsection{The list}
+
+We now describe the families that occur. Fix an ordered orthonormal basis of
+$V$ and let $X,Y,Z$ be its Pauli matrices. In each entry of the list one may
+change this basis simultaneously on all wires, which we call a common change
+of basis. Write $\sigma=(X,Y,Z)$ and
+$\sigma_a=a\cdot\sigma$ for $a\in\R^3$. A superscript $(j)$ denotes the site
+on which an operator acts. The adjoint action identifies $\PU(V)$ with
+$\SO(3)$.
+
+\medskip\noindent
+\phantomsection\label{idx:local}%
+\emph{Local families.} For a closed subgroup $H\le\PU(V)$ put
+\[
+ \LL(H)_n=\{(u_1\otimes\cdots\otimes u_n)P_\pi:
+                       u_i\in H,\ \pi\in\mathfrak S_n\}.
+\]
+Up to rotation, $H$ is trivial, a finite cyclic group, a dihedral rotation
+group, the tetrahedral, octahedral or icosahedral group, the circle of
+rotations about an axis, the normalizer of this circle, or $\SO(3)$ itself.
+This is the usual classification of rotation groups
+\cite[Theorem 6.12.1]{Artin}. For the infinite proper subgroups it also
+follows from $\mathfrak{so}(3)\simeq(\R^3,\times)$.
+
+\medskip\noindent
+\emph{Monomial families.} Let $\T=\R/\Z$ and $\eph t=\exp(2\pi\ii t)$, and
+let $D_1\supseteq D_2\supseteq\cdots$ be closed subgroups of $\T$. Each $D_j$
+is $\T$ or $\frac1m\Z/\Z$ for some $m\ge1$, so the sequence stabilizes. For
+$x\in\F_2^n$ and $J\subseteq[n]$ let $x_J=\prod_{j\in J}x_j$, evaluated in
+the integers, and put
+\begin{equation}\label{mon}
+ [p,f]\ket x=\eph{f(x)}\ket{p(x)},\qquad
+ f(x)=c_\varnothing+\sum_{\varnothing\ne J\subseteq[n]}c_Jx_J,\qquad
+ c_J\in D_{|J|}\quad(J\ne\varnothing).
+\end{equation}
+Thus $[p,f]$ permutes the basis vectors by $p$ and multiplies them by phases.
+The phase is given by a polynomial $f$ whose coefficients of degree $j$ lie
+in $D_j$, and the constant $c_\varnothing\in\T$ is free. Write $\DD_n(D)$ for
+the group of these functions $f$, and $\MM(P,D)_n$ for the set of gates
+\eqref{mon} with $p\in P_n$. Table~\ref{tab:perm} lists the possible
+permutation parts $P$ together with all the additional conditions on $D$. It
+refers to the condition
+\begin{equation}\label{affcond}
+ 2D_j\subseteq D_{j+1}\quad(j\ge1),\qquad
+ D_1=\{t\in\T:2t\in D_2\},
+\end{equation}
+where $2D$ denotes the image of $D$ under doubling. We write $\T$ in place of
+the sequence if $D_j=\T$ for every $j$.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{cll}
+\toprule
+$P$ & Permutations on $\F_2^n$ & Additional conditions\\
+\midrule
+$W$ & $x\mapsto P_\pi x$ & none\\
+$B$ & $x\mapsto P_\pi x+b$ & none\\
+$O$ & $x\mapsto Lx+b,\quad L^tL=I$ & \eqref{affcond}\\
+$A$ & $x\mapsto Lx+b,\quad L\in\GL_n(\F_2)$ & \eqref{affcond}\\
+$F$ & $|p(x)|=|x|$ & $D=\T$\\
+$S$ & all permutations & $D=\T$\\
+\bottomrule
+\end{tabular}
+\caption{The permutation parts of the monomial families. The weight $|x|$
+is an integer. The two chains are $W<B<O<A<S$ and $W<F<S$.}
+\label{tab:perm}
+\end{table}
+
+\medskip\noindent
+\phantomsection\label{idx:clifford}%
+\emph{Clifford families.} Let $\Cl_n$ be the projective Clifford group, that
+is, the normalizer of the Pauli group. A Clifford gate $u$ acts on Pauli
+labels in $(\F_2^2)^n$ by a symplectic matrix $L_u$. Let $\Gamma$ be a
+one-qubit gate that cycles $X,Y,Z$ by conjugation, and put
+\[
+ J=\begin{pmatrix}0&1\\1&1\end{pmatrix},\qquad J_n=I_n\otimes J,\qquad
+ \Eg_n=\{u\in\Cl_n:L_uJ_n=J_nL_u\}.
+\]
+Here the two binary label coordinates of each site are taken together, so
+that $J_n$ is the action of $\Gamma^{\otimes n}$ or of its inverse on labels.
+The direction of the cycle is immaterial, because $L_u$ commutes with $J_n$
+if and only if it commutes with $J_n^{-1}$. This is the egalitarian family of
+\cite{GS}.
+
+\medskip\noindent
+\phantomsection\label{idx:continuous}%
+\emph{Continuous families.} For a unit vector $a\in\R^3$ put
+$A_n(a)=\sum_{j=1}^n\sigma_a^{(j)}$, and define
+\begin{align*}
+ \HH(a)_n&=\{u:[u,A_n(a)]=0\},\\
+ \RR_n&=\{u:[u,v^{\otimes n}]=0\text{ for every }v\in\SU(2)\},\\
+ \UU_n&=\PU(V_n).
+\end{align*}
+In the eigenbasis of $\sigma_a$ we have $A_n(a)\ket x=(n-2|x|)\ket x$. The
+family $\HH(a)$ therefore consists of the gates that preserve Hamming weight
+in this basis, and it depends only on the line through $a$. The gates in
+$\RR$ are those that commute with every simultaneous rotation of the wires.
+
+\subsection{Results}
+
+Our main result says that there are no other closed families.
+
+\begin{theorem}\label{main}
+Every family satisfying \eqref{rules}--\eqref{return} is one of
+\[
+ \boxed{\LL(H),\quad\MM(P,D),\quad\Eg,\quad\Cl,\quad
+        \RR,\quad\HH(a),\quad\UU .}
+\]
+Conversely, every entry with the indicated parameters is such a family.
+There are countably many possibilities up to simultaneous change of basis.
+The inclusion test in Theorem~\ref{order} identifies all coincidences,
+including coincidences between different choices of basis.
+\end{theorem}
+
+\begin{corollary}\label{max}
+The maximal proper families are
+\[
+ \LL(\PU(V)),\qquad\MM(S,\T),\qquad\Cl,\qquad\HH(a)
+\]
+in all common bases. A set $G$ is universal precisely when no one of
+these families contains all its gates.
+\end{corollary}
+
+We next ask how many gates of a universal set are needed. We call a
+gate \emph{nonlocal} if it lies outside $\LL(\PU(V))$. A gate is counted once,
+regardless of how often a circuit uses it.
+
+\begin{theorem}\label{three}
+Let $G$ be a universal collection of qubit gates, possibly infinite, and
+fix any nonlocal $U\in G$. There is a universal subset $S$ of $G$ with
+\[
+                         U\in S,\qquad |S|\le3 .
+\]
+This holds both for exact return and for vanishing auxiliary error. The
+bound is sharp in both cases, even for matrices over $\mathbb Q(\ii)$.
+\end{theorem}
+
+The arities of the gates in $G$ are unrestricted. With exact return,
+three gates can be necessary even when all three are nonlocal two-qubit
+gates. With vanishing auxiliary error, every universal collection consisting
+entirely of nonlocal gates has a universal subset of size at most two
+(Proposition~\ref{pair}), although one cannot always prescribe a member.
+For $m$ explicitly listed matrices over $\mathbb Q(\ii)$,
+Proposition~\ref{decision} finds a smallest universal subset in deterministic
+polynomial time using $O(m^2)$ tests.
+
+Two more consequences concern generation. Corollary~\ref{fingen}
+characterizes the finitely generated entries by the eventual phase group
+and proves that generation in bounded arity is equivalent to finite
+generation. Corollary~\ref{change} shows that whenever a collection becomes
+universal only after allowing vanishing auxiliary error, one of its members
+is already universal by itself under that rule.
+For the bit flip from the introduction, Proposition~\ref{sharpflip}
+determines the least joint error with a fixed number of auxiliary qubits.
+
+No fixed number of wires suffices to distinguish all the families.
+For $m\ge1$ take $D_j^{(m)}=\{0,\tfrac12\}$ for $j\le m$ and
+$D_j^{(m)}=0$ otherwise, and let $K^{(m)}=\MM(W,D^{(m)})$. Then
+\[
+ K^{(m)}_j=K^{(m+1)}_j\quad(j\le m),
+ \qquad [\Id,\tfrac12 x_1\cdots x_{m+1}]
+ \in K^{(m+1)}_{m+1}\setminus K^{(m)}_{m+1}.
+\]
+
+\subsection{Outline of the proof}\label{sec:outline}
+
+Let $K$ be a closed family. The proof of Theorem~\ref{main} has three parts.
+
+\medskip\noindent
+\emph{Infinite groups.} Suppose first that some projective group $K_n$ is
+infinite. Then some $K_n$ contains a one-parameter group $\exp(\ii th)$ with
+a nonscalar Hamiltonian $h$. We expand $h$ in Pauli strings and read the
+coefficients as tensors over $\R^3$. In this language commutators become
+cross products, and \eqref{return}, applied with a singlet as auxiliary
+state, becomes the contraction of two indices. Let $T_k$ be the space of
+tensors of order $k$ obtained in this way, and let $\epsilon$ be the
+alternating tensor. In Section~\ref{sec:lie} we show that
+\[
+ \epsilon\notin T_3\ \Longrightarrow\ K\text{ is local or monomial},\qquad
+ \epsilon\in T_3\ \Longrightarrow\ K\text{ is }\RR,\ \HH(a)\text{ or }\UU .
+\]
+
+\noindent
+\emph{Finite groups.} Suppose next that every $K_n$ is finite modulo scalars
+and that $K$ is neither local nor monomial. We have to find one Pauli frame
+in which all gates of $K$ are Clifford. Let $G_N$ be the commutator subgroup
+of $K_N$. Its commutant on $V_N\otimes V_N$ contains the tensor powers
+$M^{\otimes N}$ of certain operators $M$ on $V\otimes V$, which we determine
+in Section~\ref{sec:fin}. The whole commutant may be much larger. In
+Section~\ref{sec:fourth} we remove the excess by antisymmetrizing a bounded
+number of pairs of sites. This affects only an exponentially small part of
+the space, and on a largest irreducible constituent $E_N\subseteq V_N$ we
+obtain
+\[
+ \dim\End_{G_N}(E_N\otimes E_N)\in\{2,3\}.
+\]
+These are the values for the general linear, orthogonal and symplectic
+groups. A classification of Guralnick and Tiep \cite{GT} therefore applies to
+the finite group acting on $E_N$. From the groups on their list we obtain
+$m\asymp(\dim E_N)^2$ nearly orthogonal matrices on $E_N$ that $G_N$ permutes
+up to sign. We regard these matrices as unit vectors $a_1,\ldots,a_m$.
+
+At this point the individual wires are no longer visible. We recover them in
+Section~\ref{sec:frame} from an invariant tensor. By a de Finetti argument
+\cite{CKMR} the limit $N\to\infty$ yields a single unit vector $v$ attached
+to one wire,
+\[
+ F_N\ \propto\ \sum_{i=1}^m a_i^{\otimes14},\qquad
+ v\in(V\otimes\overline V)^{\otimes14},\qquad
+ G_k\text{ fixes }v^{\otimes k}\text{ for every }k .
+\]
+For two suitable factors $p,q$ of the fourteen, the reduced density matrix of
+$v$ turns out to be
+\[
+ v_{pq}=\tfrac14\sum_{i=1}^4\proj{u_i}\otimes\proj{w_i}
+\]
+with orthonormal bases $(u_i)$ and $(w_i)$. As matrices, the four vectors
+$u_i$ are the Pauli matrices $I,X,Y,Z$ of some frame, up to phases, a common
+unitary factor and normalization. Since $G_k$ fixes $v^{\otimes k}$, it
+permutes the tensor products of the $u_i$ up to phases. This is the frame we
+are looking for.
+
+\medskip\noindent
+\emph{Monomial families.} It remains to find the phases that can accompany a
+given group of basis permutations. The permutation groups are known from
+\cite{AGS}. In Section~\ref{sec:mon} we determine the coefficients of the
+phase polynomials in \eqref{mon} by explicit circuits and changes of basis.
+
+\medskip
+In Section~\ref{sec:closed} we verify that every family on the list is
+closed, which completes the proof of Theorem~\ref{main}.
+Section~\ref{sec:order} gives the inclusion test, and Section~\ref{sec:error}
+treats vanishing auxiliary error. Section~\ref{sec:three} proves
+Theorem~\ref{three} and gives a polynomial-time test for explicitly listed
+matrices over $\mathbb Q(\ii)$.
+
+\section{Families of positive dimension}\label{sec:lie}
+
+In this section some projective group $K_n$ is infinite. We translate the
+closure rules into operations on tensors over $\R^3$ and show that $K$ is
+local, monomial, or one of $\RR$, $\HH(a)$ and $\UU$.
+
+Put $E=\R^3$ and identify $a\in E$ with $\sigma_a$. Write
+$\ad_u(A)=uAu^\dagger$. For a subspace $L\subseteq E$ let
+\[
+ L[n]=\bigoplus_{j=1}^n L^{(j)}
+\]
+be the space of sums of one-site operators from $L$. The following lemma is
+our test for the local and monomial alternatives, and it will be used
+throughout the paper.
+
+\begin{lemma}\label{norm}
+Suppose $\ad_u L[n]=L[n]$ for some $0\ne L\subseteq E$.
+If $\dim L=1$, then $u$ is monomial in the eigenbasis of $L$.
+If $\dim L\ge2$, then $u$ is local up to a wire permutation.
+\end{lemma}
+\begin{proof}
+Let $\dim L=1$. The algebra generated by $L[n]$ consists of all matrices that
+are diagonal in the eigenbasis $(\ket x)_{x\in\F_2^n}$ of $L$. Conjugation by
+$u$ preserves this algebra and permutes its minimal projections, so
+\[
+ u\proj{x}u^\dagger=\proj{p(x)},\qquad u\ket x\in\C\ket{p(x)} .
+\]
+Let $\dim L\ge2$. Then
+\[
+ [\sigma_a,\sigma_b]=2\ii\sigma_{a\times b},\qquad
+ \operatorname{Lie}(\ii L[n])=\bigoplus_{j=1}^n\mathfrak{su}(2)^{(j)},
+\]
+and $\ad_u$ is an automorphism of the Lie algebra on the right. It permutes
+the simple ideals, say by $j\mapsto\pi(j)$. On each ideal it is a rotation,
+hence conjugation by an element of $\SU(2)$. Thus there are
+$u_1,\ldots,u_n\in\SU(2)$ such that
+\[
+ u\,\sigma_a^{(j)}u^\dagger
+   =\big(u_{\pi(j)}\sigma_a u_{\pi(j)}^\dagger\big)^{(\pi(j))}
+   =w\,\sigma_a^{(j)}w^\dagger,\qquad
+ w=(u_1\otimes\cdots\otimes u_n)P_\pi ,
+\]
+where $P_\pi$ moves site $j$ to site $\pi(j)$. The operator $w^\dagger u$
+commutes with every matrix on every site, hence is a scalar.
+\end{proof}
+
+If all gates of $K$ are local up to permutations, then $K=\LL(K_1)$. Indeed,
+let $u=(u_1\otimes\cdots\otimes u_n)P_\pi\in K_n$ and choose unit eigenvectors
+$u_i\xi_i=\mu_i\xi_i$ for $i\ge2$. Then
+\[
+ uP_\pi^{-1}(\xi\otimes\xi_2\otimes\cdots\otimes\xi_n)
+  =\mu_2\cdots\mu_n\,(u_1\xi\otimes\xi_2\otimes\cdots\otimes\xi_n),
+\]
+so $u_1\in K_1$ by \eqref{return}. The other factors are extracted in the same
+way.
+
+\subsection{Removing and contracting sites}
+
+\phantomsection\label{idx:hamiltonians}%
+Set $\mathfrak h_0=\R I$ and, for $n\ge1$, let
+$\mathfrak h_n=\{h=h^\dagger:\exp(\ii t h)\in K_n\ (t\in\R)\}$.
+By the closed subgroup theorem $\mathfrak h_n$ is a real vector space. It contains
+$I$, is closed under $\ii[h,h']$ and is invariant under $\ad_{K_n}$. We call
+the elements of these spaces the \emph{available} Hamiltonians. If some
+projective $K_n$ is infinite, some $\mathfrak h_n$ contains a nonscalar. Set
+\[
+ T_k=\mathfrak h_k\cap E^{\otimes k},\qquad T_0=\R .
+\]
+We identify tensors with their Pauli expansions. For example, $A\in T_k$
+denotes the Hamiltonian
+$\sum A_{a_1\ldots a_k}\sigma_{a_1}\otimes\cdots\otimes\sigma_{a_k}$,
+where each index runs from 1 to 3. The spaces $T_k$ are invariant under all
+permutations of their slots.
+
+We now work out what \eqref{return} means for Hamiltonians. Let $\sw_{ij}$
+interchange sites $i,j$, and let $s=(\ket{01}-\ket{10})/\sqrt2$ be the singlet
+on these sites, so that $\sw_{ij}s=-s$. For $h\in\mathfrak h_n$ the average
+\[
+ h_+=\tfrac12(h+\sw_{ij}h\sw_{ij})\in\mathfrak h_n,\qquad
+ [h_+,\sw_{ij}]=0,\qquad \bra s h_+\ket s=\bra s h\ket s
+\]
+preserves the $(-1)$-eigenspace of $\sw_{ij}$, which is the singlet line
+tensored with the other wires. Therefore
+\[
+ h_+(s\otimes\xi)=s\otimes\bra s h\ket s\,\xi,\qquad
+ \exp(\ii th_+)(s\otimes\xi)=s\otimes\exp(\ii t\bra s h\ket s)\xi ,
+\]
+and \eqref{return} gives $\bra s h\ket s\in\mathfrak h_{n-2}$. On Pauli
+matrices we have
+\begin{align}
+ \bra s(\sigma_a\otimes I)\ket s&=0,&
+ \bra s(\sigma_a\otimes\sigma_b)\ket s&=-\delta_{ab}.                \label{sing}
+\end{align}
+We use this in two ways.
+
+First, sites can be removed. Expand $h\in\mathfrak h_n$ at site $i$ as
+$h=I_i\otimes h_0+\sum_a\sigma_a^{(i)}\otimes h_a$ and add a fresh site $j$.
+By \eqref{sing}, the singlet on $i,j$ gives
+\[
+ \bra s(h\otimes I_j)\ket s=h_0=\tfrac12\Tr_i(h)\in\mathfrak h_{n-1}.
+\]
+After padding by an identity at site $i$, we see that the projection
+$\mathcal E_i(h)=I_i\otimes\Tr_i(h)/2$ preserves $\mathfrak h_n$. It keeps
+exactly the Pauli strings that are trivial at $i$. These projections commute
+for different $i$, and for $J\subseteq[n]$ the product
+\[
+ \prod_{i\notin J}\mathcal E_i\prod_{i\in J}(1-\mathcal E_i)
+\]
+selects the Pauli strings with support exactly $J$. So the part of $h$ with
+support $J$ belongs to $\mathfrak h_n$ as well.
+
+Second, two sites of a tensor can be contracted. For $A\in T_k$ with $k\ge2$,
+the singlet on the first two sites gives
+$\bra s A\ket s=-\sum_{a,R}A_{aaR}\sigma_R$, where $R$ runs over the strings
+of the remaining $k-2$ indices. Together we have shown that
+\begin{equation}\label{supports}
+ \mathfrak h_n=\bigoplus_{J\subseteq[n]} T_{|J|}^{(J)},\qquad
+ \sum_a A_{aaR}\in T_{k-2}\quad(A\in T_k).
+\end{equation}
+Here and below the second formula denotes a tensor indexed by the string $R$.
+
+\subsection{The alternating tensor}
+
+Let $\epsilon_{abc}$ be the alternating tensor with $\epsilon_{123}=1$. The
+structure of $K$ depends on whether $\epsilon$ belongs to $T_3$. We first
+suppose that it does not.
+
+\begin{lemma}\label{noeps}
+If $\epsilon\notin T_3$ and some $T_k\ne0$ for $k>0$, the family is
+local up to permutations or monomial in a common basis.
+\end{lemma}
+\begin{proof}
+From two copies of a tensor $A\in T_k$ we construct a tensor $B\in T_3$. Its
+contraction with $\epsilon$ is a quadratic expression in $A$ which has to
+vanish. The steps below solve the resulting equations.
+
+\emph{Step 1. A quadratic identity.} Let $A\in T_k$ with $k\ge2$. Place two
+copies of $A$ on the sites $(1,2,R)$ and $(1,3,R')$, with only the first site
+in common. Since $[\sigma_a,\sigma_{a'}]=2\ii\sum_c\epsilon_{aa'c}\sigma_c$,
+\[
+ \ii[A^{(1,2,R)},A^{(1,3,R')}]
+   =-2\sum\epsilon_{aa'c}A_{abR}A_{a'dR'}\,
+     \sigma_c^{(1)}\sigma_b^{(2)}\sigma_d^{(3)}\sigma_R\sigma_{R'} ,
+\]
+where the sum is over all indices. Contract each site in $R$ with its mate in
+$R'$ and remove the nonzero real factor. The result is the tensor $B\in T_3$
+with
+\[
+ B_{bdc}=\sum_{a,a',R}\epsilon_{aa'c}A_{abR}A_{a'dR},\qquad
+ B_{dbc}=-B_{bdc}.
+\]
+With the slices $(A_R)_{ab}=A_{abR}$ and the relation
+$\sum_c\epsilon_{bdc}\epsilon_{aa'c}
+ =\delta_{ba}\delta_{da'}-\delta_{ba'}\delta_{da}$ we compute
+\begin{align}
+ \langle\epsilon,B\rangle
+ &=\sum_{a,a',b,d,R}(\delta_{ba}\delta_{da'}-\delta_{ba'}\delta_{da})
+        A_{abR}A_{a'dR}\nonumber\\
+ &=\sum_R\left((\Tr A_R)^2-\Tr(A_R^2)\right).                       \label{bracket}
+\end{align}
+The alternation of $B$ is a multiple of $\langle\epsilon,B\rangle\epsilon$
+and lies in $T_3$. Since $\epsilon\notin T_3$, it is zero. Equation~\eqref{bracket} gives
+\begin{equation}\label{quad}
+ \sum_R\left((\Tr A_R)^2-\Tr(A_R^2)\right)=0\qquad(A\in T_k,\ k\ge2).
+\end{equation}
+
+\emph{Step 2. All tensors are symmetric.} Apply \eqref{quad} to
+$A'=A-(12)A$. Its slices are skew, so $\Tr A'_R=0$ and
+$-\Tr\big((A'_R)^2\big)=\norm{A'_R}_{\HS}^2$. We get
+\[
+ 0=\sum_R\norm{A'_R}_{\HS}^2=\norm{A'}^2,\qquad\text{so}\qquad A=(12)A .
+\]
+As $T_k$ is invariant under permutations of the slots, this means
+$T_k\subseteq\Sym^k E$. In particular $B$ is symmetric. It is also skew in its
+first two slots, and therefore $B=0$.
+
+\emph{Step 3. Contraction is injective.} Let $A\in T_k$, $k\ge2$, have zero
+contraction. By Step 2 its slices are symmetric, and $\Tr A_R=0$. Now
+\eqref{quad} reads
+\[
+ 0=-\sum_R\Tr(A_R^2)=-\sum_R\norm{A_R}_{\HS}^2=-\norm A^2 .
+\]
+Consequently every such $A$ vanishes.
+
+\emph{Step 4. Proving $T_1\ne0$.} Choose the least $k>0$ with $T_k\ne0$. If $k\ge3$,
+then by \eqref{supports} the contraction maps $T_k$ into $T_{k-2}=0$, which
+contradicts Step 3. If $k=2$, take $0\ne A\in T_2$. In this case $B=0$ says
+that any two columns $A_{\cdot b},A_{\cdot d}$ of $A$ satisfy
+\[
+ 0=\sum_{a,a'}\epsilon_{aa'c}A_{ab}A_{a'd}
+   =(A_{\cdot b}\times A_{\cdot d})_c .
+\]
+So the symmetric matrix $A$ has rank one, and $A=\lambda aa^t$ with
+$\lambda\ne0$ and a unit vector $a$. For the unit eigenvector
+$\sigma_a\xi_+=\xi_+$ we have
+\[
+ \exp(\ii t\lambda\,\sigma_a\otimes\sigma_a)(\xi\otimes\xi_+)
+   =\exp(\ii t\lambda\sigma_a)\xi\otimes\xi_+ ,
+\]
+and \eqref{return} gives $\sigma_a\in T_1$ after rescaling. This contradicts
+the choice of $k$. Hence $T_1\ne0$. Since
+$\ii[\sigma_a,\sigma_b]=-2\sigma_{a\times b}$, the space $T_1$ is closed under
+cross products, and $\dim T_1$ is $1$ or $3$.
+
+\emph{Step 5. The case $T_1=E$.} Let $J_a b=a\times b$ and let
+$J_a^{(i)}$ denote its action on slot $i$. For $A\in T_k$ we have
+$\ii[\sigma_a^{(i)},A]=-2J_a^{(i)}A$, so $J_a^{(i)}A\in T_k$. Let $k\ge2$.
+By Step 2 both $A$ and $J_a^{(1)}A$ are symmetric, and therefore
+\[
+ J_a^{(1)}A=(12)J_a^{(1)}A=J_a^{(2)}(12)A=J_a^{(2)}A .
+\]
+Operators on different slots commute, so
+\[
+ J_a^{(1)}J_b^{(1)}A=J_a^{(1)}J_b^{(2)}A=J_b^{(2)}J_a^{(1)}A
+   =J_b^{(2)}J_a^{(2)}A .
+\]
+We exchange $a$ and $b$, subtract, and use $[J_a,J_b]=J_{a\times b}$. This
+gives
+\[
+ J_{a\times b}^{(1)}A=-J_{a\times b}^{(2)}A
+      =-J_{a\times b}^{(1)}A .
+\]
+Thus $J_c^{(1)}A=0$ for every $c\in E$, and $A=0$. We have shown that $T_k=0$
+for $k\ge2$, so $\mathfrak h_n=\R I\oplus E[n]$ by \eqref{supports}. For
+$u\in K_n$ the map $\ad_u$ preserves $\mathfrak h_n$ and the trace, hence it
+preserves $E[n]$. By Lemma~\ref{norm}, $u$ is local up to a wire permutation.
+
+\emph{Step 6. The case $T_1=\R z$.} Take $z$ of unit length and choose
+$Z=\sigma_z$. As in Step 5,
+$J_z^{(i)}A=J_z^{(j)}A$ for all slots $i,j$ of $A\in T_k$. Over $\C$ the
+eigenvectors of $J_z$ are $z,v_+,v_-$, with eigenvalues $0,\ii,-\ii$. If we
+expand $A$ in products of these vectors, only products of equal vectors
+survive,
+\[
+ A=\alpha z^{\otimes k}+\beta v_+^{\otimes k}+\gamma v_-^{\otimes k},\qquad
+ -(J_z^{(1)})^2A=\beta v_+^{\otimes k}+\gamma v_-^{\otimes k} .
+\]
+The second tensor is real and belongs to $T_k$, and for $k\ge2$ its
+contraction is zero, because $v_\pm^tv_\pm=0$. By Step 3 it vanishes, so
+$A=\alpha z^{\otimes k}$ and all Hamiltonians are diagonal. For every
+$u\in K_n$ the operators $uZ^{(j)}u^\dagger$ belong to $\mathfrak h_n$ and are
+therefore diagonal, so $u$ permutes the joint eigenlines of the $Z^{(j)}$.
+\end{proof}
+
+The remaining case is $\epsilon\in T_3$. The next lemma shows that the spaces
+$T_k$ are then closed under tensor products.
+
+\begin{lemma}\label{eps}
+If $\epsilon\in T_3$, then $\delta\in T_2$ and
+$T_k\otimes T_l\subseteq T_{k+l}$ for all $k,l$.
+\end{lemma}
+\begin{proof}
+Since $T_0=\R$, it suffices to consider $k,l\ge1$.
+
+\emph{Step 1. An identity on five sites.} Write
+$C_{ijk}=[\sw_{ij},\sw_{jk}]$. The Pauli formulas give
+\begin{align*}
+ 2\sw_{ij}&=I+\sum_a\sigma_a^{(i)}\sigma_a^{(j)},\\
+ C_{ijk}&=-\tfrac{\ii}{2}\sum_{abc}\epsilon_{abc}
+               \sigma_a^{(i)}\sigma_b^{(j)}\sigma_c^{(k)}.
+\end{align*}
+In particular $\ii C_{ijk}=\tfrac12\epsilon$ as a tensor, so $\ii C_{ijk}$ is
+available. We claim that
+\begin{equation}\label{five}
+ 4\sw_{12} C_{345}=2 C_{345}
+     +[C_{134},C_{125}]-[C_{135},C_{124}]+[C_{145},C_{123}].
+\end{equation}
+To check this, consider the coefficient of
+$-\frac{\ii}2\sigma_h^{(1)}\sigma_e^{(2)}\sigma_b^{(3)}\sigma_c^{(4)}
+\sigma_f^{(5)}$ in each of the three commutator terms. The first one is
+\[
+ \sum_{a,d}\epsilon_{abc}\epsilon_{def}\epsilon_{adh}
+    =\delta_{ch}\epsilon_{bef}-\delta_{bh}\epsilon_{cef},
+\]
+and the same contraction gives the following three signed coefficients.
+\begin{align*}
+  [C_{134},C_{125}]&:\quad
+     \delta_{ch}\epsilon_{bef}-\delta_{bh}\epsilon_{cef},\\
+ -[C_{135},C_{124}]&:\quad
+    -\delta_{bh}\epsilon_{cef}-\delta_{fh}\epsilon_{bec},\\
+  [C_{145},C_{123}]&:\quad
+     \delta_{ch}\epsilon_{bef}-\delta_{fh}\epsilon_{bec}.
+\end{align*}
+Alternation in the four indices $e,b,c,f$ gives zero in dimension three, that
+is,
+$\delta_{he}\epsilon_{bcf}=\delta_{ch}\epsilon_{bef}-\delta_{bh}\epsilon_{cef}
+-\delta_{fh}\epsilon_{bec}$. So the three coefficients add up to
+$2\delta_{he}\epsilon_{bcf}$, and the three commutator terms add up to
+\[
+ 2\Big(\sum_h\sigma_h^{(1)}\sigma_h^{(2)}\Big)C_{345}
+   =2(2\sw_{12}-I)C_{345}.
+\]
+This proves \eqref{five}.
+
+\emph{Step 2. $\delta\in T_2$.} Put $B=\ii C_{345}$, a nonzero available
+Hamiltonian. Since
+$\ii[C_{134},C_{125}]=-\ii[\ii C_{134},\ii C_{125}]$, and similarly for the
+other two terms, multiplication of \eqref{five} by $\ii$ shows that
+$\sw_{12}\otimes B$ is available. Let $Bb=\beta b$ with $\norm b=1$ and
+$\beta\ne0$. Then
+\[
+ (\sw_{12}\otimes B)(\xi\otimes b)=\beta\,\sw_{12}\xi\otimes b ,
+\]
+and \eqref{return} gives $\sw_{12}$, hence $\delta=2\sw_{12}-I$.
+
+\emph{Step 3. $h\otimes B$ is available for $h\in T_k$.} Interchange one of
+the sites of $h$ with a fresh site $j$ by a swap $\sw$, and use a copy of $B$
+on three further sites. Then
+\begin{align*}
+ [\sw\otimes B,h]&=[\sw,h]\otimes B,\\
+ [\sw,[\sw\otimes B,h]]&=2(h-\sw h\sw)\otimes B,\\
+ \tfrac12\Tr_j(h-\sw h\sw)&=h ,
+\end{align*}
+where the last line holds because $\sw h\sw$ is traceless at the site $j$. The
+projection $\mathcal E_j$ preserves available Hamiltonians, as we saw before
+\eqref{supports}. So $h\otimes B$ is available.
+
+\emph{Step 4. Products.} It remains to remove $B$. For this we need a second
+Hamiltonian $B'$ on the same three sites that does not commute with $B$. Take
+$S'=\sw_{34}$. Exchanging the sites $3$ and $4$ changes the sign of
+$C_{345}$, so $S'BS'=-B$ and
+\begin{align*}
+ B'&=\exp(\ii\pi S'/4)B\exp(-\ii\pi S'/4)=\exp(\ii\pi S'/2)B=\ii S'B,\\
+ \ii[B,B']&=-BS'B+S'B^2=2S'B^2\ne0 .
+\end{align*}
+For $h\in T_k$ and $h'\in T_l$ on disjoint sites, both $h\otimes B$ and
+$h'\otimes B'$ are available, and so is
+\[
+ \ii[h\otimes B,h'\otimes B']=h\otimes h'\otimes\ii[B,B'].
+\]
+Returning an eigenvector of the last factor with nonzero eigenvalue gives
+$h\otimes h'\in T_{k+l}$.
+\end{proof}
+
+\subsection{The remaining symmetries}\label{idx:stabilizer}
+
+We still assume $\epsilon\in T_3$ and now describe the spaces $T_k$ as the
+invariants of a group. The pointwise stabilizer of the tensors is
+\[
+ Q=\{q\in\SO(3):q^{\otimes k}A=A\text{ for all }k,\ A\in T_k\}.
+\]
+For $q\in\SO(3)$ write $v_q$ for either lift to $\SU(2)$. In a conjugation
+or on a line the choice is immaterial.
+
+\begin{lemma}\label{invariants}
+Under the hypothesis of Lemma~\ref{eps},
+$T_k=(E^{\otimes k})^Q$.
+\end{lemma}
+\begin{proof}
+The inclusion $\subseteq$ is the definition of $Q$. Conversely, let $w$ be
+$Q$-fixed. We write $w$ as a limit of averages, and each average as a
+combination of products and contractions of tensors that we already have.
+
+\emph{Step 1. Averages that converge to $w$.} Choose finitely many unit
+tensors $A_j\in T_{l_j}$, $1\le j\le m$, with common stabilizer $Q$. This is
+possible by the Hilbert basis theorem applied to the entries of
+$q^{\otimes l}A-A$. Put
+\begin{align*}
+ p(q)&=1-\frac1{4(m+1)}\sum_{j=1}^m
+              \norm{q^{\otimes l_j}A_j-A_j}^2,\\
+ w_r&=\frac{\int_{\SO(3)} p(q)^r q^{\otimes k}w\,dq}
+                 {\int_{\SO(3)} p(q)^r\,dq} .
+\end{align*}
+Each norm in the sum is at most two, so $0<p\le1$, and $p(q)=1$ precisely on
+$Q$. For $\varepsilon>0$ choose $a<b<1$ so that $p(q)>a$ implies
+$\norm{q^{\otimes k}w-w}<\varepsilon$, by compactness. We split the integral
+at $p=a$ and obtain
+\[
+ \norm{w_r-w}
+  \le\frac{\int p(q)^r\norm{q^{\otimes k}w-w}\,dq}{\int p(q)^r\,dq}
+  \le\varepsilon+\frac{2\norm w}{\Pr\{p(q)>b\}}(a/b)^r .
+\]
+Thus $w_r\to w$. Since $T_k$ is closed, it suffices to prove $w_r\in T_k$.
+
+\emph{Step 2. Expansion of the averages.} From
+$\norm{q^{\otimes l_j}A_j-A_j}^2=2-2\langle A_j,q^{\otimes l_j}A_j\rangle$ we
+get
+\[
+ p(q)=\frac{m+2}{2(m+1)}
+      +\frac1{2(m+1)}\sum_{j=1}^m\langle A_j,q^{\otimes l_j}A_j\rangle .
+\]
+Expanding $p(q)^r$ expresses the numerator of $w_r$ as a sum of contractions
+of the tensors $A_j$ against invariant tensors of the form
+\[
+ \int q^{\otimes(k+l_{j_1}+\cdots+l_{j_s})}
+        (w\otimes A_{j_1}\otimes\cdots\otimes A_{j_s})\,dq .
+\]
+
+\emph{Step 3. Averaged tensors.} We show that every tensor of this form is a
+linear combination of products and contractions of $\delta$ and $\epsilon$.
+Write the columns of a Haar rotation as $x,y,x\times y$ and expand the third
+column with $\epsilon$. Conditional on $x$, the vector $y$ is uniform on the
+unit circle in $x^\perp$. For a uniform unit vector $z$ in a space of
+dimension $b$ with projector $P$, the odd moments vanish and
+\[
+ \mathbb E\prod_{\ell=1}^{2r}z_{i_\ell}
+ =\frac{\sum_{\text{pairings }\pi}\prod_{\{s,t\}\in\pi}P_{i_s i_t}}
+        {b(b+2)\cdots(b+2r-2)} .
+\]
+This follows by separating radius and direction in a standard Gaussian. We
+use the formula first for $y$ with $(b,P)=(2,I-xx^t)$ and then for $x$ with
+$(b,P)=(3,I)$. Only $\delta$ and $\epsilon$ remain.
+
+\emph{Step 4. Conclusion.} By \eqref{supports} and Lemma~\ref{eps}, the
+spaces $T_k$ contain $\delta$ and $\epsilon$ and are closed under products and
+contractions. Contracting against the $A_j$ therefore gives $w_r\in T_k$, and
+$w\in T_k$ follows.
+\end{proof}
+
+\begin{proposition}\label{connected}
+If $\epsilon\in T_3$, then
+\[
+ K_n=\{u:[u,v_q^{\otimes n}]=0\text{ for all }q\in Q^\circ\}.
+\]
+In particular $K$ is $\UU$, $\HH(a)$ or $\RR$.
+\end{proposition}
+\begin{proof}
+\emph{Step 1. The commutant of $Q$.} By \eqref{supports} and
+Lemma~\ref{invariants},
+\[
+ \mathfrak h_n=\{h=h^\dagger:[h,v_q^{\otimes n}]=0\text{ for all }q\in Q\}.
+\]
+A unitary in the commutant of $Q$ has the form $\exp(\ii h)$ with $h$ a
+spectral logarithm, which also commutes with $Q$. So $K_n$ contains every
+unitary in the commutant of $Q$. Next we replace $Q$ by $Q^\circ$.
+
+\emph{Step 2. An auxiliary line.} We choose an auxiliary line $\C a$ fixed by
+$Q^\circ$ whose translates by distinct cosets of $Q^\circ$ are orthogonal. For
+connected $Q$ no auxiliary is needed. For a circle with its normalizer use
+one of the two eigenlines of the circle. Let $Q$ be finite. For $1\ne q\in Q$
+let the eigenvalue ratio of $v_q$ have order $m$, and let $\xi_0,\xi_1$ be
+the corresponding eigenvectors. On $m-1$ sites put
+\[
+ a_q=\frac1{\sqrt m}\sum_{j=0}^{m-1}
+       \xi_0^{\otimes(m-1-j)}\otimes\xi_1^{\otimes j},\qquad
+ \langle a_q,v_q^{\otimes(m-1)}a_q\rangle
+   =\frac{\mu}{m}\sum_{j=0}^{m-1}\omega^j=0 ,
+\]
+where $|\mu|=1$ and $\omega$ is a primitive $m$th root of unity. Let $a$ be the
+tensor product of the vectors $a_q$ over all $q\ne1$. The overlap of $a$ with
+its $q$-translate contains the factor above, so it is zero for every $q\ne1$.
+
+\emph{Step 3. From $Q$ to $Q^\circ$.} Let the unitary $u$ commute with
+$Q^\circ$, and let $P_q$ project onto the translate of $\C a$ by $q$. Then
+\[
+ W=\sum_{qQ^\circ}v_q^{\otimes n}u(v_q^{\otimes n})^\dagger\otimes P_q
+       +I\otimes\Big(I-\sum_{qQ^\circ}P_q\Big)
+\]
+is well defined, since each summand depends only on the coset $qQ^\circ$.
+Conjugation by an element of $Q$ permutes the summands, so $W$ commutes with
+$Q$ and belongs to $K$ by Step 1. Moreover
+$W(\xi\otimes a)=u\xi\otimes a$, and $u\in K_n$ by \eqref{return}.
+
+\emph{Step 4. The converse.} Let $u\in K_n$ and $q\in Q$, and write $v=v_q$.
+The swap Hamiltonians $\sw_{j,n+1}$ are available, so their conjugates by
+$u\otimes I$ lie in $\mathfrak h_{n+1}$ and commute with $v^{\otimes(n+1)}$.
+Hence
+\[
+ [u^\dagger v^{\otimes n}u\otimes v,\sw_{j,n+1}]=0\quad(1\le j\le n).
+\]
+Divide out $v^{\otimes(n+1)}$, which commutes with the swaps as well. This
+leaves an operator $D\otimes I$ with
+$D=(v^{\otimes n})^{-1}u^\dagger v^{\otimes n}u$ that commutes with all these
+swaps. Such an operator acts trivially on each site, so $D$ is a scalar and
+\[
+ u^\dagger v^{\otimes n}u=\lambda(q)v^{\otimes n},\qquad
+ \lambda(q)^{2^n}=1
+\]
+by taking determinants. Continuity forces $\lambda=1$ on $Q^\circ$.
+
+The possibilities for $Q^\circ$ are the trivial group, a circle and $\SO(3)$.
+They give $\UU$, $\HH(a)$ and $\RR$, respectively.
+\end{proof}
+
+\section{Finite groups and two copies}\label{sec:fin}
+
+We now assume that every $K_n$ is finite modulo scalars. The next theorem is
+the main step of the classification. It does not use the auxiliary rule
+\eqref{return}. Throughout the proof, ``local'' means local up to a
+permutation of the wires.
+
+\begin{theorem}\label{finite}
+Let $(K_n)_{n\ge1}$ be projectively finite unitary groups satisfying
+\eqref{rules}. Then at least one of the following holds. All gates are
+local, all are monomial in one common basis, or all are Clifford in one
+common basis.
+\end{theorem}
+
+The proof occupies this section and the next two. We first pass to
+commutator groups whose direct limit is perfect. Let $G_n=[K_n,K_n]$
+in the full unitary lifts. Each $G_n$ is finite, since it has determinant
+one and finite projective image. It contains the even wire permutations
+because $[\mathfrak S_n,\mathfrak S_n]=\mathfrak A_n$. Padding sends
+commutators to commutators, so $g\mapsto g\otimes I$ defines embeddings
+$G_n\hookrightarrow G_{n+1}$. Put $G_\infty=\bigcup_n G_n$ under these
+embeddings. For $u\in K_n$ and the swap $s$ of two blocks of length $n$,
+\begin{equation}\label{double}
+ u\otimes u^{-1}=(u\otimes I)s(u^{-1}\otimes I)s^{-1}\in G_{2n}.
+\end{equation}
+Let $u,v\in K_n$, and let $u',v'$ be copies of $u,v$ on two fresh disjoint
+blocks. Since $u'$ and $v'$ commute with each other and with $u,v$,
+\[
+ [u,v]_{\rm grp}=[u(u')^{-1},v(v')^{-1}]_{\rm grp},
+ \qquad [u,v]_{\rm grp}=uvu^{-1}v^{-1}.
+\]
+Both entries on the right belong to $G_\infty$ by \eqref{double}.
+The commutators on the left generate $G_\infty$, so $G_\infty$ is
+perfect. In particular every system of linear characters of the $G_n$
+compatible with padding is trivial. Individual $G_n$ need not be perfect.
+
+From now on we assume that $K$ is neither local nor monomial in any common
+basis. Then the same holds for $G$. To see this, let $u\in K_n$ and let $A$ be
+an operator on $V_n$. By \eqref{double} the gate $u\otimes u^{-1}$ belongs to
+$G_{2n}$, and
+\[
+ (u\otimes u^{-1})(A\otimes I)(u\otimes u^{-1})^{-1}=uAu^{-1}\otimes I .
+\]
+If $G$ is monomial in some basis, we take $A$ diagonal in this basis. Then
+$uAu^{-1}$ is diagonal as well, so $u$ is monomial. If $G$ is local, we take
+$A\in E[n]$. Then $uAu^{-1}\in E[n]$, and $u$ is local by Lemma~\ref{norm}.
+
+\subsection{A finite group preserving weight}
+
+We begin with finite families that preserve weight. The proof concerns the
+number $|g_{yx}|^2$ for a single matrix entry of a gate $g$. We show that it
+is an algebraic integer and that all its algebraic conjugates lie in $[0,1]$.
+This leaves only the values $0$ and $1$. The bound for the conjugates uses
+arbitrarily many copies of the gate.
+
+\begin{lemma}\label{weight}
+If all $K_n$ preserve weight in a common basis, they are monomial
+in that basis.
+\end{lemma}
+\begin{proof}
+Choose $g\in K_n$ with $\det g=1$ and $|x|=|y|=k$, and put
+$\beta=|g_{yx}|^2$.
+
+\emph{Step 1. $\beta$ is an algebraic integer.} We write $\beta$ as the trace
+of a matrix of finite order. There is a wire permutation $P$, acting on the
+wires of $g\otimes g^{-1}$ and on some identity wires, such that the trace on
+the subspace of weight $2k$ is
+\begin{equation}\label{integral}
+ \Tr_{|\,\cdot\,|=2k}\big(P(g\otimes g^{-1}\otimes I)\big)
+       =g_{yx}(g^{-1})_{xy}=|g_{yx}|^2 .
+\end{equation}
+We specify $P$ by joining outputs to inputs. Join the $k$ outputs of $g$ in
+$\operatorname{supp}y$ to the corresponding inputs of $g^{-1}$, and the $k$
+outputs of $g^{-1}$ in $\operatorname{supp}x$ to the corresponding inputs of
+$g$. Match the remaining outputs bijectively to the remaining inputs. On each
+of these last connections put $2k+1$ fresh identity wires in series.
+
+Now expand the trace over basis vectors of weight $2k$. Let
+$\alpha,\gamma\in\F_2^n$ be the input bits of $g$ and $g^{-1}$. The bits on
+the $l$th of the last connections all agree, with common value $t_l$ say. This
+value is counted once on each of the $2k+1$ identity wires and once on the
+input at the end. Hence
+\[
+ 2k=\sum_{i\in\operatorname{supp}x}\alpha_i
+    +\sum_{i\in\operatorname{supp}y}\gamma_i+(2k+2)\sum_l t_l .
+\]
+It follows that every $t_l$ is zero and that the $2k$ bits in the first two
+sums are all one. So the inputs of $g$ and $g^{-1}$ are $x$ and $y$, and their
+outputs are $y$ and $x$. Only one summand remains, and it is the right-hand
+side of \eqref{integral}.
+
+The matrix inside the trace has determinant $\pm1$ and finite projective
+order, so its eigenvalues are roots of unity. Thus $\beta$ is a sum of roots
+of unity, hence an algebraic integer.
+
+\emph{Step 2. The conjugates of $\beta$ lie in $[0,1]$.} Let $\tau$ be any
+automorphism of $\C$, let $X_0=\tau(g)$, entrywise, and set $d=2^n$. We claim
+that $X_0$ is unitary. This implies
+\[
+ \tau(\beta)=\tau\big(g_{yx}(g^{-1})_{xy}\big)
+   =(X_0)_{yx}(X_0^{-1})_{xy}=|(X_0)_{yx}|^2\in[0,1].
+\]
+
+To prove the claim, let $r$ be even. The determinant-one lifts in degree $nr$
+form a finite group $\mathcal G$. After applying $\tau$, the group is
+unitarized by a positive similarity $H$ obtained by averaging the inner
+product,
+\[
+ H^2=\frac1{|\mathcal G|}\sum_{h\in\mathcal G}\tau(h)^\dagger\tau(h),\qquad
+ H\tau(h)H^{-1}\text{ unitary}\quad(h\in\mathcal G).
+\]
+Each wire permutation occurs in $\tau(\mathcal G)$ up to a root of unity.
+Consequently $H$ commutes with all wire permutations. Put
+$Y_0=X_0^{\otimes r}=\tau(g^{\otimes r})$ and
+\[
+ T=\int_{\mathrm U(2)}u^{\otimes nr}Y_0(u^\dagger)^{\otimes nr}\,du .
+\]
+We compute the norm of $T$ in two ways. By Schur--Weyl duality $T$ is in the
+span of wire permutations, so it commutes with $H$. The integral is an
+orthogonal projection in the Hilbert--Schmidt inner product, and
+$HY_0H^{-1}$ is unitary of size $2^{nr}=d^r$. Therefore
+\begin{align*}
+ \norm T_{\HS}^2
+ &=\Tr(T^\dagger Y_0)=\Tr(T^\dagger H Y_0 H^{-1})\\
+ &\le \norm T_{\HS}\norm{H Y_0 H^{-1}}_{\HS}
+   =\norm T_{\HS}d^{r/2}.
+\end{align*}
+On the other hand, inserting the definition of $T$ into $\Tr(Y_0^\dagger T)$
+gives an integral of $r$th powers. Together,
+\begin{align}
+ \norm T_{\HS}^2&=\int f(u)^r\,du\le d^r,\nonumber\\
+ f(u)&=\Tr\big(X_0^\dagger u^{\otimes n}X_0(u^\dagger)^{\otimes n}\big).
+                                                                    \label{realmoment}
+\end{align}
+
+The function $f$ is real. Indeed, $X_0$ has the same zero pattern as $g$ and
+preserves weight, so $X_0$ commutes with $t^{\otimes n}$ for every diagonal
+unitary $t$. This gives $f(tut')=f(u)$ for diagonal unitaries $t,t'$. Write
+$u=tR_\theta t'$ with a real rotation $R_\theta$. Since
+$R_\theta^\dagger=R_{-\theta}=ZR_\theta Z$, the adjoint $u^\dagger$ is also
+diagonally equivalent to $R_\theta$, and
+\[
+ f(u)=f(R_\theta)=f(u^\dagger)=\overline{f(u)} .
+\]
+
+Suppose that $f(I)>d$. Then $f>d+\delta$ on a neighborhood of the identity of
+Haar measure $\alpha>0$, for some $\delta>0$. For even $r$ the integrand in
+\eqref{realmoment} is nonnegative, so we would get
+$1\ge\alpha(1+\delta/d)^r$ for every even $r$, which is false. Hence
+$f(I)\le d$. Let $s_i(X_0)$ be the singular values of $X_0$. The inequality
+between the arithmetic and geometric means gives
+\[
+ d\ \ge\ f(I)=\Tr(X_0^\dagger X_0)=\sum_{i=1}^d s_i(X_0)^2
+ \ \ge\ d\,|\det X_0|^{2/d}=d ,
+\]
+because $\det X_0=\tau(\det g)=1$. Equality holds throughout, so all $s_i(X_0)$
+are equal to one and $X_0$ is unitary.
+
+\emph{Step 3. Conclusion.} Suppose $\beta\ne0$. Every embedding of the number
+field $\mathbb Q(\beta)$ extends to an automorphism $\tau$ as in Step 2.
+Indeed, first extend to $\overline{\mathbb Q}$, then fix a transcendence
+basis of $\C$ over $\overline{\mathbb Q}$ and extend to the algebraic
+closure. The norm of $\beta$ is the product of its conjugates. By Step 1
+it is an integer,
+and by Step 2 it is positive and at most one. All the conjugates then equal
+one, and $\beta=1$. So the entries of $g$ have modulus zero or one, and each
+column of $g$ has just one nonzero entry.
+\end{proof}
+
+\subsection{Additive symmetries}
+
+We now study operators on two copies that are compatible with $G$ in every
+degree. Group the $t$ copies of one site together. For $t=1,2$ define
+\begin{align}
+ \mathcal X_t&=\{M\in\End(V^{\otimes t}):
+        [M^{\otimes n},g^{\otimes t}]=0\ (g\in G_n,\ n\ge1)\}, \label{scheme}\\
+ \mathcal A_t&=\{B\in\End(V^{\otimes t}):
+        [\textstyle\sum_{j=1}^nB^{(j)},g^{\otimes t}]=0\
+                 (g\in G_n,\ n\ge1)\}.                              \label{add}
+\end{align}
+The equations for $\mathcal A_t$ are the linearization at the identity of the
+equations for $\mathcal X_t$.
+
+\begin{lemma}\label{additive}
+We have $\mathcal A_1=\C I$ and $\mathcal A_2=\C I$.
+Every invertible $M\in\mathcal X_t$ is proportional to a unitary, and
+the linearized equations at $M$ have solution space $\C M$.
+\end{lemma}
+\begin{proof}
+Both spaces $\mathcal A_t$ are closed under adjoints, so it suffices to
+consider a Hermitian element $B$.
+
+\emph{The case $t=1$.} If $B$ is not a scalar, then after a shift and
+rescaling $B=\sigma_a$ for a unit vector $a$. So $A_n(a)$ commutes with $G_n$
+for every $n$. For $u\in K_n$ we apply this to
+$u\otimes u^{-1}\in G_{2n}$ and get
+\[
+ uA_n(a)u^\dagger\otimes I+I\otimes u^\dagger A_n(a)u
+   =A_n(a)\otimes I+I\otimes A_n(a).
+\]
+Tracing out the second block, where $A_n(a)$ is traceless, leaves
+\[
+ uA_n(a)u^\dagger-A_n(a)=0\qquad(u\in K_n).
+\]
+Thus all $K_n$ preserve weight in the eigenbasis of $\sigma_a$. By
+Lemma~\ref{weight} they are monomial, contrary to our assumption.
+
+\emph{The case $t=2$.} Partial traces over either entire copy reduce
+\eqref{add} to $t=1$, so both partial traces of $B$ are scalars. After
+subtracting a scalar, $B$ has the form
+$B=\sum_{a,b}J_{ab}\sigma_a\otimes\sigma_b$ with $J$ real, and \eqref{add}
+becomes
+\[
+ (\ad_g\otimes\ad_g)
+ \sum_{i,a,b}J_{ab}\sigma_a^{(i)}\otimes\sigma_b^{(i)}
+       =\sum_{i,a,b}J_{ab}\sigma_a^{(i)}\otimes\sigma_b^{(i)} .
+\]
+Apply a real linear functional $\varphi$ to the second Hermitian factor. On
+the right-hand side this gives
+\[
+ \sum_{i,a}\Big(\sum_bJ_{ab}\,\varphi(\sigma_b^{(i)})\Big)\sigma_a^{(i)},
+\]
+and as $\varphi$ varies, these operators fill the space
+$(\operatorname{im}J)[n]$. On the left-hand side we obtain the images under
+$\ad_g$ of the same operators, with $\varphi\circ\ad_g$ in place of $\varphi$.
+Hence $\ad_g$ preserves $(\operatorname{im}J)[n]$ for every $g\in G_n$. If
+$J\ne0$, Lemma~\ref{norm} shows that $G$ is local or monomial in a common
+basis, a contradiction. So $J=0$.
+
+\emph{Invertible solutions.} If $M\in\mathcal X_t$ is invertible, then
+$(M^\dagger M)^{\otimes n}$ commutes with $g^{\otimes t}$, and so does its
+logarithm $\sum_i(\log(M^\dagger M))^{(i)}$. Hence
+$\log(M^\dagger M)\in\mathcal A_t=\C I$, and $M^\dagger M$ is scalar. Finally,
+let $B$ be a solution of the linearized equations at $M$. We multiply these
+equations by $(M^{-1})^{\otimes n}$, which commutes with $g^{\otimes t}$ too.
+Since
+\[
+ (M^{-1})^{\otimes n}
+ \left.\frac{d}{ds}(M+sB)^{\otimes n}\right|_{s=0}
+     =\sum_i(M^{-1}B)^{(i)},
+\]
+we find $M^{-1}B\in\mathcal A_t=\C I$, that is, $B\in\C M$.
+\end{proof}
+
+\subsection{Solutions with four full flattenings}
+
+Regard $M\in\End(V\otimes V)$ as a tensor on four two-dimensional
+factors, two output factors and two dual input factors. A \emph{flattening}
+separates one of these four factors from the other three and is a
+$2$-by-$8$ matrix. In this subsection we determine the elements of
+$\mathcal X_2$ for which all four flattenings have rank two. The remaining
+elements are dealt with in Section~\ref{sec:fourth}.
+
+The first step is a statement about channels on one qubit.
+
+\begin{lemma}\label{channel}
+Let $\Phi:\End(V)\to\End(V)$ be completely positive, unital and trace
+preserving. Suppose $\Phi^{\otimes n}$ commutes with $\ad_g$ for every
+$g\in G_n$. Then $\Phi$ is a Hilbert--Schmidt isometry or
+$\Phi(A)=\Tr(A)I/2$.
+\end{lemma}
+\begin{proof}
+Let $L=\Phi^\dagger\Phi$ for the Hilbert--Schmidt adjoint. The Schwarz
+inequality for unital completely positive maps, followed by the trace, gives
+\[
+ \Phi(A)^\dagger\Phi(A)\le\Phi(A^\dagger A),\qquad
+ 0\le L\le I,\qquad L(I)=I .
+\]
+We consider the largest eigenvalue $\lambda$ of $L$ on traceless Hermitian
+matrices.
+
+\emph{The case $\lambda=1$.} Let $A$ be Hermitian with
+$\norm{\Phi(A)}_{\HS}=\norm A_{\HS}$. The positive matrix
+$\Phi(A^2)-\Phi(A)^2$ has trace zero and is zero. The Schwarz inequality for
+$A+sB$ with $s\in\R$ therefore has no constant term, and its term linear in
+$s$ has to vanish,
+\[
+ \Phi(AB+B^\dagger A)=\Phi(A)\Phi(B)+\Phi(B)^\dagger\Phi(A).
+\]
+Combining this equation with the one for $\ii B$ we obtain
+\[
+ \Phi(AB)=\Phi(A)\Phi(B),\qquad \Phi(BA)=\Phi(B)\Phi(A)
+ \qquad(B\in\End(V)).
+\]
+If there are two linearly independent traceless $A$ of this kind, they
+generate the full matrix algebra. Then $\Phi$ is multiplicative, and
+$\norm{\Phi(A)}_{\HS}^2=\Tr\Phi(A^\dagger A)=\norm A_{\HS}^2$ for all $A$, so
+$\Phi$ is an isometry. If there is just one such direction $Z$, the
+eigenvalue-one space of $L^{\otimes n}$ is $\Span\{I,Z\}^{\otimes n}$, the
+diagonal algebra in the eigenbasis of $Z$. It is invariant under $\ad_g$ for
+$g\in G_n$, because $L^{\otimes n}$ commutes with $\ad_g$. This would make $G$
+monomial, contrary to our assumption.
+
+\emph{The case $\lambda<1$.} Suppose $\lambda>0$, with eigenspace $L_0$. Since
+$\lambda^2<\lambda$, a product of eigenvalues of $L$ is equal to $\lambda$
+only if one factor is $\lambda$ and the others are $1$. On Hermitian matrices
+this means
+\[
+ \ker(L^{\otimes n}-\lambda I)=L_0[n].
+\]
+Again this space is invariant under $\ad_g$ for $g\in G_n$, which contradicts
+Lemma~\ref{norm}. Thus $\lambda=0$, so $\Phi$ annihilates the traceless
+matrices and $\Phi(A)=\Tr(A)I/2$.
+\end{proof}
+
+We call the second map in Lemma~\ref{channel} \emph{depolarizing}.
+
+\begin{proposition}\label{good}
+The solutions of \eqref{scheme} for $t=2$ with all four flattenings of
+rank two form finitely many lines with the origin removed. Up to scalar
+their forms are
+\begin{equation}\label{goodforms}
+ U\otimes W,\qquad (U\otimes W)\sw,\qquad \ket v\bra w .
+\end{equation}
+Here $U,W$ are unitary members of $\mathcal X_1$, $\sw$ swaps the two
+copies, and $v,w\in V\otimes V$ are maximally entangled unit vectors
+with $v^{\otimes n},w^{\otimes n}$ fixed by every $g\otimes g$,
+$g\in G_n$. At each such solution $M$ the tangent space is $\C M$.
+\end{proposition}
+\begin{proof}
+We attach two channels to $M$, apply Lemma~\ref{channel} to them, and then go
+through the possible ranks of $M$.
+
+\emph{The two channels.} Let $P$ be the range projection of $M$ and $r=\rk M$.
+The range projection of $(MM^\dagger)^{\otimes n}$ is $P^{\otimes n}$, so
+$P\in\mathcal X_2$. Taking the partial trace of
+$(g\otimes g)P^{\otimes n}(g\otimes g)^\dagger=P^{\otimes n}$ over either
+whole copy shows that both partial traces of $P$ belong to $\mathcal X_1$.
+Each has full rank, since a kernel vector would kill the corresponding output
+flattening. By Lemma~\ref{additive} they are both $(r/2)I$. The same holds on
+the input side, using $M^\dagger$.
+
+For $N=P$, or for a unitary solution $N$, define
+\[
+ \Phi_j(A)=\frac{2}{\rk N}\Tr_{\widehat j}\big(N(A\otimes I)N^\dagger\big),
+ \quad j=1,2 ,
+\]
+where $\widehat j$ is the other copy. Both maps are unital and trace
+preserving, since the partial traces of $NN^\dagger$ and $N^\dagger N$ are
+$(\rk N/2)I$ and therefore
+\[
+ \Phi_j(I)=\frac2{\rk N}\Tr_{\widehat j}(NN^\dagger)=I,\qquad
+ \Tr\Phi_j(A)=\frac2{\rk N}\Tr\big(N^\dagger N(A\otimes I)\big)=\Tr A .
+\]
+For $Y=N^{\otimes n}(A\otimes I)(N^\dagger)^{\otimes n}$, equation
+\eqref{scheme} gives
+\begin{align*}
+ \Phi_j^{\otimes n}(gAg^\dagger)
+ &=\left(\frac2{\rk N}\right)^n
+     \Tr_{\widehat j}\big(N^{\otimes n}(gAg^\dagger\otimes I)
+                          (N^\dagger)^{\otimes n}\big)\\
+ &=\left(\frac2{\rk N}\right)^n
+     \Tr_{\widehat j}\big((g\otimes g)Y(g\otimes g)^\dagger\big)
+  =g\Phi_j^{\otimes n}(A)g^\dagger .
+\end{align*}
+By Lemma~\ref{channel} each $\Phi_j$ is an isometry or depolarizing.
+
+\emph{Rank four.} Scale $M$ to a unitary, which is possible by
+Lemma~\ref{additive}, and take $N=M$. Suppose first that $\Phi_1$ is an
+isometry. Since $\Phi_1(A)=\frac12\Tr_2(M(A\otimes I)M^\dagger)$, we have
+\begin{align*}
+ \norm{M(A\otimes I)M^\dagger-\Phi_1(A)\otimes I}_{\HS}^2
+   &=2\norm A_{\HS}^2-4\norm{\Phi_1(A)}_{\HS}^2
+      +2\norm{\Phi_1(A)}_{\HS}^2\\
+   &=2\norm A_{\HS}^2-2\norm{\Phi_1(A)}_{\HS}^2=0 .
+\end{align*}
+Hence $M(A\otimes I)M^\dagger=\Phi_1(A)\otimes I=UAU^\dagger\otimes I$ for
+some unitary $U$, because every automorphism of the matrix algebra is inner.
+The operator $(U^\dagger\otimes I)M$ commutes with all $A\otimes I$, so it is
+$I\otimes W$, and $M=U\otimes W$. If $\Phi_2$ is an isometry, we interchange
+the two outputs and obtain $M=(U\otimes W)\sw$.
+
+Suppose now that both maps are depolarizing. Then both partial traces of
+$M(\sigma_a\otimes I)M^\dagger$ vanish, so this operator belongs to
+$E\otimes E$ for every $a$. But
+\[
+ [\sigma_a\otimes\sigma_b,\sigma_c\otimes\sigma_d]
+  =2\ii\sum_e\big(\delta_{ac}\epsilon_{bde}I\otimes\sigma_e+
+                       \delta_{bd}\epsilon_{ace}\sigma_e\otimes I\big),
+\]
+so a commutator of elements of $E\otimes E$ has no component in $E\otimes E$.
+This contradicts
+\[
+ [M(X\otimes I)M^\dagger,M(Y\otimes I)M^\dagger]
+   =2\ii M(Z\otimes I)M^\dagger\ne0 .
+\]
+
+In either product form we may remove the swap, which commutes with
+$g\otimes g$. Equality of nonzero simple tensors in \eqref{scheme} gives
+\[
+ gU^{\otimes n}g^{-1}=\chi_n(g)U^{\otimes n},\qquad
+ gW^{\otimes n}g^{-1}=\chi_n(g)^{-1}W^{\otimes n}.
+\]
+The scalars multiply under composition. Tensoring the first identity by
+$U$ gives $\chi_{n+1}(g\otimes I)=\chi_n(g)$. The resulting character of
+$G_\infty$ is trivial, so both $U,W$ belong to $\mathcal X_1$.
+
+\emph{Rank three.} Now $P=I-\proj v$, and $v$ is maximally entangled because
+the partial traces of $P$ are scalar. For $\Tr A=0$ we expand the two factors
+$P$ and use $\Tr_2\proj v=I/2$ and $\bra v(A\otimes I)\ket v=\Tr(A)/2=0$. This
+gives
+\begin{align*}
+ \Phi_1(A)&=\tfrac23\Tr_2\big(A\otimes I-\proj v(A\otimes I)
+      -(A\otimes I)\proj v+\proj v(A\otimes I)\proj v\big)\\
+  &=\tfrac23(2A-A/2-A/2+0)=\tfrac23A,
+\end{align*}
+contrary to Lemma~\ref{channel}.
+
+\emph{Rank two.} The involution $2P-I$ has zero partial traces. By rotations
+of the two Pauli frames, a real singular value decomposition with signed
+entries gives
+\begin{align*}
+ 2P-I&=\sum_{j=1}^3s_j\sigma_j\otimes\sigma_j,\\
+ I=(2P-I)^2&=\Big(\sum_js_j^2\Big)I-
+        2\sum_{(i,j,k)\ {\rm cyclic}}s_is_j\sigma_k\otimes\sigma_k .
+\end{align*}
+So $\sum_js_j^2=1$ and all products $s_is_j$ with $i\ne j$ vanish. Only one
+$s_j$ is nonzero, and $2P-I=\sigma_a\otimes\sigma_b$ for unit vectors $a,b$.
+With $P=\frac12(I+\sigma_a\otimes\sigma_b)$ we compute
+\[
+ \Phi_1(A)=\Tr_2\big(P(A\otimes I)P\big)
+   =\tfrac14\Tr_2\big((A+\sigma_aA\sigma_a)\otimes I
+       +(\sigma_aA+A\sigma_a)\otimes\sigma_b\big)
+   =\tfrac12(A+\sigma_a A\sigma_a).
+\]
+This map fixes $\sigma_a$ and annihilates every $A$ that anticommutes with
+$\sigma_a$, which is again impossible.
+
+\emph{Rank one.} Both marginal conditions now give the last form in
+\eqref{goodforms}. The range lines of $M^{\otimes n}$ and
+$(M^\dagger)^{\otimes n}$ are invariant under $g\otimes g$. Their
+characters are compatible with padding, since the next spanning vector
+is obtained by tensoring by $v$ or $w$, respectively. Thus $v^{\otimes n}$
+and $w^{\otimes n}$ are fixed.
+
+It remains to calculate the tangent spaces. For $M$ of rank four the tangent
+space is $\C M$ by Lemma~\ref{additive}. For $M$ of rank one we reduce to this
+case with the linear isomorphism
+\[
+ M\longmapsto F_M,\qquad F_M(A)=\Tr_2(M(I\otimes A)).
+\]
+On simple tensors $F_{B\otimes C}(A)=B\Tr(CA)$. Thus $F_{\sw}=\Id$.
+In any dimension the same correspondence takes conjugation of the
+two-copy operator by $g\otimes g$ to $F\mapsto\ad_g\circ F\circ\ad_g^{-1}$.
+It respects tensor products after regrouping. In particular,
+\[
+ [M^{\otimes n},g\otimes g]=0
+ \quad\Longleftrightarrow\quad [F_M^{\otimes n},\ad_g]=0.
+\]
+Writing $v,w$ also for their coefficient matrices gives
+$F_{\ket v\bra w}(A)=v A^t w^\dagger$, an invertible map. Let $B$ be a tangent
+direction at $M=\ket v\bra w$. Then
+\[
+ (F_M^{-1})^{\otimes n}
+ \left.\frac{d}{ds}(F_M+sF_B)^{\otimes n}\right|_{s=0}
+     =\sum_i(F_M^{-1}F_B)^{(i)}
+\]
+commutes with $\ad_g$ for all $g\in G_n$ and all $n$. So $F_M^{-1}F_B$
+corresponds to a tangent direction at $F_{\sw}=\Id$, and by
+Lemma~\ref{additive} at $\sw$ it is a scalar $c$. Hence $F_B=cF_M$ and $B=cM$.
+
+\emph{Finiteness.} In a chart obtained by fixing one nonzero coordinate,
+the tangent direction $\C M$ is removed. The maximal ideal $\mathfrak m$
+of the local ring there satisfies $\mathfrak m/\mathfrak m^2=0$, hence
+$\mathfrak m=0$ by Nakayama's lemma. Each such point is isolated and
+reduced. There are only finitely many, since each is an irreducible
+component of a Noetherian projective scheme.
+\end{proof}
+
+\section{A large constituent and its fourth moment}\label{sec:fourth}
+
+The tensor powers $M^{\otimes N}$ of the solutions in
+Proposition~\ref{good} commute with $G_N$ on $V_N\otimes V_N$. They need not
+span the commutant. Solutions with a deficient flattening can have
+positive-dimensional families and nontrivial infinitesimal neighborhoods, and
+their contribution may grow with $N$. In this section we remove it.
+
+The idea is as follows. If a flattening of $M$ has rank at most one, all its
+two-by-two minors vanish. On the other hand, such a minor appears when we
+antisymmetrize a pair of sites in the corresponding factor of
+$M^{\otimes N}$. We therefore antisymmetrize a bounded number of pairs for
+each of the four flattenings, on disjoint sets of sites. All but an
+exponentially small part of $V_N$ contains the required number of
+antisymmetric pairs, whereas the irreducible constituent of $V_N$ that we use
+has dimension at least $2^N$ divided by a polynomial in $N$. So no invariant
+of this constituent is lost.
+
+\subsection{The polynomial ideal}\label{idx:artin}
+
+Put $L=\End(V\otimes V)$ and let $R=\Sym(L^*)$ be the ring of polynomials on
+$L$. Let $I$ be the homogeneous ideal generated by the entries of the
+commutators \eqref{scheme} for $t=2$, in all degrees, and let $J$ be the
+vanishing ideal of the lines in Proposition~\ref{good}. For each of the four
+tensor factors let $B_j$ be the ideal generated by the two-by-two minors of
+the corresponding flattening, and set $B=B_1B_2B_3B_4$. Thus the zero set of
+$B$ consists of the $M$ with a deficient flattening.
+
+\begin{lemma}\label{artin}
+For some fixed integer $h\ge1$,
+\[
+                       J\cap B^h\subseteq I .
+\]
+\end{lemma}
+\begin{proof}
+We have $I\subseteq J$. We first show that the two ideals agree away from the
+zero set of $B$. Let $M$ be a solution outside this set, so that all four
+flattenings of $M$ have rank two. Dehomogenize in a nonzero coordinate of $M$
+and let $\mathfrak m$ be the maximal ideal of $M$ in the local quotient by
+$I$. By Proposition~\ref{good} the tangent space at $M$ is zero in this chart,
+that is,
+\[
+ \mathfrak m/\mathfrak m^2=0,\qquad\text{hence}\qquad \mathfrak m=0
+\]
+by Nakayama's lemma. Restoring the scale coordinate gives exactly the ideal
+of the line $\C M$ locally. At a point outside $V(B)$ that is not a
+solution, both localized ideals are the unit ideal. Thus $I$ and $J$
+agree locally at every closed point outside $V(B)$, and
+\[
+ \operatorname{Supp}(J/I)\subseteq V(B),\qquad
+ B\subseteq\sqrt{\operatorname{Ann}(J/I)},\qquad B^sJ\subseteq I
+\]
+for some $s$, by the Nullstellensatz and finite generation.
+
+It remains to compare $J\cap B^h$ with $B^sJ$. In the Noetherian ring
+$R[Bt]$ the graded ideal $\bigoplus_{i\ge0}(J\cap B^i)t^i$ has homogeneous
+generators of degrees at most $c$, say. For $h\ge c+s$ this gives
+\[
+ J\cap B^h=\sum_{i=0}^c B^{h-i}(J\cap B^i)
+                 \subseteq B^sJ\subseteq I .\qedhere
+\]
+\end{proof}
+
+We now relate the ideal $I$ to the commutant of $G_N$. View
+$\End(V_N^{\otimes2})$ as $L^{\otimes N}$ by regrouping sites. We use the
+following \emph{repeated-letter argument}. If $N>b$, every tensor in
+$(\C^b)^{\otimes N}$ fixed by the alternating group is symmetric. Indeed each
+basis word has two equal letters, hence an odd permutation in its stabilizer,
+so its orbits under the alternating and the symmetric group are the same.
+Since $G_N$ contains the even wire permutations and $\dim L=16$, we obtain
+the first part of
+\begin{equation}\label{ann}
+ \mathcal Z_N=\End_{G_N}(V_N^{\otimes2})\subseteq\Sym^N L,\qquad
+ \langle I_N,\mathcal Z_N\rangle=0\qquad(N>16),
+\end{equation}
+where $I_N$ is the degree-$N$ part of $I$. We use the bilinear pairing
+$\langle p,M^{\otimes N}\rangle=p(M)$ between $\Sym^N(L^*)$ and
+$\Sym^N L$. For the second assertion, $I_N$ is spanned by products of
+an entry of a commutator
+$[M^{\otimes n},g\otimes g]$, $g\in G_n$, and a monomial of degree $N-n$. The
+pairing of such a product with $T\in\mathcal Z_N$ is an entry of the
+commutator of $T$ with the two copies of $g\otimes I_{V_{N-n}}$. It vanishes,
+because $g\otimes I_{V_{N-n}}$ belongs to $G_N$.
+
+\subsection{Projection on the four rows}
+
+We regard an operator on $V_N^{\otimes2}$ as a tensor with four \emph{rows},
+the two output copies $V_N$ and the two dual input copies $\overline V_N$.
+Each row has $N$ sites. Split $8t$ of the $N$ sites into four disjoint blocks
+of $2t$ sites, $t=\lfloor N/8\rfloor$. In row $j$, pair the sites of block $j$
+and leave all other sites untouched, as indicated in Figure~\ref{fig:pairs}.
+On each pair we have the symmetric and the antisymmetric projection, of ranks
+$3$ and $1$. Write $Q_j$ for the projection onto the sum of the sectors of
+row $j$ with at least $h$ antisymmetric pairs, where $h$ is the integer of
+Lemma~\ref{artin}, and put $Q=Q_1\otimes\cdots\otimes Q_4$. Counting the
+sectors with fewer than $h$ antisymmetric pairs, we get
+\begin{equation}\label{codim}
+ 2^{-N}\Tr(I-Q_j)=4^{-t}\sum_{i<h}\binom ti3^{t-i}
+                    =O_h(t^{h-1}(3/4)^t).
+\end{equation}
+
+\begin{figure}[ht]
+\centering
+\setlength{\unitlength}{1pt}
+\begin{picture}(312,93)
+\put(36,76){\makebox(64,14){block 1}}
+\put(100,76){\makebox(64,14){block 2}}
+\put(164,76){\makebox(64,14){block 3}}
+\put(228,76){\makebox(64,14){block 4}}
+\multiput(36,0)(64,0){5}{\line(0,1){74}}
+\multiput(36,0)(0,74){2}{\line(1,0){256}}
+\put(0,55){\makebox(31,18){$V_N$}}
+\put(0,37){\makebox(31,18){$V_N$}}
+\put(0,19){\makebox(31,18){$\overline V_N$}}
+\put(0,1){\makebox(31,18){$\overline V_N$}}
+\multiput(0,0)(64,0){4}{
+ \multiput(0,0)(0,18){4}{
+  \multiput(47,10)(14,0){4}{\makebox(0,0){$\scriptstyle\bullet$}}}}
+\multiput(0,0)(64,-18){4}{
+ \put(42,58){\framebox(24,12){}}
+ \put(70,58){\framebox(24,12){}}}
+\end{picture}
+\caption{The projections $Q_j$ for $t=2$. A box marks a pair on which
+we resolve the symmetric and antisymmetric subspaces. Each site appears
+in a marked pair in only one row. Unused sites are omitted.}
+\label{fig:pairs}
+\end{figure}
+
+\begin{lemma}\label{project}
+For $N>16$,
+\[
+ Q\mathcal Z_N\subseteq
+     \Span\{QM^{\otimes N}:M\text{ as in Proposition~\ref{good}}\}.
+\]
+\end{lemma}
+\begin{proof}
+Let $\ell$ be a linear functional vanishing on the right. We have to show
+that it vanishes on the left. The polynomial
+\[
+ p(M)=\ell(QM^{\otimes N})
+\]
+is homogeneous of degree $N$ and vanishes on the lines of
+Proposition~\ref{good}, so it belongs to $J$. On a pair in row $j$ the
+antisymmetric projection replaces a product of entries by
+\[
+ \tfrac12(M_{a\alpha}M_{b\beta}-M_{b\alpha}M_{a\beta})\in B_j,
+\]
+where $\alpha,\beta$ collect the other three indices. Since the four
+blocks are disjoint, each summand of $p$ contains at least $h$ such
+factors from each row. Thus $p\in B_1^hB_2^hB_3^hB_4^h=B^h$, and
+Lemma~\ref{artin} and \eqref{ann} give
+\[
+ p\in J\cap B^h\subseteq I,\qquad p\in I_N,\qquad
+ \ell(QT)=\langle p,T\rangle=0\quad(T\in\mathcal Z_N).
+\]
+Duality proves the inclusion.
+\end{proof}
+
+\begin{proposition}\label{large}
+For all sufficiently large $N$ there is an irreducible $G_N$-subspace
+$E_N\subseteq V_N$ of dimension $d$ with
+\begin{align}
+ d&\ge 2^N/\binom{N+3}{3},                                         \label{size}\\
+ \dim\End_{G_N}(E_N^{\otimes2})&=
+   \begin{cases}2& E_N\not\simeq E_N^*,\\3&E_N\simeq E_N^*.\end{cases} \label{moment}
+\end{align}
+Moreover if $s=(12)(34)$ is the double wire transposition, then
+\begin{equation}\label{tracefour}
+                   d^{-1}\Tr(s|_{E_N})\longrightarrow\tfrac14 .
+\end{equation}
+\end{proposition}
+\begin{proof}
+\emph{Step 1. The constituent $E_N$.} By the repeated-letter argument,
+$\End_{G_N}(V_N)\subseteq\Sym^N\End(V)$ for $N>4$. Let $m_i$ and $d_i$ be the
+multiplicities and dimensions of the irreducible constituents of $V_N$. Then
+\[
+ \sum_i m_i\le\sum_i m_i^2\le\binom{N+3}{3},\qquad
+ 2^N=\sum_i m_i d_i\le(\max_i d_i)\sum_i m_i .
+\]
+A largest constituent $E_N$ therefore satisfies \eqref{size}. Let $P$ be the
+orthogonal projection onto $E_N$. Since $P\in\Sym^N\End(V)$, it commutes with
+all wire permutations, hence with all the pair projections. On the four rows
+put $\Pi=P\otimes P\otimes\overline P\otimes\overline P$. Then $[\Pi,Q]=0$.
+
+\emph{Step 2. Injectivity on the invariants of $E_N$.}
+Take $T\in\End_{G_N}(E_N^{\otimes2})$ of Hilbert--Schmidt norm one
+and extend it by zero. As a four-row tensor it is invariant under
+$g\otimes g\otimes\bar g\otimes\bar g$. Its reduced density on each row
+is supported on $E_N$ or $\overline E_N$ and commutes with the
+corresponding irreducible action. By Schur's lemma and trace one,
+the reduction is $P/d$ or $\overline P/d$. The projections on distinct
+rows commute, so $I-Q\le\sum_j(I-Q_j)^{(j)}$, and
+\begin{align*}
+ 1-\norm{QT}^2
+ &\le\sum_{j=1}^4\langle T,(I-Q_j)^{(j)}T\rangle\\
+ &\le d^{-1}\sum_{j=1}^4\Tr(I-Q_j)\\
+ &\le\binom{N+3}{3}\,2^{-N}\sum_{j=1}^4\Tr(I-Q_j)=o(1)
+\end{align*}
+by \eqref{size} and \eqref{codim}. The estimate is uniform over unit $T$.
+Thus $Q$ is injective on this space for large $N$. We do not need $Q$
+to commute with the $G_N$-action.
+
+\emph{Step 3. The commutant on $E_N^{\otimes2}$.} Let
+$T\in\End_{G_N}(E_N^{\otimes2})$, so that $\Pi T=T$. Lemma~\ref{project}
+provides coefficients with $QT=\sum_Mc_MQM^{\otimes N}$. Applying $\Pi$, which
+commutes with $Q$, we get
+\[
+ Q\Big(T-\sum_Mc_M\,\Pi M^{\otimes N}\Big)=0 .
+\]
+Every $\Pi M^{\otimes N}=(P\otimes P)M^{\otimes N}(P\otimes P)$ belongs to
+$\End_{G_N}(E_N^{\otimes2})$ too. By Step 2 the expression in parentheses is
+zero, so
+\[
+ \End_{G_N}(E_N^{\otimes2})
+   =\Span\{\Pi M^{\otimes N}:M\text{ as in Proposition~\ref{good}}\}.
+\]
+We insert the three forms in \eqref{goodforms}. By Schur's lemma,
+\begin{align*}
+ (P\otimes P)(U\otimes W)^{\otimes N}(P\otimes P)
+   &=PU^{\otimes N}P\otimes PW^{\otimes N}P\in\C\,P\otimes P,\\
+ (P\otimes P)\big((U\otimes W)\sw\big)^{\otimes N}(P\otimes P)
+   &\in\C\,(P\otimes P)\sw^{\otimes N},\\
+ (P\otimes P)\big(\ket v\bra w\big)^{\otimes N}(P\otimes P)
+   &=\ket{v'}\bra{w'},\qquad v',w'\in(E_N\otimes E_N)^{G_N}.
+\end{align*}
+These are multiples of the identity, multiples of the copy swap, and maps
+between fixed vectors. The space of fixed vectors in $E_N\otimes E_N$ is
+isomorphic to $\operatorname{Hom}_{G_N}(E_N^*,E_N)$. It has dimension one if
+$E_N\simeq E_N^*$ and is zero otherwise. In the self-dual case the projection
+onto the invariant line is independent of identity and swap for $d>2$. This
+proves \eqref{moment}.
+
+\emph{Step 4. Reduced states on a few sites.} For \eqref{tracefour} we use a
+moment bound on disjoint blocks. If $\rho_N$ is a permutation-invariant
+state on $(\C^b)^{\otimes N}$, then for each fixed $k$,
+\begin{equation}\label{entropy}
+ b^N\Tr\rho_N^2=O(N^c)\quad\Longrightarrow\quad
+           \rho_N^{[k]}\longrightarrow I/b^k ,
+\end{equation}
+where $[k]$ denotes the first $k$ sites. To prove this, take a traceless
+Hermitian contraction $A$ on $k$ sites and put
+$X=m^{-1}\sum_{j=1}^m A_j$ on $m=\lfloor N/k\rfloor$ disjoint blocks. Let
+$r>c$ be an even integer. In the expansion of $\Tr X^{2r}$, terms with a
+singleton block index have zero trace, so at most $r$ distinct indices remain.
+Consequently
+\begin{align*}
+ b^{-N}\Tr X^{2r}
+ &\le m^{-2r}\sum_{l=1}^r\binom ml l^{2r}=O_r(m^{-r}),\\
+ |\Tr(\rho_N^{[k]}A)|^{2r}
+ &=|\Tr(\rho_N X)|^{2r}
+ \le\big(\Tr(\rho_N X^r)\big)^2\\
+ &\le\Tr(\rho_N^2)\Tr(X^{2r})=O_r(N^{c-r}).
+\end{align*}
+In the second estimate we use the scalar power-mean inequality in an
+eigenbasis of $X$, followed by Cauchy--Schwarz. This proves \eqref{entropy}.
+
+We apply \eqref{entropy} to $\rho_N=P/d$ with $b=2$. The purity of this state
+is $1/d$, so $2^N\Tr\rho_N^2\le\binom{N+3}3$ by \eqref{size}. With $k=4$ we
+get
+\[
+ d^{-1}\Tr(s|_{E_N})=\Tr(\rho_N s)\longrightarrow
+ 2^{-4}\Tr(\sw_{12}\sw_{34})=2^2/2^4=\tfrac14 .\qedhere
+\]
+\end{proof}
+
+\subsection{The finite linear groups}
+
+\phantomsection\label{idx:matrix}%
+Let $H_N$ be the image of $G_N$ on the constituent $E_N$ of
+Proposition~\ref{large}. We now extract from $H_N$ a
+collection of about $d^2$ matrices that its conjugation action permutes up to
+signs. Depending on the group these will be Pauli matrices or transvections.
+In the first case the matrices are orthogonal. In the second they become
+nearly orthogonal only after their traces have been subtracted.
+
+\begin{lemma}\label{orbit}
+For all sufficiently large $N$ there are $m\asymp d^2$ Hermitian matrices
+$A_i$ on $E_N$, permuted up to sign by $\ad_{H_N}$, such that
+\begin{equation}\label{bounds}
+ \norm{A_i}_{\HS}=1,\qquad
+ \norm{A_i}_{\op}\le C d^{-1/2},\qquad
+ |\Tr(A_iA_j)|\le C/d\quad(i\ne j)
+\end{equation}
+with $C$ independent of $N$.
+\end{lemma}
+\begin{proof}
+Write $H=H_N$ and $E'=E_N$. The fourth moment is
+\[
+ M_4(H,E')=\frac1{|H|}\sum_{g\in H}|\Tr g|^4
+           =\dim\End_H((E')^{\otimes2}).
+\]
+\emph{Application of the fourth-moment classification.}
+Here $H$ is a finite subgroup of $\GL(E')$, its identity component is
+reductive, $E'$ is irreducible, and $d\to\infty$ by \eqref{size}. If
+$E'\not\simeq(E')^*$, the value $2$ in \eqref{moment} equals the dimension
+of the commutant of $\GL(E')$ on $(E')^{\otimes2}$, given by the symmetric
+and alternating squares. If $E'\simeq(E')^*$, Schur's lemma gives a unique
+invariant bilinear form up to scale. The form is nondegenerate and its
+transpose is a scalar multiple of it, with scalar $1$ or $-1$.
+Take the ambient group to be the full orthogonal or symplectic group
+of this form. In large dimension its tensor square has three pairwise
+inequivalent irreducible summands. The square of the same symmetry
+as the form splits into the invariant line and the kernel of contraction,
+and the other square is irreducible. Thus the value $3$ in
+\eqref{moment} is again the ambient fourth moment.
+
+We apply Guralnick and Tiep \cite[Theorem~1.5 and Table~I]{GT} for the
+orthogonal and symplectic groups and Bannai, Navarro, Rizo and Tiep
+\cite[Theorem~3 and Table~I]{BNRT} for the general linear group. The
+latter formulation allows $p=2$ in the general linear extraspecial case.
+The alternative of containing the derived group of the ambient classical
+group is impossible for finite $H$. We may take $d$ larger than every
+exceptional dimension in the two tables. Writing $F^*(H)$ for the
+generalized Fitting subgroup, the remaining possibilities are as follows.
+\begin{enumerate}
+\item $F^*(H)=Z(H)D$ for an extraspecial $p$-group $D$ of order
+$p^{1+2a}$, with $d=p^a$. Its image in the projective group is normal.
+\item The projective image of $H$ is $\operatorname{PSp}_{2a}(q)$
+for $q=3$ or $5$, acting through a Weil constituent of
+$\operatorname{Sp}_{2a}(q)$ of degree $(q^a\pm1)/2$.
+\item The projective image has a normal subgroup
+$\operatorname{PSU}_a(2)$ acting through a Weil constituent of
+$\operatorname{SU}_a(2)$ of degree $(2^a+2(-1)^a)/3$ or
+$(2^a-(-1)^a)/3$.
+\end{enumerate}
+To decide which of these occur for large $N$, we use the double transposition
+$s$. By \eqref{tracefour},
+\begin{equation}\label{sixteenth}
+ |\Tr(s|_{E'})|^2/d^2\longrightarrow\tfrac1{16}.
+\end{equation}
+
+\phantomsection\label{idx:extraspecial}%
+\emph{Extraspecial groups.} The action of $D$ on $E'$ is faithful
+because $D$ is a matrix subgroup. Some irreducible constituent must be
+nontrivial on $Z(D)$, which has order $p$. Its character vanishes off
+the center, since each noncentral element is conjugate to its product
+with a generator of $Z(D)$. Character orthogonality then gives degree
+$\sqrt{|D|/|Z(D)|}=p^a=d$. Thus the restriction to $D$ is irreducible
+and $Z(D)$ acts by scalars. By Schur's lemma $Z(H)$ also acts by scalars,
+so the projective images of $D$ and $F^*(H)$ agree. It is this projective
+group that is normalized by $H$.
+
+Choose unitary representatives $W_x$ of the labels
+$x\in D/Z(D)=\F_p^{2a}$ with $W_0=I$. For $x\ne0$ the nondegenerate
+commutator pairing on $D/Z(D)$ gives an element of $D$ conjugating
+$W_x$ to a nontrivial scalar multiple. Thus
+\[
+ \Tr W_x=0\quad(x\ne0),\qquad
+ \Tr(W_x^\dagger W_y)=d\,\delta_{xy}.
+\]
+There are $d^2$ representatives, so they form a basis of $\End(E')$.
+For $u\in H$ write $uW_xu^{-1}=\alpha_xW_{Tx}$, where $T$ is the induced
+linear automorphism of the projective label group. If $x$ and $y$ are
+fixed by $T$, conjugating the product $W_xW_y\in\C W_{x+y}$ by $u$
+shows that $\alpha_{x+y}=\alpha_x\alpha_y$. So $\alpha$ is a character on
+$\ker(T-I)$, and its sum is zero or $|\ker(T-I)|=p^{2a-\rk(T-I)}$. The trace
+of $\ad_u$ in the basis $(W_x)$ is therefore
+\begin{equation}\label{tracead}
+ \frac{|\Tr u|^2}{d^2}=\frac{1}{d^2}\sum_{Tx=x}\alpha_x
+                   \in\{0,p^{-\rk(T-I)}\}.
+\end{equation}
+For $u=s|_{E'}$ this tends to $1/16$ by \eqref{sixteenth}. The reciprocals of
+positive integers have no positive limit point, so eventually
+$p^{\rk(T-I)}=16$. Hence $p=2$ in all sufficiently large instances of this
+case. Now $W_x^2$ is scalar for every $x$, so a phase makes each $W_x$
+a Hermitian involution. Conjugation must then preserve the representatives
+up to sign. The matrices $A_x=W_x/\sqrt d$ have the required properties.
+
+\phantomsection\label{idx:symplectic}%
+\emph{Symplectic Weil constituents.} On the full Weil module of degree
+$q^a$ the Heisenberg operators have labels in $\F_q^{2a}$, with the
+natural symplectic action \cite[pp.~6--7 of the preprint]{GT}.
+The trace calculation in \eqref{tracead} therefore applies to the full
+Weil character $\psi$. The constituents are the two eigenspaces of the
+central involution $-I$. Since the whole projective image comes from the
+symplectic group, we can lift the projective class of $s|_{E'}$ to
+$x\in\operatorname{Sp}_{2a}(q)$. Projecting to the eigenspace of sign
+$\delta$ gives, for some $|\alpha|=1$,
+\[
+ \frac{\Tr(s|_{E'})}{d}
+   =\alpha\,\frac{\psi(x)+\delta\psi(-x)}{2d},\qquad
+ \frac{|\psi(\pm x)|^2}{q^{2a}}\in
+      \{0,q^{-\rk(x\mp I)}\}.
+\]
+Here $2d=q^a\pm1$ independently of the convention for the sign of the
+central character. If this case occurs infinitely often, fix $q$ on a
+subsequence. The kernels of $x-I$ and $x+I$ meet trivially, so the two
+ranks sum to at least $2a$. After passing to a further subsequence one
+normalized character tends to zero. Since $2d/q^a\to1$, the squared
+modulus of the other, normalized by $q^{2a}$, must tend to $1/16$.
+This is impossible for a sequence in $\{0\}\cup\{q^{-r}:r\ge0,\ r\in\Z\}$
+when $q=3$ or $5$.
+
+\emph{Unitary Weil constituents.} Fix a representation $\rho$ of
+$\operatorname{SU}_a(2)$ realizing the given normal projective subgroup
+on $E'$. We may take the Weil constituent unitary. Indeed its matrices
+agree projectively with unitary matrices and have finite order, so the
+scalar factors have modulus one. We do not require the chosen lifts to
+belong to $H$. Let $\omega$ generate $\F_4^\times$ and
+$\zeta=\exp(2\pi\ii/3)$. For some $l\in\{0,1,2\}$ the character of
+$\rho$ is
+\begin{equation}\label{weil}
+ \chi_l(x)=\frac{(-1)^a}{3}
+     \sum_{j=0}^2\zeta^{lj}(-2)^{\dim_{\F_4}\ker(x-\omega^j I)}
+\end{equation}
+by Katz and Tiep \cite[(3.1.2) and the remark following it]{KT},
+restricted to the special unitary group. For $q=2$ the twist in that
+formula is trivial. With the standard Hermitian form on $\F_4^a$, each
+isotropic line gives one transvection $t_v=I+vv^*$, where $v^*v=0$ and
+$v\ne0$. Indeed, $(vv^*)^2=0$ and $t_v^*t_v=I$, and the determinant
+is one. Each nonzero scalar has norm one, so the three nonzero vectors
+on a line give the same transvection. The image of $t_v-I$ is precisely that line. A vector is isotropic precisely when its weight is even. Counting
+even weights and omitting zero gives
+\[
+ m=\frac13\left(\frac{4^a+(-2)^a}{2}-1\right)\asymp d^2 .
+\]
+For distinct lines,
+\[
+ t_vt_w-I=[\,v\ \ w\,]
+ \begin{pmatrix}1&v^*w\\0&1\end{pmatrix}
+ \begin{bmatrix}v^*\\w^*\end{bmatrix},
+ \qquad \rk(t_vt_w-I)=2 .
+\]
+So the fixed spaces of $t_v$ and $t_vt_w$ have dimensions $a-1$ and $a-2$,
+while their eigenspaces for $\omega$ and $\omega^2$ have dimensions at most
+two. Writing $T_v=\rho(t_v)$, we compare the main term
+$(-2)^{\dim\ker(x-I)}$ of \eqref{weil} with its value $(-2)^a$ at $x=I$
+and get
+\begin{align}
+ \lambda=\Tr(T_v)/d&=-\tfrac12+O(d^{-1}),&
+ \Tr(T_vT_w)/d&=\tfrac14+O(d^{-1})\quad(v,w\text{ on distinct lines}).
+                                                                    \label{tv}
+\end{align}
+
+We must check that conjugation by \emph{all} of $H$ permutes the $T_v$,
+since the normal subgroup need not be the whole projective image.
+Conjugation acts on this subgroup by automorphisms, preserving element
+orders and the absolute traces of unitary lifts. The center of
+$\operatorname{SU}_a(2)$ has odd order. Each involution of
+$\operatorname{PSU}_a(2)$ has a unique lift $x$ of order two, since
+squaring is bijective on the center. In characteristic two such an $x$ has
+only the eigenvalue one. If $\rk(x-I)\ge2$, then \eqref{weil} gives
+$|\chi_l(x)|/d\le1/4+O(d^{-1})$. If the rank is one, write $x-I=vb^*$. By
+unitarity the fixed hyperplane of $x$ is $v^\perp$, so $x-I=cvv^*$, and the
+relations
+\[
+ 0=(x-I)^2=c^2(v^*v)vv^*,\qquad
+ I=x^*x=I+(c+\bar c)vv^*
+\]
+give $v^*v=0$ and $c+\bar c=0$, hence $c=1$ and $x=t_v$.
+All transvections have the same trace by \eqref{weil}. For large $a$
+its absolute value distinguishes their projective classes from every
+other involution by \eqref{tv}. Thus $hT_vh^{-1}=\alpha T_w$ for some $w$
+and phase $\alpha$, even if $h\in H$ induces an outer automorphism.
+Taking traces gives $\alpha=1$ since the common trace is nonzero. Set
+\[
+ A_v=\frac{T_v-\lambda I}{\sqrt{d(1-\lambda^2)}} ,\qquad
+ \Tr(A_v A_w)=\frac{d^{-1}\Tr(T_vT_w)-\lambda^2}{1-\lambda^2}.
+\]
+As $T_v=T_v^\dagger=T_v^{-1}$, we have $\Tr(A_v^2)=1$ and
+$\norm{A_v}_{\op}\le(1+|\lambda|)/\sqrt{d(1-\lambda^2)}$. For distinct lines
+\eqref{tv} gives $\Tr(A_vA_w)=O(d^{-1})$. This proves \eqref{bounds}.
+\end{proof}
+
+\section{Recovering one Pauli frame}\label{sec:frame}
+
+For each large $N$ we now have about $d^2$ matrices on $E_N\subseteq V_N$ that
+$G_N$ permutes up to signs. Nothing so far relates them to the individual
+wires, and the space $E_N$ depends on $N$. In this section we combine the
+matrices into one invariant tensor, pass to a limit on a fixed number of
+sites, and read off a Pauli frame that serves all degrees at once.
+
+Extend the matrices in Lemma~\ref{orbit} by zero to $V_N$ and regard
+each as a unit vector $a_i$ in $V_N\otimes\overline{V_N}$ by vectorization.
+We call one copy of this space a \emph{party}. Each party has $N$ sites
+of dimension four, each consisting of an output qubit and a dual input
+qubit. We shall use fourteen parties. Tracing out two of them leaves
+twelve, and the inequality $12>\binom52$ will force a basis of four
+vectors in Lemma~\ref{matched}.
+
+\subsection{Limits on a fixed number of sites}
+
+Put $b_{ij}=\langle a_i,a_j\rangle$. These numbers are real, and
+$|b_{ij}|\le C/d$ for $i\ne j$ by \eqref{bounds}. Define
+\begin{equation}\label{fourteen}
+ F_N=Z_N^{-1/2}\sum_{i=1}^m a_i^{\otimes14},\qquad
+ Z_N=\sum_{i,j}b_{ij}^{14}=m(1+O(md^{-14})).
+\end{equation}
+The group $G_N$ permutes the vectors $a_i$ up to signs, and the even power
+removes the signs. Consequently
+\[
+ (\ad_g)^{\otimes14}F_N=F_N\quad(g\in G_N).
+\]
+In particular $F_N$ is fixed by even permutations of the $N$ sites. We regroup
+the fourteen parties site by site and regard $F_N$ as an element of
+$L_0^{\otimes N}$, where $L_0=(V\otimes\overline V)^{\otimes14}$ is the space
+of one site. For $N>\dim L_0=4^{14}$ it belongs to $\Sym^N L_0$ by the
+repeated-letter argument of Section~\ref{sec:fourth}.
+
+On a fixed number of sites, such a symmetric vector looks like a mixture of
+tensor powers. The next lemma states this together with the invariance that
+the individual vectors inherit in the limit.
+
+\begin{lemma}\label{def}
+There are finitely supported probability distributions $\mu_N$ on the
+unit sphere of $L_0$ with the following properties. For $v$ drawn from
+$\mu_N$ and every fixed $k$,
+\begin{align}
+ \left\|\mathbb E_N(\proj v)^{\otimes k}-(\proj{F_N})^{[k]}\right\|_1
+            &\longrightarrow 0,                                    \label{limit}\\
+ \mathbb E_N\norm{((\ad_g)^{\otimes14}-I)v^{\otimes k}}^2
+            &\longrightarrow0\qquad(g\in G_k).                       \label{fixed}
+\end{align}
+Here $\norm{\cdot}_1$ is trace norm. The factors in \eqref{fixed} are
+regrouped by party.
+\end{lemma}
+\begin{proof}
+\phantomsection\label{idx:deFinetti}%
+We use the symmetric de Finetti construction \cite{CKMR}. Put
+$\rho=\proj{F_N}$ and $D_r=\dim\Sym^r L_0$, and let $\Pi_r$ denote the
+symmetric projection.
+
+\emph{Step 1. The distribution.} The normalized symmetric projection is the
+uniform sphere average of $(\proj v)^{\otimes r}$, by unitary invariance and
+irreducibility of the symmetric power. By Carath\'eodory's theorem in degree
+$2N$, followed by partial trace, there are unit vectors $v_i$ and weights
+$p_i\ge0$ satisfying simultaneously
+\[
+ \sum_i p_i(\proj{v_i})^{\otimes r}=\Pi_r/D_r\quad(0\le r\le2N).
+\]
+Define $\mu_N(v_i)=D_N p_i|\langle v_i^{\otimes N},F_N\rangle|^2$,
+combining repeated atoms. The weights sum to $\Tr(\rho\,\Pi_N)=1$.
+This one distribution works for every $k\le N$. We will take limits
+with $k$ fixed.
+
+\emph{Step 2. Comparison with $F_N$.} For $k\le N$ we insert the definition
+of $\mu_N$ and then the formula for $r=N+k$,
+\begin{align*}
+ \mathbb E_N(\proj v)^{\otimes k}
+   &=D_N\sum_ip_i\Tr_{1,\ldots,N}
+      \big((\rho\otimes I)(\proj{v_i})^{\otimes(N+k)}\big)\\
+   &=\frac{D_N}{D_{N+k}}\Tr_{1,\ldots,N}((\rho\otimes I)\Pi_{N+k}).
+\end{align*}
+Expand $\Pi_{N+k}$ as the average of permutations. If $j$ of the last
+$k$ inputs go to the first $N$ outputs, the same number cross in the
+reverse direction. Permutations within the first $N$ inputs and outputs
+fix $\rho$, so the crossing pairs can be taken to be $j$ swaps. After
+symmetrizing the last $k$ inputs and outputs, each such term gives
+\[
+ \Pi_k(\rho^{[j]}\otimes I^{\otimes(k-j)})\Pi_k\ge0 .
+\]
+We keep only the terms with $j=k$. Each of them is $\rho^{[k]}$, and their
+number is $\binom Nk^2(k!)^2(N-k)!$. Thus
+\begin{align*}
+ \mathbb E_N(\proj v)^{\otimes k}
+ &\ge c_{N,k}\rho^{[k]},&
+ c_{N,k}&=\frac{D_N}{D_{N+k}}\frac{(N!)^2}{(N-k)!(N+k)!}\longrightarrow1 .
+\end{align*}
+Here $D_r=\binom{r+\dim L_0-1}{\dim L_0-1}$ is polynomial in $r$
+for fixed $L_0$. The two states in \eqref{limit} have the common positive summand
+$c_{N,k}\rho^{[k]}$. Subtracting it, we get
+\[
+ \left\|\mathbb E_N(\proj v)^{\otimes k}-\rho^{[k]}\right\|_1
+ \le 2(1-c_{N,k})\longrightarrow0 .
+\]
+
+\emph{Step 3. Invariance.} Let $g\in G_k$ and put
+$\mathcal T=(\ad_g)^{\otimes14}-I$, acting on $L_0^{\otimes k}$. Padding $g$ by
+identities gives an element of $G_N$, which fixes $F_N$. Hence
+$\mathcal T\rho^{[k]}=0$, and
+\begin{align*}
+ \mathbb E_N\norm{\mathcal Tv^{\otimes k}}^2
+  &=\Tr\big(\mathcal T^\dagger\mathcal T\,
+       \mathbb E_N(\proj v)^{\otimes k}\big)\\
+  &=\Tr\big(\mathcal T^\dagger\mathcal T\,
+       (\mathbb E_N(\proj v)^{\otimes k}-\rho^{[k]})\big)
+   \le4\left\|\mathbb E_N(\proj v)^{\otimes k}-\rho^{[k]}\right\|_1 .
+\end{align*}
+The right-hand side tends to zero by \eqref{limit}. This proves
+\eqref{fixed}.
+\end{proof}
+
+\subsection{Three reduced density matrices}
+
+For a set $J$ of parties or half-parties, let $\rho_{N,J}$ be the reduction
+of $\proj{F_N}$ to $J$ on all $N$ sites. Write $v_J$ for the corresponding
+one-site reduction of $\proj v$. In particular $v_p$ belongs to one party $p$,
+and $v_{p,q_{\rm in}}$ to the party $p$ together with the input qubit of
+another party $q$. A state on several parties is \emph{separable} if it is a
+convex combination of products of states on those parties.
+
+\begin{lemma}\label{marg}
+There is a unit vector $v\in L_0$ satisfying
+\begin{equation}\label{simul}
+ (\ad_g)^{\otimes14}v^{\otimes k}=v^{\otimes k}
+               \quad(k\ge1,\ g\in G_k)
+\end{equation}
+and, for all distinct parties $p,q$ and each set $J$ of twelve parties,
+\begin{equation}\label{red}
+ v_p=I_4/4,\qquad v_{p,q_{\rm in}}=I_8/8,\qquad v_J\text{ is separable}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+We show that a random $v$ from Lemma~\ref{def} satisfies each of these
+conditions approximately, with probability tending to one. The existence of
+an exact solution then follows by compactness.
+
+\emph{Step 1. Twelve parties.} Let $U$ have columns $a_i^{\otimes12}$ and let
+$B=(b_{ji}^2)_{ij}$. Tracing out two parties in \eqref{fourteen} gives
+$\rho_{N,J}=Z_N^{-1}UBU^\dagger$. By \eqref{bounds},
+\begin{align*}
+ \norm{U}_{\op}^2&=\norm{U^\dagger U}_{\op}
+                  \le1+(m-1)(C/d)^{12},\\
+ \norm{B-I}_1&\le\sqrt m\,\norm{B-I}_{\HS}
+                  \le\sqrt m\,m(C/d)^2 .
+\end{align*}
+We compare $\rho_{N,J}$ with
+$m^{-1}UU^\dagger=m^{-1}\sum_i(\proj{a_i})^{\otimes12}$. Since $m\asymp d^2$,
+\begin{equation}\label{sep}
+ \left\|\rho_{N,J}-\frac1m\sum_i(\proj{a_i})^{\otimes12}\right\|_1
+ \le \frac{\norm U_{\op}^2\norm{B-I}_1}{Z_N}
+       +|m/Z_N-1|=O(d^{-1}).
+\end{equation}
+Trace \eqref{sep} down to any fixed $k$ sites. Each summand on the
+right of the approximation remains a product across the twelve parties.
+Tracing out the other two parties in \eqref{limit} now gives
+\begin{equation}\label{nearcone}
+ \mathbb E_N v_J^{\otimes k}=\eta_{N,k}+o(1)\quad\text{in trace norm},
+ \qquad \eta_{N,k}\text{ separable across the twelve parties}.
+\end{equation}
+
+\phantomsection\label{idx:witness}%
+\emph{Step 2. Nonseparable states have vanishing probability.} We claim that
+each nonseparable state has a neighborhood whose probability under
+$v\mapsto v_J$ tends to zero. Take such a state $\sigma_0$. Separation of the
+compact convex set of separable states gives a Hermitian $W$ and $\delta>0$
+with
+\[
+ \Tr(W\sigma_0)<-\delta,\qquad
+ \Tr(W\sigma)\ge0\quad(\sigma\text{ separable}).
+\]
+For small $c>0$, $B=I-cW$ is a positive combination of product projections.
+Indeed, tensor products of the six Pauli eigenprojections on each qubit
+span the Hermitian matrices, and their sum is a positive multiple of $I$.
+Expand $W$ in this spanning set and choose $c$ so all coefficients of
+$B$ are nonnegative.
+
+Let $r\ge1$ be an integer, and consider $r+1$ copies in a state that is
+separable across the parties. Contracting the last $r$ copies against
+$B^{\otimes r}$ leaves a positive combination of product states on the first
+copy, and its trace against $W$ is nonnegative. Put
+$z=\Tr(Wv_J)$, so that $\Tr(Bv_J)=1-cz\ge0$. Equation~\eqref{nearcone} with
+$k=r+1$ gives
+\begin{align*}
+ -o(1)&\le\Tr\big((W\otimes B^{\otimes r})\mathbb E_N v_J^{\otimes(r+1)}\big)
+         =\mathbb E_N z(1-cz)^r\\
+ &\le\norm W_{\op}-\delta(1+c\delta)^r\Pr_N\{z<-\delta\}.
+\end{align*}
+In the last step the contribution of $z\ge0$ is at most $\norm W_{\op}$, and
+that of $-\delta\le z<0$ is not positive. It follows that
+\[
+ \Pr_N\{z<-\delta\}\le\frac{\norm W_{\op}+o(1)}{\delta(1+c\delta)^r} .
+\]
+For each fixed $r$ we may take the upper limit in $N$. Sending $r$ to
+infinity afterwards makes that upper limit zero.
+
+\emph{Step 3. The two smaller reductions.} Let $R_i$ be the input reduction of
+$\proj{a_i}$, whose largest eigenvalue is $\norm{A_i}_{\op}^2\le C^2/d$.
+Keeping the terms $i=j$ in $\proj{F_N}$ and renormalizing gives the
+following reductions to $p$ and to $p,q_{\rm in}$, respectively,
+\[
+ \eta_1=\frac1m\sum_i\proj{a_i},\qquad
+ \eta_2=\frac1m\sum_i\proj{a_i}\otimes R_i .
+\]
+At least twelve whole parties are traced out. Each off-diagonal term
+therefore acquires a factor of modulus at most $(C/d)^{12}$. A further
+partial trace is contractive even for the remaining non-Hermitian terms,
+since trace-norm duality gives
+\[
+ \norm{\Tr_B T}_1
+   =\sup_{\norm{Y}_{\op}\le1}|\Tr((Y^\dagger\otimes I_B)T)|
+   \le\norm T_1 .
+\]
+By \eqref{fourteen} the error in either reduction is at most
+$m(m-1)(C/d)^{12}/Z_N+|m/Z_N-1|=O(md^{-12})$, where the normalization
+term alone is $O(md^{-14})$. The purities of the mixtures are
+\begin{align*}
+ \Tr\eta_1^2&=m^{-2}\sum_{i,j}|b_{ij}|^2\le m^{-1}+C^2/d^2=O(d^{-2}),\\
+ \Tr\eta_2^2&=m^{-2}\sum_{i,j}|b_{ij}|^2\Tr(R_iR_j)
+                      \le(C^2/d)\Tr\eta_1^2=O(d^{-3}).
+\end{align*}
+The actual purities obey the same bounds, since
+$|\Tr(\rho^2-\eta^2)|\le2\norm{\rho-\eta}_1$ for states. By \eqref{size},
+both $4^Nd^{-2}$ and $8^Nd^{-3}$ are bounded by polynomials in $N$. So
+\eqref{entropy} applies with $b=4$ and $b=8$, respectively, and the two
+reductions approach normalized identity on each fixed number of sites. In
+\eqref{limit} use $k=2$ and trace against the swap of these sites. For either
+reduction $\sigma=v_p$ or $\sigma=v_{p,q_{\rm in}}$ this gives
+\[
+ \mathbb E_N\norm{\sigma-I_b/b}_{\HS}^2
+      =\mathbb E_N\Tr(\sigma^2)-1/b\longrightarrow0 .
+\]
+
+\emph{Step 4. All conditions at once.} Suppose that every unit vector in $L_0$
+fails at least one of the conditions in \eqref{simul} and \eqref{red}. If a
+vector fails one of the equalities, it has a neighborhood on which the
+corresponding squared deviation is bounded below by a positive constant. By
+\eqref{fixed} and the last display the probability of this neighborhood tends
+to zero. If it violates separability, Step 2 gives a neighborhood with the
+same property. Finitely many such neighborhoods cover the compact unit sphere.
+But their probabilities would have to sum to at least one for every $N$, a
+contradiction.
+\end{proof}
+
+\subsection{From separability to a basis}
+
+The remaining argument takes place on a single site. We use fourteen
+parties so that after deleting two there are more positions left than
+the ten pairs among five candidate product vectors. No permutation
+symmetry among the parties of $v$ is required.
+
+\begin{lemma}\label{matched}
+For the vector $v$ of Lemma~\ref{marg} there are distinct parties $p,q$ and
+orthonormal bases $(u_i)_{i=1}^4,(w_i)_{i=1}^4$ of $V\otimes\overline V$
+such that
+\[
+ v_{pq}=\tfrac14\sum_{i=1}^4\proj{u_i}\otimes\proj{w_i}.
+\]
+Every $u_i,w_i$ is the vectorization of a unitary divided by $\sqrt2$.
+\end{lemma}
+\begin{proof}
+\emph{Step 1. Overlaps.} Among all pairs of parties, choose one whose reduced
+state has maximal purity, and let $J$ be its complement. The two complementary
+states of a pure vector have the same nonzero eigenvalues, so $\Tr(v_J^2)$ is
+this maximal purity. By Lemma~\ref{marg} there is a finite decomposition
+\[
+ v_J=\sum_i p_i\bigotimes_{j\in J}\proj{z_{ij}},
+ \qquad p_i>0,\quad\sum_i p_i=1,\quad \norm{z_{ij}}=1 ,
+\]
+with distinct product lines. Put
+$c_{ilj}=|\langle z_{ij},z_{lj}\rangle|^2\in[0,1]$. For every $S\subset J$ of
+size two, maximality gives
+\begin{align*}
+ \Tr(v_J^2)
+  &\ge\Tr(v_S^2)=\sum_{i,l}p_i p_l\prod_{j\in S}c_{ilj}\\
+  &\ge\sum_{i,l}p_i p_l\prod_{j\in J}c_{ilj}=\Tr(v_J^2).
+\end{align*}
+So equality holds term by term,
+\begin{equation}\label{overlap}
+ \prod_{j\in S}c_{ilj}=\prod_{j\in J}c_{ilj}
+ \qquad\text{for all }i,l\text{ and all }S\subset J,\ |S|=2 .
+\end{equation}
+
+\emph{Step 2. At most one nonzero overlap.} Let $i\ne l$ and suppose that two
+of the overlaps $c_{ilj}$ are nonzero. We take these two positions as $S$ in
+\eqref{overlap} and divide. All other overlaps are then equal to one. Next we
+take two of those other positions as $S$. The left-hand side is one, so all
+twelve overlaps are one and the two product lines coincide, a contradiction.
+Hence
+\[
+ i\ne l\quad\Longrightarrow\quad
+ \#\{j:c_{ilj}\ne0\}\le1 .
+\]
+
+\emph{Step 3. Exactly four summands.} Suppose there were five distinct
+summands. Each of the $\binom52=10$ pairs among them has a nonzero overlap in
+at most one position. So at least two of the twelve positions carry no nonzero
+overlap, and there we would have five orthogonal vectors in dimension four.
+There are therefore at most four summands. Since $v_j=I_4/4$ has rank four,
+there are exactly four, and
+\[
+ [\sqrt{p_i}z_{ij}]_i[\sqrt{p_i}z_{ij}]_i^\dagger=I_4/4
+ \quad\Longrightarrow\quad p_i=1/4,\quad
+          \langle z_{ij},z_{lj}\rangle=\delta_{il}.
+\]
+
+\emph{Step 4. Maximal entanglement.} Take any $p\ne q$ in $J$ and put
+$u_i=z_{ip}$, $w_i=z_{iq}$. Then $v_{pq}$ has the asserted form. By
+\eqref{red},
+\[
+ \tfrac14\sum_{i=1}^4\proj{z_{ip}}\otimes\Tr_{\rm out}\proj{z_{iq}}
+   =v_{p,q_{\rm in}}=I_8/8 .
+\]
+Taking the expectation in $z_{ip}$ on the first factor gives
+$\frac14\Tr_{\rm out}\proj{z_{iq}}=I_2/8$. The same holds with $p$ and $q$
+exchanged, so both bases consist of maximally entangled vectors. In matrix
+form this is $Z^\dagger Z=I_2/2$ for each coefficient matrix $Z$, that is,
+$\sqrt2\,Z$ is unitary.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{finite}]
+Fix $v$ as in Lemma~\ref{marg} and use the same pair $p,q$ of
+Lemma~\ref{matched} in every degree.
+
+\emph{Step 1. $G_k$ permutes product lines.} For a word $\alpha\in[4]^k$ put
+$u_\alpha=\bigotimes_j u_{\alpha_j}$ and likewise for $w_\alpha$.
+By \eqref{simul} and Lemma~\ref{matched}, $\ad_g\otimes\ad_g$ preserves
+\[
+ \operatorname{im}(v_{pq}^{\otimes k})
+   =\Span\{u_\alpha\otimes w_\alpha:\alpha\in[4]^k\}\qquad(g\in G_k).
+\]
+Consider a product vector $(\sum_\alpha x_\alpha u_\alpha)\otimes
+(\sum_\beta y_\beta w_\beta)$ in this span. Its coefficients satisfy
+$x_\alpha y_\beta=0$ whenever $\alpha\ne\beta$, so only one $x_\alpha$ is
+nonzero. Hence the lines $\C u_\alpha\otimes w_\alpha$ are the only product
+lines. Let $U_i$ be the unitary corresponding to $\sqrt2\,u_i$ and put
+$U_\alpha=\bigotimes_jU_{\alpha_j}$. We have shown that conjugation by
+$g\in G_k$ permutes the operators $U_\alpha$ up to phases.
+
+\phantomsection\label{idx:pauli}%
+\emph{Step 2. The frame.} Set $B_i=U_iU_1^\dagger$. Then $B_1=I$ and
+\[
+ \Tr(B_i^\dagger B_j)=\Tr(U_i^\dagger U_j)=2\delta_{ij}.
+\]
+So $B_2,B_3,B_4$ are traceless. Each traceless two-by-two unitary
+is a phase times a Pauli in some direction, and orthogonality gives three
+perpendicular directions. Adjusting signs and phases gives a Pauli frame.
+In that frame
+\[
+ U_iU_j^\dagger=B_i B_j^\dagger\ \text{is a Pauli up to phase},\qquad
+ g(U_\alpha U_\beta^\dagger)g^{-1}
+      \ \propto\ U_{\pi(\alpha)}U_{\pi(\beta)}^\dagger ,
+\]
+where $\pi$ is the permutation of words from Step 1. The quotients
+$U_\alpha U_\beta^\dagger$ include all Pauli strings up to phase.
+Thus $G_k$ is Clifford in this frame for every $k$.
+
+\emph{Step 3. From $G$ to $K$.} Let $u\in K_k$ and let $T$ be a Pauli string
+on $k$ sites. By \eqref{double},
+\[
+ (u\otimes u^{-1})(T\otimes I)(u\otimes u^{-1})^{-1}=uTu^{-1}\otimes I
+\]
+is a Pauli string up to phase, so $K_k$ is Clifford in the same frame.
+\end{proof}
+
+For a closed family the Clifford alternative can now be read directly
+from Grier and Schaeffer \cite[Theorem 1, Figures 1 and 2, \S6]{GS}.
+The classes generated by their one-qubit gates are local. Among the remaining
+classes, every class preserving a Pauli axis is monomial in its eigenbasis.
+The two remaining entries are $\Eg=\langle T_4,\Gamma,X,Z\rangle$ and
+$\Cl$, where the gate $T_4$ is defined in \eqref{tk} below. Since the groups
+are projectively finite, the exact Clifford classification applies without any
+change for limits.
+
+\section{Monomial families}\label{sec:mon}
+
+Fix a basis in which every gate of $K$ is monomial. We show that, after a
+further diagonal change of basis, $K$ is one of the families $\MM(P,D)$ in
+Table~\ref{tab:perm}. We first project to basis permutations, which are
+classified, and then lift the generators back to unitaries. At the outset a
+permutation may occur in $K$ only together with a nontrivial phase. The
+calculations below remove these phases one degree at a time.
+
+For affine permutations, the use of multilinear phase polynomials has a
+precedent in the CNOT-dihedral groups of Cross et al.\
+\cite[Lemma~3]{Cross}. See also Amy, Chen and Ross \cite{ACR} and
+Makary \cite{Makary} for presentations. Here the permitted coefficients
+can vary with degree. Arbitrary restored states impose a further
+condition on the first two degrees, proved in Lemma~\ref{roots}.
+
+\subsection{The diagonal subgroup and the permutation image}
+
+Write $P_n$ for the image of $K_n$ on basis labels. On the Boolean cube
+the expansion in \eqref{mon} is unique, since
+\begin{equation}\label{mobius}
+ c_J=\sum_{L\subseteq J}(-1)^{|J|-|L|} f(1_L).
+\end{equation}
+Define $D_j=\{t:[\Id,t x_1\cdots x_j]\in K_j\}$. These subgroups are
+closed, and fixing one input to one gives $D_{j+1}\subseteq D_j$. They
+determine all diagonal gates,
+\begin{equation}\label{diag}
+ [\Id,f]\in K_n\quad\Longleftrightarrow\quad f\in\DD_n(D).
+\end{equation}
+To see this, let $[\Id,f]\in K_n$ and freeze all bits outside $J$ to zero.
+This leaves the phase $\sum_{L\subseteq J}c_Lx_L$. By induction on $|J|$ the
+terms with $L\ne J$ are available and can be subtracted, and
+$c_Jx_J$ remains. The converse holds by padding and multiplication.
+
+The product and quotient rules are
+\begin{align}
+ [q,h][p,f]&=[qp,f+h\circ p],\nonumber\\
+ [p,f]^{-1}[p,f']&=[\Id,f'-f],&
+ [p,f]^{-1}[\Id,h][p,f]&=[\Id,h\circ p].                             \label{comp}
+\end{align}
+We call $[p,f]\in K_n$ a \emph{lift} of $p$. By \eqref{comp} the phase of a
+lift is unique modulo $\DD_n(D)$, and $P_n$ preserves $\DD_n(D)$ by
+substitution.
+
+If $p(x,y_0)=(q(x),y_0)$ for every $x$, any lift of $p$ restricts to a
+lift of $q$ by returning $\ket{y_0}$.
+Therefore $P$ obeys the classical reversible rules with fixed, restored basis
+ancillas, and we can use the classification of Aaronson, Grier and Schaeffer
+\cite[Theorem 3 and Figure 3]{AGS}. In the notation needed below, write
+\begin{equation}\label{tk}
+ T_k x=x\oplus\Big(\bigoplus_{i=1}^k x_i\Big)\mathbf1\quad(k\text{ even}),
+ \qquad \mathsf{N}(x,y,z)=(x,y\oplus x,z\oplus x).
+\end{equation}
+Here $\mathsf{N}$ denotes the CNOTNOT gate. From this point on $T_k$
+denotes the reversible gate in \eqref{tk}. The tensor spaces of
+Section~\ref{sec:lie} are no longer needed. We use the following
+consequences of the classification.
+\begin{enumerate}
+\item A nonaffine class contains Fredkin. If it is nonconservative, it
+contains either a flip of two bits or all weight-modulo-$k$ preserving
+permutations for some $k\ge2$, or is already all permutations.
+\item Among affine classes whose linear parts are wire permutations, the
+only additional generators are a single or a double bit flip.
+\item Every other affine class contains $T_6$. If it has a nonorthogonal
+linear part, it contains $\mathsf{N}$. Orthogonal linear maps are generated by
+$T_4$ and wires, and all invertible linear maps by controlled NOT and wires.
+\end{enumerate}
+
+\begin{lemma}\label{nonaff}
+In the nonaffine case $K=\MM(F,\T)$ or $\MM(S,\T)$.
+\end{lemma}
+\begin{proof}
+\emph{Step 1. $D_1=\T$.} Compose lifted controlled swaps to get a controlled
+$m$-cycle on the target wires. On the control-zero branch the action is
+diagonal. Freeze the control at zero, extract that diagonal and cancel it on
+both branches. On the weight-one target vectors the resulting branches are
+\[
+ I,\qquad L\ket{e_j}=\eph{b_j}\ket{e_{j+1\bmod m}},\qquad
+ L^m=\eph{\sum_j b_j}I .
+\]
+The eigenvalues of $L$ are all the $m$th roots of $\eph{\sum b_j}$. Returning
+an eigenvector with eigenvalue $\mu$ gives the one-qubit gate
+$\operatorname{diag}(1,\mu)$. The ratio of two such gates for neighboring
+roots is $\operatorname{diag}(1,\eph{1/m})$, so $1/m\in D_1$ for every $m$.
+As $D_1$ is closed, $D_1=\T$.
+
+\emph{Step 2. $D_j=\T$ for every $j$.} A target coordinate of Fredkin
+restricts to $xz$ when the other target input is zero. By \eqref{comp} this
+substitutes $xz$ for a variable in any diagonal monomial,
+\[
+ t\,x_1\cdots x_{j-1}x_j\ \longmapsto\ t\,x_1\cdots x_{j-1}(xz),
+ \qquad\text{so}\qquad D_j\subseteq D_{j+1}.
+\]
+Hence $D_j=\T$ for every $j$, and all lifts can now be made phase free.
+
+\emph{Step 3. The permutations.} In the conservative case Fredkin generates
+$F$. In the other cases we first produce a flip of one bit. For a double flip,
+return one target in $\ket+= (\ket0+\ket1)/\sqrt2$. In the modular case use
+the transpositions
+\[
+ (1,y_j)\longleftrightarrow(0,y_{j+1\bmod k}),\qquad
+ y_j=1^j0^{k-1-j},\quad 0\le j<k .
+\]
+These preserve weight modulo $k$ and flip the data bit while returning
+$k^{-1/2}\sum_j\ket{y_j}$. Fredkin and a flip generate all permutations
+with quantum ancillas \cite[Appendix B]{GS}. Indeed, if $F_0$ denotes Fredkin
+with control $x$, then
+\[
+ X_y F_0 X_y F_0\ket{x,y,z}=\ket{x,y\oplus x,z\oplus x},\qquad
+ X_y F_0 X_y F_0\ket{x,y,+}=\ket{x,y\oplus x,+}.
+\]
+Thus controlled NOT is available. The classical list then gives $S$.
+\end{proof}
+
+\subsection{Extracting a flip}\label{idx:flips}
+
+In the affine cases other than $W$, the list provides a single flip, a double
+flip or $T_6$. We now obtain from it a flip without a phase, using a
+cancellation between two registers. Suppose that on an auxiliary subspace $L$
+a gate acts by
+\[
+ W(\ket x\otimes a)=\ket{1-x}\otimes A_xa,\qquad A_0,A_1\in\mathrm U(L).
+\]
+Then $W^{-1}(\ket z\otimes a)=\ket{1-z}\otimes A_{1-z}^\dagger a$. Apply $W$
+to the first data bit and $W^{-1}$ to the second, using the same auxiliary.
+For a unit vector $a$ with $A_1^\dagger A_0a=\lambda a$ we get
+\[
+ \ket{x,z}\otimes a\longmapsto
+ \ket{1-x,1-z}\otimes A_{1-z}^\dagger A_xa
+ =\lambda^{1-x-z}\ket{1-x,1-z}\otimes a .
+\]
+The auxiliary is returned. Since
+$\lambda^{1-x-z}=\lambda^{1/2-x}\lambda^{1/2-z}$, the gate on the data is a
+product of two one-qubit flips with phases. Returning an eigenvector of one
+factor extracts the other. A diagonal change of basis makes the extracted flip
+exactly $X$ up to global phase.
+
+For a lifted double flip use its second bit as $L$. For a lift of $T_6$,
+write the bits as $(x,z,y)$ with $|y|$ odd on four bits. Interchange the
+first two outputs. On this invariant subspace the permutation is
+\[
+ (x,z,y)\longmapsto
+ (1-x,1-z,y\oplus(x\oplus z\oplus1)\mathbf1),
+\]
+and the same cancellation applies. Thus in every affine case except $W$ we
+may choose the phases of the basis so that $X$ is available. For $W$ or
+$B$ this completes the proof of the stated form by \eqref{comp}.
+
+\subsection{Restrictions on the affine phases}
+
+Suppose henceforth that some linear part is not a wire permutation.
+All translations are now available without phases. We collect three
+restrictions, on the groups $D_j$, on the coefficients of a lift, and on the
+lifts of $T_k$.
+
+First, a coordinate of a linear part involving two or more inputs restricts to
+$x\oplus y$ by fixing the other bits. Use extra unchanged sites for the
+remaining factors of a monomial. Equations \eqref{diag}--\eqref{comp} give
+\[
+ t(x\oplus y)x_J=t(x+y-2xy)x_J,\quad |J|=j-1,\quad t\in D_j
+ \quad\Longrightarrow\quad 2D_j\subseteq D_{j+1}.
+\]
+
+Second, let $[p,f]$ be a lift of $p(x)=Lx+b$. Compare $[p,f]X_i$ with
+$X_{Le_i}[p,f]$, where $X_z$ denotes translation by $z$. Their permutations
+coincide, so by \eqref{comp} their phases differ by an element of $\DD_n(D)$,
+\begin{align}
+ \Delta_i f(x)&=f(x\oplus e_i)-f(x)
+       =(1-2x_i)\sum_{J\ni i}c_J x_{J\setminus\{i\}}\in\DD_n(D),\nonumber\\
+ 2c_J&\in D_{|J|},\qquad
+ c_J\in D_{|J|-1}\quad (|J|\ge2).                                   \label{diff}
+\end{align}
+The second line lists the coefficients of $x_J$ and $x_{J\setminus\{i\}}$ in
+the first. The condition on $2c_J$ applies also for $|J|=1$.
+
+Third, consider a lift of $T_k$. Conjugation by a wire permutation leaves
+$T_k$ unchanged. By \eqref{comp} the coefficients on any two sets of the
+same size $j$ differ by an element of $D_j$. Choose one representative
+$c_j$ for each degree and subtract the discrepancies by \eqref{diag}.
+This makes the phase symmetric without division in $\T$.
+On inputs $(x,s,s)$ the last two bits remain equal and the data
+permutation is $T_{k-2}$. The phases for $s=1$ and $s=0$ differ by
+\[
+ f(x,1,1)-f(x,0,0)=
+   \sum_{J\subseteq[k-2]}(2c_{|J|+1}+c_{|J|+2})x_J .
+\]
+The coefficient of $x_J$ belongs to $D_{|J|+1}$ by \eqref{diff}. So we can
+multiply this difference by the first of the last two bits and subtract it by
+a diagonal gate, after which the phases for $s=0$ and $s=1$ agree. The
+auxiliary $(\ket{00}+\ket{11})/\sqrt2$ is then returned, since the last pair is
+either fixed or exchanged. We have proved the restriction rule
+\begin{equation}\label{restrict}
+ (T_k;c_1,\ldots,c_k)\longmapsto(T_{k-2};c_1,\ldots,c_{k-2}).
+\end{equation}
+By \eqref{restrict} a lift of $T_6$ gives one of $T_4$, and a lift of
+$T_4$ gives one of the wire swap $T_2$. The latter is available without
+phases. Hence $c_1\in D_1,c_2\in D_2$ for $T_4$ and both may be erased.
+
+\begin{lemma}\label{roots}
+In the affine cases with nonpermutation linear parts $D_1=\{t:2t\in D_2\}$.
+\end{lemma}
+\begin{proof}
+Use a lift of $T_4$ with only $c_3,c_4$ left. Its restriction to
+$(x,s,s,0)$, after swapping the first and fourth outputs, is
+\[
+ \ket{x,s,s,0}\longmapsto
+       \eph{c_3 xs}\ket{x,s\oplus x,s\oplus x,0}.
+\]
+Since $c_3\in D_2$, the displayed coefficient can be replaced by any
+$b\in D_2$ using a two-site diagonal. For $x=0$ the equal pair $(s,s)$ is
+fixed. For $x=1$ the action on it and its characteristic equation are
+\[
+ \begin{pmatrix}0&\eph b\\1&0\end{pmatrix},\qquad
+                 \lambda^2=\eph b .
+\]
+Each eigenvector is returned and supplies its eigenphase on $x$. Hence both
+halves of $b$ lie in $D_1$. The reverse inclusion follows from
+$2D_1\subseteq D_2$.
+\end{proof}
+
+\subsection{Removing the last phases}
+
+A simultaneous diagonal change of coordinates allows replacement of
+every lift phase by
+\begin{equation}\label{gauge}
+ f(x)+t\big(|p(x)|-|x|\big).
+\end{equation}
+For the flip this adds $t(1-2x)$. So when $2t\in D_1$, the transformed flip
+differs from $X$ by a removable diagonal and a constant. The diagonal
+subgroups are unchanged. We use this freedom to remove the coefficients that
+\eqref{diff} still allows.
+
+\begin{lemma}\label{orth}
+If every linear part is orthogonal and some linear part is not a wire
+permutation, then $K=\MM(O,D)$ in a suitable basis.
+\end{lemma}
+\begin{proof}
+\emph{Step 1. The cubic coefficient.} For $T_4$ the values of $|T_4x|-|x|$ at
+weights $0,1,2,3,4$ are $0,2,0,-2,0$. By \eqref{mobius} its coefficients in
+increasing degree are $(2,-4,4,0)$. So \eqref{gauge} changes the coefficients
+of the lift by
+\[
+ (c_1,c_2,c_3,c_4)\longmapsto(c_1+2t,\,c_2-4t,\,c_3+4t,\,c_4).
+\]
+By \eqref{diff} and Lemma~\ref{roots}, $c_3\in D_2=2D_1$. Choose $4t=-c_3$
+with $2t\in D_1$. This removes $c_3$, and the changes $2t\in D_1$ and
+$-4t\in D_2$ in degrees one and two are removable. Only the coefficient
+$c_4=c$ remains.
+
+\emph{Step 2. The quartic coefficient.} Use disjoint triples $A,B$ and a spare
+bit $z$. Write $a,b$ for their parities and $\pi(A)=\prod_{j=1}^3 A_j$. The
+following three applications use the same lift of $T_4$. Additions in the bit
+columns are in $\F_2$.
+\[
+\begin{array}{c|ccc|l}
+ & A&z&B&\text{phase added when the initial }z=0\\ \hline
+ \text{input}& A&z&B&0\\
+ T_4(A,z)& A'=A+(a+z)\mathbf1&a&B&0\\
+ T_4(z,B)& A'&b&B+(a+b)\mathbf1&c\,a\pi(B)\\
+ T_4(A,z)& A+(a+b)\mathbf1&z&B+(a+b)\mathbf1&c\,b\pi(A')
+\end{array}
+\]
+Here the parity of $A'$ is the initial $z$. With $z=0$,
+$\pi(A')=0$ since $A'$ has even weight. The last row is therefore a lift of
+$T_6$ on $(A,B)$ with phase $c\,a\pi(B)$, where
+\[
+ a=A_1\oplus A_2\oplus A_3
+   =\sum_iA_i-2\sum_{i<j}A_iA_j+4A_1A_2A_3 .
+\]
+The coefficient of this phase on one bit of $A$ and three of $B$ is $c$, while
+on two bits of each it is zero. Both monomials have degree four. Symmetry
+modulo $\DD_6(D)$ gives $c-0\in D_4$, so $c$ can be erased.
+
+We obtain $T_4$ without phases, and it generates all orthogonal linear maps
+with wires \cite[Theorem 3]{AGS}. Translations and \eqref{comp} finish the
+proof.
+\end{proof}
+
+\begin{lemma}\label{general}
+If some linear part is nonorthogonal, then $K=\MM(A,D)$ in a suitable
+basis.
+\end{lemma}
+\begin{proof}
+\emph{Step 1. The form of the phase.} Take a lift of $\mathsf{N}$. Freeze the control
+$x=0$ to remove the entire zero branch. Interchanging $y,z$ and using
+\eqref{comp} allows a choice of phase
+\[
+                    f(x,y,z)=x(a+b(y+z)+c yz).
+\]
+In particular $b\in D_1$, $c\in D_2$ by \eqref{diff}.
+
+\emph{Step 2. The coefficient $c$.} The two targets can still be coupled by
+$c$. To separate them, apply the lift on $(x,y,z)$ followed by the lift on
+$(x,z,w)$. The permutation is $\mathsf{N}(x,y,w)$, leaving $z$ unchanged. The
+difference from its direct lift is
+\begin{align*}
+ &x\{a+b(y+z)+cyz+a+b(1-z+w)+c(1-z)w\\
+ &\hspace{42mm}{}-a-b(y+w)-cyw\}\\
+ &\qquad=x\{a+b+c(yz+w-zw-yw)\}.
+\end{align*}
+Its $xyz$ coefficient gives $c\in D_3$ by \eqref{comp}. Erase $c$.
+
+\emph{Step 3. Controlled NOT.} On the control-one branch the two targets now
+undergo a product of weighted flips. Returning an eigenstate of the last gives
+a lift of controlled NOT with phase $a'x+bxy$. On the remaining target the
+control-one action and its eigenvalues are
+\[
+ \begin{pmatrix}0&\eph{a'+b}\\ \eph{a'}&0\end{pmatrix},\qquad
+ \pm\eph{a'+b/2}.
+\]
+Returning either eigenstate gives $a'+b/2\in D_1$ for a choice of half. Take
+$t=b/2$ in \eqref{gauge}. Then
+\[
+ a'x+bxy+t\big((x\oplus y)-y\big)
+       =(a'+t)x+(b-2t)xy=(a'+t)x .
+\]
+This is removable. Controlled NOT, translations and wires generate all
+invertible affine maps by row reduction. Equation~\eqref{comp} proves
+the assertion.
+\end{proof}
+
+\section{Verification of the closure rules}\label{sec:closed}
+
+We check the converse of Theorem~\ref{main}, namely that every family on the
+list is closed. In several cases the calculation also works for a sequence of
+auxiliary states of growing size, and we carry it out in this generality for
+use in Section~\ref{sec:error}. Write $J_a\xi=\xi\otimes a$. For a fixed data
+unitary $U$, allow
+\begin{equation}\label{approx}
+             \norm{WJ_a-J_aU}_{\op}\le\eta,\qquad \norm a=1 .
+\end{equation}
+The auxiliary register, $a$ and $W$ may depend on $\eta$. The case
+$\eta=0$ is \eqref{return}. Multiplying by the inverses gives the same
+estimate for $W^\dagger,U^\dagger$.
+
+\subsection{The local, Clifford and continuous families}
+
+Every listed family is closed at fixed arity. This follows from compactness
+of its parameter spaces there, or directly from the defining commutators. The
+rules \eqref{rules} are immediate for the families in this subsection, so it
+remains to consider auxiliary wires.
+
+\emph{Local families.} Let $W\in\LL(H)_{n+r}$ satisfy \eqref{approx}. If a
+data output wire comes from an auxiliary input, its reduced state is
+independent of the data. Choose two inputs whose images under $U$ have
+orthogonal states on that wire. The trace norm distance between their
+reductions is two, and \eqref{approx} bounds it by $4\eta$. Hence for small
+$\eta$ there is no crossing, and $W=W_1\otimes W_2$ after grouping the
+registers. Compression gives
+\[
+ \norm{\langle a,W_2a\rangle W_1-U}_{\op}\le\eta,\qquad W_1\in\LL(H)_n .
+\]
+The modulus of the coefficient tends to one. Compactness gives
+$U\in\LL(H)_n$.
+
+\emph{Clifford families.} Take a Hermitian Pauli string $P$ on the data.
+Write $W(P\otimes I)W^\dagger=P'\otimes Q'$ with signs included. Then
+\[
+ \norm{UPU^\dagger-\langle a,Q'a\rangle P'}_{\op}\le2\eta .
+\]
+Along a subsequence all the finitely many data labels $P'$ are fixed.
+The scalar limits are signs. Thus $U$ is Clifford and $L_U$ is the
+data-to-data block of the label action along that subsequence. If the
+full action commutes with $J_{n+r}$, the data block commutes with $J_n$.
+This proves the assertion for $\Eg$ as well.
+
+\emph{Continuous families.} For $\RR$ or $\HH(a_0)$ let $v$ range over
+$\SU(2)$ or the one-parameter group generated by $\ii\sigma_{a_0}$. For an
+exact return,
+\begin{align*}
+ W^\dagger v^{\otimes(n+r)}W&=v^{\otimes(n+r)},\\
+ \langle a,v^{\otimes r}a\rangle\, U^\dagger v^{\otimes n}U
+   &=\langle a,v^{\otimes r}a\rangle\, v^{\otimes n},
+\end{align*}
+where the second line is the compression $J_a^\dagger(\,\cdot\,)J_a$ of the
+first. The coefficient is nonzero for $v$ near the identity, and these $v$
+generate the connected group. So $U$ commutes with every $v^{\otimes n}$, which
+proves the exact return rule.
+
+\subsection{Substitution of phase polynomials}
+
+For the monomial families we have to check that $f\circ p$ satisfies the
+conditions on $f$. For $W,B$ the substitutions permute variables or replace
+$x_i$ by $1-x_i$, so degree only decreases. For $O,A$ a parity has the integer
+expansion
+\begin{equation}\label{parity}
+ \bigoplus_{i\in J}x_i
+ =\tfrac12\Big(1-\prod_{i\in J}(1-2x_i)\Big)
+ =\sum_{\varnothing\ne L\subseteq J}(-2)^{|L|-1}x_L .
+\end{equation}
+A product of $j$ affine bits has every degree-$l$ coefficient divisible by
+$2^{\max(0,l-j)}$. Indeed, before imposing $x_i^2=x_i$, a term of total
+degree $s$ uses at most $j$ nonconstant factors and has at least $s-j$
+factors of two. Reduction can only decrease $s$. By \eqref{affcond},
+\[
+ 2^{\max(0,l-j)}D_j\subseteq D_l
+ \quad\Longrightarrow\quad f\circ p\in\DD_n(D).
+\]
+The same calculation works for the shifted sequence
+$D^+_j=D_{j+1}$. For $F,S$ all phases are allowed. This verifies
+composition, and tensor products and wire permutations follow from
+\eqref{mon}.
+
+\subsection{Returning an arbitrary auxiliary superposition}
+
+Let $W=[p,f]\in\MM(P,D)_{n+r}$ satisfy \eqref{approx}, and write
+$a=\sum_y a_y\ket y$. We show first that $U$ is monomial, then identify its
+permutation, and finally its phase.
+
+\emph{Step 1. $U$ is monomial.} For different inputs $x,x'$,
+the vectors $W\ket{x,a}$ and $W\ket{x',a}$ have disjoint basis supports.
+Taking absolute values coordinatewise is a contraction in Euclidean norm,
+so \eqref{approx} implies
+\[
+ 0\le\sum_z |U_{zx}U_{zx'}|
+   =\sum_{z,y}|U_{zx}a_y|\,|U_{zx'}a_y|\le2\eta .
+\]
+As $\eta\to0$ the target is monomial, say $U=[q,h]$.
+
+\emph{Step 2. The permutation $q$.} Put $\nu(y)=|a_y|^2$. For each $x$,
+projecting onto wrong data outputs gives
+\[
+ \nu\{y:p_{\rm data}(x,y)\ne q(x)\}\le\eta^2 .
+\]
+The union over $2^n$ inputs has measure at most $2^n\eta^2$. For small
+$\eta$ some $y$ therefore realizes the entire data permutation. In the
+affine cases, writing the full linear part in blocks,
+\begin{equation}\label{blocks}
+ p(x,y)=
+ \begin{pmatrix}L&B_0\\ C_0&D_0\end{pmatrix}\binom xy+b,\qquad
+ q(x)=Lx+b' .
+\end{equation}
+In particular $L$ is invertible. In the orthogonal case apply the same
+argument to $W^{-1}$ to obtain $L^{-1}=L^t$. In the wire cases invertibility
+forces all data wires to remain data wires, and $b'=0$ in case $W$ of
+Table~\ref{tab:perm}. In case $F$, for exact return use conservation of
+the expected weight,
+\[
+            |x|+\sum_y\nu(y)|y|=|q(x)|+\sum_y\nu(y)|y|.
+\]
+This completes the cases $F,S$ since their phases are unrestricted.
+
+\emph{Step 3. The phase $h$ in the wire cases.} For the other cases multiply
+by the phase-free inverse of $q$ on the outputs. The new target is $[\Id,h]$
+and the data block in \eqref{blocks} is the identity. In the wire cases the
+auxiliary permutation is independent of $x$. Comparing the auxiliary vectors
+for $x$ and $0$ in \eqref{approx} gives
+\begin{equation}\label{phasecompare}
+ \sum_y \nu(y)
+   |\eph{f(x,y)-f(0,y)}-\eph{h(x)-h(0)}|^2\le4\eta^2 .
+\end{equation}
+Sum over the finitely many $x$ and choose $y$ with error no larger than
+the mean. Restrictions $f(\,\cdot\,,y)$ belong to $\DD_n(D)$ by nesting.
+Taking limits in \eqref{mobius} proves $h\in\DD_n(D)$.
+
+\emph{Step 4. The phase $h$ in the cases $O,A$.} Here the auxiliary
+permutation may depend on $x$, so we conjugate an input translation by the
+corrected $W$. Its data action is $X_i$, its auxiliary translation is
+$C_0e_i$, and its phase is
+\begin{align*}
+ W X_i W^{-1}&=[X_{(e_i,C_0e_i)},r_i],\\
+ r_i&=(\Delta_i f)\circ p^{-1}\in\DD_{n+r}(D^+).
+\end{align*}
+Indeed $\Delta_i$ lowers the degree by one or doubles a coefficient,
+and \eqref{parity} applies to $D^+$. The target of this conjugation has
+phase $\Delta_i h$ and the error is at most $2\eta$ by applying the
+forward and inverse estimates once each. Cancel the known data translation
+on the output. The auxiliary permutation is now a fixed translation,
+independent of the data, so \eqref{phasecompare} applies with
+$r_i,\Delta_i h,2\eta$ in place of $f,h,\eta$. Taking limits and using
+the coefficient formula in \eqref{diff} gives
+\begin{align*}
+ \Delta_i h\in\DD_n(D^+)
+ &\ \Longrightarrow\ c_J(h)\in D_{|J|}\quad(i\in J,\ |J|\ge2),\\
+ &\hphantom{\ \Longrightarrow\ } 2c_{\{i\}}(h)\in D_2
+       \ \Longrightarrow\ c_{\{i\}}(h)\in D_1 .
+\end{align*}
+The last implication is precisely the second condition in \eqref{affcond}.
+This proves closure for each entry of Table~\ref{tab:perm}.
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+Let $K$ be a closed family. If some $K_n$ is infinite projectively,
+Lemmas~\ref{noeps} and~\ref{eps} and Proposition~\ref{connected} reduce $K$ to
+a local or monomial family or to $\RR,\HH(a),\UU$. Otherwise use
+Theorem~\ref{finite} and the Clifford classification at the end of
+Section~\ref{sec:frame}. The local extraction after Lemma~\ref{norm}
+gives $\LL(K_1)$ in the local case. In the monomial case use
+Lemma~\ref{nonaff} for nonaffine permutations, the flip extraction of
+Section~\ref{sec:mon} for the wire cases, and Lemmas~\ref{orth}
+and~\ref{general} for the remaining affine cases. The converse was
+proved above.
+
+Each family is realized by taking its own gates as generators. Closed
+subgroups of $\T$ form a countable list, and each sequence stabilizes.
+Together with the rotation group list this gives countability up to a common
+change of basis.
+\end{proof}
+
+\section{The order relation}\label{sec:order}
+
+For two specified entries of Theorem~\ref{main} one can test inclusion
+without searching over circuit sizes. The bases of the two entries need
+not agree. Write
+\[
+ Z_k(t)\ket x=\eph{t x_1\cdots x_k}\ket x,\qquad
+ s(D)=\min\{j:D_l=D_j\text{ for all }l\ge j\}.
+\]
+We call $s(D)$ the stabilization index of $D$. For a presentation outside
+the $\MM(P,D)$ row we use the index $1$. Let $\mathcal P(P)$ denote the following lists of
+phase-free gates, written in the basis of the source,
+\[
+\begin{array}{c|cccccc}
+ P&W&B&O&A&F&S\\ \hline
+ \mathcal P(P)&\varnothing&X&X,T_4&X,\cnot&
+                 \text{Fredkin}&\text{Toffoli}.
+\end{array}
+\]
+Write $H_2$ for the Hadamard matrix and $S_2=\operatorname{diag}(1,\ii)$.
+
+\begin{theorem}\label{order}
+Let $K,K'$ be entries of Theorem~\ref{main}, and let $b$ be the maximum
+of $3$ and their two stabilization indices. Then $K\subseteq K'$ if and
+only if the condition in the row of $K$ below is satisfied. Membership
+on the right is tested in the actual basis of $K'$.
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+Source & Condition\\
+\midrule
+$\LL(H)$ & $H\subseteq K'_1$\\
+$\MM(P,D)$ & $\mathcal P(P)\subseteq K'$ and
+ $Z_j(t)\in K'_j$ for $1\le j\le b,\ t\in D_j$\\
+$\Eg$ & $X,Z,\Gamma,T_4\in K'$\\
+$\Cl$ & $H_2,S_2,\cnot\in K'$\\
+$\RR$ & $K'$ is $\RR$, some $\HH(a)$, or $\UU$\\
+$\HH(a)$ & $K'$ is $\HH(\pm a)$ or $\UU$\\
+$\UU$ & $K'=\UU$\\
+\bottomrule
+\end{tabular}
+\end{center}
+In the monomial row one topological generator of each $D_j$ suffices,
+using an irrational $t$ for $\T$. The cutoff $b$ applies only to phase
+gates. In particular, the separate test of $T_4$ in the orthogonal case
+still applies when $b=3$. In the local row one may use finitely many
+topological generators of $H$.
+\end{theorem}
+\begin{proof}
+\emph{Generators.} The local row follows by tensoring. Finite groups have
+finite generating sets, one irrational rotation generates a dense subgroup of
+a circle, and adjoining a reversing half-turn gives its normalizer. Two such
+irrational rotations about perpendicular axes generate a dense subgroup
+of $\SO(3)$ by the Lie bracket. The Clifford rows follow from
+\cite[Lemma 9 and Theorem 1]{GS} and Clifford elimination. In the
+monomial row, all the gates in $\mathcal P(P)$ generate the required
+permutations with wires and restored ancillas by \cite[Theorem 3]{AGS}.
+All diagonal terms of degree $j$ come from $Z_j(t)$ by padding and
+permutation. So the conditions are sufficient if they are imposed for all
+$j$, and in the monomial row it remains to justify the finite cutoff $j\le b$.
+
+\emph{The cutoff.} If $D_b=0$, the tail is trivial. Otherwise choose $t\ne0$
+in $D_b$ and write $u$ for the second basis vector of the source. The tested
+gate is
+\[
+ R=Z_b(t)=I+(\eph t-1)\proj{u^{\otimes b}} .
+\]
+We go through the possible targets $K'$ containing $R$ and show that they
+also contain every gate $Z_j(t')$ with $j>b$ and $t'\in D_j$.
+
+The gate $R$ is nonlocal, so $K'$ is not a local family. To see this, apply
+$R$ to the product of $b$ equal superpositions in the source basis. A
+two-by-two minor across the first cut is then $2^{-b}(\eph t-1)\ne0$.
+
+Nor can $R$ be Clifford in any frame. For a Hermitian Pauli $P$ in such a
+frame,
+\[
+ \rk(RPR^\dagger-P)\le2,\qquad
+ \rk(P'-P)\ge2^{b-1}>2
+\]
+for any distinct signed Hermitian Paulis $P',P$. The latter follows
+by simultaneous diagonalization in the commuting case and by squaring
+the difference in the anticommuting case. Thus a Clifford $R$ would
+centralize all Paulis and be scalar.
+
+Let the target be monomial. If the two basis axes differ, every coordinate
+of $u^{\otimes b}$ in the target basis is nonzero. Each column of $R$
+then has $2^b-1$ nonzero off-diagonal entries, which is impossible. Hence the
+axes agree. Reversing the order of the two basis lines replaces $\prod x_i$ by
+$\prod(1-x_i)$. In either order \eqref{mobius} and nesting give
+\[
+           Z_j(t)\in\MM(P',D')_j\quad\Longleftrightarrow\quad t\in D'_j .
+\]
+The test at $b$ gives $D_b\subseteq D'_b$. Both sequences are constant from
+$b$ on, so this settles every $j>b$.
+
+For target $\HH(a)$, the product line of $u^{\otimes b}$ must be an
+eigenline of $A_b(a)$. The variance of $A_b(a)$ in this state is
+$b(1-\langle u,\sigma_a u\rangle^2)$, so $u$ is an eigenvector of
+$\sigma_a$, and all higher phases commute with $A_j(a)$ as well. No $u$ is an
+eigenvector of every $\sigma_a$, so this also excludes $\RR$ as a target for
+$R$. The universal target requires no test.
+
+\emph{The last three rows.} The family $\RR$ contains $\exp(\ii t\sw_{12})$
+for every $t$. For $0<t<\pi/2$ this gate acts in any common basis by
+\[
+ \exp(\ii t\sw_{12})\ket{01}=\cos t\ket{01}+\ii\sin t\ket{10}.
+\]
+This excludes both local and monomial targets, and the entire one-parameter
+group cannot lie in a finite projective Clifford group. We have
+$\RR\subseteq\HH(a)$ for every $a$. The one-qubit group of $\HH(a)$ is the
+circle about $a$, whereas $\RR_1$ is trivial. These observations give the last
+three rows.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{max}]
+Every proper entry lies below one of the four displayed types. We compare
+these types. The full local family contains every one-qubit gate. The full
+monomial family contains a circle and a reversing flip at arity one and
+contains $Z_3(t)$ at arity three. The Clifford family has the octahedral
+one-qubit group, which preserves no line in $\R^3$, and contains a nonlocal
+gate. The families $\HH(a)$ contain $\RR$. These facts and
+Theorem~\ref{order} exclude containment between distinct types. Within one
+type, inclusion of full monomial families forces the same axis, and inclusion
+of Clifford groups of equal finite order in every degree gives equality. The
+case of $\HH(a)$ was settled above.
+\end{proof}
+
+In particular the family generated by an arbitrary collection $G$ is
+\[
+ \mathcal C(G)=\min_{\subseteq}
+ \{K\text{ in Theorem~\ref{main}}:g\in K_{\operatorname{arity}(g)}
+                                       \text{ for every }g\in G\}.
+\]
+The minimum exists since the intersection is a closed family. Two
+descriptions are equal if both opposite inclusion tests succeed. Each
+fixed-arity membership condition is an exact matrix test. For arbitrary
+real parameters a finite criterion does not specify a bit model for
+performing these tests. Nor do we assume an effective presentation of
+an infinite input collection. Proposition~\ref{decision} treats the
+algorithmic question for finite lists of explicit matrices.
+
+\subsection{Finite generation}
+
+The cutoff in Theorem~\ref{order} depends on both families. It does
+not imply that every family is generated by its low-arity gates. The
+distinction is governed by the subgroup $D_\infty=D_{s(D)}$.
+
+\begin{corollary}[Finite generation]\label{fingen}
+A closed family is finitely generated if and only if it is generated by
+gates of bounded arity. Every entry of Theorem~\ref{main} is finitely
+generated except for the monomial entries failing the following test.
+\[
+\begin{array}{c|l}
+ P&\text{condition for finite generation of }\MM(P,D)\\ \hline
+ W,B & D_\infty=\{0\}\\
+ O,A & 2D_\infty=D_\infty\\
+ F,S & \text{always}
+\end{array}
+\]
+In the middle row this means that $D_\infty$ is $\T$ or a finite group
+of odd order, including the trivial group. Whenever finite generation
+holds, generators of arity at most $\max\{4,s(D)\}$ suffice, with the
+index convention of Theorem~\ref{order}.
+\end{corollary}
+
+\begin{proof}
+A finite generating set has bounded arity. Suppose a monomial family is
+generated in arities at most $r$ and put $b=\max\{2,r,s(D)\}$. Keep
+$D'_j=D_j$ for $j\le b$. For $l\ge1$ set
+\[
+ D'_{b+l}=
+ \begin{cases}
+  \{0\}& P=W,B,\\
+  2^lD_b& P=O,A .
+ \end{cases}
+\]
+In the affine cases the new tail is nested and satisfies the doubling
+condition, and $D'_1,D'_2$ are unchanged. Thus $\MM(P,D')$ is closed
+in all four cases by Theorem~\ref{main}. It agrees with the original
+family through arity $b$. If the stated condition fails, it omits
+$Z_{b+1}(t)$ for any $t\in D_b\setminus D'_{b+1}$. This contradicts
+generation in arities at most $r$. The description of the middle row
+follows from the closed subgroups of $\T$.
+
+Conversely, take the gates in $\mathcal P(P)$ and, for each
+$1\le j\le s(D)$, one $Z_j(t_j)$ with $t_j$ a topological generator of
+$D_j$. Powers and limits give $Z_j(t)$ for all $t\in D_j$ in these
+degrees. For $W,B$ this suffices when $D_\infty=\{0\}$. For $F,S$,
+\phantomsection\label{idx:toffoli}%
+Fredkin or Toffoli alone already gives the required family by
+Lemma~\ref{nonaff} and containment in the indicated monomial family.
+
+For $O,A$ the phase-free gate $T_4$ is available. Assume that all
+degree-$j$ phases with coefficient in $D_\infty$ have been obtained,
+where $j\ge s(D)$. Conjugate one such phase by $T_4$ acting on its last
+site and three fresh sites. The first coordinate of $T_4$ is the parity
+of the other three inputs. After the conjugation the gate is diagonal,
+so we can fix the original last input and one of the three new ones to
+zero and return them. Writing $x_J$ for the product of the other $j-1$
+variables, the resulting phase is
+\[
+ t x_J(x\oplus y)=t x_Jx+t x_Jy-2t x_Jxy .
+\]
+Cancel the first two terms. As $t$ varies, $-2t$ ranges over
+$D_\infty$, giving the induction step. The phase-free permutations
+and \eqref{mon} now give the whole family.
+
+The generators of $\LL(H),\Eg,\Cl$ are given in the proof of
+Theorem~\ref{order}. For $\RR$ take $\exp(\ii\theta\sw_{12})$ with
+$\theta/\pi$ irrational. Its powers are dense in the full one-parameter
+group of partial swaps. This rules out local, monomial and Clifford
+entries by the last part of that proof. Since the generated family is
+contained in $\RR$, it must equal $\RR$. Adjoining
+$\exp(\ii\theta\sigma_a)$ gives $\HH(a)$, by the inclusion test and its
+one-qubit circle. A second such rotation about a nonparallel axis gives
+$\UU$. These constructions obey the asserted arity bound.
+\end{proof}
+
+For example, the family of all diagonal gates together with wire
+permutations, $\MM(W,\T)$, cannot be generated in bounded arity. Adding
+$T_4$ and $X$ gives $\MM(O,\T)$, which is generated by those two gates
+and a single irrational one-qubit phase.
+
+\section{When the auxiliary error may tend to zero}\label{sec:error}
+
+Write $\mathcal C_{\rm app}(G)$ for the least family containing $G$
+that satisfies \eqref{rules} and the following return rule. If for each
+$\eta>0$ there are $r\ge0$, a unit vector $a\in V_r$ and a member
+$W\in K_{n+r}$ satisfying \eqref{approx} for a fixed $U$, then $U\in K_n$.
+Taking $r=0$ covers norm limits. The condition concerns the joint
+output, uniformly over data inputs. Neither the auxiliary state nor its
+size has to be fixed as $\eta$ decreases.
+
+The constructions below are related to quantum reference frames for
+conserved quantities \cite{PSSW} and to the disturbance of a reference
+under covariant operations \cite{vLWW}. The repeated partial swaps are
+the pure-state version of density matrix exponentiation \cite{LMR}.
+We compute the error on the full returned subspace explicitly, since a
+bound on the data marginal alone would not establish \eqref{approx}.
+
+\begin{theorem}\label{approxthm}
+Under this convention delete $\RR$, all $\HH(a)$ and $\MM(F,\T)$ in
+every basis from Theorem~\ref{main}. All other entries and their mutual
+inclusions are unchanged.
+\end{theorem}
+\begin{proof}
+Section~\ref{sec:closed} already proves the stronger closure for all
+the retained families. We give the two limiting constructions that
+exclude the other entries.
+
+\emph{A bit flip from permutations preserving weight.} For $m\ge1$ let
+$y_j=1^j0^{m-j}$ for $0\le j\le m$, and put
+$a=m^{-1/2}\sum_{j=0}^{m-1}\ket{y_j}$. Let $W$ be the product of the disjoint
+weight-preserving transpositions
+\begin{equation}\label{ladder}
+              (1,y_j)\longleftrightarrow(0,y_{j+1}),\quad 0\le j<m .
+\end{equation}
+We compare $W$ with a flip of the first bit that returns $a$. For the two
+inputs we find
+\begin{align*}
+ W(\ket1\otimes a)-\ket0\otimes a
+   &=m^{-1/2}\,\ket0\otimes(\ket{y_m}-\ket{y_0}),\\
+ W(\ket0\otimes a)-\ket1\otimes a
+   &=m^{-1/2}\big(\ket0\otimes\ket{y_0}-\ket1\otimes\ket{y_{m-1}}\big).
+\end{align*}
+Let $B_m=WJ_a-J_a X$. Taking the inner products of these two error
+vectors in computational order gives
+\[
+ B_m^\dagger B_m=\frac1m\begin{pmatrix}2&-1\\-1&2\end{pmatrix},
+ \qquad \norm{B_m}_{\op}=\sqrt{3/m}.
+\]
+Thus a flip is available in the limit. Fredkin, a flip and all diagonal
+gates give $\MM(S,\T)$ by Lemma~\ref{nonaff}, so $\MM(F,\T)$ is not
+closed under the new rule.
+
+\phantomsection\label{idx:partial}%
+\emph{One-qubit gates from partial swaps.} For $\RR$, let $a$ be any unit
+vector in $V$, $P=\proj a$ and $\theta=t/m$. Couple the data qubit to each of
+$m$ fresh copies of $a$ by $\exp(\ii\theta\sw)$. The product $W_m$ belongs to
+$\RR_{m+1}$, and each coupling compresses to
+$\bra a\exp(\ii\theta\sw)\ket a=\cos\theta\,I+\ii\sin\theta\,P$. Set
+$A=a^{\otimes m}$ and $D_m=W_mJ_A-J_A\exp(\ii tP)$. Then
+\begin{align*}
+ J_A^\dagger W_m J_A
+  &=(\cos\theta\,I+\ii\sin\theta\,P)^m
+    =\exp(\ii t)P+(\cos\theta)^m(I-P),\\
+ D_m^\dagger D_m
+  &=2(1-(\cos\theta)^m)(I-P).
+\end{align*}
+The norm of $D_m$ tends to zero, since $1-(\cos(t/m))^m\le t^2/(2m)$ for large
+$m$. Hence $\exp(\ii tP)$ is available for every $P$ and $t$, and with it
+every one-qubit gate. The family also contains a nonlocal partial swap.
+Corollary~\ref{max} gives $\UU$. The same holds for every $\HH(a)$ because it
+contains $\RR$.
+\end{proof}
+
+In fact we have computed the entire change of closure. For $K=\mathcal C(G)$,
+\begin{equation}\label{closurechange}
+ \mathcal C_{\rm app}(G)=
+ \begin{cases}
+  \UU & K=\RR\ \text{or}\ K=\HH(a)\ \text{for some }a,\\
+  \MM(S,\T)& K=\MM(F,\T)\ \text{in the same basis},\\
+  K & \text{otherwise}.
+ \end{cases}
+\end{equation}
+Indeed $\mathcal C_{\rm app}(G)$ contains $K$. In the second row
+$\MM(S,\T)$ is also an upper bound because it is closed for the new
+rule. Corollary~\ref{fingen} remains valid for every retained entry with
+generation interpreted under this rule. Its positive constructions work
+already with exact return, and the smaller families $\MM(P,D')$ used for
+the negative cases are themselves retained.
+
+\paragraph{Direct approximation by circuits.}
+Let $\mathcal B(G)$ consist of gates that satisfy \eqref{approx} to
+arbitrary accuracy using finite circuits in $G$, with fresh auxiliary
+states allowed. Clearly $\mathcal B(G)\subseteq\mathcal C_{\rm app}(G)$.
+If gates in a circuit are replaced by approximations with errors
+$\eta_1,\ldots,\eta_l$ on separate auxiliary registers, tensoring each
+estimate by the identity preserves its operator norm. Telescoping with
+the ideal gates before each replacement and the actual gates after it
+bounds the joint error by $\sum_i\eta_i$. At the replacement in question
+its fresh auxiliary register is still in the specified state. This
+proves the composition and tensor rules for $\mathcal B(G)$.
+For the return rule, choose $W\in\mathcal B(G)$ with joint error at most
+$\eta/2$, then a circuit for $W$ with error at most $\eta/2$. Using both
+auxiliary registers, the triangle inequality gives error at most $\eta$.
+Thus $\mathcal B(G)$ is closed under the new rule and contains $G$,
+proving equality.
+
+\subsection{The optimal error for a bit flip}
+
+Karasawa and Ozawa \cite{KO} use a tridiagonal eigenvalue problem to
+bound the error of a conservative NOT gate on the data. Sine-shaped
+superpositions of energy eigenstates also occur in the battery construction
+of Chiribella, Yang and Renner \cite{CYR}. For the joint operator norm
+in \eqref{approx}, adjacent weight spaces give the following exact bound.
+The phases at the two endpoints matter for attaining it uniformly on
+superpositions of the data bit.
+
+\begin{proposition}[Optimal joint error]\label{sharpflip}
+Fix $m\ge0$. Among all unit vectors $a\in V_m$ and all weight-preserving
+unitaries $W$ on $m+1$ qubits, the least error for a bit flip is
+\[
+ \min_{a,W}\norm{WJ_a-J_aX}_{\op}
+       =2\sin\!\left(\frac{\pi}{2(m+2)}\right).
+\]
+A signed weight-preserving permutation attains the minimum.
+\end{proposition}
+\begin{proof}
+Write $a=\sum_{j=0}^m a_j$ in auxiliary weight spaces and put
+$r_j=\norm{a_j}$, so $\sum_j r_j^2=1$. For the input $\ket1$, total
+weight conservation and Cauchy--Schwarz give
+\[
+ \operatorname{Re}\langle 0,a|W|1,a\rangle
+ =\sum_{j=0}^{m-1}\operatorname{Re}\langle 0,a_{j+1}|W|1,a_j\rangle
+ \le\sum_{j=0}^{m-1}r_{j+1}r_j .
+\]
+The last expression is the Rayleigh quotient of the $(m+1)$-by-$(m+1)$
+matrix with $1/2$ on the first subdiagonal and superdiagonal and zeros
+elsewhere. Put
+$\alpha=\pi/(m+2)$. For $k=1,\ldots,m+1$ the vector with entries
+$\sin((j+1)k\alpha)$, $0\le j\le m$, has eigenvalue $\cos(k\alpha)$
+by the sine addition formula and the zero boundary values. These
+eigenvalues are distinct, so the quotient is at most $\cos\alpha$.
+The squared error on $\ket1$ alone is at least $2-2\cos\alpha$.
+
+For equality take $a=\sum_{j=0}^m r_j\ket{y_j}$ with $y_j=1^j0^{m-j}$
+and $r_j=\sqrt{2/(m+2)}\sin((j+1)\alpha)$. These are the normalized
+entries of the top eigenvector, with $r_m=r_0$. Use the transpositions
+\eqref{ladder}, fixing every other basis state except that
+$\ket{1,y_m}$ receives sign $\delta\in\{1,-1\}$. Write $W_\delta$ for
+this unitary, $M=J_a^\dagger W_\delta J_a$ and $B=W_\delta J_a-J_aX$.
+The two endpoints give the diagonal of $M$ and the adjacent overlaps
+give its off-diagonal entries. Hence
+\[
+ M=\begin{pmatrix}r_0^2&\cos\alpha\\ \cos\alpha&\delta r_0^2\end{pmatrix},
+ \qquad B^\dagger B=2I-M^\dagger X-XM
+   =(2-2\cos\alpha)I-(1+\delta)r_0^2 X .
+\]
+Taking $\delta=-1$ proves equality on every unit input. With
+$\delta=1$ the same construction is a permutation with no phases and
+has squared error $2-2\cos\alpha+2r_0^2$. Thus even these permutations
+achieve error asymptotic to $\pi/m$ as $m\to\infty$.
+\end{proof}
+
+\section{Universal subsets of the generators}\label{sec:three}
+
+Let $G$ be a universal collection. By Corollary~\ref{max} a subset of $G$ is
+universal as soon as no maximal proper family contains it. The family
+$\LL(\PU(V))$ is excluded by a single nonlocal gate. The other maximal
+families depend on a continuous choice of basis, so there are infinitely many
+of them. To select a small subset of $G$ we first determine which of these
+families can contain the same nonlocal gate.
+
+\phantomsection\label{idx:definitions}%
+An axis $a$ is a line in $\R^3$, represented by either unit vector on it.
+A frame $F$ is an unordered orthogonal triple of axes. Write $\MM_a$ for
+$\MM(S,\T)$ in the eigenbasis of $\sigma_a$, and $\Cl_F$ for the Clifford
+family in frame $F$. We say that $a$ is a \emph{monomial axis} of a gate $U$
+if $U\in\MM_a$, that $F$ is a \emph{Clifford frame} of $U$ if $U\in\Cl_F$, and
+that $a$ is a \emph{charge} of $U$ if $U\in\HH(a)$. The same terms are used
+for a collection of gates if they apply to all its members. In this section
+$P_{a,i}=\sigma_a^{(i)}$ and $P_{a,J}=\prod_{j\in J}P_{a,j}$. We use the
+normalized inner product $\langle A,B\rangle=2^{-n}\Tr(A^\dagger B)$.
+
+\subsection{Intersections of the maximal families}
+
+We will use the following \emph{local test} several times. Suppose that, at
+each input site, two noncommuting Paulis are sent by conjugation to operators
+supported on single sites. Then the gate is local up to a wire permutation.
+Indeed, the two output sites must agree, since operators on distinct sites
+commute, and the two images generate the full matrix algebra there. Different
+input sites have commuting algebras, so their images occupy different sites.
+Thus conjugation preserves the space of one-site traceless operators, and
+Lemma~\ref{norm} applies.
+
+\begin{lemma}\label{twoaxes}
+If a nonlocal gate belongs to $\MM_a\cap\MM_b$ for distinct axes, then
+$a\perp b$. For perpendicular axes, every gate in this intersection is
+Clifford in the frame determined by $a,b$.
+\end{lemma}
+\begin{proof}
+Let $U\in\MM_a\cap\MM_b$ and set $c=a\cdot b$. Conjugation by $U$ preserves
+the two diagonal algebras. At each site $i$ this gives
+\begin{align*}
+ \ad_U(P_{a,i})&=\sum_{J\ne\varnothing}f_J P_{a,J},&
+ \ad_U(P_{b,i})&=\sum_{J\ne\varnothing}g_J P_{b,J},\\
+ \sum_J f_J^2&=\sum_J g_J^2=1,&
+ c&=\sum_J f_Jg_J c^{|J|}.
+\end{align*}
+The last equation compares the inner products of $P_{a,i},P_{b,i}$ and of
+their images, using $\langle P_{a,J},P_{b,K}\rangle=\delta_{JK}c^{|J|}$ for
+nonempty $J,K$.
+
+\emph{The case $0<|c|<1$.} By the Cauchy--Schwarz inequality,
+\[
+ c^2\le\sum_J f_J^2 c^{2|J|}\le c^2\sum_J f_J^2=c^2 .
+\]
+Equality forces $f_J=0$ for $|J|\ge2$, and the same calculation applies to
+$g$. So both expansions use only singletons. Now
+\[
+ \left(\sum_j f_{\{j\}}P_{a,j}\right)^2
+ =I+2\sum_{j<k}f_{\{j\}}f_{\{k\}}P_{a,\{j,k\}}=I .
+\]
+Only one coefficient survives, and likewise for $b$, so $U$ is local by the
+local test. A nonlocal gate therefore requires $a\perp b$.
+
+\emph{The case $a\perp b$.} Name the axes $Z,X$, and put $D_i=\ad_U(Z_i)$ and
+$E_j=\ad_U(X_j)$. The diagonal $D_i$ have one-dimensional joint
+eigenspaces, since the $Z_i$ do. Moreover
+\[
+ E_j=\sum_J e_J X_J,\qquad D_i E_j=(-1)^{\delta_{ij}}E_jD_i .
+\]
+So $E_j$ maps joint eigenlines of the $D_i$ to joint eigenlines. In
+particular $E_j\ket{0^n}=\sum_J e_J\ket{1_J}$ belongs to a single coordinate
+line, and $E_j=\pm X_J$ for one $J$. Interchanging the axes gives
+$D_i=\pm Z_K$. These images determine the Pauli action, so $U$ is Clifford in
+this frame.
+\end{proof}
+
+\begin{lemma}\label{twoframes}
+Let $U$ be nonlocal.
+\begin{enumerate}
+\item If $U\in\Cl_F\cap\MM_a$, then $a\in F$.
+\item If $U\in\Cl_F\cap\Cl_{F'}$ with $F\ne F'$, the frames share
+one axis $a$. Every gate in $\Cl_F\cap\Cl_{F'}$ belongs to $\MM_a$.
+\end{enumerate}
+Consequently a nonlocal gate with two monomial axes has exactly one
+Clifford frame.
+\end{lemma}
+\begin{proof}
+The proof counts Pauli terms.
+
+\emph{The first assertion.} Let $r$ be the number of nonzero coordinates of
+$a$ in $F$. The image of $P_{a,i}$ has exactly $r$ Pauli terms in $F$,
+since Clifford conjugation permutes the signed strings. In the expansion
+$\sum_J f_JP_{a,J}$, each nonzero summand contributes $r^{|J|}$ terms
+with support $J$. Thus
+\[
+             r=\sum_{J:f_J\ne0} r^{|J|}.
+\]
+If $r\ge2$, there is just one summand, supported on a singleton. At
+least two noncommuting frame Paulis at every input site therefore have
+single-site images, which forces locality. So $r=1$ and $a\in F$.
+
+\emph{The second assertion.} Suppose no axis is shared. Then every axis of
+$F'$ has at least two nonzero coordinates in $F$. If two axes $b,b'$ of $F'$
+have exactly two each, their supports coincide, since otherwise $b\cdot b'$ is
+a single nonzero product. In that case $b,b'$ span a coordinate plane of $F$,
+and the third axis of $F'$ is an axis of $F$, which we excluded. So some axis
+$b=\sum_{c\in F}b_cc$ of $F'$ has three nonzero coordinates, and
+\[
+ \ad_U(P_{b,i})=\sum_{c\in F}b_c\ad_U(P_{c,i})
+\]
+has three Pauli terms in $F$. On the other hand it is a single string in $F'$.
+If this string has weight $l$, each of its $l$ nonidentity factors contributes
+at least two terms in $F$, so
+\[
+ 2^l\le3,\qquad l=1 .
+\]
+The three images $\ad_U(P_{c,i})$, $c\in F$, are therefore supported on one
+site. This again forces locality. Hence two different Clifford frames of $U$
+share an axis.
+
+It remains to treat two frames sharing an axis. The implication for this
+case is also Liu and Meng's diagonal-frame uniqueness lemma
+\cite[Lemma~H.1]{LM}. We give the argument in our notation. Name the
+shared axis $Z$. A transverse axis of $F'$ has the form
+$cX+sY$ with $cs\ne0$. Its image under any gate in both Clifford families
+has two terms in $F$. If the image string in $F'$ has $l$ transverse
+factors, then $2^l=2$. Thus the two terms agree everywhere except at
+one site, where they carry $X$ and $Y$. Multiplying them gives
+\[
+ \ad_U(Z_i)=-\ii\,\ad_U(X_i)\ad_U(Y_i)=\pm Z_{\pi(i)} .
+\]
+Orthogonality makes $\pi$ a permutation, so $U\in\MM_a$. This last argument
+also applies to local gates.
+
+Finally, two monomial axes determine a Clifford frame by
+Lemma~\ref{twoaxes}, and the first assertion puts both axes in every
+such frame.
+\end{proof}
+
+\begin{lemma}\label{commoncharge}
+A nonlocal gate in $\HH(a)$ has no monomial axis other than possibly $a$.
+For every frame $F$ one has $\HH(a)\cap\Cl_F\subseteq\MM_a$.
+\end{lemma}
+\begin{proof}
+Let $U=[p,f]\in\HH(a)\cap\MM_b$ with $a$ not parallel to $b$. We show that $U$
+is local. Choose coordinates so that $\sigma_b=Z$ and $\sigma_a=cZ+sX$ with
+$s>0$, and put $A=A_n(a)$. Comparing matrix entries in $UAU^\dagger=A$ gives
+\[
+ A_{xy}=s\,\mathbf1_{\{|x\oplus y|=1\}}\quad(x\ne y),\qquad
+ A_{p(x),p(y)}=\eph{f(x)-f(y)}A_{xy}.
+\]
+Hence $p$ preserves cube adjacency and $f$ agrees at adjacent vertices.
+The cube is connected, so $f$ is constant. After a translation and
+permutation assume $p(0)=0$ and $p(e_i)=e_i$. Preservation of distances
+then gives
+\[
+ 2p(x)_i=|p(x)|+1-|p(x)\oplus e_i|=|x|+1-|x\oplus e_i|=2x_i .
+\]
+So $p$ is the identity after these changes, and the original gate is local.
+
+Now let $U\in\HH(a)\cap\Cl_F$ and expand the conserved sum in frame $F$,
+\[
+ A_n(a)=\sum_{i=1}^n\sum_{c\in F}a_cP_{c,i}=\ad_U(A_n(a)) .
+\]
+Distinct Pauli strings have distinct images, so each $P_{c,i}$ with $a_c\ne0$
+is mapped to a string $\pm P_{c',j}$ of the same sum. If $a$ is an axis of $F$,
+there is only one such $c$, and this already gives $U\in\MM_a$. Otherwise two
+noncommuting Paulis at each site have single-site images, and the local test
+shows that $U$ moves each site $i$ to some site $\pi(i)$. Comparing the terms
+at $\pi(i)$ on both sides gives $\ad_U(P_{a,i})=P_{a,\pi(i)}$, so again
+$U\in\MM_a$.
+\end{proof}
+
+\subsection{When auxiliary error changes universality}\label{idx:charge}
+
+Extend $A_n(a)$ linearly to all $a\in\R^3$. For any collection $S$ put
+\[
+ D(S)=\{a\in\R^3:[W,A_n(a)]=0\text{ for every }n\text{-qubit }W\in S\}.
+\]
+The charges of $S$ are the lines in $D(S)$. Since
+$[A_n(a),A_n(b)]=2\ii A_n(a\times b)$, this subspace is closed
+under cross products. Its possible dimensions are $0,1,3$.
+
+\begin{corollary}[A single gate witnesses the change]\label{change}
+For any collection $G$ of qubit gates the following are equivalent.
+\begin{enumerate}
+\item $G$ is universal with vanishing auxiliary error and is nonuniversal
+with exact return.
+\item $\mathcal C(G)=\RR$ or $\mathcal C(G)=\HH(a)$ for some axis $a$.
+\item There is a common charge $a$ of $G$ and a gate $U\in G$ that is
+not monomial in the eigenbasis of $\sigma_a$.
+\end{enumerate}
+Every $U$ as in the third condition is universal by itself with vanishing
+auxiliary error. In these cases $\dim D(G)$ is $3$ for $\RR$ and $1$
+for $\HH(a)$.
+\end{corollary}
+
+\begin{proof}
+The first two conditions are equivalent by \eqref{closurechange}.
+For the second to imply the third, choose a charge of the exact closure.
+The closure contains all partial swaps, so it is not contained in
+$\MM_a$. Since $\MM_a$ is closed, some $U\in G$ is outside it.
+
+Conversely, a common charge $a$ prevents exact universality. A local
+gate commuting with $A_n(a)$ is monomial along $a$. Indeed, remove its
+wire permutation, which commutes with the sum, and compare the traceless
+one-site terms of the sum before and after conjugation. Each local factor
+fixes $\sigma_a$. Thus the gate $U$ in the third condition is nonlocal.
+Lemma~\ref{commoncharge} now rules out every other monomial axis and
+every Clifford frame for $U$. These and locality are all the remaining
+obstructions under Theorem~\ref{approxthm}, so $\{U\}$ is universal
+under that rule.
+
+Finally $D(G)=D(\mathcal C(G))$ since every $\HH(b)$ is closed for
+exact return. The family $\RR$ has all charges, while the one-qubit
+circle of $\HH(a)$ permits only the line $\R a$.
+\end{proof}
+
+\subsection{Choosing the gates}\label{idx:selection}
+
+\begin{proof}[Proof of the upper bound in Theorem~\ref{three}]
+We start with the prescribed nonlocal gate $U$ and add gates one at a time.
+Each time a proper family contains all the gates selected so far,
+universality of $G$ supplies a member of $G$ outside it.
+
+\emph{Case 1. $U$ has at least two monomial axes.} By
+Lemma~\ref{commoncharge} it has no charge, and by Lemma~\ref{twoframes} it has
+a unique Clifford frame $F$. Choose $V\in G$ outside $\Cl_F$. At most one
+monomial axis remains common to $U,V$, since two would put $V$ in $\Cl_F$ by
+Lemma~\ref{twoaxes}. A third gate, if needed, excludes this last axis.
+
+\emph{Case 2. $U$ has at most one monomial axis.} If $U$ has exactly one, add
+a gate excluding it. If it has none, keep $U$ alone. In either case the set
+$S$ now selected has at most two members and no common monomial axis. By
+Lemma~\ref{twoframes} it has at most one common Clifford frame.
+
+If there is one, Lemma~\ref{commoncharge} gives $D(S)=0$, and one more gate
+excludes the frame.
+
+If there is none, only charges can remain. For exact return, each new gate can
+be chosen to decrease $\dim D(S)$ strictly while it is positive. The
+possibilities are
+\[
+ \begin{array}{c|c|c}
+ |S|&\text{possible initial dimensions}&\text{longest descent}\\ \hline
+ 1 & 3,1,0 & 3\longrightarrow1\longrightarrow0\\
+ 2 & 1,0   & 1\longrightarrow0 .
+ \end{array}
+\]
+In the second row $U$ has a monomial axis, and by Lemma~\ref{commoncharge} this
+is its only possible charge. In both rows at most three gates are selected.
+
+Corollary~\ref{max} proves universality in all cases. For vanishing auxiliary
+error, Theorem~\ref{approxthm} removes the charge obstruction, so this last
+descent is unnecessary.
+\end{proof}
+
+\subsection{Sharpness for exact return}
+
+Three nonlocal two-qubit gates suffice to witness sharpness. Let $H_2$
+be Hadamard and put
+\begin{equation}\label{partial-triple}
+ R=\tfrac35 I+\tfrac{4\ii}5\sw_{12},\qquad
+ C_Z=I-2\proj{11},\qquad C_X=H_2^{\otimes2}C_ZH_2^{\otimes2}
+       =I-2\proj{--}.
+\end{equation}
+Here $\ket-=(\ket0-\ket1)/\sqrt2$. All three matrices have entries in
+$\mathbb Q(\ii)$. They take $\ket{01},\ket{++},\ket{00}$, respectively,
+to entangled states. No pair is universal with exact return, since
+\[
+ \{R,C_Z\}\subset\HH(Z),\qquad
+ \{R,C_X\}\subset\HH(X),\qquad
+ \{C_Z,C_X\}\subset\Cl .
+\]
+We identify a Pauli with its axis in this display.
+
+The three gates together are universal, as one can check directly. Let
+$\lambda=(3+4\ii)/5=\exp(\ii\theta)$. If $\lambda$ were a root of unity, the
+rational algebraic integer $\lambda+\lambda^{-1}=6/5$ would be an integer.
+Thus $\theta/\pi$ is irrational and
+\[
+ R^m=\exp(\ii m\theta\sw_{12}),\qquad
+ \overline{\{R^m:m\ge0\}}=\{\exp(\ii t\sw_{12}):t\in\R\}.
+\]
+For $P=X,Z$, return a $(-1)$-eigenvector of $P$ on the second wire of
+$C_P$ to obtain $P$ on the first. Write $S=\sw_{12}$ and $P_1=P\otimes I$.
+Then
+\begin{align*}
+ S(P_1SP_1)&=(P_1SP_1)S=P\otimes P,\\
+ S+P_1SP_1&=I+P\otimes P,\\
+ \exp(\ii t S)P_1\exp(\ii t S)P_1
+    &=\exp(\ii t)\exp(\ii t P\otimes P).
+\end{align*}
+The third line follows from the first two, because $S$ and $P_1SP_1$ commute.
+Returning a $(+1)$-eigenvector of $P$ gives $\exp(\ii tP)$. The two
+rotation groups generate all one-qubit gates modulo scalars, and
+$(I\otimes H_2)C_Z(I\otimes H_2)=\cnot$. Universality follows from
+\cite{Barenco}.
+
+\subsection{Sharpness and pairs for vanishing auxiliary error}\label{idx:joint}
+
+For either convention the three gates
+\[
+ \frac{1+\ii}{2}\begin{pmatrix}1&1\\1&-1\end{pmatrix},
+ \qquad \operatorname{diag}(1,\lambda),\qquad \cnot
+\]
+are universal. The first is projectively Hadamard. The powers of the
+second give all $Z$ rotations in the closure, and conjugation by Hadamard
+gives all $X$ rotations. No two of the three gates are universal. The pair
+that omits $\cnot$ is local, the pair that omits the diagonal gate is
+Clifford, and the pair that omits the Hadamard is monomial. This completes the
+sharpness assertion of Theorem~\ref{three}.
+
+Two of the gates in this example are local. If all gates are nonlocal, two of
+them suffice.
+
+\begin{proposition}\label{pair}
+Under vanishing auxiliary error, every universal collection made up
+entirely of nonlocal gates contains a universal subset of size at most two.
+\end{proposition}
+\begin{proof}
+By Theorem~\ref{three} it suffices to rule out a universal triple of nonlocal
+gates that has no universal pair. Suppose there is such a triple. Regard the
+three gates as the vertices of a triangle, and label each edge by a family
+$\MM_a$ or $\Cl_F$ containing its endpoints. Such labels exist by
+Theorem~\ref{approxthm}. Repeated labels would contain all three gates, so the
+labels are distinct.
+
+\emph{Three monomial labels.} The three axes are pairwise perpendicular
+by Lemma~\ref{twoaxes}. At each vertex the two incident axes give the
+same Clifford frame, so the triple lies in a single Clifford family.
+
+\emph{Two monomial labels.} Their axes $a,b$ are perpendicular. Each
+belongs to the frame of the remaining edge by Lemma~\ref{twoframes}
+at its respective endpoint. The vertex opposite that edge is Clifford
+in this frame by Lemma~\ref{twoaxes}.
+
+\emph{One monomial label.} Its axis belongs to both Clifford frames.
+Lemma~\ref{twoframes} puts their common vertex in the same monomial
+family as the other two vertices.
+
+\emph{Three Clifford labels.} Each pair of frames shares an axis by
+Lemma~\ref{twoframes}. If two of the shared axes coincide, all three
+frames contain that axis and every vertex is monomial along it.
+Otherwise the three shared axes are pairwise perpendicular, since each
+pair occurs in a frame. Each frame contains two of these axes and so
+is the same frame.
+
+In all four cases a single family contains the whole triple or two labels
+agree, which contradicts our assumptions.
+\end{proof}
+
+The pair need not contain a prescribed member. With $\theta$ as above,
+take
+\[
+                 \{\cnot,\ \exp(\ii\theta X\otimes X),\
+                               \exp(\ii\theta Z\otimes Z)\}.
+\]
+The two exponentials are nonlocal, since $\cos\theta$ and $\sin\theta$
+are nonzero and they entangle $\ket{00}$ and $\ket{++}$, respectively.
+Each shares a monomial axis with $\cnot$. Together they give all
+one-qubit gates by returning a $(+1)$-eigenvector as before. They also
+give $C_Z$, since
+\[
+ C_Z=\exp\!\left(\frac{\ii\pi}{4}
+          (I-Z_1-Z_2+Z_1Z_2)\right).
+\]
+Thus the only universal pair omits $\cnot$.
+
+\subsection{Explicit input matrices}
+
+The prescribed member in Theorem~\ref{three} also reduces the search
+for a smallest universal subset. Once all singletons and pairs have
+failed, one need only test triples containing one fixed nonlocal gate.
+
+\begin{proposition}\label{decision}
+For either return convention, let $G$ consist of $m$ unitary matrices
+over $\mathbb Q(\ii)$ given by their full lists of entries. One can
+decide universality and, in the affirmative case, find a universal subset
+of minimum cardinality in deterministic polynomial time in the input
+bit length. It suffices to test $O(m^2)$ subsets of size at most three.
+\end{proposition}
+\begin{proof}
+\emph{The equations.} For each input site $i$ expand
+$\ad_U(X_i),\ad_U(Z_i)$ in the Pauli basis. For each image separately
+test whether all its nonzero terms are supported on one and the same
+output site. Passing all these tests is equivalent to locality by the
+argument before Lemma~\ref{twoaxes}. For each remaining obstruction
+use a common change of basis for all the gates under test. Write
+\[
+ Q=\begin{pmatrix}u+\ii v&w+\ii z\\-w+\ii z&u-\ii v\end{pmatrix},
+ \quad u^2+v^2+w^2+z^2=1,\quad
+ B=(Q^\dagger)^{\otimes n}UQ^{\otimes n}.
+\]
+For $P=X_i,Z_i$ and each unsigned Hermitian Pauli string $T$, put
+$b_{P,T}=2^{-n}\Tr(TBPB^\dagger)$. Test each row of the following table
+separately for a common real solution $(u,v,w,z)$, imposing its equations on
+every gate.
+\[
+ \begin{array}{c|ll}
+ \text{family}&\text{equations}&\text{indices}\\ \hline
+ \MM_a&B_{ij}B_{kj}=0&i\ne k,\ \text{all }j\\
+ \Cl_F&b_{P,T}b_{P,T'}=0&T\ne T',\ P=X_i,Z_i\\
+ \HH(a)&[B,\sum_i Z_i]=0&\text{all entries}
+ \end{array}
+\]
+The first row permits only one nonzero entry in each unit column.
+The second permits only one Pauli term in each image. Its coefficient
+must be $\pm1$ by Hermiticity and unitarity. The images of the indicated
+generators suffice. Omit the third row for vanishing auxiliary error.
+
+\emph{The size of the equations.} For $d=2^n$ there are $d^2$ Pauli strings.
+After separating real and imaginary parts, the number of equations is
+polynomial in $d$ and
+\[
+ \deg B_{ij}\le2n,\qquad \deg b_{P,T}\le4n,\qquad
+ \deg(b_{P,T}b_{P,T'})\le8n .
+\]
+In four variables this gives at most $\binom{8n+4}{4}$ monomials per
+equation. Clear denominators separately for each input matrix, using
+the product of its entry denominators, whose bit length is at most the sum
+of their bit lengths. Expanding the tensor factors of $Q$ gives at most
+$2^{O(n)}=d^{O(1)}$ terms in any matrix entry used here. Each equation
+coefficient is a sum of $d^{O(1)}$ products involving at most four
+cleared entries and factors from Pauli matrices and the tensor
+expansion. The powers of $2$ from normalized traces can also be cleared.
+Both the bit lengths and the cost of constructing the integer equations
+are polynomial in the explicit input length. Renegar's decision bound
+for a fixed number of real variables \cite[Theorem~1.1]{Renegar} applies.
+
+\emph{The search.} The empty collection generates only wire permutations.
+Otherwise test the singletons, then the pairs. If neither succeeds
+and all gates are local, stop. Otherwise fix a nonlocal $U$ and test the
+triples containing it. Theorem~\ref{three} gives the bound
+\[
+                       m+\binom m2+\binom{m-1}2=O(m^2)
+\]
+for $m\ge1$. The first successful test has minimum cardinality. If all
+tests fail the original set is nonuniversal.
+\end{proof}
+
+\subsection{Comparison with exact amplitude evaluation}\label{sec:amplitudes}
+
+The three-gate result of Liu and Meng \cite[Corollary~1.2]{LM} concerns
+the complexity of evaluating amplitudes with fixed computational-basis
+boundaries. A single gate illustrates why their hardness criterion differs
+from universality here. With $\lambda=(3+4\ii)/5$ as above, let
+\[
+ U=I+(\lambda-1)\proj{--}.
+\]
+This gate is diagonal in the $X$ basis, so it fails universality under
+either return rule. Yet it satisfies none of the three tractability
+conditions in \cite[Theorem~1.1]{LM}. In the computational basis all its
+off-diagonal entries are nonzero. The coefficient matrix of $U\ket{00}$
+has determinant $(\lambda-1)/4\ne0$, so the gate entangles a product
+state. Finally its eigenvalue ratio $\lambda$ has infinite order, as
+proved after \eqref{partial-triple}. Projective Clifford groups are finite,
+so no basis change makes $U$ Clifford. Thus exact computational-basis
+amplitude evaluation for this fixed one-gate library is $\#\mathrm P$-hard
+under polynomial-time Turing reductions by their theorem.
+
+\section{Further questions}
+
+For a finite library $G$, how many gates and auxiliary qubits are
+needed in the worst case to approximate a member of
+$\mathcal C_{\rm app}(G)_n$ to joint error $\eta$?
+Proposition~\ref{sharpflip} gives a sharp auxiliary cost for a particular
+gate when all weight-preserving operations are available.
+Corollary~\ref{fingen} controls the arities of generators, but leaves
+the cost of compiling circuits from a fixed library open.
+
+For exact return, one can ask for which $G$ the following procedure
+gives $\mathcal C(G)$. Require exact return in every finite circuit over
+$G$, then take the norm closure in each arity. The issue is whether a
+return step applied to a limiting operation can always be eliminated.
+
+A further direction is to replace qubits by higher-dimensional systems.
+One specific problem is to identify the alternatives to
+Theorem~\ref{finite} for a fixed local dimension. Its proof uses both
+the Pauli commutator on three coordinates and the fact that a deficient
+one-site flattening on a qubit has rank at most one.
+
+\section*{Disclosure on AI Use}
+\addcontentsline{toc}{section}{Disclosure on AI Use}
+\begingroup\small
+The author used ChatGPT (OpenAI) to check proofs, study related work,
+suggest extensions, and revise the exposition. Most of the original
+arguments are due to the author. ChatGPT supplied substantial parts of
+two arguments in the original manuscript, with little input from the
+author. These were the proof that the four-row antisymmetrization
+projection remains injective on the invariant tensors of a largest
+irreducible constituent in Proposition~\ref{large}, and the construction
+of the tensor-power witness $W\otimes(I-cW)^{\otimes r}$ to establish
+separability of the twelve-party reductions in Lemma~\ref{marg}.
+
+During revision, ChatGPT proposed and drafted the finite-generation
+criterion in Corollary~\ref{fingen}, the optimal joint error bound for
+implementing a weight-preserving bit flip in Proposition~\ref{sharpflip},
+and the single-gate characterization of the change in universality under
+vanishing auxiliary error in Corollary~\ref{change}. It also assisted
+with literature searches, small-instance checks, references, diagrams,
+editing and typesetting. The author assumes responsibility for all content.\par
+\endgroup
+
+\phantomsection
+\addcontentsline{toc}{section}{References}
+\begin{thebibliography}{99}
+\small
+\setlength{\itemsep}{5pt plus 1pt minus 1pt}
+
+\bibitem{AGS}
+S. Aaronson, D. Grier and L. Schaeffer,
+\href{https://doi.org/10.4230/LIPIcs.ITCS.2017.23}{The classification of reversible bit operations},
+\emph{8th Innovations in Theoretical Computer Science Conference},
+LIPIcs \textbf{67} (2017), article 23.
+Theorem and section numbers refer to the full version, \arx{1504.05155}.
+
+\bibitem{ACR}
+M. Amy, J. Chen and N. J. Ross,
+\href{https://doi.org/10.4204/EPTCS.266.5}{A finite presentation of CNOT-dihedral operators},
+\emph{Electron. Proc. Theor. Comput. Sci.} \textbf{266} (2018), 84--97.
+\arx{1701.00140}.
+
+\bibitem{Artin}
+M. Artin, \emph{Algebra}, 2nd ed., Pearson, 2011.
+
+\bibitem{BNRT}
+E. Bannai, G. Navarro, N. Rizo and P. H. Tiep,
+\href{https://doi.org/10.2969/jmsj/82228222}{Unitary $t$-groups},
+\emph{J. Math. Soc. Japan} \textbf{72} (2020), 909--921.
+\arx{1810.02507}.
+
+\bibitem{Barenco}
+A. Barenco, C. H. Bennett, R. Cleve, D. P. DiVincenzo, N. Margolus,
+P. Shor, T. Sleator, J. A. Smolin and H. Weinfurter,
+\href{https://doi.org/10.1103/PhysRevA.52.3457}{Elementary gates for quantum computation},
+\emph{Phys. Rev. A} \textbf{52} (1995), 3457--3467.
+\arx{quant-ph/9503016}.
+
+\bibitem{CYR}
+G. Chiribella, Y. Yang and R. Renner,
+\href{https://doi.org/10.1103/PhysRevX.11.021014}{Fundamental energy requirement of reversible quantum operations},
+\emph{Phys. Rev. X} \textbf{11} (2021), 021014.
+\arx{1908.10884}.
+
+\bibitem{CKMR}
+M. Christandl, R. K\"onig, G. Mitchison and R. Renner,
+\href{https://doi.org/10.1007/s00220-007-0189-3}{One-and-a-half quantum de Finetti theorems},
+\emph{Comm. Math. Phys.} \textbf{273} (2007), 473--498.
+\arx{quant-ph/0602130}.
+
+\bibitem{Cross}
+A. W. Cross, E. Magesan, L. S. Bishop, J. A. Smolin and J. M. Gambetta,
+\href{https://doi.org/10.1038/npjqi.2016.12}{Scalable randomized benchmarking of non-Clifford gates},
+\emph{npj Quantum Inf.} \textbf{2} (2016), 16012.
+\arx{1510.02720}.
+
+\bibitem{GS}
+D. Grier and L. Schaeffer,
+\href{https://doi.org/10.22331/q-2022-06-13-734}{The classification of Clifford gates over qubits},
+\emph{Quantum} \textbf{6} (2022), 734.
+\arx{1603.03999} (2016).
+
+\bibitem{GT}
+R. M. Guralnick and P. H. Tiep,
+\href{https://doi.org/10.1090/S1088-4165-05-00192-5}{Decompositions of small tensor powers and Larsen's conjecture},
+\emph{Represent. Theory} \textbf{9} (2005), 138--208.
+\arx{math/0502080}.
+
+\bibitem{Ivanyos}
+G. Ivanyos,
+\href{https://doi.org/10.1016/j.jalgebra.2006.09.013}{Deciding universality of quantum gates},
+\emph{J. Algebra} \textbf{310} (2007), 49--56.
+\arx{quant-ph/0603009} (2006).
+
+\bibitem{Jeandel}
+E. Jeandel,
+\href{https://doi.org/10.1007/978-3-540-27836-8_67}{Universality in quantum computation},
+\emph{Automata, Languages and Programming}, ICALP 2004,
+Lecture Notes in Computer Science \textbf{3142} (2004), 793--804.
+
+\bibitem{KFG}
+C. Karamchedu, M. Fox and D. Gottesman,
+Bounds on eventually universal quantum gate sets,
+\arx{2510.09931} (2025).
+
+\bibitem{KO}
+T. Karasawa and M. Ozawa,
+\href{https://doi.org/10.1103/PhysRevA.75.032324}{Conservation-law-induced quantum limits for physical realizations of the quantum NOT gate},
+\emph{Phys. Rev. A} \textbf{75} (2007), 032324.
+\arx{0705.1880}.
+
+\bibitem{KT}
+N. M. Katz and P. H. Tiep,
+\href{https://web.math.princeton.edu/~nmk/kt8_published.pdf}{Local systems and finite unitary and symplectic groups},
+\href{https://doi.org/10.1016/j.aim.2019.106859}{\emph{Adv. Math.} \textbf{358} (2019), 106859}.
+
+\bibitem{LM}
+C. Liu and B. Meng,
+A dichotomy for exact quantum circuit amplitudes,
+\arx{2611.22899} (2026).
+
+\bibitem{LMR}
+S. Lloyd, M. Mohseni and P. Rebentrost,
+\href{https://doi.org/10.1038/nphys3029}{Quantum principal component analysis},
+\emph{Nat. Phys.} \textbf{10} (2014), 631--633.
+\arx{1307.0401}.
+
+\bibitem{Makary}
+J. Makary,
+Minimum presentations of dyadic CNOT-dihedral operators,
+\arx{2612.09396} (2026).
+
+\bibitem{PSSW}
+S. Popescu, A. B. Sainz, A. J. Short and A. Winter,
+\href{https://doi.org/10.1098/rsta.2018.0111}{Quantum reference frames and their applications to thermodynamics},
+\emph{Philos. Trans. R. Soc. A} \textbf{376} (2018), 20180111.
+\arx{1804.03730}.
+
+\bibitem{Post}
+E. L. Post, \emph{The Two-Valued Iterative Systems of Mathematical Logic},
+Annals of Mathematics Studies, no.~5, Princeton University Press, 1941.
+
+\bibitem{Renegar}
+J. Renegar,
+\href{https://doi.org/10.1016/S0747-7171(10)80003-3}{On the computational complexity and geometry of the first-order theory
+of the reals. Part I},
+\emph{J. Symbolic Comput.} \textbf{13} (1992), 255--299.
+
+\bibitem{vLWW}
+L. van Luijk, R. F. Werner and H. Wilming,
+\href{https://doi.org/10.22331/q-2023-11-06-1166}{Covariant catalysis requires correlations and good quantum reference frames degrade little},
+\emph{Quantum} \textbf{7} (2023), 1166.
+\arx{2301.09877}.
+
+\end{thebibliography}
+\clearpage
+\section*{Subject index}
+\addcontentsline{toc}{section}{Subject index}
+% The locators below update with the labels in the text.
+\begingroup
+\small\setlength{\baselineskip}{11.6pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+\newcommand{\subjectletter}[1]{\par\addvspace{.44\baselineskip}%
+  \textbf{#1}\par\nobreak}
+\newcommand{\subjectentry}[2]{\noindent #1\unskip\nobreak
+  \hspace{.4em}\leaders\hbox to .72em{\hss\scriptsize.\hss}\hfill\hspace{.4em}\mbox{#2}\par}
+\noindent
+\begin{minipage}[t]{.475\linewidth}
+\subjectletter{A}
+\subjectentry{Additive symmetries $\mathcal A_t$}{\pageref{add}}
+\subjectentry{Affine phase restrictions}{\pageref{affcond}, \pageref{roots}}
+\subjectentry{Alternating tensor $\epsilon$}{\pageref{noeps}, \pageref{eps}}
+\subjectentry{Amplitude evaluation, exact}{\pageref{sec:amplitudes}}
+\subjectentry{Antisymmetrization}{\pageref{project}, \pageref{large}}
+\subjectentry{Auxiliary return, exact}{\pageref{return}, \pageref{sec:closed}}
+\subjectentry{Auxiliary return, vanishing error}{\pageref{approx}, \pageref{approxthm}}
+\subjectletter{B}
+\subjectentry{Basis, common change of}{\pageref{idx:local}, \pageref{order}}
+\subjectentry{Bit flip, extraction of}{\pageref{idx:flips}}
+\subjectentry{Bit flip, optimal joint error}{\pageref{sharpflip}}
+\subjectentry{Bounded arity, generation in}{\pageref{fingen}}
+\subjectletter{C}
+\subjectentry{Charges and charge space $D(S)$}{\pageref{commoncharge}, \pageref{idx:charge}}
+\subjectentry{Clifford families $\Cl$ and $\Eg$}{\pageref{idx:clifford}, \pageref{idx:pauli}}
+\subjectentry{Clifford frame, uniqueness of}{\pageref{twoframes}}
+\subjectentry{Closed families, classification of}{\pageref{main}}
+\subjectentry{Closure rules}{\pageref{sec:rules}, \pageref{approx}}
+\subjectentry{Commutant on two copies}{\pageref{ann}, \pageref{large}}
+\subjectentry{Commutator groups $G_n$}{\pageref{finite}, \pageref{double}}
+\subjectentry{Contraction with a singlet}{\pageref{sing}}
+\subjectletter{D}
+\subjectentry{de Finetti construction}{\pageref{def}, \pageref{idx:deFinetti}}
+\subjectentry{Diagonal subgroup $\DD_n(D)$}{\pageref{diag}}
+\subjectentry{Direct limit $G_\infty$}{\pageref{double}}
+\subjectentry{Double transposition, trace of}{\pageref{tracefour}, \pageref{sixteenth}}
+\subjectletter{E}
+\subjectentry{Egalitarian Clifford family $\Eg$}{\pageref{idx:clifford}}
+\subjectentry{Entanglement witness}{\pageref{idx:witness}}
+\subjectentry{Eventual universality}{\pageref{idx:eventual}}
+\subjectentry{Extraspecial groups}{\pageref{idx:extraspecial}}
+\subjectletter{F}
+\subjectentry{Finite generation}{\pageref{fingen}}
+\subjectentry{Finite groups, classification of}{\pageref{finite}}
+\subjectentry{Flattenings, full and deficient}{\pageref{good}, \pageref{project}}
+\subjectentry{Four-row projection $Q$}{\pageref{fig:pairs}, \pageref{large}}
+\subjectentry{Fourth moment}{\pageref{moment}, \pageref{idx:matrix}}
+\subjectentry{Fredkin gate}{\pageref{nonaff}, \pageref{idx:toffoli}}
+\subjectletter{G}
+\subjectentry{Gate sets, universal subsets of}{\pageref{three}, \pageref{idx:selection}}
+\subjectletter{H}
+\subjectentry{Hamiltonians, available}{\pageref{idx:hamiltonians}}
+\subjectentry{Hamming weight, conservation of}{\pageref{idx:continuous}, \pageref{weight}}
+\subjectletter{I}
+\subjectentry{Inclusion test}{\pageref{order}}
+\subjectentry{Invariant tensor of order fourteen}{\pageref{fourteen}}
+\subjectentry{Irreducible constituent $E_N$}{\pageref{large}}
+\end{minipage}%
+\hfill%
+\begin{minipage}[t]{.475\linewidth}
+\subjectletter{J}
+\subjectentry{Joint error, operator norm}{\pageref{approx}, \pageref{sharpflip}}
+\subjectletter{L}
+\subjectentry{Lattice, meet and join}{\pageref{idx:lattice}}
+\subjectentry{Local families $\LL(H)$}{\pageref{idx:local}, \pageref{norm}}
+\subjectletter{M}
+\subjectentry{Maximal proper families}{\pageref{max}}
+\subjectentry{Minimal universal subsets}{\pageref{decision}}
+\subjectentry{Mixed auxiliary states}{\pageref{idx:mixed}}
+\subjectentry{Monomial axes, intersections of}{\pageref{idx:definitions}, \pageref{twoaxes}}
+\subjectentry{Monomial families $\MM(P,D)$}{\pageref{mon}, \pageref{sec:mon}}
+\subjectletter{N}
+\subjectentry{Nonlocal gates, prescribed}{\pageref{three}, \pageref{idx:selection}}
+\subjectletter{O}
+\subjectentry{Orthogonal affine permutations}{\pageref{tab:perm}, \pageref{orth}}
+\subjectletter{P}
+\subjectentry{Partial swaps}{\pageref{idx:partial}, \pageref{partial-triple}}
+\subjectentry{Pauli frame, recovery of}{\pageref{matched}, \pageref{idx:pauli}}
+\subjectentry{Permutation parts $W,B,O,A,F,S$}{\pageref{tab:perm}}
+\subjectentry{Phase groups $D_j$}{\pageref{mon}, \pageref{diag}, \pageref{fingen}}
+\subjectentry{Phase polynomials, substitution of}{\pageref{parity}}
+\subjectentry{Polynomial ideal of commutators}{\pageref{idx:artin}}
+\subjectentry{Polynomial-time universality test}{\pageref{decision}}
+\subjectletter{Q}
+\subjectentry{Quantum analogue of Post's lattice}{\pageref{idx:post}}
+\subjectletter{R}
+\subjectentry{Reduced density matrices}{\pageref{entropy}, \pageref{marg}}
+\subjectentry{Rotation-invariant family $\RR$}{\pageref{idx:continuous}, \pageref{connected}}
+\subjectletter{S}
+\subjectentry{Separability of twelve-party states}{\pageref{marg}}
+\subjectentry{Singlet contraction}{\pageref{sing}}
+\subjectentry{Stabilization index $s(D)$}{\pageref{sec:order}, \pageref{fingen}}
+\subjectentry{Stabilizer of available tensors}{\pageref{idx:stabilizer}}
+\subjectletter{T}
+\subjectentry{Three-gate bound, sharpness of}{\pageref{partial-triple}, \pageref{idx:joint}}
+\subjectentry{Toffoli gate}{\pageref{sec:order}, \pageref{idx:toffoli}}
+\subjectentry{Transvections, unitary}{\pageref{tv}}
+\subjectletter{U}
+\subjectentry{Universal pairs}{\pageref{pair}}
+\subjectentry{Universality, change under error}{\pageref{change}}
+\subjectentry{Universality, exact criterion}{\pageref{max}}
+\subjectletter{W}
+\subjectentry{Weight-preserving family $\HH(a)$}{\pageref{idx:continuous}, \pageref{commoncharge}}
+\subjectentry{Weil representations}{\pageref{idx:symplectic}}
+\subjectentry{Wire permutations}{\pageref{rules}, \pageref{tab:perm}}
+\end{minipage}
+\par
+\endgroup
+\end{document}

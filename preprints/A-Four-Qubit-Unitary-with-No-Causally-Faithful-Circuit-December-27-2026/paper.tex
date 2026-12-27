@@ -1,0 +1,2572 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[left=30mm,right=30mm,top=27mm,bottom=27mm,headheight=15pt,headsep=14pt]{geometry}
+\usepackage{fancyhdr}
+\usepackage[font=small,labelfont=bf,labelsep=period]{caption}
+\usepackage{needspace}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{microtype}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc}
+\usepackage[unicode,bookmarksnumbered=true]{hyperref}
+\usepackage{bookmark}
+
+\setlength{\emergencystretch}{1em}
+\setlength{\parindent}{1.4em}
+\setlength{\textfloatsep}{14pt plus 3pt minus 2pt}
+\setlength{\intextsep}{13pt plus 3pt minus 2pt}
+\setlength{\jot}{4pt}
+\widowpenalty=10000
+\clubpenalty=10000
+\displaywidowpenalty=10000
+\raggedbottom
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\itshape A four-qubit unitary with no causally faithful circuit}
+\fancyhead[R]{}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+
+\definecolor{inkblue}{RGB}{24,78,139}
+\definecolor{teal}{RGB}{0,119,116}
+\definecolor{rust}{RGB}{172,70,20}
+\hypersetup{
+  colorlinks=true,linkcolor=inkblue,citecolor=inkblue,urlcolor=inkblue,
+  pdftitle={A four-qubit unitary with no causally faithful circuit},
+  pdfsubject={Causal decompositions of unitary quantum channels},
+  pdfkeywords={quantum causal structure, quantum circuits, unitary channels, no-signalling, circuit lower bounds}
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{construction}[theorem]{Construction}
+\newtheorem{definition}[theorem]{Definition}
+\numberwithin{equation}{section}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\SU}{SU}
+\DeclareMathOperator{\SO}{SO}
+\newcommand{\C}{\mathbb C}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\K}{\mathbb K}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\Lin}{\mathcal L}
+\newcommand{\A}{\mathcal A}
+\newcommand{\B}{\mathcal B}
+\newcommand{\G}{G_{\ast}}
+\newcommand{\paulix}{\mathsf X}
+\newcommand{\pauliz}{\mathsf Z}
+\newcommand{\ket}[1]{\lvert #1\rangle}
+\newcommand{\bra}[1]{\langle #1\rvert}
+\newcommand{\proj}[1]{\ket{#1}\!\bra{#1}}
+\newcommand{\doi}[2]{\href{https://doi.org/#1}{#2}}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+
+\title{\LARGE\bfseries A four-qubit unitary with no\\[.12em]causally faithful circuit}
+\author{(author: see paper.pdf)\\[3pt]
+  \small Department of Computer Science and Engineering\\
+  \small Government College of Engineering and Ceramic Technology, Kolkata, India}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Lorenz and Barrett conjectured that every finite-dimensional unitary
+admits an extended circuit in which a directed path connects an input
+to an output exactly when the input influences that output. We disprove
+the conjecture and answer the more general question of van der Lugt
+and Lorenz. We construct a four-qubit unitary for which even arbitrary
+quantum channels, shared entanglement and discards cannot give such
+an exact circuit with finite-dimensional systems. A single ancillary
+qubit, returned to its initial state, suffices to limit the circuit to
+one extra input--output connection. Unitary gates without ancillas
+require exactly two. The proof applies a field derivation to the
+entries of a single circuit and bounds the support of each resulting
+term at both ends of the circuit. For \(N\) qubits, let \(\Delta_N\) be
+the largest, over unitaries, of the minimum number of extra connections
+in an exact circuit. We prove \(N^2-\Delta_N=N^{3/2+o(1)}\).
+\end{abstract}
+
+\section{Introduction}
+
+Two successive applications of the same controlled-NOT gate give the
+identity. The circuit contains a path from the control input to the
+target output, although changing the control has no effect on that
+output. Replacing the two gates by two wires removes every such path.
+Can one always remove all paths that carry no influence, while keeping
+the same transformation?
+
+Let \(U\colon\bigotimes_{a=1}^m A_a\to\bigotimes_{b=1}^n B_b\)
+be unitary. Its \emph{influence graph} \(G_U\) contains the pair
+\((a,b)\) if changing the state of \(A_a\) can change the reduced
+output on \(B_b\) for some fixed joint state of the remaining inputs.
+We call the external input and output systems \emph{terminals}.
+A circuit \(C\) is a finite directed acyclic network of completely
+positive trace-preserving (CPTP) maps on finite-dimensional systems.
+It may prepare joint ancillary states, including entangled states, and
+discard systems. Its \emph{connectivity graph} \(G_C\) contains
+\((a,b)\) if a directed path runs from \(A_a\) to \(B_b\).
+A path entering a gate may leave along any of its output wires.
+We count connected terminal pairs, irrespective of how many paths
+join them.
+
+Write \(\mathcal U(\rho)=U\rho U^\dagger\), and use \(C\) also for
+the channel implemented by the circuit. Exact implementation implies
+\cite[Proposition~2.9]{VL}
+\begin{equation}\label{eq:sound}
+ C=\mathcal U \quad\Longrightarrow\quad G_U\subseteq G_C .
+\end{equation}
+We prove \eqref{eq:sound} in Section~\ref{sec:cube}. An exact circuit is
+\emph{causally faithful} if \(G_C=G_U\) \cite[Sec.~6]{LB}.
+We call the pairs in \(G_C\setminus G_U\) \emph{extra connections}.
+
+\begin{theorem}\label{thm:main}
+There is a unitary \(U\colon X_1X_2X_3A\to Y_1Y_2Y_3B\) on four qubits
+whose influence graph, in the indicated input and output orders, is
+\begin{equation}\label{eq:graph}
+ \G=
+ \begin{array}{c|cccc}
+         &Y_1&Y_2&Y_3&B\\ \hline
+     X_1 &0&1&1&1\\
+     X_2 &1&0&1&1\\
+     X_3 &1&1&0&1\\
+     A   &1&1&1&1
+ \end{array}.
+\end{equation}
+Every circuit implementing \(U\) contains a path \(X_i\to Y_i\) for
+some \(i\in\{1,2,3\}\). For each prescribed \(i\) there is an
+implementation with
+\[
+ G_C=\G\cup\{(X_i,Y_i)\}
+\]
+using unitary gates and one ancillary qubit initialized and returned
+to \(\ket{0}\). With unitary gates and no ancillas the minimum of
+\(\lvert G_C\setminus\G\rvert\) is two.
+\end{theorem}
+
+The first three qubits control eight \(2\times2\) unitaries on the
+fourth qubit. The control bits are then permuted cyclically. We give
+the blocks in Construction~\ref{con:cube} and the explicit parameters
+in \eqref{eq:explicit}. Four nontrivial terminals on each side are
+necessary, so the total input dimension \(16\) is minimal
+(Corollary~\ref{cor:minimal}). For graphs with at most three missing
+pairs we also characterize when every compatible unitary admits a
+circuit respecting the prescribed connectivity
+(Theorem~\ref{thm:class}).
+
+How many extra connections can be unavoidable? For \(N\) input qubits
+and \(N\) output qubits, each a separate terminal, define
+\begin{equation}\label{eq:extremum}
+ \Delta_N=\max_U\ \min_{C\text{ implementing }U}|G_C\setminus G_U|,
+\end{equation}
+where \(U\) ranges over all \(N\)-qubit unitaries. A single gate
+always implements \(U\), and the quantities optimized are integers
+between \(0\) and \(N^2\). Both extrema are therefore attained.
+
+\begin{theorem}\label{thm:density}
+For every \(N\geq1\),
+\begin{equation}\label{eq:density}
+ 2N\bigl\lfloor\sqrt{N/2}\bigr\rfloor
+ \ \leq\ N^2-\Delta_N\
+ \leq\ 10^4N^{3/2}\bigl\lceil\log_2(2N)\bigr\rceil^{7/4}.
+\end{equation}
+In particular, \(N^2-\Delta_N=N^{3/2+o(1)}\).
+\end{theorem}
+
+A single unitary can therefore have few influences while every
+exact implementation connects almost every input to almost every
+output. Indeed, fix a maximizer \(U\) in \eqref{eq:extremum}. For
+every exact implementation \(C\), \eqref{eq:sound} gives
+\[
+ |G_U|+(N^2-|G_C|)=N^2-|G_C\setminus G_U|\leq N^2-\Delta_N .
+\]
+Thus the upper bound in \eqref{eq:density} controls both the number
+of influences and the number of pairs that the circuit can leave
+unconnected.
+
+\subsection{What was known about simultaneous constraints}
+
+For general bipartite channels, Beckman, Gottesman, Nielsen and
+Preskill \cite[Secs.~II, V and VI]{BGNP} gave examples that allow no
+signalling in either direction yet cannot be implemented by local
+operations with shared entanglement alone. For a single no-signalling
+constraint, Eggeling, Schlingemann and Werner
+\cite[Sec.~III of the preprint]{ESW} proved that communication in the
+other direction always suffices.
+
+For unitaries, Schumacher and Westmoreland
+\cite[Eq.~(63) and Fig.~4 of the preprint]{SW} obtained the factorization
+\[
+ B\nrightarrow A
+ \quad\Longrightarrow\quad
+ U_{ABC}=(I_A\otimes W_{BC})(V_{AC}\otimes I_B),
+\]
+with factors ordered by their labels. The output \(A\) leaves before
+\(B\) enters, so the circuit omits the path from \(B\) to \(A\).
+The difficulty with several missing influences is to omit all the
+corresponding paths in the \emph{same} circuit.
+
+Two structural results illustrate this difficulty. Arrighi, Nesme and
+Werner \cite[Theorem~1]{ANW} represented a causal unitary evolution
+on a graph by commuting neighbourhood unitaries on enlarged systems.
+When two neighbourhoods overlap, applying the gates in succession
+can introduce a path through the overlap. Separately, Allen, Barrett,
+Horsman, Lee and Spekkens \cite[Theorem~4]{ABHLS} characterized a
+complete common cause by a product of commuting Choi operators.
+Barrett, Lorenz and Oreshkov \cite[Theorem~4.3]{BLO} applied the
+result to unitary channels. If \(S_b\) is the set of inputs influencing
+\(B_b\), the Choi operator factors as
+\[
+ J_U=\prod_b J_{B_b\mid S_b},\qquad
+ [J_{B_b\mid S_b},J_{B_c\mid S_c}]=0 ,
+\]
+with identity factors understood. A circuit must also specify how to
+distribute the inputs shared by several factors.
+
+Lorenz and Barrett \cite[Secs.~3, 5 and 6]{LB} gave a three-input,
+three-output unitary for which ordinary unitary gates cannot realize
+all the required path absences. They introduced extended circuits
+with direct sums as well as tensor products, proved faithfulness for
+\(\min(m,n)\leq3\), and conjectured it for every finite-dimensional
+unitary \cite[Hypothesis~1]{LB}. Their analysis of the \(4\times4\)
+case left six graphs open \cite[Sec.~6.5, Figs.~34--39]{LB}.
+The graph in \eqref{eq:graph} is their Figure~34 up to relabelling.
+Vanrietvelde, Kristj\'ansson and Barrett \cite[Sec.~6]{VKB}
+formalized the matching of direct-sum indices in routed circuits.
+
+For a fixed unitary and fixed forbidden pairs, the following
+implications concern the existence of exact circuits omitting those
+pairs \cite[Sec.~2.4.2]{VL}.
+\begin{equation}\label{eq:models}
+ \text{ordinary unitary circuit}
+ \ \Longrightarrow\ \text{routed unitary circuit}
+ \ \Longrightarrow\ \text{CPTP circuit}.
+\end{equation}
+Here an ordinary unitary circuit has no ancillary preparations or
+discards. We recall the second implication in Section~\ref{sec:graphs}.
+
+In a 2023 talk, Lorenz \cite[slides~50--51]{LorenzTalk} reported
+a four-input example due to Vanrietvelde for which a proposed routed
+decomposition fails. Vanrietvelde, Mestoudjian and Arrighi
+\cite[Theorem~4.2]{VMA} subsequently proved a positive result for
+one-dimensional quantum cellular automata of radius \(r\) on \(N>4r\)
+sites. Their routed decompositions respect the radius constraint.
+
+Van der Lugt \cite[Theorem~29]{V} identified a canonical circuit
+shape for a prescribed input--output relation. Using this shape,
+van der Lugt and Lorenz \cite[Theorems~3.2 and 4.4]{VL} characterized
+the relations for which ordinary unitary circuits always suffice.
+Their forbidden induced subgraph is \(K_{3,3}\) with two disjoint
+edges removed \cite[Eq.~(8)]{VL}.
+
+Section~2.4.2 of \cite{VL} also announces a separation in which a
+CPTP decomposition exists and a routed unitary decomposition fails.
+It leaves open whether a CPTP decomposition always exists for a
+unitary satisfying the prescribed no-influence conditions.
+Theorem~\ref{thm:main} answers this question negatively.
+By \eqref{eq:models}, the same example disproves Hypothesis~1 of
+Lorenz and Barrett \cite{LB}.
+
+\subsection{Ideas of the proofs}
+
+The obstruction in Theorem~\ref{thm:main} comes from differentiating a
+circuit gate by gate. Suppose for a moment that a circuit of unitary
+gates depends smoothly on a parameter \(s\). By the product rule,
+\[
+ U^{-1}\frac{dU}{ds}=\sum_g Z_g ,
+\]
+where \(Z_g\) is the term in which the gate \(g\) is differentiated.
+The gates after \(g\) cancel in \(Z_g\), which therefore acts only on the
+set \(S_g\) of inputs reaching \(g\). In \(UZ_gU^{-1}\) the gates before
+\(g\) cancel instead, and this operator acts only on the set \(T_g\) of
+outputs reachable from \(g\). Since \(S_g\times T_g\subseteq G_C\),
+a missing path restricts every term. If there is no path from \(X_i\) to
+\(Y_i\), then for each \(g\) either \(Z_g\) acts trivially on \(X_i\) or
+\(UZ_gU^{-1}\) acts trivially on \(Y_i\).
+
+Folkertsma, Grinko, Muuss and Speelman
+\cite[Proposition~4.9, Corollary~4.12 and Theorem~5.1]{FGMS}
+used a related differentiation argument for perfect non-local quantum
+computation. They considered two parties exchanging messages
+simultaneously in one round. Along a smooth path of exact protocols,
+the target can vary only by local unitaries. Finiteness of the
+resulting local equivalence classes for a fixed architecture then
+yields, in particular, an algebraicity condition on a controlled phase.
+
+Here the architecture is an arbitrary acyclic network. We differentiate
+the entries of a \emph{single} exact implementation using a derivation
+\(D\) of the field generated by the circuit and target entries,
+including the entries in a unitary dilation. This permits us to
+prescribe a nonzero derivative at a transcendental parameter.
+After compressing the dilated circuit to the external systems, the two
+support bounds survive and the environment contributes only a scalar
+(Proposition~\ref{prop:support}).
+
+For our unitary these restrictions force the derivatives of all eight
+blocks to be simultaneous commutators. In particular,
+\[
+ D(\tr M_1)=D(\tr M_2)=D(\tr M_3)=0
+\]
+for the three single-control blocks. In the explicit example
+\(\tr M_1=2/\pi\). We can choose \(D(1/\pi)=1\), giving a contradiction.
+The obstruction applies to almost every rotation in the construction
+(Corollary~\ref{cor:trace}).
+
+For algebraic parameters we pass to the function fields of the
+irreducible components of a polynomial system in local Choi matrices.
+The same support argument bounds the joint algebraic degree of the
+parameters in terms of the gate dimensions
+(Theorem~\ref{thm:finite}). After grouping gates by the control inputs
+that reach them, we obtain a positive lower bound on the approximation
+error whenever the total input and output dimensions of each group
+are bounded (Corollary~\ref{cor:gap}).
+
+For Theorem~\ref{thm:density} we apply Theorem~\ref{thm:main} many times
+to one circuit. A register of control qubits selects which three pairs
+of terminals play the roles of \((X_i,Y_i)\). A circuit missing all
+three paths would still miss them after we fixed the register, which
+Theorem~\ref{thm:main} excludes. Each value of the register therefore
+forces at least one path. We want many such triples and few influences.
+To this end we divide six binary strings in three ways into a row label
+and a column label. Each matched pair of labels specifies all six
+strings. A row label and a column label from different divisions specify
+only four. The six edges required by each triple all come from this
+smaller set of label pairs.
+
+\paragraph{Organization.}
+Sections~\ref{sec:cube}--\ref{sec:paths} prove Theorem~\ref{thm:main}.
+Section~\ref{sec:degree} treats local equivalence, algebraic degree and
+approximation. Section~\ref{sec:graphs} proves minimality and the
+graph characterization. Section~\ref{sec:density} proves
+Theorem~\ref{thm:density}.
+
+\paragraph{Conventions and notation.}
+All Hilbert spaces are finite-dimensional over \(\C\). We write \(AB\)
+for \(A\otimes B\), \(\Lin(A)\) for the algebra of linear operators
+on \(A\), and \(I\) for the identity. We denote the field of algebraic
+numbers in \(\C\) by \(\overline{\Q}\). We identify a bipartite graph
+with its edge set or its zero-one matrix, with inputs indexing rows.
+We write \([n]=\{1,\ldots,n\}\), \([M,N]=MN-NM\) and use the
+unnormalized trace. Tensor factors are ordered by their labels.
+
+\section{A controlled unitary on four qubits}\label{sec:cube}
+
+We construct a unitary for which the three influences \(X_k\to Y_k\) are
+absent by design. In the Heisenberg picture, \(X_k\nrightarrow Y_k\)
+means that every operator on \(Y_k\) pulls back to an operator acting
+trivially on \(X_k\). It is enough to arrange this for a phase flip and
+a bit flip at \(Y_k\), since these two generate all operators on a qubit.
+For the phase flip we permute the control bits cyclically, so that
+\(Y_k\) carries the bit of a different input \(X_i\). A bit flip at
+\(Y_k\) then pulls back to a flip of \(x_i\) together with a quotient of
+two blocks on the fourth qubit. We therefore place a matrix at each
+vertex of the three-dimensional cube, and we choose the eight matrices
+so that the quotients along certain parallel edges agree.
+
+\subsection{The eight matrices}
+
+Let \((i,j,k)\) run through \((1,2,3),(2,3,1),(3,1,2)\).
+For \(x\in\{0,1\}^3\) write \(x^i=x\oplus e_i\), where \(e_i\) has
+its single \(1\) at position \(i\). Put
+\[
+ \sigma x=(x_2,x_3,x_1),\qquad
+ \paulix=\begin{pmatrix}0&1\\1&0\end{pmatrix},\qquad
+ \pauliz=\begin{pmatrix}1&0\\0&-1\end{pmatrix}.
+\]
+Thus \((\sigma x)_k=x_i\). For the fourth qubit put
+\(P=\ii\pauliz\), \(Q=\ii\paulix\), \(R=PQ\). These matrices multiply
+like the quaternion units,
+\begin{equation}\label{eq:quat}
+ P^2=Q^2=R^2=-I,\qquad QP=-R,\qquad QR=P,\qquad RP=Q .
+\end{equation}
+
+\begin{construction}\label{con:cube}
+Choose \(O\in\SO(3)\) with rows \(r_i=(t_i,p_i,q_i)\) and
+\(t_1t_2t_3\ne0\). Set
+\begin{equation}\label{eq:Mi}
+ M_i=t_i I+p_i P+q_i Q
+     =\begin{pmatrix}t_i+\ii p_i&\ii q_i\\
+                     \ii q_i&t_i-\ii p_i\end{pmatrix}.
+\end{equation}
+Identifying \(x\) with its support, define
+\begin{equation}\label{eq:blocks}
+ V_{\varnothing}=I,\qquad V_{\{i\}}=M_i,\qquad
+ V_{\{i,j\}}=M_iM_j,\qquad V_{\{1,2,3\}}=R .
+\end{equation}
+The order is cyclic. In particular, \(V_{\{1,3\}}=M_3M_1\).
+The unitary on \(X_1X_2X_3A\) with outputs \(Y_1Y_2Y_3B\) is
+\begin{equation}\label{eq:unitary}
+ U_O=\sum_{x\in\{0,1\}^3}\ket{\sigma x}\!\bra{x}\otimes V_x .
+\end{equation}
+\end{construction}
+
+Since the rows of \(O\) are unit vectors, \eqref{eq:Mi} gives
+\[
+ M_i^\dagger M_i=(t_i^2+p_i^2+q_i^2)I=I,\qquad
+ \det M_i=t_i^2+p_i^2+q_i^2=1 .
+\]
+Moreover \(\det R=\det P\det Q=1\). Thus \(V_x\in\SU(2)\) at each vertex,
+and \(U_O\) is indeed unitary, because
+\(U_O^\dagger U_O=\sum_x\proj{x}\otimes V_x^\dagger V_x
+=\sum_x\proj{x}\otimes I=I\).
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  v/.style={fill=white,inner sep=2.8pt},
+  e/.style={-{Stealth[length=5pt]},line width=.8pt},
+  a/.style={e,inkblue},b/.style={e,teal},c/.style={e,rust},
+  cut/.style={preaction={draw=white,line width=3.6pt,-}}]
+  \node[v] (o) at (0,0) {\(I\)};
+  \node[v] (u) at (4.4,0) {\(M_1\)};
+  \node[v] (v) at (1.9,1.25) {\(M_2\)};
+  \node[v] (w) at (0,2.65) {\(M_3\)};
+  \node[v] (uv) at (6.3,1.25) {\(M_1M_2\)};
+  \node[v] (vw) at (1.9,3.9) {\(M_2M_3\)};
+  \node[v] (wu) at (4.4,2.65) {\(M_3M_1\)};
+  \node[v] (uvw) at (6.3,3.9) {\(R\)};
+  \draw[a] (v)--(uv);
+  \draw[c] (v)--(vw);
+  \draw[a] (vw)--(uvw);
+  \draw[c] (uv)--(uvw);
+  \draw[b] (o)--node[above left,font=\small]{\(x_2\)}(v);
+  \draw[b] (u)--(uv);
+  \draw[b] (w)--(vw);
+  \draw[b] (wu)--(uvw);
+  \draw[a] (o)--node[below,font=\small]{\(x_1\)}(u);
+  \draw[c] (o)--node[left,font=\small]{\(x_3\)}(w);
+  \draw[c,cut] (u)--(wu);
+  \draw[a,cut] (w)--(wu);
+\end{tikzpicture}
+\caption{The block \(V_x\) at each vertex, with arrows from \(x_i=0\) to \(x_i=1\).}
+\label{fig:cube}
+\end{figure}
+
+Seven of the blocks in Figure~\ref{fig:cube} are \(I\), the matrices
+\(M_i\) and their products in cyclic order. The block \(R\) at the last
+vertex needs an explanation. We want the quotient \(V_x^{-1}V_{x^i}\)
+not to depend on \(x_k\). For the edges starting at \(e_j\) and at
+\(e_j+e_k\) this requires
+\begin{align*}
+ V_{\{j,k\}}^{-1}V_{\{1,2,3\}}&=V_{\{j\}}^{-1}V_{\{i,j\}},\\
+ (M_jM_k)^{-1}V_{\{1,2,3\}}&=M_j^{-1}M_iM_j,\\
+ V_{\{1,2,3\}}&=M_jM_kM_j^{-1}M_iM_j .
+\end{align*}
+The last block is therefore determined by the other seven. In fact it is
+determined three times, once for each cyclic \((i,j,k)\). We now show
+that the three expressions agree and that their common value is \(R\).
+
+The rows of \(O\) satisfy \(r_i\cdot r_j=0\) and
+\(r_i\times r_j=r_k\). In coordinates, the second identity reads
+\[
+ p_iq_j-q_ip_j=t_k,\qquad q_it_j-t_iq_j=p_k,\qquad
+ t_ip_j-p_it_j=q_k .
+\]
+Expanding with \eqref{eq:quat}, we obtain
+\begin{align}
+ M_iM_j^\dagger
+ &= (r_i\cdot r_j)I+(p_it_j-t_ip_j)P
+      +(q_it_j-t_iq_j)Q+(q_ip_j-p_iq_j)R \notag\\
+ &= -q_kP+p_kQ-t_kR=-M_kR, \label{eq:cofactor}\\
+ [M_i,M_j]&=2(p_iq_j-q_ip_j)R=2t_kR .\label{eq:comm}
+\end{align}
+Since \(R\) anticommutes with \(P\) and \(Q\), for every \(\ell\) we have
+\[
+ M_\ell R=R(t_\ell I-p_\ell P-q_\ell Q)=RM_\ell^{-1},
+ \qquad M_\ell+M_\ell^{-1}=2t_\ell I .
+\]
+We use the second relation to interchange \(M_j^{-1}\) and \(M_i\),
+\[
+ M_j^{-1}M_i-M_iM_j^{-1}
+   =(2t_jI-M_j)M_i-M_i(2t_jI-M_j)=[M_i,M_j] .
+\]
+Consequently \eqref{eq:cofactor} and \eqref{eq:comm} give
+\begin{align}
+ M_jM_i^{-1}&=(M_iM_j^\dagger)^\dagger=(-M_kR)^\dagger
+             =RM_k^{-1}=M_kR,\notag\\
+ M_j^{-1}M_i&=M_iM_j^{-1}+[M_i,M_j]
+             =(2t_kI-M_k)R=M_k^{-1}R,\notag\\
+ M_iM_jM_i^{-1} M_kM_i
+    &=M_i(M_kR)M_kM_i=M_i(RM_k^{-1})M_kM_i=M_iRM_i=R .\label{eq:vertex}
+\end{align}
+After a cyclic shift of the indices, \eqref{eq:vertex} is the required
+value of the last block. The single choice \(V_{\{1,2,3\}}=R\) thus
+serves all three directions of the cube.
+
+The same relations give the group commutator
+\begin{align}
+ \Lambda_k
+  &:=M_j^{-1}M_iM_jM_i^{-1}
+     =(M_k^{-1}R)(M_kR)=M_k^{-1}(M_k^{-1}R)R=-M_k^{-2}\notag\\
+  &=I-2t_kM_k^{-1}=(1-4t_k^2)I+2t_kM_k ,\label{eq:lambda}
+\end{align}
+where the second line uses \(M_k+M_k^{-1}=2t_kI\) twice. Thus
+\(\Lambda_k\) is a linear combination of \(I\) and \(M_k\), and in
+particular it commutes with \(M_k\).
+
+We can now write all eight blocks in one formula. For
+\(a=x_i,\ b=x_j,\ c=x_k\) we claim
+\begin{equation}\label{eq:factor}
+ \boxed{\displaystyle V_x=M_j^b\,\Lambda_k^{ab}\,M_k^c\,M_i^a .}
+\end{equation}
+If \(ab=0\), the factor \(\Lambda_k\) is absent. The right side is then
+\(M_k^c\), \(M_k^cM_i\) or \(M_jM_k^c\), in agreement with
+\eqref{eq:blocks}. For \(a=b=1\) the definition of \(\Lambda_k\) gives
+\(M_j\Lambda_k=M_iM_jM_i^{-1}\), and by \eqref{eq:vertex}
+\begin{align*}
+ M_j\Lambda_k M_i &= M_i M_j,\\
+ M_j\Lambda_k M_k M_i &= M_i M_j M_i^{-1} M_k M_i=R .
+\end{align*}
+There is one such formula for each cyclic \((i,j,k)\), and all three
+describe the same eight blocks. From \eqref{eq:factor} we will obtain
+the influences of \(U_O\), a circuit with only one extra connection, and
+the lower bound for circuits without ancillas.
+
+\subsection{Quotients along parallel edges}
+
+For an edge \(x\to x^i\) there are two quotients, one for each side on
+which we can divide,
+\begin{equation}\label{eq:quot}
+ R_i(x)=V_x^{-1}V_{x^i},\qquad
+ L_i(x)=V_{x^i}V_x^{-1},\qquad
+ V_{x^i}=V_xR_i(x)=L_i(x)V_x .
+\end{equation}
+In \eqref{eq:quot} we use \eqref{eq:factor} with \((i,j,k)\) for
+\(R_i\) and with \((k,i,j)\) for \(L_i\). In the notation \(a=x_i\),
+\(b=x_j\), \(c=x_k\) the two formulas are
+\[
+ V_x=M_j^{b}\,\Lambda_k^{ab}\,M_k^{c}\,M_i^{a}
+    =M_i^{a}\,\Lambda_j^{ca}\,M_j^{b}\,M_k^{c} .
+\]
+Suppose \(x_i=0\). Then both products reduce to \(V_x=M_j^bM_k^c\), and
+passing to \(x^i\) inserts the factors \(\Lambda_k^b\) and \(M_i\) in
+the first and \(M_i\Lambda_j^c\) in the second. As \(\Lambda_k\)
+commutes with \(M_k\), this gives
+\begin{align}
+ R_i(x)
+  &=M_k^{-c}M_j^{-b}M_j^b\Lambda_k^b M_k^c M_i
+    =\Lambda_k^b M_i,\notag\\
+ L_i(x)
+  &=M_i\Lambda_j^c M_j^b M_k^c M_k^{-c}M_j^{-b}
+    =M_i\Lambda_j^c .\label{eq:ratios}
+\end{align}
+Substituting \(b=x_j\) and \(c=x_k\) in \eqref{eq:ratios}, we obtain
+\begin{equation}\label{eq:table}
+\begin{array}{cc|cc|cc}
+ x_j&x_k&V_x&V_{x^i}& R_i(x)&L_i(x)\\ \hline
+ 0&0&I&M_i&M_i&M_i\\
+ 1&0&M_j&M_iM_j&M_j^{-1}M_iM_j&M_i\\
+ 0&1&M_k&M_kM_i&M_i&M_kM_iM_k^{-1}\\
+ 1&1&M_jM_k&R&M_j^{-1}M_iM_j&M_kM_iM_k^{-1}
+\end{array}
+\end{equation}
+The column of \(R_i\) depends only on \(x_j\), and the column of \(L_i\)
+only on \(x_k\). Reversing an edge inverts both quotients, and the same
+is therefore true when \(x_i=1\). Hence
+\begin{equation}\label{eq:indep}
+ R_i(x^k)=R_i(x),\qquad L_i(x^j)=L_i(x)
+ \qquad(x\in\{0,1\}^3).
+\end{equation}
+
+Each of the last two columns of \eqref{eq:table} contains two different
+values. Later we will meet operators that commute with both of them,
+and the next lemma shows that such operators are scalar.
+
+\begin{lemma}\label{lem:pair}
+For \(W=M_j^{-1}M_iM_j\) or \(W=M_kM_iM_k^{-1}\),
+\begin{equation}\label{eq:detcomm}
+ \det[M_i,W]=16t_j^2t_k^2,\qquad
+ \{F\in\Lin(\C^2):[F,M_i]=[F,W]=0\}=\C I .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+By \eqref{eq:ratios} and \eqref{eq:table} the two matrices \(W\) are
+\(\Lambda_kM_i\) and \(M_i\Lambda_j\). Hence, by \eqref{eq:comm} and
+\eqref{eq:lambda},
+\begin{align*}
+ [M_i,M_j^{-1}M_iM_j]
+   &=[M_i,\Lambda_k]M_i
+     =2t_k[M_i,M_k]M_i=-4t_jt_kRM_i,\\
+ [M_i,M_kM_iM_k^{-1}]
+   &=M_i[M_i,\Lambda_j]
+     =2t_jM_i[M_i,M_j]=4t_jt_kM_iR .
+\end{align*}
+Since \(\det M_i=\det R=1\), both determinants are \(16t_j^2t_k^2\ne0\).
+
+Now let \(F\) commute with \(M_i\) and \(W\). Choose \(w\) such that
+\(w,M_iw\) form a basis. Such a vector exists since \(M_i\) is
+nonscalar. If \(Fw=aw+bM_iw\), then
+\[
+ F M_iw=M_iFw=(aI+bM_i)M_iw,\qquad F=aI+bM_i .
+\]
+Therefore \(0=[F,W]=b[M_i,W]\), which gives \(b=0\).
+\end{proof}
+
+\subsection{The influence graph}
+
+To read off the graph we use the Heisenberg picture
+\cite[Definition~2.1]{VL}. For a set \(S\) of input labels and a
+set \(T\) of output labels let
+\[
+ \A_S=\Lin\Bigl(\bigotimes_{a\in S} A_a\Bigr)\otimes I_{S^c},
+ \qquad
+ \B_T=\Lin\Bigl(\bigotimes_{b\in T} B_b\Bigr)\otimes I_{T^c}.
+\]
+We regard these as subalgebras on the full input and output, respectively.
+Then
+\begin{equation}\label{eq:heis}
+ a\nrightarrow b
+ \quad\Longleftrightarrow\quad
+ U^\dagger\B_{\{b\}}U\subseteq\A_{\{a\}^c}.
+\end{equation}
+Indeed, for \(Z\in\B_{\{b\}}\) the condition on the left is
+\[
+ \tr\bigl(((\rho_a-\rho'_a)\otimes\tau)\,U^\dagger ZU\bigr)=0
+\]
+for all states \(\rho_a,\rho'_a,\tau\). The differences span the
+traceless matrices on \(A_a\) over \(\C\), and the states \(\tau\)
+span all matrices on the remaining inputs. Thus the condition says that
+\(U^\dagger ZU\) acts trivially on \(A_a\).
+
+This also gives \eqref{eq:sound}. Let \(\operatorname{Anc}_C(b)\)
+denote the inputs with a path to \(B_b\), and pull an operator on
+\(B_b\) back through the gates in reverse order. The adjoint of each
+gate \(\Phi\) satisfies \(\Phi^*(I)=I\). A gate outside the ancestors of
+\(B_b\) sees only identity factors throughout this calculation and has
+no effect. Therefore
+\[
+ U^\dagger\B_{\{b\}}U=C^*(\B_{\{b\}})
+     \subseteq\A_{\operatorname{Anc}_C(b)} .
+\]
+
+\begin{proposition}\label{prop:graph}
+Every \(U_O\) in Construction~\ref{con:cube} has \(G_{U_O}=\G\).
+\end{proposition}
+
+\begin{proof}
+Write \(U=U_O\). Since \((\sigma x)_k=x_i\), flipping the output bit at
+\(Y_k\) changes \(\sigma x\) into \(\sigma(x^i)\). The pullbacks of the
+two Pauli generators at \(Y_k\) are therefore
+\begin{align}
+ U^\dagger\pauliz_{Y_k}U&=\pauliz_{X_i},\label{eq:Z}\\
+ U^\dagger\paulix_{Y_k}U
+ &=\sum_x\ket{x^i}\!\bra{x}\otimes V_{x^i}^{-1}V_x
+   =\sum_x\ket{x^i}\!\bra{x}\otimes R_i(x)^{-1}.
+ \label{eq:X}
+\end{align}
+By \eqref{eq:indep} the block \(R_i(x)^{-1}\) does not depend on
+\(x_k\). Both operators therefore act trivially on \(X_k\).
+Since \(I,\paulix,\pauliz,\paulix\pauliz\) span the one-qubit
+algebra, \eqref{eq:heis} gives \(X_k\nrightarrow Y_k\).
+
+All other influences on \(Y_k\) are present. Equation~\eqref{eq:Z} gives
+\(X_i\to Y_k\). At \(x=0,e_j\) the blocks in \eqref{eq:X} are
+\(M_i^{-1}\) and \(M_j^{-1}M_i^{-1}M_j\). They are distinct by
+Lemma~\ref{lem:pair}, so \(X_j\to Y_k\). Moreover \(M_i^{-1}\) is
+nonscalar, which gives \(A\to Y_k\).
+
+For the remaining output, \(Z\in\Lin(B)\) gives
+\[
+ U^\dagger(I\otimes Z)U
+   =\sum_x\proj{x}\otimes V_x^{-1}ZV_x .
+\]
+The block at \(0\) is \(Z\), so \(A\to B\). For each \(i\), taking
+\(Z=M_j\) and comparing \(0\) with \(e_i\) gives
+\[
+ M_i^{-1}M_jM_i-M_j=M_i^{-1}[M_j,M_i]\ne0 .
+\]
+Hence \(X_i\to B\) for all \(i\), as required.
+\end{proof}
+
+\section{A necessary condition for a circuit decomposition}\label{sec:rect}
+
+We now return to a general unitary \(U\) and an exact circuit for it.
+For each gate \(g\) of the circuit, let \(S_g\) consist of the external
+inputs with a path to \(g\), and \(T_g\) of the external outputs with a
+path from \(g\). Concatenating paths at \(g\) gives
+\begin{equation}\label{eq:rectangle}
+ S_g\times T_g\subseteq G_C .
+\end{equation}
+Thus if there is no path from an input \(a\) to an output \(b\), every
+gate satisfies \(a\notin S_g\) or \(b\notin T_g\). We will turn this
+statement about the wiring into a statement about \(U\). The two sets in
+\eqref{eq:rectangle} will bound the support of a single operator, which
+we express once at the input and once at the output.
+
+\subsection{Dilating the gates}
+
+We first replace the gates by invertible ones. For this we retain all
+systems discarded by the circuit, as in \cite[Proposition~A.2]{VL}. Fix
+a product basis on each collection of wires. A gate from dimension \(d\)
+to dimension \(e\) has a Kraus representation with at most \(de\) terms,
+by the spectral decomposition of its \(de\times de\) Choi matrix.
+Padding with zeros, write
+\[
+ \Phi(\rho)=\sum_{\ell=1}^{de} K_\ell\rho K_\ell^\dagger,\qquad
+ \sum_{\ell=1}^{de}K_\ell^\dagger K_\ell=I_d.
+\]
+We collect the Kraus matrices in one map on the subspace
+\(\C^d\otimes\ket{0}\),
+\begin{equation}\label{eq:gate}
+ G_g(\psi\otimes\ket{0})
+      =\sum_{\ell=1}^{de}K_\ell\psi\otimes\ket{\ell} .
+\end{equation}
+It is an isometry, since \(\sum_\ell K_\ell^\dagger K_\ell=I_d\).
+Since \(d\cdot e^2=e\cdot de\), we may complete orthonormal bases to
+obtain a unitary
+\[
+ G_g\colon \C^d\otimes\C^{e^2}\longrightarrow
+                 \C^e\otimes\C^{de}.
+\]
+The new input is private to \(g\) and its new output goes directly
+to the environment, so no path between original terminals is added. The
+construction includes preparations (\(d=1\)) and discards (\(e=1\)). In
+particular, we use a single preparation gate for any shared ancillary
+state.
+
+Let \(W\) be the resulting unitary, \(J_0\psi=\psi\otimes\ket{0}\)
+the embedding with all private inputs initialized, and \(E\) the
+joint environment at the output. Since the circuit implements \(U\)
+exactly, the final state of the environment cannot depend on the input.
+More precisely, there is one unit vector \(\eta\in E\) with
+\begin{equation}\label{eq:exact}
+ WJ_0=J_\eta U,\qquad
+ J_\eta\phi=\phi\otimes\eta,\qquad
+ J_0^\dagger W^{-1}=U^{-1}J_\eta^\dagger .
+\end{equation}
+To see this, let \(K_r=(I\otimes\bra{r})WJ_0\) in an orthonormal basis
+of \(E\) and let \(\operatorname{vec}\) stack the columns of a matrix.
+The \(K_r\) are Kraus matrices of the channel
+\(\rho\mapsto U\rho U^\dagger\). By equality of the Choi matrices,
+\[
+ \sum_r\operatorname{vec}(K_r)\operatorname{vec}(K_r)^\dagger
+   =\operatorname{vec}(U)\operatorname{vec}(U)^\dagger .
+\]
+The right side has rank one. For each \(v\perp\operatorname{vec}(U)\),
+\begin{align*}
+ 0&=\sum_r |v^\dagger\operatorname{vec}(K_r)|^2,\\
+ \operatorname{vec}(K_r)&\in\C\operatorname{vec}(U),\\
+ K_r&=\eta_r U,\qquad \sum_r|\eta_r|^2=1 .
+\end{align*}
+Hence \(\eta=\sum_r\eta_r\ket r\) satisfies the first equation of
+\eqref{eq:exact}, and the last one is its adjoint.
+This is the fixed environment property used in
+\cite[Lemma~4.1]{FGMS}.
+
+\subsection{Varying one gate algebraically}
+
+If the gates depended on a parameter, we could differentiate the circuit
+and ask how much each gate contributes to the derivative of \(U\). Our
+circuit is fixed, but its matrix entries lie in a field, and we can
+differentiate in that field. Let \(\K\subseteq\C\) be a field containing
+the entries of \(U\), \(\eta\), every completed gate \(G_g\), and their
+complex conjugates. A \(\Q\)-derivation \(D\colon\K\to\K\)
+is a \(\Q\)-linear map with
+\[
+ D(ab)=D(a)b+aD(b).
+\]
+In particular \(D(1)=0\), and \(D\) vanishes on \(\Q\). We apply \(D\)
+entrywise, so \(D(MN)=D(M)N+MD(N)\). This product rule is all we need.
+The argument uses no relation between \(D(\overline a)\) and
+\(\overline{D(a)}\).
+
+For each gate \(g\) let \(W_g\) be the matrix obtained in the
+composition for \(W\) by replacing just \(G_g\) by \(D(G_g)\). All
+wire permutations have rational entries and are not affected by \(D\).
+Hence
+\begin{equation}\label{eq:product}
+ D(W)=\sum_g W_g .
+\end{equation}
+The matrix \(W_g\) differs from \(W\) in one gate only. When we multiply
+it by \(W^{-1}\) from either side, most of the circuit cancels, and this
+restricts the support of the product.
+
+\begin{proposition}\label{prop:support}
+If \(C\) implements \(U\), then for every \(D\) as above,
+\begin{equation}\label{eq:sum}
+ U^{-1}D(U)=\sum_g Z_g-\lambda I,\qquad
+ Z_g\in\A_{S_g},\qquad U Z_g U^{-1}\in\B_{T_g}
+\end{equation}
+for some \(\lambda\in\K\). In particular, for every \(G\supseteq G_C\),
+\begin{equation}\label{eq:span}
+ U^{-1}D(U)\in
+ \mathcal W_G(U):=\sum_{S\times T\subseteq G}
+ \bigl(\A_S\cap U^{-1}\B_T U\bigr).
+\end{equation}
+\end{proposition}
+
+The left side of \eqref{eq:sum} depends only on \(U\) and \(D\). On the
+right, each gate contributes one term. It acts only on the inputs that
+reach the gate, and after conjugation by \(U\) only on the outputs that
+the gate reaches.
+
+\begin{proof}
+We first isolate \(g\) in \(W\), and then restrict the resulting
+operators to the original systems.
+
+\noindent\textbf{Step 1. Cancellation on the enlarged systems.}
+Write \(\widetilde S_g,\widetilde T_g\) for the corresponding input
+and output sets including the private systems. Group the strict
+ancestors of \(g\) into \(K\), its strict descendants into \(L\),
+and all incomparable gates into \(H\). A predecessor of an ancestor
+is an ancestor, and a successor of a descendant is a descendant.
+We can therefore order the gates as in Figure~\ref{fig:cuts}, using
+identity wires for systems that bypass a group.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+ wire/.style={-{Stealth[length=4.5pt]},line width=.65pt},
+ box/.style={draw=inkblue,fill=inkblue!5,line width=.65pt,
+            minimum width=12mm,minimum height=21mm},
+ lab/.style={font=\small}]
+ \node[box] (K) at (1.65,1.42) {\(K\)};
+ \node[box] (L) at (7.15,1.42) {\(L\)};
+ \node[box,draw=teal,fill=teal!8,minimum height=9mm,minimum width=16mm]
+     (G) at (4.4,2.03) {\(G_g\)};
+ \node[box,draw=black!65,fill=black!3,minimum height=19mm,minimum width=16mm]
+     (H) at (4.4,.05) {\(H\)};
+ \draw[wire] (-.15,1.42) node[left,lab]{\(\widetilde S_g\)} -- (K);
+ \draw[wire] (K.east |- G.west) -- (G.west);
+ \draw[wire] (G.east) -- (L.west |- G.east);
+ \draw[wire] (L) -- (8.95,1.42) node[right,lab]{\(\widetilde T_g\)};
+ \draw[wire] (K.east |- 0,.68) -- (H.west |- 0,.68);
+ \draw[wire] (H.east |- 0,.68) -- (L.west |- 0,.68);
+ \draw[wire] (-.15,-.53) node[left,lab]{\(\widetilde S_g^{\,c}\)}
+     -- (H.west |- 0,-.53);
+ \draw[wire] (H.east |- 0,-.53) -- (8.95,-.53)
+     node[right,lab]{\(\widetilde T_g^{\,c}\)};
+\end{tikzpicture}
+\caption{A gate \(g\) between its ancestors \(K\) and descendants \(L\).
+Each line denotes a collection of wires, possibly empty.}
+\label{fig:cuts}
+\end{figure}
+
+Suppressing wire permutations, we have
+\begin{align*}
+ W&=(L\otimes I)(G_g\otimes H)(K\otimes I),\\
+ W_g&=(L\otimes I)(D(G_g)\otimes H)(K\otimes I),\\
+ W^{-1}&=(K^{-1}\otimes I)(G_g^{-1}\otimes H^{-1})(L^{-1}\otimes I).
+\end{align*}
+Now we multiply \(W_g\) by \(W^{-1}\) in the two orders. In
+\(W^{-1}W_g\) the factors \(L\) and \(H\) cancel, and in \(W_gW^{-1}\)
+the factors \(K\) and \(H\) cancel. We obtain
+\begin{align}
+ W^{-1} W_g
+   &=(K^{-1}\otimes I)(G_g^{-1}D(G_g)\otimes I)(K\otimes I),
+      \label{eq:cancelin}\\
+ W_g W^{-1}
+   &=(L\otimes I)(D(G_g)G_g^{-1}\otimes I)(L^{-1}\otimes I).
+      \label{eq:cancelout}
+\end{align}
+Every input of an ancestor of \(g\) reaches \(g\), and every
+output of a descendant is reachable from \(g\). Thus in
+\eqref{eq:cancelin}, \(K\) acts only on \(\widetilde S_g\). In
+\eqref{eq:cancelout}, \(L^{-1}\) acts only on \(\widetilde T_g\).
+The two products are therefore the identity on the respective
+complementary factors.
+
+\noindent\textbf{Step 2. Restriction to the external systems.}
+Set \(Z_g=J_0^\dagger W^{-1}W_gJ_0\). By \eqref{eq:exact},
+\begin{align}
+ Z_g&=U^{-1}J_\eta^\dagger W_gJ_0, \notag\\
+ UZ_gU^{-1}
+   &=J_\eta^\dagger W_gJ_0U^{-1}
+     =J_\eta^\dagger W_gW^{-1}J_\eta .\label{eq:both}
+\end{align}
+In other words, \(Z_g\) is a matrix element of \eqref{eq:cancelin} on the
+private systems, and \(UZ_gU^{-1}\) is one of \eqref{eq:cancelout}.
+Taking such a matrix element leaves the identity on every untouched
+external factor.
+In particular, for any vector \(\eta\) on \(E\) and operator \(M\) on
+the outputs in \(T_g\) together with \(E\),
+\[
+ J_\eta^\dagger(M\otimes I_{T_g^c})J_\eta
+   =\bigl((I_{T_g}\otimes\bra{\eta})M(I_{T_g}\otimes\ket{\eta})\bigr)
+     \otimes I_{T_g^c}.
+\]
+Thus \eqref{eq:cancelin}--\eqref{eq:both} give
+\(Z_g\in\A_{S_g}\) and \(UZ_gU^{-1}\in\B_{T_g}\), even when
+\(\eta\) is entangled across the private outputs.
+
+It remains to add the terms. Since \(D(J_0)=0\), equations
+\eqref{eq:exact} and \eqref{eq:product} give
+\begin{align*}
+ \sum_g Z_g
+ &=U^{-1}J_\eta^\dagger D(W)J_0\\
+ &=U^{-1}J_\eta^\dagger D(J_\eta U)\\
+ &=U^{-1}J_\eta^\dagger D(J_\eta)U+U^{-1}D(U)\\
+ &=(\eta^\dagger D(\eta))I+U^{-1}D(U).
+\end{align*}
+This proves \eqref{eq:sum} with \(\lambda=\eta^\dagger D(\eta)\).
+Equation~\eqref{eq:span} follows from \eqref{eq:rectangle}, since every
+summand in \eqref{eq:span} contains the scalars.
+\end{proof}
+
+\section{The obstruction from the three missing paths}\label{sec:proof}
+
+We apply Proposition~\ref{prop:support} to \(U=U_O\) and suppose that all
+three paths \(X_i\to Y_i\) are missing. Every gate then has to avoid
+\(X_i\) at the input or \(Y_i\) at the output, for each \(i\). What can
+such a gate still contribute to \(U^{-1}D(U)\)?
+
+\subsection{Operators supported at both ends}
+
+For a single missing pair \((X_i,Y_i)\), a rectangle
+\(S\times T\subseteq\G\) must omit \(X_i\) from \(S\) or \(Y_i\)
+from \(T\). Making one such choice for each \(i\) gives eight
+maximal rectangles. Their intersections of operator spaces can be
+computed on the full four-qubit system.
+
+\begin{lemma}\label{lem:blocks}
+Suppose \(S\times T\subseteq\G\) and
+\(Z\in\A_S\cap U^{-1}\B_T U\). Then either \(Z\) acts on a single
+input qubit or \(UZU^{-1}\) acts on a single output qubit, with
+identities on all other factors. In fact,
+\begin{equation}\label{eq:localspan}
+ \mathcal W_{\G}(U)=
+ \sum_{a\in\{X_1,X_2,X_3,A\}}\A_{\{a\}}
+ + U^{-1}\left(\sum_{b\in\{Y_1,Y_2,Y_3,B\}}\B_{\{b\}}\right)U .
+\end{equation}
+This space has complex dimension \(22\).
+\end{lemma}
+
+\begin{proof}
+For each \(i\), choose one of the two omissions that holds, and
+write \(J\) for the indices where we choose \(Y_i\notin T\). Then
+\[
+ S\subseteq\{A\}\cup\{X_i:i\in J\},\qquad
+ T\subseteq\{B\}\cup\{Y_i:i\notin J\}.
+\]
+For \(J=\varnothing\), \(Z\) acts only on \(A\).
+For \(J=[3]\), \(UZU^{-1}\) acts only on \(B\).
+We treat the other cases with \((i,j,k)\) cyclic.
+
+\smallskip
+\noindent\textbf{Case 1. \(J=\{i\}\).}
+Here \(Z\) acts on \(X_i A\) and commutes with
+\(U^{-1}\paulix_{Y_i}U\), since \(Y_i\notin T\).
+By \eqref{eq:X}, this last operator flips \(x_j\) and applies
+\(R_j(x)^{-1}\) to \(A\). The matrix \(R_j(x)\) is independent of
+\(x_i\). Write
+\[
+ Z=\sum_{u,v=0}^1(\ket u\!\bra v)_{X_i}\otimes F_{uv}
+\]
+with identities on \(X_j X_k\) suppressed. Taking the \(u,v\)
+coefficient on \(X_i\) and the coefficient of the flip on \(X_j\)
+shows that each \(F_{uv}\) commutes with \(R_j(x)^{-1}\) for every
+\(x\), hence also with \(R_j(x)\). Set \(x_j=0\) and take
+\(x_k=0,1\) in \eqref{eq:table}. We obtain
+\[
+ [F_{uv},M_j]=[F_{uv},M_k^{-1}M_jM_k]=0 .
+\]
+By Lemma~\ref{lem:pair}, each \(F_{uv}\) is scalar. Thus
+\(Z\in\A_{\{X_i\}}\).
+
+\smallskip
+\noindent\textbf{Case 2. \(J^c=\{i\}\).}
+Now \(H=UZU^{-1}\) acts on \(Y_i B\). Since \(X_i\notin S\), it
+commutes with
+\[
+ U\paulix_{X_i}U^{-1}
+ =\sum_x\ket{\sigma(x^i)}\!\bra{\sigma x}\otimes L_i(x).
+\]
+This operator flips the bit of \(Y_k\). Its blocks are independent
+of \(x_j\), the bit of \(Y_i\), by \eqref{eq:indep}. As in Case~1,
+each coefficient of \(H\) on \(Y_i\) commutes with every \(L_i(x)\).
+At \(x_i=0\), the choices \(x_k=0,1\) give \(M_i\) and
+\(M_kM_iM_k^{-1}\). Lemma~\ref{lem:pair} makes every coefficient
+scalar, so \(H\in\B_{\{Y_i\}}\).
+
+This proves the forward inclusion in \eqref{eq:localspan}.
+For the reverse inclusion, \eqref{eq:heis} puts every pulled-back
+single-output operator on the inputs influencing that output.
+Likewise, if \(a\nrightarrow b\), every operator on \(A_a\) commutes
+with \(U^{-1}\B_{\{b\}}U\). Its conjugate by \(U\) therefore acts
+trivially on \(B_b\). Thus every single-input algebra lies in the summand for that
+input and the set of outputs it influences.
+
+Each of the two sums in \eqref{eq:localspan} has dimension
+\(1+4\cdot3=13\), by splitting off the scalar part on each qubit.
+We claim that their intersection is spanned by \(I\) and the three
+\(\pauliz_{X_i}\). These four operators belong to both sums by
+\eqref{eq:Z}. Conversely, if \(Z\) belongs to both, its block from
+\(x\) to \(x^i\) is scalar on \(A\) and, in the output description,
+a scalar multiple of \(V_{x^i}^{-1}V_x\). The latter is nonscalar
+by \eqref{eq:table} and Lemma~\ref{lem:pair}, so the block vanishes.
+Blocks changing more than one bit vanish by single-qubit support.
+The traceless part \(F\) of the diagonal block on \(A\) is independent
+of \(x\), and so is \(V_x F V_x^{-1}\) on \(B\). Comparing \(0\)
+and \(e_i\) shows that \(F\) commutes with every \(M_i\), hence is
+scalar by Lemma~\ref{lem:pair}. Thus \(F=0\), proving the claim.
+The dimension in \eqref{eq:localspan} is \(13+13-4=22\).
+\end{proof}
+
+For the trace argument we need only diagonal control blocks. Define
+\begin{align}
+ f_Z(x)&=(\bra{x}\otimes I)Z(\ket{x}\otimes I),\notag\\
+ h_Z(x)&=(\bra{\sigma x}\otimes I)UZU^{-1}(\ket{\sigma x}\otimes I)
+       =V_x f_Z(x)V_x^{-1} .\label{eq:fh}
+\end{align}
+In Lemma~\ref{lem:blocks}, an operator on \(A\) gives constant
+\(f_Z\), and an operator on \(B\) gives constant \(h_Z\).
+For a control qubit on either side, \(f_Z(x)\) is scalar for every \(x\).
+
+\subsection{The three traces}
+
+Suppose \(C\) implements \(U_O\) with \(G_C\subseteq\G\). Take
+\(\K\) to be the field generated over \(\Q\) by the entries of
+\(O\), \(V_x\), \(U_O\), \(\eta\), \(G_g\) and their complex
+conjugates. This is a finitely generated extension, regardless of
+the ancillary dimensions. We now add up the contributions of all gates.
+
+\begin{proposition}\label{prop:traces}
+If \(C\) implements \(U_O\) and \(G_C\subseteq\G\), then for every
+\(\Q\)-derivation \(D\) of \(\K\) there is a single \(2\times 2\) matrix
+\(N\) such that
+\begin{equation}\label{eq:conjugation}
+ D(V_x)=[N,V_x]\quad\text{for all }x .
+\end{equation}
+In particular \(D(t_1)=D(t_2)=D(t_3)=0\).
+\end{proposition}
+
+Thus a field derivation respecting the identities of this family
+acts on its eight blocks by one infinitesimal conjugation. This
+statement concerns derivations of the specified field. An arbitrary
+perturbation of a gate can take the target outside the family.
+
+\begin{proof}
+Equation~\eqref{eq:unitary} gives
+\[
+ U^{-1}D(U)=\sum_x\proj{x}\otimes V_x^{-1}D(V_x).
+\]
+By Lemma~\ref{lem:blocks}, the diagonal blocks of each \(Z_g\)
+in \eqref{eq:sum} have one of the forms
+\[
+ M_g,\qquad V_x^{-1}N_gV_x,\qquad c_g(x)I ,
+\]
+where \(M_g,N_g\) are independent of \(x\). Let \(M\) and \(N\) be the
+sums of the \(M_g\) and of the \(N_g\), and collect all scalars,
+including \(-\lambda I\), in \(c_xI\). Comparing the blocks at \(x\)
+and at \(0\) eliminates \(M\) and gives
+\begin{align}
+ V_x^{-1}D(V_x)&=M+V_x^{-1}NV_x+c_x I,\label{eq:aggregate}\\
+ 0&=M+N+c_0 I\qquad (V_0=I),\notag\\
+ D(V_x)&=NV_x-V_xN+(c_x-c_0)V_x .\label{eq:withscalar}
+\end{align}
+It remains to show that \(c_x=c_0\). Here we use that \(\det V_x=1\).
+For \(V=\left(\begin{smallmatrix}a&b\\c&d\end{smallmatrix}\right)\)
+of determinant one,
+\begin{align*}
+ \tr\bigl(V^{-1}D(V)\bigr)
+ &=dD(a)-bD(c)-cD(b)+aD(d)\\
+ &=D(ad-bc)=D(1)=0 .
+\end{align*}
+Multiplying \eqref{eq:withscalar} by \(V_x^{-1}\) and taking traces,
+\[
+ 0=\tr(V_x^{-1}NV_x)-\tr N+2(c_x-c_0)=2(c_x-c_0).
+\]
+This proves \eqref{eq:conjugation}. At \(x=e_i\) we have
+\[
+ 2D(t_i)=D(\tr M_i)=\tr D(M_i)=\tr[N,M_i]=0 .\qedhere
+\]
+\end{proof}
+
+The gate entries may satisfy algebraic relations with the target
+parameters. The following fact lets us differentiate at a transcendental
+parameter even after adjoining all the gate entries.
+
+\begin{lemma}\label{lem:field}
+Let \(\K\) be a finitely generated field extension of \(\Q\).
+If \(\tau\in\K\) is transcendental over \(\Q\), there is a
+\(\Q\)-derivation \(D\) of \(\K\) with \(D(\tau)=1\).
+\end{lemma}
+
+\begin{proof}
+Extend \(\{\tau\}\) to a transcendence basis
+\(\{\tau,z_2,\ldots,z_s\}\) by successively adjoining algebraically
+independent generators. On the rational function field in this basis
+take \(D=\partial/\partial\tau\). The remaining generators are
+algebraic, and we extend \(D\) to them one at a time. For one algebraic
+adjunction \(F\subseteq F(\alpha)\), let
+\(p(X)=\sum_\ell a_\ell X^\ell\) be the minimal polynomial of
+\(\alpha\). In characteristic zero, \(p'(\alpha)\ne0\). If \(D\) extends
+to \(F(\alpha)\), differentiating \(p(\alpha)=0\) leaves only one
+possible value \(b\) for \(D(\alpha)\). Accordingly, set
+\[
+ b=-\frac{\sum_\ell D(a_\ell)\alpha^\ell}{p'(\alpha)},\qquad
+ \delta\Bigl(\sum_\ell c_\ell X^\ell\Bigr)
+ =\sum_\ell D(c_\ell)\alpha^\ell+
+      b\sum_{\ell\geq1}\ell c_\ell\alpha^{\ell-1}.
+\]
+Then
+\begin{align*}
+ \delta(p)&=\sum_\ell D(a_\ell)\alpha^\ell+b\,p'(\alpha)=0,\\
+ \delta(pq)&=p(\alpha)\delta(q)+\delta(p)q(\alpha)=0 .
+\end{align*}
+Thus \(D(q(\alpha))=\delta(q)\) is well defined on
+\(F[X]/(p)=F(\alpha)\) and satisfies the product rule. Repeating
+for the remaining generators proves the assertion.
+\end{proof}
+
+\begin{corollary}[Trace obstruction]\label{cor:trace}
+For \(i=1,2,3\), the functional
+\[
+ \mathcal L_i(Z)=
+ \tr\!\left((M_i-t_iI)\bigl(f_Z(e_i)-f_Z(0)\bigr)\right)
+\]
+vanishes on \(\mathcal W_{\G}(U)\). For any \(\Q\)-derivation of a
+field containing the entries of the construction,
+\[
+ \mathcal L_i\bigl(U^{-1}D(U)\bigr)=2D(t_i).
+\]
+Consequently,
+\begin{equation}\label{eq:algebraic}
+ U_O\ \text{has a causally faithful circuit}
+ \quad\Longrightarrow\quad
+ t_1,t_2,t_3\in\overline{\Q}.
+\end{equation}
+In particular, for Haar-almost every \(O\in\SO(3)\), \(U_O\) has
+no causally faithful circuit.
+\end{corollary}
+
+\begin{proof}
+The first assertion also gives a direct test for the trace
+condition of Proposition~\ref{prop:traces}. In \eqref{eq:fh},
+constant \(f_Z\) gives zero difference, and scalar blocks give zero
+because \(M_i-t_iI\) is traceless. If \(h_Z\) is constant, say \(H\),
+the difference is \(M_i^{-1}HM_i-H\). Its product with \(M_i-t_iI\)
+has trace zero by cyclicity. Lemma~\ref{lem:blocks} and linearity
+give the assertion on the entire sum.
+
+For \(Z=U^{-1}D(U)\), the two blocks are \(M_i^{-1}D(M_i)\)
+and \(0\). Since \(\det M_i=1\),
+\[
+ \mathcal L_i(Z)=\tr D(M_i)-t_i\tr(M_i^{-1}D(M_i))=2D(t_i).
+\]
+If a faithful circuit existed and some \(t_i\) were transcendental,
+Lemma~\ref{lem:field} on the field including the dilated gates would
+give \(D(t_i)=1\), contrary to Proposition~\ref{prop:support}.
+Finally the first column of a Haar-distributed rotation is uniform on
+the unit sphere. Both the coordinate great circles excluded by the
+construction and the countable set of algebraic triples on the sphere
+have surface measure zero.
+\end{proof}
+
+For an explicit counterexample, take
+\begin{equation}\label{eq:explicit}
+ t=\frac1\pi,\qquad s=\sqrt{1-t^2},\qquad
+ O_\ast=
+ \begin{pmatrix}
+ t&s&0\\
+ s/\sqrt{2}&-t/\sqrt{2}&1/\sqrt{2}\\
+ s/\sqrt{2}&-t/\sqrt{2}&-1/\sqrt{2}
+ \end{pmatrix}.
+\end{equation}
+The first two rows are orthogonal unit vectors, and the third is their
+cross product,
+\[
+ r_1\cdot r_2=\frac{ts-st}{\sqrt2}=0,\qquad
+ r_1\times r_2=\Bigl(\frac{s}{\sqrt2},\,-\frac{t}{\sqrt2},\,
+     -\frac{t^2+s^2}{\sqrt2}\Bigr)=r_3 .
+\]
+Hence \(O_\ast\in\SO(3)\) and
+\(t_1t_2t_3=ts^2/2\ne0\). By the transcendence of \(\pi\)
+\cite{Lindemann}, \(t_1=1/\pi\notin\overline{\Q}\).
+Thus \(U_{O_\ast}\) has no causally faithful circuit.
+
+\section{How many additional connections are necessary?}\label{sec:paths}
+
+We have proved that \(G_C\setminus\G\) is nonempty for every
+implementation of \(U_{O_\ast}\). It remains to find the minimum of
+\(|G_C\setminus\G|\), with an ancillary qubit and without one. In both
+cases we start from \eqref{eq:factor} and use that its two middle factors
+\(\Lambda_k^{ab}\) and \(M_k^c\) commute.
+
+\subsection{A circuit with one ancillary qubit}
+
+Fix \((i,j,k)\) and write \(a=x_i,\ b=x_j,\ c=x_k\), so that
+\((Y_i,Y_j,Y_k)\) carry \((b,c,a)\). If we applied \(\Lambda_k^{ab}\)
+and \(M_k^c\) one after the other to the fourth qubit, we would create a
+path \(X_j\to Y_j\) in one order and a path \(X_k\to Y_k\) in the other.
+We therefore apply them side by side, on separate wires. This is
+possible because the two matrices have a common eigenbasis. By
+\eqref{eq:lambda}, there is an orthonormal basis
+\(\ket{w_0},\ket{w_1}\) of the fourth qubit with
+\[
+ M_k\ket{w_z}=\nu_z\ket{w_z},\qquad
+ \Lambda_k\ket{w_z}=\mu_z\ket{w_z},\qquad \mu_z=-\nu_z^{-2}.
+\]
+Each of the two factors only needs the label \(z\) of the eigenvector.
+Choose a two-qubit unitary \(J\) satisfying
+\[
+ J\ket{w_z}\ket0=\ket{z,z},\qquad
+ J\ket{w_z}\ket1=\ket{z,1-z}\qquad(z=0,1).
+\]
+We use \(J\) to distribute the basis label coherently to two gates
+and \(J^{-1}\) to return the ancillary qubit to \(\ket0\).
+The four gates of Figure~\ref{fig:one} act on the indicated subspaces by
+\begin{align*}
+ F\colon\ &\ket a\ket v\ket0
+  \longmapsto\ket a J(M_i^a\ket v\otimes\ket0),\\
+ P_1\colon\ &\ket{b,a,z}\longmapsto\mu_z^{ab}\ket{a,b,z},\\
+ P_2\colon\ &\ket{z,c}\longmapsto\nu_z^c\ket{z,c},\\
+ L\colon\ &\ket{b,z,z}
+  \longmapsto\ket b(M_j^b\ket{w_z})\ket0 .
+\end{align*}
+Here \(F\) applies the controlled \(M_i\) followed by \(J\), and
+\(L\) applies \(J^{-1}\) followed by the controlled \(M_j\). The phases
+\(\mu_z^{ab}\) and \(\nu_z^c\) in between stand for \(\Lambda_k^{ab}\)
+and \(M_k^c\).
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+ wire/.style={-{Stealth[length=4.5pt]},line width=.65pt},
+ box/.style={draw=inkblue,fill=inkblue!5,line width=.65pt,
+            minimum width=11mm,minimum height=31mm},
+ phase/.style={box,draw=teal,fill=teal!7},
+ every node/.style={font=\small}]
+ \node[box] (f) at (1.5,1.8) {\(F\)};
+ \node[box] (l) at (7.5,1.8) {\(L\)};
+ \node[phase,minimum height=23mm] (p) at (4.5,3.02) {\(P_1\)};
+ \node[phase,minimum height=15mm] (q) at (4.5,.14) {\(P_2\)};
+ \draw[wire] (-.12,3.83) node[left]{\(X_j\)} -- (p.west |- 0,3.83);
+ \draw[wire] (-.12,3.02) node[left]{\(X_i\)} -- (f.west |- 0,3.02);
+ \draw[wire] (-.12,1.8) node[left]{\(A\)} -- (f.west);
+ \draw[wire] (-.12,.56) node[left]{\(\ket0\)} -- (f.west |- 0,.56);
+ \draw[wire] (-.12,-.28) node[left]{\(X_k\)} -- (q.west |- 0,-.28);
+ \draw[wire] (f.east |- 0,3.02) -- node[above]{\(a\)} (p.west |- 0,3.02);
+ \draw[wire] (f.east |- 0,2.21) -- node[above]{\(z\)} (p.west |- 0,2.21);
+ \draw[wire] (f.east |- 0,.56) -- node[above]{\(z\)} (q.west |- 0,.56);
+ \draw[wire] (p.east |- 0,3.83) -- (9.12,3.83) node[right]{\(Y_k\)};
+ \draw[wire] (p.east |- 0,3.02) -- node[above]{\(b\)} (l.west |- 0,3.02);
+ \draw[wire] (p.east |- 0,2.21) -- node[above]{\(z\)} (l.west |- 0,2.21);
+ \draw[wire] (q.east |- 0,.56) -- node[above]{\(z\)} (l.west |- 0,.56);
+ \draw[wire] (q.east |- 0,-.28) -- (9.12,-.28) node[right]{\(Y_j\)};
+ \draw[wire] (l.east |- 0,3.02) -- (9.12,3.02) node[right]{\(Y_i\)};
+ \draw[wire] (l.east) -- (9.12,1.8) node[right]{\(B\)};
+ \draw[wire] (l.east |- 0,.56) -- (9.12,.56) node[right]{\(\ket0\)};
+\end{tikzpicture}
+\caption{A circuit with no path from \(X_j\) to \(Y_j\) or from \(X_k\) to \(Y_k\).}
+\label{fig:one}
+\end{figure}
+
+To check the circuit, fix \(a,b,c\) and put
+\(v_z=\bra{w_z}M_i^a\ket v\). The two target wires evolve coherently as
+\begin{align*}
+ \ket v\ket0
+ &\xrightarrow{\ F\ }\sum_z v_z\ket{z,z}\\
+ &\xrightarrow{\ P_1\otimes P_2\ }
+              \sum_z\mu_z^{ab}\nu_z^c v_z\ket{z,z}\\
+ &\xrightarrow{\ L\ }\sum_z\mu_z^{ab}\nu_z^c v_z(M_j^b\ket{w_z})\otimes\ket0\\
+ &=\bigl(M_j^b\Lambda_k^{ab}M_k^c M_i^a\ket v\bigr)\otimes\ket0
+   =(V_x\ket v)\otimes\ket0 .
+\end{align*}
+The control outputs are \(\ket{\sigma x}\), so by linearity the
+ancilla factors out for every input.
+
+We read off the paths from Figure~\ref{fig:one}. The output \(Y_j\) is
+produced by \(P_2\), which \(X_j\) does not reach. The output \(Y_k\) is
+produced by \(P_1\), which \(X_k\) does not reach. Finally, \(Y_i\) is
+produced by \(L\). In particular,
+\[
+ X_j\nrightarrow Y_j,\qquad X_k\nrightarrow Y_k
+ \quad\text{in }G_C,\qquad
+ X_i\longrightarrow F\longrightarrow P_1\longrightarrow L
+       \longrightarrow Y_i .
+\]
+Together with \eqref{eq:sound} this gives
+\(G_C=\G\cup\{(X_i,Y_i)\}\).
+
+\subsection{Unitary gates without ancillas}
+
+In Figure~\ref{fig:one} the ancillary qubit carries the second copy of
+the label \(z\). We next show that it is necessary. The question here
+concerns \(U_O\) itself. The characterization in
+\cite[Theorem~3.2]{VL} concerns graphs for which \emph{all} compatible
+unitaries have a unitary decomposition.
+
+\begin{proposition}\label{prop:two}
+For every \(O\) in Construction~\ref{con:cube}, the minimum of
+\(\lvert G_C\setminus\G\rvert\) over unitary circuits for \(U_O\)
+without preparations or discards is two.
+\end{proposition}
+
+The proof looks at the circuit just before \(X_j\) and \(X_k\) enter. If
+the paths \(X_j\to Y_j\) and \(X_k\to Y_k\) are both absent, each wire at
+this stage leads to at most one of \(Y_j\) and \(Y_k\). The operators on
+\(X_iA\) that can be detected at \(Y_j\) and those that can be detected
+at \(Y_k\) then act on different tensor factors, and only the scalars are
+common to both. But \(\Lambda_k\) can be detected at both outputs, and it
+is not a scalar.
+
+\begin{proof}
+A unitary implementing the channel of \(U_O\) differs from \(U_O\)
+only by a global phase, which we can absorb into a one-qubit gate.
+If two of the three paths are absent, denote them by
+\(X_j\to Y_j\) and \(X_k\to Y_k\), with \((i,j,k)\) cyclic. We first
+remove the outer factors of \eqref{eq:factor}. We precompose with the
+inverse controlled \(M_i\) on \(X_i A\) and postcompose with the inverse
+controlled \(M_j\) on \(Y_i B\). Neither step involves \(X_j\), \(X_k\),
+\(Y_j\) or \(Y_k\), and both paths remain absent. By \eqref{eq:factor} the
+resulting circuit implements, in cyclic order,
+\begin{equation}\label{eq:middle}
+ \widehat U\ket{a,b,c}\ket v
+  =\ket{b,c,a}\otimes\Lambda_k^{ab}M_k^c\ket v .
+\end{equation}
+
+Group all gates reached by neither \(X_j\) nor \(X_k\) at the start
+of the circuit. This is possible since every predecessor of such a
+gate has the same property. On the cut just after these gates, no
+wire can reach both \(Y_j\) and \(Y_k\). Indeed, let \(g\) be the first
+subsequent gate on such a wire. It is reached by \(X_j\) or \(X_k\), and
+by \eqref{eq:rectangle}
+\[
+ \{Y_j,Y_k\}\subseteq T_g
+ \quad\Longrightarrow\quad
+ (X_j,Y_j)\in G_C\ \text{ or }\ (X_k,Y_k)\in G_C ,
+\]
+which we excluded. Including bypass wires, the initial group is
+therefore a unitary
+\[
+ K\colon X_i A\longrightarrow C_j C_k C_0 ,
+\]
+where \(C_j,C_k\) consist of its wires reaching \(Y_j,Y_k\),
+respectively, and \(C_0\) contains the others. The inputs
+\(X_j,X_k\) pass this group unchanged.
+
+For \(\ell\in\{j,k\}\), pull a \(Y_\ell\) operator back to this
+cut. By \eqref{eq:heis} and \eqref{eq:sound} its support lies in
+\(X_j X_k C_\ell\). Thus for any \(Z\in\B_{\{Y_\ell\}}\) and any
+basis vectors \(\ket{u},\ket{v}\) of \(X_j X_k\),
+\[
+ (\bra u\otimes I)\widehat U^{-1}Z\widehat U(\ket v\otimes I)
+ \in\mathcal D_\ell ,
+\]
+where the two unital \(*\)-algebras on \(X_i A\) are
+\begin{align*}
+ \mathcal D_j&=K^{-1}(\Lin(C_j)\otimes I_{C_k C_0})K,\\
+ \mathcal D_k&=K^{-1}(I_{C_j}\otimes\Lin(C_k)\otimes I_{C_0})K .
+\end{align*}
+If an operator belongs to both algebras, conjugation by \(K\)
+and a normalized partial trace over \(C_k C_0\) give
+\[
+ A_j\otimes I_{C_k C_0}=I_{C_j}\otimes A_k\otimes I_{C_0}
+ \quad\Longrightarrow\quad
+ A_j=\frac{\tr A_k}{\dim C_k}I_{C_j}.
+\]
+Here we used that \(K\) is onto. Thus
+\(\mathcal D_j\cap\mathcal D_k=\C I\).
+
+We now find a nonscalar operator in this intersection. Take
+\(E=\ket0\!\bra1\). At \(Y_j\) it lowers the bit \(c\), and at \(Y_k\) it
+lowers the bit \(a\). By \eqref{eq:middle} and \([\Lambda_k,M_k]=0\),
+\begin{align*}
+ E_{Y_j}\widehat U\ket{a,b,1}\ket v
+  &=\ket{b,0,a}\otimes\Lambda_k^{ab}M_k\ket v
+   =\widehat U\ket{a,b,0}M_k\ket v,\\
+ E_{Y_k}\widehat U\ket{1,b,c}\ket v
+  &=\ket{b,c,0}\otimes\Lambda_k^{b}M_k^c\ket v
+   =\widehat U\ket{0,b,c}\Lambda_k^{b}\ket v .
+\end{align*}
+In the input order \(X_j,X_k,X_i,A\) this says that
+\begin{align*}
+ \widehat U^{-1} E_{Y_j}\widehat U
+   &= I\otimes E\otimes I\otimes M_k,\\
+ \widehat U^{-1} E_{Y_k}\widehat U
+   &=\sum_{b=0}^1\proj b\otimes I\otimes E\otimes\Lambda_k^b .
+\end{align*}
+Taking coefficients in the first two factors gives
+\[
+ I\otimes M_k\in\mathcal D_j,\qquad
+ E\otimes I,\ E\otimes\Lambda_k\in\mathcal D_k .
+\]
+By \eqref{eq:lambda} and closure under adjoints and products,
+\begin{align*}
+ I\otimes\Lambda_k
+   &=(1-4t_k^2)I+2t_k(I\otimes M_k)\in\mathcal D_j,\\
+ I\otimes\Lambda_k
+   &=(E^\dagger\otimes I)(E\otimes\Lambda_k)
+       +(E\otimes\Lambda_k)(E^\dagger\otimes I)\in\mathcal D_k .
+\end{align*}
+Thus \(I\otimes\Lambda_k\in\mathcal D_j\cap\mathcal D_k\).
+But \(\Lambda_k=(1-4t_k^2)I+2t_kM_k\) is nonscalar, a contradiction.
+
+Conversely, we can apply the controlled matrices in \eqref{eq:factor}
+to the target in the order
+\[
+ M_i^a,\qquad M_k^c,\qquad\Lambda_k^{ab},\qquad M_j^b .
+\]
+The wire \(c\) leaves as \(Y_j\) immediately after the second gate.
+Since \(b\) first enters at the third gate, \(X_j\) has no path to
+\(Y_j\). This gives the upper bound of two.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Take \(U=U_{O_\ast}\) from \eqref{eq:unitary} and \eqref{eq:explicit}.
+By Proposition~\ref{prop:graph}, \eqref{eq:sound} and
+\eqref{eq:algebraic}, every implementation satisfies
+\(\G=G_U\subsetneq G_C\). Figure~\ref{fig:one} attains each of the
+three possible single additions. Proposition~\ref{prop:two} gives
+the assertion without ancillas.
+\end{proof}
+
+\section{The three parameters and the size of a circuit}\label{sec:degree}
+
+The circuit of Figure~\ref{fig:one} works for every \(O\) in
+Construction~\ref{con:cube}. If we require all three paths to be
+absent, \eqref{eq:algebraic} restricts the first column of \(O\).
+We first identify what this column measures, then bound its
+algebraic degree in terms of the gate dimensions.
+
+\subsection{Local equivalence}
+
+For a fixed control \(X_i\), put the other three inputs in the
+maximally mixed state. We keep only \(Y_k\), the output carrying
+the bit \(x_i\). This defines a one-qubit channel
+\[
+ \Phi_i(Z)=\tr_{Y_iY_j B}
+ \bigl(U_O(Z_{X_i}\otimes I_{X_j X_k A}/8)U_O^\dagger\bigr).
+\]
+For \(E_{ab}=\ket a\!\bra b\), equations \eqref{eq:unitary} and
+\eqref{eq:table} give
+\begin{align*}
+ \Phi_i(E_{aa})&=E_{aa},\\
+ \Phi_i(E_{01})
+   &=\tfrac18\sum_{x:x_i=0}\tr(V_xV_{x^i}^{-1})E_{01}\\
+   &=\tfrac18\sum_{x:x_i=0}\tr(R_i(x)^{-1})E_{01}
+     =\tfrac48\tr(M_i^{-1})E_{01}=t_i E_{01}.
+\end{align*}
+Since \(\Phi_i(E_{10})=\Phi_i(E_{01})^\dagger\), we have
+\begin{equation}\label{eq:coherence}
+ \Phi_i\begin{pmatrix}a&b\\c&d\end{pmatrix}
+       =\begin{pmatrix}a&t_i b\\t_i c&d\end{pmatrix}.
+\end{equation}
+Thus \(t_i\) is the factor that multiplies the coherence of \(X_i\) when we
+look only at \(Y_k\). In fact, the three moduli \(|t_i|\) in
+\eqref{eq:coherence} suffice to distinguish the local equivalence
+classes.
+
+\begin{proposition}\label{prop:local}
+Let \(O,\widetilde O\) be as in Construction~\ref{con:cube}, with
+first columns \(t,\widetilde t\). Then
+\[
+ U_{\widetilde O}=L U_O K
+ \quad\Longleftrightarrow\quad
+ \widetilde t_i^2=t_i^2\quad (i=1,2,3),
+\]
+where the left side means that such tensor products \(L,K\) of
+single-qubit unitaries exist, with terminal labels fixed.
+\end{proposition}
+
+\begin{proof}
+\noindent\(\boldsymbol{\Rightarrow}\)
+Writing \(\operatorname{Ad}_V(Z)=VZV^\dagger\), we have
+\[
+ \widetilde\Phi_i=\operatorname{Ad}_{L_{Y_k}}\circ
+                   \Phi_i\circ\operatorname{Ad}_{K_{X_i}} .
+\]
+Both conjugations are unitary for the Hilbert--Schmidt inner product and
+therefore have determinants of modulus one.
+In the basis of matrix units, \eqref{eq:coherence} gives
+\[
+ \det\Phi_i=t_i^2,\qquad
+ \widetilde t_i^2=|\det\widetilde\Phi_i|=|\det\Phi_i|=t_i^2.
+\]
+
+\noindent\(\boldsymbol{\Leftarrow}\)
+Put \(\varepsilon_i=\widetilde t_i/t_i\in\{1,-1\}\) and
+\(D=\operatorname{diag}(\varepsilon_1,\varepsilon_2,\varepsilon_3)\).
+Then \(D\widetilde t=t\), so \(O^{\mathsf T}D\widetilde O\) is orthogonal
+and fixes \(e_1\). Consequently
+\[
+ \widetilde O=DO\begin{pmatrix}1&0\\0&T\end{pmatrix},
+ \qquad T^{\mathsf T}T=I_2,\qquad \det T=\varepsilon_1\varepsilon_2\varepsilon_3 .
+\]
+Write \(\binom{P'}{Q'}=T\binom{P}{Q}\).
+By \eqref{eq:quat},
+\[
+ (P')^\dagger=-P',\quad (Q')^\dagger=-Q',\quad
+ (P')^2=(Q')^2=-I,\quad P'Q'=-Q'P'=(\det T)R.
+\]
+We look for a unitary \(S\) that conjugates \(P,Q\) into \(P',Q'\).
+Choose a unit vector \(w_0\) with \(P'w_0=\ii w_0\), and put
+\(w_1=-\ii Q'w_0\). Such a \(w_0\) exists since \(P'\) is traceless.
+Then
+\[
+ P'w_1=-\ii w_1,\qquad Q'w_0=\ii w_1,\qquad Q'w_1=\ii w_0 .
+\]
+Since \(Q'\) is unitary, \(\|w_1\|=1\). The two vectors are
+orthogonal as eigenvectors of \(P'\) with distinct eigenvalues. Hence
+\(S=(w_0\ w_1)\) is unitary and satisfies
+\[
+ SPS^{-1}=P',\qquad SQS^{-1}=Q',\qquad SRS^{-1}=(\det T)R .
+\]
+The \(i\)th row of \(\widetilde O\) is
+\(\varepsilon_i\bigl(t_i,(p_i,q_i)T\bigr)\), and
+\((p_i,q_i)T\binom PQ=p_iP'+q_iQ'\). Using \eqref{eq:Mi} and
+\eqref{eq:blocks}, we obtain
+\[
+ \widetilde M_i=\varepsilon_i(t_iI+p_iP'+q_iQ')
+               =\varepsilon_i S M_i S^{-1},\qquad
+ \widetilde V_x=\Bigl(\prod_i\varepsilon_i^{x_i}\Bigr)S V_x S^{-1}.
+\]
+At \(x=(1,1,1)\) the two signs cancel since
+\(\varepsilon_1\varepsilon_2\varepsilon_3\det T=1\).
+Substituting in \eqref{eq:unitary} gives
+\[
+ U_{\widetilde O}=(I\otimes S)\,U_O\,
+   \Bigl(\bigotimes_{i=1}^3\operatorname{diag}(1,\varepsilon_i)
+            \otimes S^{-1}\Bigr) .\qedhere
+\]
+\end{proof}
+
+In particular, \eqref{eq:algebraic} leaves at most countably many
+local equivalence classes in this family that can admit faithful
+circuits. We next show that only finitely many classes remain once
+the circuit shape and wire dimensions are fixed.
+
+\subsection{A degree bound for a fixed circuit}
+
+A derivation vanishes on every algebraic number. To distinguish
+algebraic parameters of different degrees, we consider all circuits
+of a given shape together. On an irreducible component of the resulting
+polynomial system the coordinates become functions. We will show that
+each \(t_i\) is constant on that component.
+
+Fix the wiring and all wire dimensions. Let \(r\) be the number of
+gates, including preparations and discards. For a gate \(g\) let
+\(d_g,e_g\) be its total input and output dimensions. Its Choi
+matrix has \((d_ge_g)^2\) entries, subject to \(d_g^2\) independent
+linear equations for trace preservation. Put
+\[
+ p=\sum_g d_g^2(e_g^2-1).
+\]
+Here \(p\) counts free complex coordinates after we impose only these
+linear equations. Positivity and Hermiticity will be used to include
+physical circuits in the solution set. The next
+bound applies to the whole set of possible triples, even when we vary
+the shared states as well as the other gates.
+
+\begin{theorem}\label{thm:finite}
+Fix a circuit shape with \(G_C\subseteq\G\) and dimensions as above.
+Let \(\mathcal T\) be the set of triples \((t_1,t_2,t_3)\) for which
+some \(U_O\) in Construction~\ref{con:cube} can be implemented on
+this circuit. Then
+\begin{equation}\label{eq:degrees}
+ |\mathcal T|\leq (r+4)^{p+11},\qquad
+ [\Q(t_1,t_2,t_3):\Q]\leq (r+4)^{p+11}
+ \quad ((t_1,t_2,t_3)\in\mathcal T).
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+We write polynomial equations over \(\Q\) for which every physical
+implementation is a solution. We then prove that the three coordinates
+are constant on each irreducible component of the complex zero set, and
+count the components. A complex solution need not describe a physical circuit.
+Taking adjoints involves complex conjugation, which is unavailable as
+a polynomial operation on the coordinates. We therefore impose
+separate forward and backward equations.
+
+\noindent\textbf{Step 1. Equations for the gates.}
+Use the nine entries of \(O\) and two more variables \(\iota,z\)
+with
+\begin{equation}\label{eq:polyO}
+ O^{\mathsf T}O=I,\qquad \det O=1,\qquad
+ \iota^2=-1,\qquad zt_1t_2t_3=1 .
+\end{equation}
+Form \(U=U_O\) by \eqref{eq:Mi}--\eqref{eq:unitary}, with \(\iota\)
+in place of \(\ii\). The identities \(\det V_x=1\) hold by
+\eqref{eq:polyO}. Hence
+\[
+ U^{-1}=\sum_x\ket x\!\bra{\sigma x}\otimes\operatorname{adj}(V_x),
+ \qquad \deg U,\ \deg U^{-1}\leq 4 ,
+\]
+where degrees are taken entrywise and \(\operatorname{adj}\) denotes
+the classical adjugate of a \(2\times2\) matrix.
+
+Write \(J_g\) for the Choi matrix of gate \(g\) in the vectorization
+convention of Section~\ref{sec:rect}. Its row and column labels
+are \((b,a)\in[e_g]\times[d_g]\). Eliminate one entry per equation in
+\begin{equation}\label{eq:TP}
+ \sum_{b=1}^{e_g}J_g[(b,a),(b,a')]=\delta_{aa'}
+ \qquad (a,a'\in[d_g]).
+\end{equation}
+The \(p\) remaining entries are free variables. For each label
+\(\lambda\) of \(J_g\) define a forward and a backward matrix by
+\[
+ (L_g^\lambda)_{ba}=J_g[(b,a),\lambda],\qquad
+ (R_g^\lambda)_{ab}=J_g[\lambda,(b,a)] .
+\]
+Thus \(L_g^\lambda\) is a column of \(J_g\) and \(R_g^\lambda\) is a row
+of \(J_g\), each written as a matrix.
+For a choice \(\boldsymbol\lambda=(\lambda_g)_g\), compose the
+\(L_g^{\lambda_g}\) along the circuit to get \(L^{\boldsymbol\lambda}\).
+Compose the \(R_g^{\lambda_g}\) on the reversed circuit to get
+\(R^{\boldsymbol\lambda}\). Impose
+\begin{equation}\label{eq:polyLR}
+ L^{\boldsymbol\lambda}U^{-1}\in\C I,\qquad
+ UR^{\boldsymbol\lambda}\in\C I
+ \qquad\text{for every }\boldsymbol\lambda .
+\end{equation}
+In each product we set the off-diagonal entries to zero and the
+diagonal entries equal to one another. Thus \eqref{eq:polyO} and
+\eqref{eq:polyLR} define an algebraic set \(\mathcal Z\) in
+\(\C^{p+11}\) by equations of degree at most \(r+4\).
+
+Every physical implementation gives a point of \(\mathcal Z\). To check
+this, take \(\iota=\ii\) and write
+\[
+ J_g=\sum_\ell\operatorname{vec}(K_{g,\ell})
+                    \operatorname{vec}(K_{g,\ell})^\dagger .
+\]
+Then \(L_g^\lambda\) lies in the span of the \(K_{g,\ell}\), and
+\(R_g^\lambda\) in the span of the \(K_{g,\ell}^\dagger\). Each
+composition of local Kraus matrices is a Kraus matrix of the
+implemented channel. By the rank-one argument of \eqref{eq:exact},
+it is a scalar multiple of \(U\). Its adjoint is a scalar multiple
+of \(U^{-1}\). Multilinearity gives \eqref{eq:polyLR}.
+
+\noindent\textbf{Step 2. Invertible gates on an irreducible component.}
+Let \(Z\) be an irreducible component of \(\mathcal Z\). In the
+function field \(\C(Z)\), let \(\K\) be the field generated over
+\(\Q\) by the coordinate functions. The identities
+\eqref{eq:polyO}--\eqref{eq:polyLR} hold in \(\K\).
+We next derive the two identities in \eqref{eq:exact} using only
+linear algebra over \(\K\).
+
+Factor \(J_g=A_g B_g\) over \(\K\), with \(A_g\) of full column rank
+and \(B_g\) of full row rank. Reshape column \(\ell\) of \(A_g\)
+into \(K_{g,\ell}\) and row \(\ell\) of \(B_g\) into \(H_{g,\ell}\).
+These matrices take the place of the Kraus matrices and their adjoints.
+Padding by zeros to \(d_ge_g\) terms, we have
+\begin{align}
+ J_g[(b,a),(b',a')]
+ &=\sum_\ell(K_{g,\ell})_{ba}(H_{g,\ell})_{a'b'},\notag\\
+ K_{g,\ell}&\in\operatorname{span}_{\K}\{L_g^\lambda\}_\lambda,
+ &H_{g,\ell}&\in\operatorname{span}_{\K}\{R_g^\lambda\}_\lambda .
+ \label{eq:rank}
+\end{align}
+Indeed, the first factor has the column space of \(J_g\) and
+the second has its row space. By \eqref{eq:TP},
+\[
+ \Bigl(\sum_\ell H_{g,\ell}K_{g,\ell}\Bigr)_{a'a}
+   =\sum_b J_g[(b,a),(b,a')]=\delta_{aa'} .
+\]
+Consequently the maps
+\[
+ V_g=\sum_\ell K_{g,\ell}\otimes\ket\ell,\qquad
+ P_g=\sum_\ell H_{g,\ell}\otimes\bra\ell
+\]
+satisfy
+\[
+ P_gV_g=I_{d_g},\qquad
+ \K^{e_g}\otimes\K^{d_ge_g}=\operatorname{im} V_g\oplus\ker P_g .
+\]
+Here the bras are coordinate rows. Extending the columns of \(V_g\)
+by a basis of \(\ker P_g\) gives an invertible \(G_g\) of the size in
+\eqref{eq:gate}, with
+\[
+ G_g(I\otimes\ket0)=V_g,\qquad
+ (I\otimes\bra0)G_g^{-1}=P_g .
+\]
+
+Let \(W\) be their composition. By \eqref{eq:rank} and multilinearity,
+\eqref{eq:polyLR} holds with any choice of \(K_{g,\ell_g}\) in
+the forward circuit and \(H_{g,\ell_g}\) in the backward circuit.
+Taking coefficients on the private outputs, we therefore have
+\begin{align*}
+ (I\otimes\bra{\boldsymbol\ell})WJ_0
+    &=\eta_{\boldsymbol\ell} U,\\
+ J_0^{\mathsf T}W^{-1}(I\otimes\ket{\boldsymbol\ell})
+    &=\xi_{\boldsymbol\ell} U^{-1}.
+\end{align*}
+Collect the first scalars into a column \(\eta\) and the second into
+a row \(\xi\). Then
+\begin{equation}\label{eq:formal}
+ WJ_0=(I\otimes\eta)U,\qquad
+ J_0^{\mathsf T}W^{-1}=U^{-1}(I\otimes\xi),\qquad
+ \xi\eta=1 .
+\end{equation}
+The last identity follows by multiplying the first two maps in reverse
+order, which gives
+\(I=J_0^{\mathsf T}W^{-1}WJ_0=U^{-1}(I\otimes\xi\eta)U=(\xi\eta)I\).
+
+\noindent\textbf{Step 3. Counting the triples.}
+With \eqref{eq:formal} in place of \eqref{eq:exact}, we can repeat the
+argument of Sections~\ref{sec:rect} and~\ref{sec:proof} over \(\K\).
+Using \eqref{eq:formal} in \eqref{eq:cancelin}--\eqref{eq:both},
+with \(J_0^{\mathsf T}\) and \(I\otimes\xi\) in place of the two
+adjoints, we obtain \eqref{eq:sum} over \(\K\) with
+\(\lambda=\xi D(\eta)\). All entries of \eqref{eq:table} follow algebraically from
+\eqref{eq:polyO}. In particular, \(M_i^{-1}=t_iI-p_iP-q_iQ\)
+and the cofactor identity becomes \(M_iM_j^{-1}=-M_kR\).
+Inverting this last equality gives \(M_jM_i^{-1}=R M_k^{-1}\),
+so the computation does not require an adjoint.
+Both determinants in \eqref{eq:detcomm} are nonzero since
+\(zt_1t_2t_3=1\). The basis argument of Lemma~\ref{lem:pair}
+and the two coefficient calculations in Lemma~\ref{lem:blocks}
+therefore hold over \(\K\). They use only inverses, multiplication
+and extraction of coordinate blocks.
+Summing as in \eqref{eq:aggregate} and taking traces as in
+Proposition~\ref{prop:traces}, we obtain
+\[
+ D(t_i)=0 \quad\text{for every \(\Q\)-derivation of \(\K\)}
+ \quad\Longrightarrow\quad t_i\in\overline{\Q}
+ \quad\text{by Lemma~\ref{lem:field}} .
+\]
+Indeed, a polynomial over \(\Q\) annihilating a coordinate splits
+over \(\C\). Since \(\C(Z)\) is a field, one linear factor must
+vanish. Thus each \(t_i\) equals a constant in the function field,
+and hence everywhere on \(Z\) because the coordinates are regular.
+
+It remains to count the components. By the affine B\'ezout bound
+\cite[Lemma~1.6 and Remark~1.7]{Scheiblechner}, the common zero set
+in \(\C^n\) of polynomials of degrees at most \(d\geq1\) has at most
+\(d^n\) irreducible components. Writing \(\pi_t\) for projection to
+\((t_1,t_2,t_3)\), we have
+\[
+ |\mathcal T|\leq|\pi_t(\mathcal Z)|
+ \leq \#\{\text{irreducible components of }\mathcal Z\}
+ \leq(r+4)^{p+11}.
+\]
+
+For the degree, fix a point of \(\mathcal Z\) over a triple in
+\(\mathcal T\). We claim that every embedding of
+\(F=\Q(t_1,t_2,t_3)\) into \(\C\) extends to an embedding of the field
+generated by the point's coordinates. To see this, keep a transcendence
+basis over \(F\) fixed. It remains algebraically independent over every
+conjugate of the number field \(F\). Extend one algebraic generator at a
+time by choosing a root of its transformed minimal polynomial. The
+defining equations have rational coefficients, so the image is again in
+\(\mathcal Z\). Since \(F\) is separable and distinct embeddings give
+distinct triples,
+\[
+ [F:\Q]=\#\{\Q\text{-embeddings }F\hookrightarrow\C\}
+       \leq|\pi_t(\mathcal Z)| .
+\]
+This proves \eqref{eq:degrees}.
+\end{proof}
+
+\subsection{Grouping gates and bounding the approximation error}
+
+We can remove the dependence on the original number of gates.
+The grouping below applies to \emph{any} circuit \(C\) with
+\(G_C\subseteq\G\), including circuits which only approximate the
+target. Compare the canonical circuit shape in
+\cite[Proposition~2.8 and Theorem~4.4]{VL}.
+
+Group gates according to the set
+\[
+ I_g=\{i\in[3]:X_i\text{ has a path to }g\}.
+\]
+For a wire from \(g\) to \(g'\) we have \(I_g\subseteq I_{g'}\),
+strictly between different groups. Hence the grouped network is
+acyclic. Compose the gates of each group into a single CPTP map,
+keeping all wires that cross its boundary. This gives the same
+channel with at most eight gates.
+
+The grouping preserves the three required path absences. On a grouped
+path from \(X_i\), every group has \(i\) in its label. A wire to
+\(Y_i\) leaving such a group would come from an original gate that
+\(X_i\) already reached. A direct terminal wire is unchanged.
+Thus the grouped circuit still has connectivity contained in \(\G\).
+
+Let \(D(C)\) be the largest total input or output dimension of a
+group, that is, the maximum of the products of the dimensions of wires
+entering or leaving each group. Set \(D(C)=1\) for a circuit without
+gates. Internal wires of a group do not count. A bound on individual
+wire dimensions alone would allow arbitrarily many wires across a
+group boundary.
+
+\begin{corollary}\label{cor:resources}
+For an integer \(h\geq1\), replace \(t=1/\pi\) in
+\eqref{eq:explicit} by \(t=2^{-1/h}\), with \(s=\sqrt{1-t^2}\).
+If \(C\) is a faithful circuit for the resulting \(U_O\) and
+\(D=D(C)\), then
+\begin{equation}\label{eq:cost}
+ h\leq 12^{\,11+8D^2(D^2-1)} .
+\end{equation}
+\end{corollary}
+
+\begin{proof}
+The grouped circuit has \(r\leq8\) and \(p\leq8D^2(D^2-1)\).
+By Eisenstein's criterion at \(2\), \(X^h-2\) is irreducible over
+\(\Q\). Theorem~\ref{thm:finite} now gives
+\[
+ h=[\Q(1/t):\Q]\leq[\Q(t_1,t_2,t_3):\Q]
+   \leq(r+4)^{p+11}\leq12^{\,11+8D^2(D^2-1)} .\qedhere
+\]
+\end{proof}
+
+We measure approximation in diamond norm. For a linear map \(\Phi\)
+on the four-qubit input, write
+\[
+ \|\Phi\|_\diamond=
+ \max_{\|X\|_1=1}\|(\Phi\otimes\mathrm{id}_{16})(X)\|_1 ,
+ \qquad \|X\|_1=\tr\sqrt{X^\dagger X},
+\]
+where \(X\) acts on the input and a \(16\)-dimensional reference.
+
+\begin{corollary}[Approximation at bounded dimensions]\label{cor:gap}
+For every integer \(D\geq1\) there exists \(\varepsilon_D>0\) such
+that every CPTP circuit \(C\) with \(G_C\subseteq\G\) and
+\(D(C)\leq D\) satisfies
+\begin{equation}\label{eq:gap}
+ \|C-\mathcal U_{O_\ast}\|_\diamond\geq\varepsilon_D,
+ \qquad \mathcal U_{O_\ast}(\rho)=U_{O_\ast}\rho U_{O_\ast}^\dagger .
+\end{equation}
+In particular, along any sequence of circuits respecting the three
+path absences and converging to \(\mathcal U_{O_\ast}\), the grouped
+dimensions tend to infinity.
+
+For fixed \(D\), the algebraic examples of Corollary~\ref{cor:resources}
+with \(h>12^{\,11+8D^2(D^2-1)}\) also have a positive error bound,
+which may depend on \(D\) and \(h\).
+\end{corollary}
+
+\begin{proof}
+By the grouping argument, it suffices to consider at most eight gates,
+each with total input and output dimensions at most \(D\). Delete
+one-dimensional internal wires, which can only remove paths.
+Each remaining wire at a gate has dimension at least two, so there
+are at most \(\lfloor\log_2 D\rfloor\) wires on either side of that
+gate. With the eight external terminals fixed, only finitely many
+wirings and integral dimension assignments remain, up to relabelling.
+Retain those with connectivity contained in \(\G\).
+
+For any one such shape, the allowed Choi matrices of a gate form a
+closed set of positive semidefinite matrices of fixed trace \(d_g\),
+hence a compact set. Circuit composition is continuous in their
+entries. The channels implemented on this shape therefore form a
+compact set in diamond norm, as all spaces are finite-dimensional.
+The finite union over the retained shapes is compact as well.
+It contains the wire permutation \(x\mapsto\sigma x\), with \(A\)
+wired to \(B\), even for \(D=1\). It excludes
+\(\mathcal U_{O_\ast}\) by Theorem~\ref{thm:main},
+so its distance from that channel is positive. This proves
+\eqref{eq:gap}. A convergent sequence with a bounded subsequence
+of grouped dimensions would contradict the same bound.
+
+For the last assertion, an exact circuit in the retained union
+would be faithful by Proposition~\ref{prop:graph} and
+\eqref{eq:sound}. Apply the degree bound of Theorem~\ref{thm:finite}
+directly to its at most eight gates, as in the proof of
+Corollary~\ref{cor:resources}. This contradicts the choice of \(h\),
+so compactness again gives positive distance.
+\end{proof}
+
+The argument also applies to almost every \(O\) by
+Corollary~\ref{cor:trace}. It gives no positive bound uniform in \(D\).
+
+\section{Minimality and larger graphs}\label{sec:graphs}
+
+We now turn from the dimensions inside a circuit to those of its
+terminals. To show that four nontrivial inputs and outputs are
+necessary for a counterexample, we use the
+positive result of Lorenz and Barrett \cite[Secs.~6.1--6.4]{LB}.
+For \(\min(m,n)\leq3\) every unitary admits a causally faithful
+extended circuit. The gates of such a circuit are defined only on certain
+sectors of their input wires, and we have to extend them to CPTP maps.
+This is the last implication in \eqref{eq:models}. Take the direct sum of
+the sectors on each wire. Let \(P\) be the projection onto the sum of the
+allowed input sectors at a gate and let \(V\) be its isometry on that
+subspace. For any output state \(\omega\) the extension
+\begin{equation}\label{eq:extension}
+ \Phi(\rho)=VP\rho PV^\dagger+\tr((I-P)\rho)\,\omega
+\end{equation}
+is completely positive, with
+\[
+ \tr\Phi(\rho)=\tr(P\rho)+\tr((I-P)\rho)=\tr\rho .
+\]
+On the allowed subspace, \(\Phi\) agrees with the isometry, including
+on all off-diagonal blocks between allowed sectors. The wires entering
+each successive gate are supported on its allowed subspace by the
+index-matching rules \cite[Sec.~5]{LB} and \cite[Secs.~3.2 and~6]{VKB}.
+Indeed, on each cut the direct sum over consistent index assignments
+embeds isometrically into the tensor product of the individual wire
+spaces. The gate acts on this subspace by the prescribed map and
+leaves the next cut supported on consistent assignments. Induction
+over a topological ordering thus gives the same channel, and the
+wiring is unchanged \cite[Sec.~2.4.2]{VL}.
+
+\begin{corollary}\label{cor:minimal}
+A unitary with no causally faithful CPTP circuit must have at least
+four nontrivial inputs and four nontrivial outputs. The minimum total
+input dimension is \(16\).
+\end{corollary}
+
+\begin{proof}
+One-dimensional factors can be deleted and restored by separate
+preparations or discards. With at most three remaining factors on
+either side, \cite[Secs.~6.1--6.4]{LB} and \eqref{eq:extension}
+give a faithful implementation. The dimension is therefore at least
+\(2^4\), attained by Theorem~\ref{thm:main}.
+\end{proof}
+
+\subsection{Prescribed connectivity}
+
+For a larger graph we can keep the four-qubit obstruction on a
+subset of the terminals and realize all additional edges by separate
+wires. We use the following terminology from
+\cite[Definition~2.10]{VL}.
+
+\begin{definition}\label{def:rep}
+A bipartite graph \(G\) is \emph{representable} if, for every choice of
+finite-dimensional systems and every unitary \(U\) with
+\(G_U\subseteq G\), there is an implementation \(C\) with \(G_C\subseteq G\).
+\end{definition}
+
+By Definition~\ref{def:rep}, a graph fails to be representable as soon as
+one unitary with \(G_U\subseteq G\) has no such implementation. The
+unitaries that we find even satisfy \(G_U=G\).
+We use the tensor product construction of \cite[Sec.~7.2]{LB}
+and \cite[Appendix~C]{VL}.
+
+\begin{proposition}\label{prop:induced}
+If \(G\) contains \(\G\) as an induced bipartite subgraph, there is a
+unitary \(U'\) with \(G_{U'}=G\) for which no implementation has
+\(G_C\subseteq G\).
+\end{proposition}
+
+\begin{proof}
+Identify the chosen subgraph with \(\G\) and put \(E'=G\setminus\G\).
+For each \(e=(a,b)\in E'\), append a qubit \(Q_e\) at input \(a\)
+and a qubit \(Q'_e\) at output \(b\). Grouping by terminal, put
+\[
+ U'=U_{O_\ast}\otimes
+      \bigotimes_{e\in E'} I_{Q_e\to Q'_e} .
+\]
+Take an empty tensor product to be one-dimensional. The output
+algebra at \(b\) is generated by its separate tensor factors. Under
+\(U'\) each of these pulls back either by \(U_{O_\ast}\) or by the
+identity along its own edge. Therefore, by \eqref{eq:heis},
+\[
+ G_{U'}=G_{U_{O_\ast}}\cup E'=\G\cup E'=G .
+\]
+Suppose \(C\) implemented \(U'\) with \(G_C\subseteq G\). We recover a
+circuit for \(U_{O_\ast}\) from it. At each input prepare the added
+qubits in \(\ket{0}\), and at each output discard them, using separate
+maps at distinct terminals. The resulting circuit \(C_0\) satisfies
+\[
+ C_0(\rho)=\tr_{\bigotimes_e Q'_e}
+      C\Bigl(\rho\otimes\bigotimes_e\proj{0}_{Q_e}\Bigr)
+      =U_{O_\ast}\rho U_{O_\ast}^\dagger .
+\]
+No new path between the chosen terminals is introduced. Since the
+copy is induced, \(G_{C_0}\subseteq\G\), contrary to
+Theorem~\ref{thm:main}.
+\end{proof}
+
+For at most three missing pairs the induced subgraph condition is
+also necessary.
+
+\begin{theorem}\label{thm:class}
+Let \(G\subseteq [m]\times[n]\) have at most three missing pairs.
+Then \(G\) fails to be representable if and only if \(m,n\geq4\)
+and the missing pairs form a matching of size three.
+\end{theorem}
+
+\begin{proof}
+If the three missing pairs form a matching and \(m,n\geq4\),
+adjoin one unused input and one unused output to their six endpoints.
+The induced subgraph is \(\G\). Apply Proposition~\ref{prop:induced}.
+
+Conversely, if \(\min(m,n)\leq3\), every \(U\) with \(G_U\subseteq G\)
+admits a circuit with \(G_C=G_U\subseteq G\) by
+\cite[Secs.~6.1--6.4]{LB} and \eqref{eq:extension}.
+
+Suppose the missing pairs do not form a matching of size three.
+Let \(P\) and \(Q\) be the sets of inputs and outputs incident with
+at least one missing pair. If both sets had three elements, the missing
+pairs would form a matching. Hence
+\[
+ |([m]\times[n])\setminus G|\leq3,\qquad
+ \min\{|P|,|Q|\}\leq2 .
+\]
+We now group the terminals until at most three inputs or at most three
+outputs are left. If \(|P|\leq2\), group all inputs outside \(P\) into
+one input. This is a variant of \cite[Sec.~6, rules (R3) and (R4)]{LB}.
+The inputs being grouped have the same allowed outputs in \(G\),
+although their sets of outputs in \(G_U\) may differ. There are now
+at most three inputs. Each forbidden pair keeps both its terminals,
+so \eqref{eq:heis} still excludes the corresponding influence.
+By Corollary~\ref{cor:minimal} there is a faithful
+circuit for the grouped unitary. Separating the grouped input
+introduces paths only from inputs outside \(P\), each of which may
+reach every output. If \(|Q|\leq2\), grouping the outputs outside
+\(Q\) gives at most three outputs. Separating them can add paths
+only to unrestricted outputs. In either case \(G_C\subseteq G\).
+\end{proof}
+
+\section{Sparse influence and almost complete connectivity}\label{sec:density}
+
+The obstruction in Theorem~\ref{thm:main} concerns only three missing
+pairs. To apply it many times to the same circuit, we use a control
+register. Each value of the register selects three pairs to which the
+four-qubit construction applies. A missing path in the full circuit
+remains missing for \emph{every} value of the register. Whenever the
+register can select a triple of pairs, the circuit must therefore connect
+at least one of them. We then have to find a sparse graph of influences
+with so many triples that hardly any pair can be left unconnected.
+
+\subsection{Selecting three pairs}
+
+Let \(E\subseteq X\times Y\) be a bipartite graph with
+\(|X|=|Y|=m\). We think of \(E\) as the set of allowed influences, and
+we will use triples of pairs of the form
+\begin{equation}\label{eq:triple}
+ (x_i,y_i)\notin E,\qquad
+ (x_i,y_j)\in E\quad(i\ne j),\qquad 1\leq i,j\leq3 .
+\end{equation}
+The \(x_i\) are necessarily distinct, as are the \(y_i\). Together with
+a new input and output each joined to every opposite terminal,
+these six vertices give \(\G\).
+The following construction uses one qubit at each vertex of \(E\).
+
+\begin{lemma}\label{lem:selector}
+Suppose \(m\geq4\) and \(E\) has a perfect matching both before and
+after deletion of any three vertices on each side. Let \(L\) be an
+integer with \(2^L\geq m^6\). There is a unitary on \(N=m+1+L\)
+qubits with \(G_U\cap(X\times Y)\subseteq E\) such that, for each
+exact implementation \(C\), no three members of
+\begin{equation}\label{eq:selector}
+ F_C:=(X\times Y)\setminus(E\cup G_C)
+\end{equation}
+satisfy \eqref{eq:triple}. Consequently
+\begin{equation}\label{eq:loss}
+ |G_C\setminus G_U|\ \geq\ m^2-|E|-|F_C| .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Suppose first that \eqref{eq:triple} occurs. Assign the strings
+\(s\in\{0,1\}^L\) to the ordered triples in \eqref{eq:triple} so that
+each triple is used at least once. This is possible since there are at
+most \(m^6\) triples. For the triple selected by \(s\),
+use \(x_1,x_2,x_3\) and one further qubit \(A\) as the inputs of
+\(U_{O_\ast}\), with outputs \(y_1,y_2,y_3,B\).
+Route the other \(m-3\) qubits by a perfect matching \(\pi_s\)
+of the remaining vertices. With factors ordered by their labels put
+\begin{equation}\label{eq:controlled}
+ W_s=U_{O_\ast}\otimes\bigotimes_{x\notin\{x_1,x_2,x_3\}}
+                I_{x\to\pi_s(x)},\qquad
+ U=\sum_s\proj{s}\otimes W_s .
+\end{equation}
+If there is no triple, let each \(W_s\) route all \(m\) qubits by a
+fixed perfect matching, with the identity from \(A\) to \(B\).
+In both cases the \(L\) control qubits are separate inputs and outputs.
+
+We first check that every influence from \(X\) to \(Y\) lies in
+\(E\). The selector qubits and the extra terminals \(A,B\) are
+outside this assertion.
+For \(Z\) acting at any \(y\in Y\),
+\[
+ U^\dagger(I\otimes Z)U=\sum_s\proj{s}\otimes W_s^\dagger ZW_s .
+\]
+If \((x,y)\notin E\), each term acts trivially on \(x\), by
+\eqref{eq:triple} and Proposition~\ref{prop:graph}. This proves
+\(G_U\cap(X\times Y)\subseteq E\).
+
+Suppose now that a triple in \eqref{eq:triple} lies in \(F_C\) as defined
+by \eqref{eq:selector}. Fix its control string \(s\), and let \(D\)
+be the set of the \(m-3\) outputs matched by \(\pi_s\). Then
+\[
+ \tr_{\mathrm{control},D}
+ C\bigl(\proj{s}\otimes\rho\otimes\proj{0}^{\otimes(m-3)}\bigr)
+ =U_{O_\ast}\rho U_{O_\ast}^\dagger .
+\]
+These preparations and discards introduce no new paths between the
+four retained inputs and outputs. Thus all three paths
+\(x_i\to y_i\) are still absent, contradicting
+Theorem~\ref{thm:main}. Finally, each pair in \(X\times Y\) outside \(E\cup F_C\)
+is an extra connection. Therefore
+\[
+ (X\times Y)\setminus(E\cup F_C)\subseteq G_C\setminus G_U ,
+\]
+which proves \eqref{eq:loss}.
+\end{proof}
+
+\subsection{Three ways to divide six strings}
+
+We seek a sparse graph \(E\) for which a set \(F\) of nonedges
+containing no triple as in \eqref{eq:triple} must be small. In a triple
+the three pairs with \(i=j\) are nonedges and the six pairs with
+\(i\ne j\) are edges. We therefore want many pairs of the first kind and
+few of the second. First we construct a graph with this property on two
+sets of labels. The labels will be assigned to the inputs and outputs in
+several ways.
+
+Fix \(q=2^k\), \(k\geq1\), and \(0\leq s\leq k\). Let
+\[
+ \mathcal U=\{0,1\}^{k-s},\qquad \mathcal V=\{0,1\}^s ,
+ \qquad |\mathcal U|\,|\mathcal V|=q .
+\]
+A string of length zero has one possible value. The row and column
+labels are
+\begin{equation}\label{eq:ab}
+ \begin{aligned}
+  \mathcal R&=\mathcal U\times\mathcal V^2,
+      &a&=|\mathcal R|=q\,2^s,\\
+  \mathcal S&=\mathcal U^2\times\mathcal V,
+      &b&=|\mathcal S|=q^2/2^s .
+ \end{aligned}
+ \qquad ab=q^3 .
+\end{equation}
+For \(z=(u_1,u_2,u_3,v_1,v_2,v_3)\in\mathcal U^3\times\mathcal V^3\)
+divide the six entries into two triples in three ways,
+\begin{equation}\label{eq:strings}
+ \begin{array}{c|c|c}
+   i&r_i(z)\in\mathcal R&c_i(z)\in\mathcal S\\ \hline
+   1&(u_1,v_2,v_3)&(u_2,u_3,v_1)\\
+   2&(u_2,v_3,v_1)&(u_3,u_1,v_2)\\
+   3&(u_3,v_1,v_2)&(u_1,u_2,v_3)
+ \end{array}
+\end{equation}
+Each row of the table contains every string once. Each map
+\(z\mapsto(r_i(z),c_i(z))\) is therefore a bijection, and as \(z\) varies
+the matched pairs run through all \(ab=q^3\) pairs of labels. For
+different indices the two labels share two entries and involve only
+four of the six strings. For instance, \(r_1(z)\)
+and \(c_2(z)\) share \(u_1,v_2\), and \(r_1(z)\) and \(c_3(z)\)
+share \(u_1,v_3\). Let \(H_s\) consist of the pairs
+\((r_i(z),c_j(z))\) for \(i\ne j\) and all \(z\).
+By \eqref{eq:strings},
+\begin{equation}\label{eq:small}
+ \begin{aligned}
+ H_s&=\bigcup_{\substack{u,u'\in\mathcal U\\ v,w\in\mathcal V}}
+ \bigl\{((u,v,w),(u',u,v)),\ ((u,v,w),(u,u',w))\bigr\},\\
+ |H_s|&=2|\mathcal U|^2|\mathcal V|^2-|\mathcal U|\,|\mathcal V|
+       =2q^2-q .
+ \end{aligned}
+\end{equation}
+Indeed, each family in \eqref{eq:small} has \(q^2\) members. A pair
+belongs to both precisely when it has the form
+\(((u,v,v),(u,u,v))\), giving \(q\) common members. Thus \(H_s\)
+contains at most a fraction \(2/q\) of all pairs of labels.
+
+Let \(\alpha:X\to\mathcal R,\ \beta:Y\to\mathcal S\) be any maps.
+Suppose that
+\begin{equation}\label{eq:liftgraph}
+ E\supseteq(\alpha\times\beta)^{-1}(H_s),\qquad
+ F\subseteq(X\times Y)\setminus E .
+\end{equation}
+If all three pairs \((r_i(z),c_i(z))\) lie in
+\(F'=(\alpha\times\beta)(F)\), choose preimages
+\((x_i,y_i)\in F\). Then
+\[
+ i\ne j\quad\Longrightarrow\quad
+ (\alpha(x_i),\beta(y_j))=(r_i(z),c_j(z))\in H_s
+ \quad\Longrightarrow\quad (x_i,y_j)\in E .
+\]
+The \(x_i\) are distinct, since \(x_i=x_j\) for \(i\ne j\) would put
+\((x_j,y_j)\) in both \(E\) and \(F\). The same argument applies
+to the \(y_i\). Thus we obtain \eqref{eq:triple}, even if the maps
+are many-to-one. If \(F\) contains no such triple, at least one
+matched label pair for each \(z\) is absent from \(F'\).
+There are \(q^3=ab\) values of \(z\), and by the three bijections in
+\eqref{eq:strings},
+\begin{equation}\label{eq:missinglabels}
+ ab\leq\sum_{i=1}^3
+ |\{z:(r_i(z),c_i(z))\notin F'\}|=3(ab-|F'|).
+\end{equation}
+Hence \(|F'|\leq\frac23ab\) for every such \(F\) and all maps satisfying
+\eqref{eq:liftgraph}.
+
+\subsection{Covering the labels}
+
+By \eqref{eq:missinglabels}, a set \(F\) is excluded as soon as we find
+maps for which its image covers more than two thirds of the label pairs.
+We need one family of maps that works for every \(F\) having
+sufficiently many rows of a given size, and we choose it at random. Write
+\(\ell(m)=\lceil\log_2(2m)\rceil\).
+
+\begin{lemma}\label{lem:scale}
+Let \(|X|=|Y|=m\) and let \(a,b,q,s\) be as in \eqref{eq:ab}.
+There is a graph \(E_s\subseteq X\times Y\) with
+\[
+ |E_s|\leq 1024\,\ell(m)m^2/q
+\]
+such that the following holds for every \(E\supseteq E_s\).
+If \(F\) is a set of nonedges of \(E\) containing no triple
+\eqref{eq:triple} for \(E\), then
+\begin{equation}\label{eq:rows}
+ |\{x\in X:|F(x)|\geq128b\}|<8a,\qquad
+ F(x)=\{y:(x,y)\in F\}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+We first choose the maps and bound the number of edges they require.
+We then sum \eqref{eq:missinglabels} over these maps.
+
+\noindent\textbf{Step 1. The maps.}
+Put \(\ell=\ell(m)\), \(h=256\ell\). Choose independently and
+uniformly at random
+\[
+ \alpha_t:X\to\mathcal R,\qquad
+ \beta_t:Y\to\mathcal S\qquad(1\leq t\leq h).
+\]
+On average over \(t\), the image of every large subset of \(X\) should
+miss few labels in \(\mathcal R\), and similarly for \(Y\) and
+\(\mathcal S\). Precisely, we require the estimates
+\begin{align}
+ \sum_t|\mathcal R\setminus\alpha_t(A)|&\leq
+   \tfrac{3}{16}ha &&(|A|\geq8a), \label{eq:imagesA}\\
+ \sum_t|\mathcal S\setminus\beta_t(B)|&\leq
+   \tfrac{1}{64}hb &&(|B|\geq128b) .\label{eq:imagesB}
+\end{align}
+These are strong disperser conditions in the sense of
+\cite[Definition~1.8]{Zuckerman}, with the map index \(t\)
+retained as part of the output. We give the count for the parameters
+in \eqref{eq:imagesA} and \eqref{eq:imagesB}.
+
+Let \(\gamma_t\) be independent uniform maps from an \(m\)-element
+set to \([d]\). For a fixed set \(W\) of \(cd\) elements and
+\(D_t\subseteq[d]\),
+\begin{align*}
+ \Pr\bigl(\gamma_t(W)\cap D_t=\varnothing\ \text{for all }t\bigr)
+   &=\prod_t(1-|D_t|/d)^{cd}\\
+   &\leq 2^{-c\sum_t |D_t|}.
+\end{align*}
+Indeed, for \(1\leq j\leq d\), the binomial inequality gives
+\[
+ (1-j/d)^d\leq(1-1/d)^{jd}\leq(1+1/d)^{-jd}\leq 2^{-j}.
+\]
+The case \(j=0\) is immediate. If \(cd>m\), the desired property is
+vacuous. Otherwise it suffices to test sets of size \(cd\), since
+images grow under inclusion. Taking a union over \(W\) and the \(h\)
+sets \(D_t\), we obtain
+\begin{align*}
+ \Pr\Bigl(\exists W,\ |W|\geq cd:
+    \sum_t |[d]\setminus\gamma_t(W)|>\delta hd\Bigr)
+ &\leq m^{cd}2^{hd}2^{-c\delta hd}\\
+ &\leq 2^{(c\ell+h-c\delta h)d}.
+\end{align*}
+For \((d,c,\delta)=(a,8,3/16)\) and \((b,128,1/64)\) the exponents are
+\[
+ (8+256-384)\,\ell a=-120\,\ell a,\qquad
+ (128+256-512)\,\ell b=-128\,\ell b ,
+\]
+and the two bounds are \(2^{-120\ell a}\) and \(2^{-128\ell b}\),
+respectively.
+
+Now set
+\[
+ E_s=\bigcup_{t=1}^h(\alpha_t\times\beta_t)^{-1}(H_s).
+\]
+A given pair in \(X\times Y\) is mapped into \(H_s\) by
+\(\alpha_t\times\beta_t\) with probability \(|H_s|/(ab)\).
+By \eqref{eq:small} and \eqref{eq:ab},
+\[
+ \mathbb E|E_s|\leq hm^2\,\frac{|H_s|}{ab}
+ \leq\frac{2hm^2}{q},\qquad
+ \Pr(|E_s|>4hm^2/q)\leq\tfrac12 .
+\]
+Since \(2^{-120\ell a}+2^{-128\ell b}+1/2<1\), we may fix maps
+satisfying both image estimates and \(|E_s|\leq4hm^2/q\).
+
+\noindent\textbf{Step 2. The rows of \(F\).}
+Suppose \(A\) consists of \(8a\) rows with \(|F(x)|\geq128b\)
+for each \(x\in A\). Put \(F_t=(\alpha_t\times\beta_t)(F)\). We count the
+label pairs that \(F_t\) misses.
+For a row label in \(\alpha_t(A)\), choose any preimage \(x\in A\).
+The corresponding row of \(F_t\) contains \(\beta_t(F(x))\).
+Distinct row labels have distinct chosen preimages, so we can bound
+their total deficit by summing over all \(x\in A\). This gives
+\begin{align*}
+ ab-|F_t|
+ &\leq b|\mathcal R\setminus\alpha_t(A)|
+       +\sum_{x\in A}|\mathcal S\setminus\beta_t(F(x))|,\\
+ \sum_t(ab-|F_t|)
+ &\leq \tfrac{3}{16}hab+8a\cdot\tfrac{1}{64}hb
+   =\tfrac{5}{16}hab .
+\end{align*}
+But \eqref{eq:liftgraph} holds for every \(t\), so
+\eqref{eq:missinglabels} gives
+\[
+ \tfrac13hab\leq\sum_t(ab-|F_t|)\leq\tfrac{5}{16}hab ,
+\]
+a contradiction.
+\end{proof}
+
+\subsection{Combining the different sizes of label sets}
+
+For each \(s\), Lemma~\ref{lem:scale} bounds the number of rows of
+\(F\) that exceed one particular size. We vary the sizes of the label
+sets to bound the sum of the row sizes in \eqref{eq:rows}. It will cost
+at most \(7m\) further edges to ensure the existence of every matching
+required in Lemma~\ref{lem:selector}.
+
+\begin{proposition}\label{prop:many}
+For \(m\geq4\) there is a graph \(E\subseteq[m]\times[m]\)
+with a perfect matching, still admitting a perfect matching after
+any three vertices on each side are deleted, such that
+\begin{equation}\label{eq:count}
+ |E|+|F|\leq 9300\,m^{3/2}\ell(m)^{7/4}
+\end{equation}
+whenever \(F\) is a set of nonedges of \(E\) containing no triple
+as in \eqref{eq:triple}.
+\end{proposition}
+
+\begin{proof}
+Write \(\ell=\ell(m)\). Take \(q=2^k\) to be the least power
+of two with \(q^4\geq m^2\ell\). Thus
+\begin{equation}\label{eq:size}
+ \sqrt m\,\ell^{1/4}\leq q<2\sqrt m\,\ell^{1/4},\qquad
+ q^2\geq m,\qquad 1\leq k\leq\ell .
+\end{equation}
+Indeed \(q\leq 2^\ell\) since \(m^2\ell\leq 2^{2\ell}\cdot2^\ell
+\leq 2^{4\ell}\). Apply Lemma~\ref{lem:scale} for each \(s<k\)
+with \(s\geq0\), and set
+\[
+ E=\bigcup_{s=0}^{k-1}E_s
+ \ \cup\ \{(i,i):i\in[m]\}
+ \ \cup\ ([3]\times[m])\ \cup\ ([m]\times[3]).
+\]
+
+We first check the matchings. The diagonal is a perfect matching. After
+deleting three vertices on each side, match equal surviving labels
+outside \([3]\). If \(D_Y\) denotes the three deleted column labels, then
+\[
+ \#\{\text{unmatched rows outside }[3]\}
+ \leq |D_Y\setminus[3]|=|[3]\setminus D_Y|.
+\]
+Match these rows to surviving columns in \([3]\). The same argument
+matches the remaining columns outside \([3]\) to rows in \([3]\).
+The remaining vertices on both sides are in \([3]\) and equal in
+number, so the matching can be completed.
+
+We now bound \(|F|\) by adding up its rows. Order their sizes as
+\(d_1\geq\cdots\geq d_m\)
+and set \(d_i=0\) for \(i>m\). By \eqref{eq:ab} and \eqref{eq:rows},
+\[
+ a_s=q\,2^s,\qquad b_s=q^2/2^s,\qquad
+ d_{8a_s}<128b_s\qquad(0\leq s<k).
+\]
+The product \(a_sb_s=q^3\) does not depend on \(s\), which gives the same
+bound for the rows in each range \(8a_s\leq i<8a_{s+1}\).
+Since \(a_{s+1}=2a_s\) and \(a_k=q^2\geq m\),
+\begin{align*}
+ |F|
+ &\leq 8qm+\sum_{s=0}^{k-1}\ \sum_{i=8a_s}^{8a_{s+1}-1}d_i\\
+ &\leq 8qm+\sum_{s=0}^{k-1}8a_s\cdot128b_s
+  = 8qm+1024kq^3 .
+\end{align*}
+By \eqref{eq:size},
+\begin{align*}
+ |E|&\leq 7m+1024k\ell m^2/q
+       \leq 1031\,m^{3/2}\ell^{7/4},\\
+ |F|&\leq (8+1024k)q^3
+       \leq 8256\,m^{3/2}\ell^{7/4}.
+\end{align*}
+Since \(1031+8256=9287<9300\), this proves \eqref{eq:count}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:density}]
+For the upper bound on \(N^2-\Delta_N\), take \(N\geq128\).
+Let \(\ell=\ell(N)\), \(L=6\ell\) and \(m=N-L-1\). Then
+\[
+ N>2^{\ell-2}\geq6\ell+5\quad(\ell\geq8),\qquad
+ m\geq4,\qquad 2^L\geq m^6 .
+\]
+Take \(E\) from Proposition~\ref{prop:many} and the \(N\)-qubit
+unitary of Lemma~\ref{lem:selector}. For every implementation \(C\),
+equations \eqref{eq:loss} and \eqref{eq:count} give
+\begin{align*}
+ N^2-|G_C\setminus G_U|
+   &\leq N^2-m^2+|E|+|F_C|\\
+   &\leq 2N(6\ell+1)+9300\,m^{3/2}\ell(m)^{7/4}\\
+   &\leq 10^4N^{3/2}\ell^{7/4}.
+\end{align*}
+This proves the upper bound in \eqref{eq:density}. It also holds for
+\(N<128\) since \(N^2\leq 16N^{3/2}\).
+
+For the lower bound on \(N^2-\Delta_N\), we construct a circuit for
+each unitary by grouping the inputs into at most three sets. We choose
+two sets of low-degree inputs so that many outputs are independent of
+each set. Let \(U\) be arbitrary,
+\(e=|G_U|\), and \(s=\lfloor\sqrt{N/2}\rfloor\).
+If \(s=0\) there is nothing to prove. Otherwise \(2s\leq N\).
+Partition the \(2s\) inputs of smallest degree into two sets
+\(S_1,S_2\) of size \(s\). Let \(T_i\) be the outputs having no
+parent in \(S_i\), and let \(d(x)\) be the input degree in \(G_U\).
+Then
+\[
+ |T_1|+|T_2|\geq2N-\sum_{x\in S_1\cup S_2}d(x)
+       \geq2N-\frac{2s}{N}e .
+\]
+By \eqref{eq:heis}, for \(y\in T_i\) we have
+\[
+ U^\dagger\B_{\{y\}}U\subseteq
+ \bigcap_{x\in S_i}\A_{\{x\}^c}=\A_{S_i^c}.
+\]
+Group the inputs into \(S_1,S_2\) and the remaining set, omitting
+an empty group. By \cite[Secs.~6.1--6.4]{LB} and \eqref{eq:extension}
+the grouped unitary has a faithful CPTP circuit. On separating the
+inputs this circuit omits both \(S_1\times T_1\) and \(S_2\times T_2\).
+Since the rectangles are disjoint,
+\begin{align*}
+ |G_C\setminus G_U|
+ &\leq N^2-e-s(|T_1|+|T_2|)\\
+ &\leq N^2-2sN-(1-2s^2/N)e
+ \leq N^2-2sN .
+\end{align*}
+Here \(2s^2\leq N\). Taking the maximum over \(U\) gives the lower
+bound in \eqref{eq:density}. Together the two bounds yield the
+stated asymptotic exponent.
+\end{proof}
+
+\Needspace{10\baselineskip}
+\section{Open questions}\label{sec:questions}
+
+\noindent\textbf{Exact implementation.}
+Which nonzero algebraic \(t_1,t_2,t_3\in\mathbb R\) with
+\(\sum_i t_i^2=1\) admit a faithful circuit for \eqref{eq:unitary}?
+By Proposition~\ref{prop:local} only \(|t_1|,|t_2|,|t_3|\) matter.
+Corollary~\ref{cor:resources} gives a necessary dimension bound
+for \(t_1=2^{-1/h}\) in the family \eqref{eq:explicit}.
+
+\smallskip
+\noindent\textbf{Approximation.}
+Can circuits with \(G_C\subseteq\G\) approximate
+\(\mathcal U_{O_\ast}\) arbitrarily well in diamond norm when
+the grouped dimensions are allowed to grow without bound?
+
+\smallskip
+\noindent\textbf{Extremal connectivity.}
+Is \(N^2-\Delta_N=\Theta(N^{3/2})\)? The logarithmic factor
+in \eqref{eq:density} comes from the number of maps at each scale
+and the sum over scales in Proposition~\ref{prop:many}.
+
+\Needspace{44\baselineskip}
+\section*{Disclosure on AI Use}
+\addcontentsline{toc}{section}{Disclosure on AI Use}
+The author used ChatGPT (OpenAI) to check proofs, study related work,
+suggest extensions, and revise the exposition. Most of the original
+arguments are due to the author. ChatGPT supplied substantial parts of
+two arguments in the original manuscript, with little input from the
+author. These were the cancellation and compression argument
+establishing the simultaneous input and output support restrictions
+in Proposition~\ref{prop:support}, and the construction of invertible
+gates over the function field of an irreducible component in the proof
+of Theorem~\ref{thm:finite}.
+
+During revision, ChatGPT proposed and drafted the strengthened
+single-qubit support argument and the dimension calculation in
+Lemma~\ref{lem:blocks}, the trace obstruction and its almost-everywhere
+consequence in Corollary~\ref{cor:trace}, and the bounded-dimension
+approximation argument in Corollary~\ref{cor:gap}. It also assisted
+with literature searches, symbolic and numerical checks, references,
+diagrams, editing and typesetting. The author assumes responsibility
+for all content.
+
+\begingroup
+\small
+\setlength{\emergencystretch}{2em}
+\phantomsection
+\addcontentsline{toc}{section}{References}
+\begin{thebibliography}{99}
+
+\bibitem{VL}
+T.~van der Lugt and R.~Lorenz.
+\newblock Unitary causal decompositions: a characterisation via lattice theory.
+\newblock \doi{10.22331/q-2026-09-30-2218}{\emph{Quantum} \textbf{10}, 2218 (2026)}.
+\arxiv{2508.11762}.
+
+\bibitem{LB}
+R.~Lorenz and J.~Barrett.
+\newblock Causal and compositional structure of unitary transformations.
+\newblock \doi{10.22331/q-2021-07-28-511}{\emph{Quantum} \textbf{5}, 511 (2021)}.
+\arxiv{2001.07774}.
+
+\bibitem{BGNP}
+D.~Beckman, D.~Gottesman, M.~A.~Nielsen and J.~Preskill.
+\newblock Causal and localizable quantum operations.
+\newblock \doi{10.1103/PhysRevA.64.052309}{\emph{Phys.\ Rev.\ A} \textbf{64}, 052309 (2001)}.
+\arxiv{quant-ph/0102043}.
+
+\bibitem{ESW}
+T.~Eggeling, D.~Schlingemann and R.~F.~Werner.
+\newblock Semicausal operations are semilocalizable.
+\newblock \doi{10.1209/epl/i2002-00579-4}{\emph{Europhys.\ Lett.} \textbf{57}, 782--788 (2002)}.
+\arxiv{quant-ph/0104027}.
+
+\bibitem{SW}
+B.~Schumacher and M.~D.~Westmoreland.
+\newblock Locality and information transfer in quantum operations.
+\newblock \doi{10.1007/s11128-004-3193-y}{\emph{Quantum Inf.\ Process.} \textbf{4}, 13--34 (2005)}.
+\arxiv{quant-ph/0406223}.
+
+\bibitem{ANW}
+P.~Arrighi, V.~Nesme and R.~Werner.
+\newblock Unitarity plus causality implies localizability.
+\newblock \doi{10.1016/j.jcss.2010.05.004}{\emph{J.\ Comput.\ Syst.\ Sci.} \textbf{77}, 372--378 (2011)}.
+\arxiv{0711.3975}.
+
+\bibitem{ABHLS}
+J.-M.~A.~Allen, J.~Barrett, D.~C.~Horsman, C.~M.~Lee and R.~W.~Spekkens.
+\newblock Quantum common causes and quantum causal models.
+\newblock \doi{10.1103/PhysRevX.7.031021}{\emph{Phys.\ Rev.\ X} \textbf{7}, 031021 (2017)}.
+\arxiv{1609.09487}.
+
+\bibitem{BLO}
+J.~Barrett, R.~Lorenz and O.~Oreshkov.
+\newblock Quantum causal models.
+\newblock \arxiv{1906.10726} (2019).
+
+\bibitem{VKB}
+A.~Vanrietvelde, H.~Kristj\'ansson and J.~Barrett.
+\newblock Routed quantum circuits.
+\newblock \doi{10.22331/q-2021-07-13-503}{\emph{Quantum} \textbf{5}, 503 (2021)}.
+\arxiv{2011.08120}.
+
+\bibitem{LorenzTalk}
+R.~Lorenz.
+\newblock Causal decompositions of unitary maps.
+\newblock Quantum Foundations seminar, Perimeter Institute,
+27 April 2023, \doi{10.48660/23040162}{PIRSA 23040162},
+\href{https://pdf.pirsa.org/files/23040162.pdf\#page=50}{slides~50--51}.
+
+\bibitem{VMA}
+A.~Vanrietvelde, O.~Mestoudjian and P.~Arrighi.
+\newblock Causal decompositions of 1D quantum cellular automata.
+\newblock \arxiv{2506.22219} (2025).
+
+\bibitem{V}
+T.~van der Lugt.
+\newblock An order-theoretic circuit syntax and characterisation of the concept lattice.
+\newblock \arxiv{2507.05428} (2025).
+
+\bibitem{FGMS}
+M.~Folkertsma, D.~Grinko, G.~Muuss and F.~Speelman.
+\newblock Perfect non-local quantum computation is impossible.
+\newblock \arxiv{2609.40228} (2026).
+
+\bibitem{Lindemann}
+F.~Lindemann.
+\newblock Ueber die Zahl \(\pi\).
+\newblock \doi{10.1007/BF01446522}{\emph{Math.\ Ann.} \textbf{20}, 213--225 (1882)}.
+
+\bibitem{Scheiblechner}
+P.~Scheiblechner.
+\newblock \href{https://d-nb.info/98662909X/34}{\emph{On the complexity of counting irreducible components and computing Betti numbers of algebraic varieties}}.
+\newblock PhD thesis, Universit\"at Paderborn (2007).
+
+\bibitem{Zuckerman}
+D.~Zuckerman.
+\newblock Linear degree extractors and the inapproximability of max clique and chromatic number.
+\newblock \doi{10.4086/toc.2007.v003a006}{\emph{Theory Comput.} \textbf{3}, 103--128 (2007)}.
+
+\end{thebibliography}
+\endgroup
+
+\end{document}
