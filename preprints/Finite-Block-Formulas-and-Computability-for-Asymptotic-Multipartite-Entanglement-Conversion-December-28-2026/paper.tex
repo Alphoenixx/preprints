@@ -1,0 +1,4235 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage{microtype}
+\usepackage{xcolor}
+\definecolor{linkblue}{RGB}{20,63,110}
+\usepackage[colorlinks=true,allcolors=linkblue,
+ pdftitle={Finite-block formulas and computability for asymptotic multipartite entanglement conversion}]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\ket}[1]{\lvert #1\rangle}
+\newcommand{\bra}[1]{\langle #1\rvert}
+\newcommand{\proj}[1]{\ket{#1}\!\bra{#1}}
+\newcommand{\LO}{\mathrm{LOCC}}
+\newcommand{\rate}{R(\psi\to\phi)}
+\newcommand{\one}{\mathbb I}
+\newcommand{\E}{\mathbb E}
+\newcommand{\N}{\mathbb N}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\EC}{E_{\rm C}}
+\newcommand{\EF}{E_{\rm F}}
+\newcommand{\tr}{\operatorname{Tr}}
+\newcommand{\SN}{\operatorname{SN}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\avg}{\mathrm{av}}
+\newcommand{\joint}{\mathrm{joint}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\GHZ}{\mathrm{GHZ}}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv:\nolinkurl{#1}}}
+\newcommand{\doi}[2]{\href{https://doi.org/#1}{#2}}
+\newcommand{\step}[1]{\par\smallskip\noindent\emph{#1.}\enspace}
+\allowdisplaybreaks[2]
+\setlength{\emergencystretch}{1.2em}
+\widowpenalty=7500
+\clubpenalty=7500
+\raggedbottom
+\newcommand{\eps}{\varepsilon}
+\numberwithin{equation}{section}
+
+\title{Finite-block formulas and computability for\\asymptotic multipartite entanglement conversion}
+\author{(author: see paper.pdf)\\[3pt]
+  \small Department of Computer Science and Engineering\\
+  \small Government College of Engineering and Ceramic Technology, Kolkata, India}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+How many copies of one pure state can separated parties make from many
+copies of another? For any finite number of parties we express the optimal
+asymptotic rate under local operations and classical communication (LOCC)
+as a supremum of finite-block lower bounds. A block is scored by the mean
+fidelity of its individual outputs. A distributed search corrects every
+superposition supported on at most a prescribed number of erroneous
+positions. At every rate strictly below the optimum the joint trace error
+can therefore decay exponentially. For arbitrary mixed sources and pure targets the
+ordinary, marginal and correlated catalytic rates agree.
+For pure inputs we approximate each fixed-block optimum by a
+finite linear program with an explicit error bound. A single algorithm
+produces protocols whose yields converge to the optimal rate. For algebraic inputs the
+finite-block lower bounds are uniformly computable. Estimating the limit
+has the Turing degree of the halting problem, even at fixed additive
+accuracy on genuinely tripartite real rational states of variable dimensions.
+We give a proof through entanglement cost, regularized minimum output
+entropy and finite permutation actions.
+\end{abstract}
+
+\setcounter{tocdepth}{1}
+\hypersetup{bookmarksdepth=2}
+\begingroup
+\makeatletter
+\renewcommand*\l@section[2]{\addvspace{3pt}\@dottedtocline{1}{0pt}{1.7em}{#1}{#2}}
+\makeatother
+\small
+\tableofcontents
+\endgroup
+\newpage
+
+\section{Introduction}
+
+Suppose that \(k\ge2\) parties share \(n\) copies of a pure state \(\psi\)
+and want to prepare \(m\) copies of another pure state \(\phi\) by local
+operations and classical communication (LOCC). The asymptotic conversion
+rate describes the largest limiting yield with vanishing joint error.
+What can one infer about this rate from a single protocol at fixed \(n,m\)?
+
+Even a small error presents a difficulty. If one block has squared overlap
+\(1-\varepsilon\) with its target, independent repetition gives
+\[
+ \tr\!\left[\phi^{\otimes mL}\Lambda(\psi^{\otimes n})^{\otimes L}\right]
+       =(1-\varepsilon)^L ,
+\]
+which tends to zero for every fixed \(\varepsilon>0\). Repetition alone tells
+us nothing about the rate. However, the repeated block can be corrected at a
+small cost, and this gives a lower bound on the rate which approaches
+\(m/n\) as \(\varepsilon\) tends to zero at bounded \(m/n\). In fact, the
+bound only requires the mean of the \(m\) individual output fidelities.
+
+For two parties the rate has been known since 1996, when Bennett, Bernstein,
+Popescu and Schumacher \cite{BBPS} showed how to concentrate and dilute pure
+bipartite entanglement. Measuring both states in Bell pairs gives the rate
+\(S(\psi_A)/S(\phi_A)\). In 1999 Nielsen \cite{Nielsen} characterized
+exact conversion of one bipartite pure state into another by majorization.
+For three parties one can still apply the entropy bound across any of the
+three cuts that separate one party from the other two. Reaching all three
+bounds with the parties separated is a different question.
+
+In the multipartite setting, Bennett et al.\ \cite{BPRST} asked which
+resources suffice for reversible generation. Thapliyal and Smolin
+\cite{TS} showed how to remove sublinear quantum assistance in pure-state
+transformations. Smolin, Verstraete and Winter \cite{SVW} determined the
+assisted Bell yield of a pure triple. Vrana \cite[Theorems~1.1 and~4.2]{Vrana}
+gave a dual characterization of the asymptotic rate with sublinear GHZ
+assistance. For an irreducible source it gives
+\begin{equation}\label{dual}
+ \rate=\inf_{E(\phi)>0}\frac{E(\psi)}{E(\phi)} .
+\end{equation}
+Here \(E\) runs over fully additive, asymptotically continuous functions
+on pure states, normalized to one on the qubit GHZ state and nonincreasing
+on average under LOCC. Section~\ref{sec:cuts} explains the removal of
+assistance. Our bounds approach the rate from below using individual
+protocols.
+
+Ganardi, Kondra and Streltsov \cite[Supplement, Proposition~4]{GKS}
+established the equality of marginal and ordinary asymptotic rates for
+bipartite pure targets and asked whether the equality extends to arbitrary
+multipartite pure targets. Ao, Philip and Streltsov \cite{APS} related
+marginal conversion to correlated catalysis. We prove the equality for
+any finite number of parties, including mixed sources. The difficulty is
+that small marginal error can coexist with complete failure of the joint
+test. For example, if \(z\perp\phi\) is a unit vector and
+\[
+ \ket{\xi_m}=\frac{1}{\sqrt m}\sum_{j=1}^m
+   \ket{\phi}^{\otimes(j-1)}\ket z\ket{\phi}^{\otimes(m-j)},
+\]
+then \(\tr(\phi\,(\xi_m)_j)=1-1/m\) for every \(j\), whereas
+\(\tr(\phi^{\otimes m}\xi_m)=0\). Each copy is almost perfect, and yet the
+joint state is orthogonal to the target. Theorem~\ref{main} gives the same asymptotic rate for both tests,
+with an explicit cost for correcting the joint state.
+Theorem~\ref{catalysis} extends the equality to mixed sources and
+to protocols with exact return of a correlated catalyst.
+
+\subsection{The conversion formula}
+
+We identify a unit vector with its pure state when it occurs as a density
+operator. A fully product target can be prepared locally in any
+quantity, so its rate is infinite. For finite-dimensional pure states
+\(\psi,\phi\) with \(\phi\) entangled, set
+\begin{equation}\label{definition}
+ \rate=\sup\left\{r\ge0:\
+  \lim_{n\to\infty}\inf_{\Lambda\in\LO}
+   \big\|\Lambda(\psi^{\otimes n})-\phi^{\otimes\lfloor rn\rfloor}\big\|_1=0
+   \right\}.
+\end{equation}
+We test the output of a protocol in two ways, one copy at a time and
+jointly. For \(n,m\ge1\) let
+\begin{align}
+ H_m&=\frac1m\sum_{j=1}^m\phi_j\otimes\one_{\widehat j},
+ &\delta_{n,m}&=1-\sup_{\Lambda\in\LO}
+        \tr H_m\Lambda(\psi^{\otimes n}),\label{score}\\
+ J_m&=\phi^{\otimes m},
+ &\varepsilon_{n,m}&=1-\sup_{\Lambda\in\LO}
+        \tr J_m\Lambda(\psi^{\otimes n}).\label{joint}
+\end{align}
+As in \eqref{definition}, the channel takes \(n\) copies to \(m\)
+output registers. The subscript \(j\) in \eqref{score} denotes one
+whole output copy. The operator \(H_m\) picks one of the \(m\) output
+copies uniformly at random and tests it. Thus \(\delta_{n,m}\) is the least
+mean infidelity that LOCC can approach. These tests define scores. The parties need
+not be able to implement the entangled projectors for free.
+The operator \(J_m\) tests all the
+copies together, and \(\varepsilon_{n,m}\) is the corresponding joint
+infidelity. The joint projection is dominated by each individual
+projection, so \(0\le J_m\le H_m\le\one\). It follows that
+\(0\le\delta_{n,m}\le\varepsilon_{n,m}\le1\).
+
+The protocol must respect every cut across which the source is a
+product. Write \([k]=\{1,\ldots,k\}\), \(S_D(x)=S(x_D)\) for the entropy
+of the marginal on \(D\subseteq[k]\), and call a nonempty proper subset
+\(D\) \emph{active} if \(S_D(\phi)>0\). Write a pure state as a tensor
+product over a partition of the parties by splitting off product cuts
+until each factor is either local or entangled across all its nontrivial
+cuts. We call the latter factors irreducible. The partition is unique.
+Indeed, the entropy across any cut is the sum of the entropies it induces
+on the factors, so the product cuts are precisely unions of parts.
+
+For example, let \(\Phi_{ij}\) denote a Bell pair between \(i\) and
+\(j\). All one-party entropies equal one for both
+\(\Phi_{12}\otimes\Phi_{34}\) and \(\Phi_{13}\otimes\Phi_{24}\).
+Yet the rate from the first to the second vanishes. The cut
+\(\{1,2\}\mid\{3,4\}\) separates the two factors of the source and
+crosses both pairs of the target.
+
+Let \(T_1,\ldots,T_f\) be the nonsingleton parts for \(\phi\), with
+corresponding pure factors \(\phi^{(j)}\). Local factors can be reset.
+Choose a centre \(a_j\in T_j\) and form the set of links
+\[
+ \mathcal E=\{(a_j,i):1\le j\le f,\ i\in T_j\setminus\{a_j\}\}.
+\]
+A unit consists of one Bell pair on every link. The centres can prepare the
+target and teleport its remote shares with \(b\) units, where
+\[
+ b=\max_{(a,i)\in\mathcal E}\lceil\log\dim\mathcal H_i^\phi\rceil .
+\]
+For a link \(e=(a,i)\) and a collection of unit vectors \(u_l\) at the
+other parties let
+\[
+ \ket{z_{e,u}}=\left(\bigotimes_{l\notin\{a,i\}}\bra{u_l}\right)\ket\psi .
+\]
+We use the yield
+\begin{equation}\label{supply}
+ \gamma=\frac{1}{|\mathcal E|}\min_{e=(a,i)\in\mathcal E}
+ \max_{u} 2\lambda_2\!\left(\tr_i\proj{z_{e,u}}\right),
+\end{equation}
+where the slice is unnormalized and \(\lambda_2\) is the second largest
+eigenvalue, padded by zero. Empty products have their usual meaning.
+Lemma~\ref{pairs} shows that every yield below \(\gamma\) is available
+with exponentially small probability of a shortage.
+
+It remains to say how many units a correction needs. Define \(L_b(0)=0\) and
+\begin{equation}\label{L}
+ L_b(t)=\min\!\left\{b,\,
+  2^{13}\sqrt t\,\big(8+\log_2(1/t)\big)
+                \big(b+8+\log_2(1/t)\big)\right\}
+ \qquad(0<t\le1).
+\end{equation}
+We will show that \(L_b(t)\) units per output copy suffice when a fraction
+\(t\) of the copies is wrong. This is never more than \(b\), the cost of
+preparing the copy from scratch, and it tends to zero with \(t\).
+
+\begin{theorem}\label{main}
+If \(S_D(\psi)=0\) for some active cut \(D\), then \(\rate=0\).
+Otherwise \(\gamma>0\) and
+\begin{equation}\label{law}
+ \boxed{\displaystyle
+ \rate=\sup_{n,m\ge1}\frac{m}{n+(m/\gamma)L_b(\delta_{n,m})}
+       =\sup_{n,m\ge1}\frac{m}{n+(m/\gamma)L_b(\varepsilon_{n,m})}.}
+\end{equation}
+For every \(0<r<\rate\) there are \(c>0\) and finite LOCC protocols
+\(\Lambda_N\) such that for all sufficiently large \(N\),
+\begin{equation}\label{exponential}
+ \big\|\Lambda_N(\psi^{\otimes N})-\phi^{\otimes\lfloor rN\rfloor}\big\|_1
+ \le 2^{-cN}.
+\end{equation}
+\end{theorem}
+
+The denominator in \eqref{law} counts the inputs to one block and the
+additional inputs needed to correct it, averaged over many repetitions.
+Each of the \(m\) outputs is charged \(L_b\) units, and each unit costs
+\(1/\gamma\) copies of \(\psi\). The cost per output in \eqref{L} is
+independent of the block size.
+
+\paragraph{Idea of the proof.}
+Consider first a single irreducible target factor.
+Run a block with mean infidelity \(\delta\) independently \(L\) times. This
+produces \(M=mL\) output copies, of which about \(\delta M\) are wrong. Since
+the runs are independent, a noticeably larger number of errors has
+exponentially small probability. If the parties knew the wrong positions,
+they could discard these copies and prepare new ones with \(b\) units each.
+The problem is to find them. To check a copy, its shares have to be brought
+together at the centre. Checking all the copies in turn would use of the
+order of \(M\) Bell pairs, which is no better than preparing every copy from
+scratch. We let the centre check the copies in superposition. A distributed
+form of amplitude amplification finds \(K\) wrong copies among \(M\) with
+about \(\sqrt{KM}\) checks, up to logarithms. This amounts to
+\(\sqrt{K/M}\) checks per copy, which is where the square root in \eqref{L}
+comes from.
+
+One point needs care. The output of a block may be a superposition of states
+with errors in different places, and then there is no definite set of errors
+to be found. We arrange the search so that, for each fixed set of errors, it
+ends with certainty in a record of exactly this set. The record then selects
+one set of errors from the superposition. The recorded copies are replaced,
+and all the other copies are exactly right. This is the content of
+Lemma~\ref{repair}. For the joint test, Proposition~\ref{prop:flag} reduces
+the overhead at small infidelity by correcting the amplitude of a single
+branch.
+For multiple factors we run the corrections on their disjoint sets of
+links and bound the total error by a sum. For orientation, when \(b=1\)
+the search term in \eqref{L} first beats direct preparation as \(t\)
+decreases below approximately \(1.32\cdot10^{-15}\). The bound is
+conservative at moderate errors.
+
+\subsection{Effective approximation}
+
+There are two distinct optimizations in \eqref{law}. The outer one runs over
+the block sizes. The inner one is hidden in \(\delta_{n,m}\) and
+\(\varepsilon_{n,m}\). For fixed \(n,m\) the parties may exchange
+arbitrarily many messages, and it is not clear at first that these numbers
+can be computed at all. We will see that a protocol, however long, only
+splits one of \(k\) local positive matrices into a convex combination at each
+step. The best score is then determined by functions that are concave in each
+of the \(k\) matrices separately, and this kind of concavity can be tested
+on a lattice. In this way equation~\eqref{finiteformula} below expresses the
+rate entirely in terms of finite linear programs on tuples of local positive
+matrices. The mesh bounds the error of each program and the number of local
+measurements needed to approach its value.
+
+\begin{theorem}\label{effective}
+For the pure states in Theorem~\ref{main}, each value in \eqref{score} and \eqref{joint} is computable uniformly
+from approximations to the input and target amplitudes. A single algorithm,
+given \(N\) and these approximations on demand, produces an integer
+\(m_N\ge0\) and a finite LOCC protocol \(\Gamma_N\) satisfying
+\begin{equation}\label{uniform}
+ \big\|\Gamma_N(\psi^{\otimes N})-\phi^{\otimes m_N}\big\|_1
+        \le 2^{-\lceil\sqrt N\rceil},
+ \qquad \lim_{N\to\infty}\frac{m_N}{N}=\rate .
+\end{equation}
+For exact algebraic amplitudes the strict inequalities \(q<\rate\),
+\(q\in\mathbb Q\), are uniformly computably enumerable.
+\end{theorem}
+
+The theorem does not say how close \(m_N/N\) is to its limit for a given
+\(N\). Can one also certify the error in the rate after finitely many blocks?
+For amplitudes given by approximation programs, the answer is negative
+already on three qubits (Theorem~\ref{jump}). The obstruction there is a
+change in the set of active cuts. An arbitrarily small change of the
+target can make a previously inactive cut active, and the rate then
+jumps from one to zero.
+
+For exact rational amplitudes the active cuts are decidable, and we give a
+separate reduction which stays inside the genuinely entangled triples. Its
+sources are asymptotically equivalent to a supply of GHZ states and Bell
+pairs. The rate into a suitable target equals one exactly when the supply of
+Bell pairs reaches the entanglement cost of a given bipartite state, and so
+rate estimation detects this cost. Section~\ref{sec:auxcost} proves the needed forms of the formation
+and cost results of Gu, Wang and Qiu \cite{GWQ} and Schmitt
+\cite{Schmitt}. This gives a reduction from regularized minimum
+output entropy. Wang \cite{Wang} proved noncomputability for that
+quantity. Appendices~\ref{app:start}--\ref{app:comparisons} derive the
+channel lower bound from the finite permutation tests of
+\cite{BCLV,BCV,LTV}. The construction adapts Wang's Pauli masks and
+matching argument. It uses a presentation by triangles, a Boolean
+noise estimate and an explicit cubic polynomial for the entropy loss.
+
+\begin{theorem}\label{hardness}
+Uniform approximation of \(\rate\) has Turing degree \(0'\) on exact
+algebraic inputs. The lower bound holds even on genuinely tripartite
+pure states with real rational coordinates in variable dimensions,
+at any one fixed positive rational additive tolerance. The set of
+strict lower thresholds on algebraic inputs is computably enumerable
+and has Turing degree \(0'\).
+\end{theorem}
+
+Here a reduction to estimation must work for every sequence of valid
+answers. The lower bound concerns a uniform task. Whether one fixed
+pair of algebraic states has a noncomputable rate is a separate question.
+
+\paragraph{Organization.}
+Section~\ref{sec:cuts} identifies the available Bell pairs.
+Section~\ref{sec:repair} proves Theorem~\ref{main} and the marginal
+and catalytic assertions. Section~\ref{sec:flag} gives a second correction
+for the joint test. Sections~\ref{sec:grid} and~\ref{sec:alg} prove
+Theorem~\ref{effective}. Sections~\ref{sec:cost} and~\ref{sec:entropy}
+reduce a channel entropy to rate estimation and deduce
+Theorem~\ref{hardness} from the appendix.
+
+\paragraph{Conventions and notation.}
+All Hilbert spaces are finite dimensional over \(\C\), and tensor factors
+are grouped by party. The logarithm has base two, except for \(\ln\).
+We write \(h\) for binary entropy, \(S(\rho)=-\tr\rho\log\rho\),
+\([M]=\{1,\ldots,M\}\), and \(X^*\) for the adjoint.
+We use the Euclidean norm on vectors and the operator norm
+\(\|\cdot\|_{\op}\) and Hilbert--Schmidt norm \(\|\cdot\|_{\rm HS}\)
+on matrices. The trace norm is \(\|X\|_1=\tr\sqrt{X^*X}\). We compare a
+state \(\omega\) with a pure target \(y\) by the squared overlap
+\(\tr(y\omega)\). Testing \(y\) on the left and using
+\cite[Eq.~(46)]{FvdG} on the right gives
+\begin{equation}\label{distance}
+ 1-\tr(y\omega)\le\tfrac12\|\omega-y\|_1
+                  \le\sqrt{1-\tr(y\omega)} .
+\end{equation}
+An empty tensor power is the trivial system.
+
+We write \(S_i\) for \(S_{\{i\}}\) and \(\mathcal H_i^x\) for
+party \(i\)'s local space in state \(x\). The word \emph{genuine}
+means entangled across every nontrivial bipartition.
+\section{The cuts and the supply of Bell pairs}\label{sec:cuts}
+
+We first determine which links can be supplied at positive rate. If an
+active cut of \(\phi\) is missing in \(\psi\), then the rate is zero.
+Otherwise all the links can be supplied, and Lemma~\ref{pairs} gives the
+yield.
+
+We use finite protocols throughout the optimization. In fixed dimensions,
+finite-round LOCC is contained in LOCC, which in turn is contained in
+the closure of finite-round LOCC \cite[Sec.~2, p.~6 of the preprint]{CLMOW}.
+The scores and trace errors are continuous in the channel. Thus either
+inclusion leaves their suprema and infima unchanged. Finite-outcome
+trees suffice by the finite-dimensional reduction in
+\cite[Theorem~2]{CLMOW} after padding local spaces.
+
+\begin{lemma}\label{cuts}
+For every pair in Theorem~\ref{main},
+\begin{equation}\label{cut}
+ \rate\le\min_{D:\,S_D(\phi)>0}\frac{S_D(\psi)}{S_D(\phi)} .
+\end{equation}
+If \(S_D(\psi)=0\) for an active \(D\), then
+\(1-\delta_{n,m}\le\|\phi_D\|_{\op}<1\) and
+\(1-\varepsilon_{n,m}\le\|\phi_D\|_{\op}^{m}\).
+\end{lemma}
+\begin{proof}
+We follow the entropy of the subsystem on \(D\) through the protocol.
+Here \(\mathcal H_D^\phi=\bigotimes_{i\in D}\mathcal H_i^\phi\). Refine the local
+Kraus outcomes, including the final partial traces, so that every branch
+stays pure, and write \(\omega=\sum_x p_x\proj{x}\) for the pure output
+branches. At any one step only one side of the cut \(D\mid D^c\)
+measures. Let \(\rho\) be the current state of the other, unmeasured side,
+and let \(\rho_j\) be its state after outcome \(j\), which has probability
+\(q_j\). The measurement does not change \(\rho\) on average, and the
+entropy is concave. Hence
+\[
+ \rho=\sum_j q_j\rho_j
+ \quad\Longrightarrow\quad
+ S(\rho)\ge\sum_jq_j S(\rho_j).
+\]
+The two sides of the cut have the same entropy on a pure branch. This is
+therefore also an inequality for \(S_D\), whichever side measures. Iterating
+it over the steps of the protocol gives
+\[
+ nS_D(\psi)\ge\sum_xp_x S_D(x).
+\]
+
+We now compare each \(S_D(x)\) with the entropy of the target
+\(Y=\phi^{\otimes m}\). Put \(d_x=\frac12\|\proj{x}-Y\|_1\). By
+entropy continuity \cite[Theorem~1]{Aud} and contractivity under the partial
+trace,
+\[
+ S_D(x)\ge mS_D(\phi)-1-m\log(\dim\mathcal H_D^\phi)\,d_x .
+\]
+Since \(x\) and \(Y\) are pure, \(d_x^2=1-\tr(Y\proj{x})\). Averaging over
+\(x\) we obtain
+\begin{align*}
+ \sum_xp_xd_x
+ &\le\left(\sum_xp_xd_x^2\right)^{1/2}
+   =\sqrt{1-\tr(Y\omega)},\\
+ nS_D(\psi)
+ &\ge mS_D(\phi)-1
+       -m\log(\dim\mathcal H_D^\phi)\sqrt{1-\tr(Y\omega)} .
+\end{align*}
+Let \(r\) be an achievable rate and take \(m=\lfloor rn\rfloor\). After
+division by \(n\) the last two terms vanish as \(n\to\infty\), and
+\(S_D(\psi)\ge rS_D(\phi)\) remains. This proves \eqref{cut}.
+
+If \(S_D(\psi)=0\), then \(\psi\) is a product across this cut, and every
+output is separable across it. For unit vectors \(v,w\) on its two sides,
+the Schmidt decomposition of \(\phi^{\otimes m}\) gives
+\[
+ \max_{v,w}|\langle v\otimes w\mid\phi^{\otimes m}\rangle|^2
+   =\lambda_{\max}(\phi_D^{\otimes m})
+   =\|\phi_D\|_{\op}^m .
+\]
+A separable output is a mixture of product vectors, and convexity gives the
+joint bound. Applying the same calculation after discarding all but one
+output copy gives the marginal bound. Finally, \(\|\phi_D\|_{\op}<1\) because
+\(S_D(\phi)>0\).
+\end{proof}
+
+For the reverse construction we use a single-copy localization argument.
+The multiple-copy existence statement also follows from \cite[Theorem~1]{TS}.
+The following proof gives the particular yield used in \eqref{supply}.
+
+\begin{lemma}\label{pairs}
+Suppose every active cut of the target is entangled in the source.
+Then \(\gamma>0\). For every \(0<\gamma'<\gamma\), \(N\) copies of
+\(\psi\) supply \(\lfloor N\gamma'\rfloor\) units except for a heralded
+failure of probability at most \(2^{-cN}\) for some \(c>0\) and all
+sufficiently large \(N\).
+\end{lemma}
+\begin{proof}
+\step{1. Localization}
+Each \(T_j\) lies in a single part of the source partition. Otherwise a
+source part separating two of its parties would define a missing active
+cut. Fix a link \(e=(a,i)\). On its irreducible source part represent the
+state by the polynomial \(P\) obtained by contracting against a variable
+covector at each party. It is homogeneous of degree one in each group
+of coordinates. In any factorization every factor is homogeneous in
+each group, since the least and greatest degrees separately add under
+multiplication in a polynomial ring over a field. The groups would
+therefore partition between nonconstant factors, giving a tensor
+factorization. Thus \(P\) is irreducible.
+
+If all contractions outside \(a,i\) had rank at most one, the remaining
+bilinear form would factor for every specialization. Consequently
+\[
+ P\,\partial_x\partial_y P=(\partial_xP)(\partial_yP)
+\]
+identically, for every coordinate \(x\) at \(a\) and \(y\) at \(i\).
+Choose both first derivatives nonzero. The prime polynomial \(P\)
+would divide one of them, which is impossible by degree. We can thus
+obtain rank at least two. Normalize the contracting vectors and choose
+nonvanishing product contractions on every other source part. Compactness
+now gives a positive maximum for each link.
+
+\step{2. One trial}
+The parties outside \(e\) project onto the maximizing local vectors.
+In the Schmidt bases of the successful unnormalized slice the filter
+\(F\) at \(a\) gives
+\begin{align*}
+ \ket{z_{e,u}}&=\sum_\nu\sqrt{\lambda_\nu}\ket{\nu\nu},
+   \qquad \lambda_1\ge\lambda_2>0,\\
+ F&=\sqrt{\lambda_2/\lambda_1}\proj{1}+\proj{2},\\
+ (F\otimes\one)\ket{z_{e,u}}
+   &=\sqrt{\lambda_2}(\ket{11}+\ket{22}),
+ &p_e&=2\lambda_2 .
+\end{align*}
+The result is a Bell pair on the link \(e\). Since the slice was not
+normalized, the squared norm \(p_e\) of the last vector is the probability
+that both the projection and the filter succeed.
+
+\step{3. Many trials}
+Divide the input copies evenly among the links.
+For \(d=|\mathcal E|\), \(s=\lfloor N/d\rfloor\), the number \(B_e\) of successes
+on \(s\) fresh inputs has distribution \({\rm Bin}(s,p_e)\).
+Since \(\min_e p_e=d\gamma\), its mean satisfies
+\[
+ sp_e\ge\left(\frac Nd-1\right)d\gamma=N\gamma-d\gamma ,
+\]
+which exceeds \(N\gamma'\) by an amount linear in \(N\).
+Hoeffding's inequality \cite[Theorem~2]{Hoeffding}
+gives, for large \(N\),
+\[
+ \Pr\{\min_e B_e<N\gamma'\}
+ \le \sum_{e\in\mathcal E}
+       \exp\!\left[-2(sp_e-N\gamma')^2/s\right]
+ \le 2^{-cN} .
+\]
+A shortage is heralded, since the parties know the numbers \(B_e\).
+\end{proof}
+
+Direct preparation at the centres gives \(\rate\ge\gamma/b\).
+For three parties, if the target consists of a pure entangled pair on
+\(a,j\) and a local factor, the
+assistance theorem \cite[Theorem~1]{SVW} and bipartite dilution \cite{BBPS}
+give
+\begin{equation}\label{two}
+ \rate=\min\{S_a(\psi),S_j(\psi)\}/S_a(\phi).
+\end{equation}
+The two successive yields in \eqref{two} are
+\(\min\{S_a(\psi),S_j(\psi)\}\) Bell pairs per input and
+\(1/S_a(\phi)\) targets per pair. The reverse inequality is \eqref{cut}.
+
+For an irreducible source, apply Lemma~\ref{pairs} to a target GHZ
+state on all parties. One unit can prepare one such state. Hence \(o(n)\)
+additional GHZ states can be supplied with vanishing error from
+\(o(n)\) additional inputs, allowing a diverging sublinear reserve
+if needed. This gives \eqref{dual} from \cite[Theorem~1.1]{Vrana},
+using arbitrarily small rate slack. For triples the formula also
+covers the remaining cases. A missing active cut gives a zero numerator
+for its cut entropy. Otherwise a reducible source and the entangled
+target share a single entangled pair, and
+reversible bipartite concentration and dilution give
+\(E(x)=S_a(x)E(\Phi_{aj})\) on both states, where \(\Phi_{aj}\) is
+a Bell pair. For every \(E\) with \(E(\phi)>0\) in \eqref{dual} we then have
+\[
+ \frac{E(\psi)}{E(\phi)}
+ =\frac{S_a(\psi)E(\Phi_{aj})}{S_a(\phi)E(\Phi_{aj})}
+ =\frac{S_a(\psi)}{S_a(\phi)}=\rate ,
+\]
+where the last equality is \eqref{two} with \(S_a(\psi)=S_j(\psi)\). This
+
+\section{From individual copies to the joint state}\label{sec:repair}
+
+Suppose that a block has been repeated many times and that most of the output
+copies are correct. In this section we find the incorrect ones and replace
+them. The main tool is a test that finds a single error in a group of
+positions. With a suitable choice of the groups the parties find all the
+errors, and the procedure can then be applied to independent blocks.
+
+Schmitt and Sutter \cite[Sec.~3]{SS} use distributed Grover searches
+on random lists to identify sparse outcomes with vanishing failure
+probability in bipartite entanglement distillation. Here a deterministic
+family of bounded-size groups and an exact one-mark rotation ensure
+success on the entire subspace with at most \(K\) errors. This will let
+the tail of the block error count control the joint error exponent.
+
+In the search lemma we work with just one factor \(T_j\), writing
+\(\phi\) for that factor, \(a\) for its centre and counting only the
+links in that star. Use the common upper bound \(b\) on the number of
+qubits per remote share.
+On the active systems write \(P=\phi\), \(Q=\one-P\). A copy is correct if
+it passes the test \(P\), and it has an error if the outcome is \(Q\).
+For \(M\) positions define
+\begin{equation}\label{sectors}
+ \Pi_S=\prod_{j\in S}Q_j\prod_{j\notin S}P_j,\qquad
+ \Pi_{\le K}=\sum_{|S|\le K}\Pi_S,\qquad
+ \sum_{S\subseteq[M]}\Pi_S=\one .
+\end{equation}
+The projections in \eqref{sectors} describe the error positions. On the
+range of \(\Pi_S\), which we call the sector \(S\), the errors are exactly at
+the positions in \(S\). The range of \(\Pi_{\le K}\) contains all states with
+at most \(K\) errors, including superpositions of different sectors.
+
+Measuring all the error positions by teleportation would already cost order
+\(M\) Bell pairs. We will only search for the positions in \(S\).
+
+\subsection{A test on a group of positions}
+
+Let \(G=(i_1,\ldots,i_l)\) list distinct positions, and let \(F\) be
+the set of positions already found. We want to find an error in \(G\) that is
+not yet in \(F\). The centre holds an address
+\(j\in\{0,\ldots,l\}\). For \(j\ge1\) it points to the position \(i_j\).
+Address zero denotes a dummy, which points to no position and will be used to
+adjust an angle. On \(\operatorname{ran}\Pi_S\) we require the phase query
+\begin{equation}\label{oracle}
+ O_{S,F}\ket j=
+ \begin{cases}
+   -\ket j,& j\ne0,\ i_j\in S\setminus F,\\
+   \phantom{-}\ket j,&\text{otherwise}.
+ \end{cases}
+ \qquad
+ O_F=\sum_{S\subseteq[M]}O_{S,F}\otimes\Pi_S .
+\end{equation}
+Thus the query changes the sign of precisely those addresses that point to
+an unrecorded error.
+
+The parties implement \eqref{oracle} by bringing the shares of the addressed
+copy to the centre and sending them back, all in superposition over \(j\).
+The centre copies the address in the standard basis into a register
+for each remote party. After teleporting these registers, the parties
+swap the addressed systems into travel registers, controlled by the
+local address. For \(j=0\) they leave the travel registers blank.
+Figure~\ref{fig:query} shows the routing on one link. Once all shares
+reach the centre, it applies the reflection \(\one-2Q_{i_j}\), skipping the
+dummy and positions in \(F\). On the sector \(S\) this reflection is only a
+sign,
+\[
+ (\one-2Q_{i_j})\Pi_S=(-1)^{\mathbf 1_{\{i_j\in S\}}}\Pi_S.
+\]
+Undoing the swaps and the copying gives \eqref{oracle}. For a vector
+\(\ket\eta\) in the sector \(S\) and an address \(j\ge1\) with
+\(i_j\notin F\), the steps are
+\begin{align*}
+ \ket j\ket\eta
+ &\longmapsto\ket j\ket{j\cdots j}\ket\eta
+   &&\text{(copy the address)}\\
+ &\longmapsto\ket j\ket{j\cdots j}\,(\one-2Q_{i_j})\ket\eta
+   &&\text{(collect the shares, reflect, return them)}\\
+ &=(-1)^{\mathbf 1_{\{i_j\in S\}}}\ket j\ket{j\cdots j}\ket\eta
+   &&\text{(\(\ket\eta\) lies in the sector \(S\))}\\
+ &\longmapsto(-1)^{\mathbf 1_{\{i_j\in S\}}}\ket j\ket\eta
+   &&\text{(erase the copies)}.
+\end{align*}
+The address register and the travel register each cross a link twice. The
+cost per link is at most \(2(b+\lceil\log(l+1)\rceil)\) pairs.
+
+\begin{figure}[htbp]
+\centering
+\(\begin{array}{c@{\quad}c@{\quad}c@{\quad}c@{\quad}c}
+ \text{copy at }a&\xrightarrow{\ \ket j\ }&
+ \text{swap at remote party}&\xrightarrow{\ \text{share at }i_j\ }&
+ \text{collect at }a\\
+ &&&&\big\downarrow\ {\scriptstyle\one-2Q}\\
+ \text{erase at }a&\xleftarrow{\ \ket j\ }&
+ \text{undo swap}&\xleftarrow{\ \text{return share}\ }&
+ \text{return from }a
+\end{array}\)
+\caption{One query at an unrecorded address. The four horizontal arrows
+denote teleportation with correction.}\label{fig:query}
+\end{figure}
+
+We need certainty only when \(G\) contains a unique unrecorded error. In
+that case the query marks one address out of \(l\), and the rotation in
+amplitude amplification \cite[Eq.~(8)]{BHMT} turns a fixed initial vector
+towards the marked address by the same angle in each step. We choose this
+angle so that a whole number of steps ends exactly at the marked address.
+This is the purpose of the dummy, which takes up the remaining weight. Put
+\begin{align*}
+ J&=\lceil\pi\sqrt l/4\rceil,\qquad
+ \theta=\frac{\pi}{4J+2},\qquad \sin\theta\le l^{-1/2},\\
+ \ket{\alpha}
+ &=\sin\theta\sum_{j=1}^l\ket j+
+       \sqrt{1-l\sin^2\theta}\ket0,\qquad
+       \mathcal R=2\proj{\alpha}-\one .
+\end{align*}
+One step of the rotation is the query followed by the reflection
+\(\mathcal R\). If the unique mark is \(j_*\), write
+\(\ket{\alpha}=\sin\theta\ket{j_*}+\cos\theta\ket{u}\) with
+\(u\perp j_*\). The query changes the sign of \(\ket{j_*}\) and fixes
+\(\ket u\). In this ordered basis,
+\begin{align*}
+ \mathcal R\,O_{S,F}
+ &=\begin{pmatrix}
+       -\cos(2\theta)&\sin(2\theta)\\
+       \sin(2\theta)&\cos(2\theta)
+    \end{pmatrix}
+    \begin{pmatrix}-1&0\\0&1\end{pmatrix}
+  =\begin{pmatrix}
+       \cos(2\theta)&\sin(2\theta)\\
+       -\sin(2\theta)&\cos(2\theta)
+    \end{pmatrix},\\
+ (\mathcal R\,O_{S,F})^J\ket{\alpha}
+ &=\sin((2J+1)\theta)\ket{j_*}
+   +\cos((2J+1)\theta)\ket u=\ket{j_*},
+\end{align*}
+because \((2J+1)\theta=\pi/2\). Measuring the address now gives \(j_*\) with
+certainty.
+
+If \(G\) contains no unrecorded error, or more than one, the measured address
+may point to a correct copy. After measuring the address, the parties
+therefore verify a new candidate by
+measuring \(\{P_{i_j},Q_{i_j}\}\) at the centre and returning the systems.
+Only outcome \(Q_{i_j}\) adds \(i_j\) to \(F\). Thus any number of marks
+is allowed without false positives. The test consists of \(J\) queries and at
+most one verification. For \(l\ge1\), the bounds \(2J\le4\sqrt l\) and
+\(\lceil\log(l+1)\rceil\le\log l+1\) show that the total cost is
+\begin{align}
+ 2J(b+\lceil\log(l+1)\rceil)+2b
+ &\le 4\sqrt l\,(b+\log l+1)+2\sqrt l\,b\nonumber\\
+ &\le 6\sqrt l\,(b+\log l+2).\label{test}
+\end{align}
+
+For superpositions of sectors we also need to know how the test acts on the
+data. The nonzero address matrix elements of the query and the two
+verification outcomes are
+\[
+ \bra jO_F\ket j=\sum_{S\subseteq[M]}(\pm1)\Pi_S,\qquad
+ P_i=\sum_{S\not\ni i}\Pi_S,\qquad
+ Q_i=\sum_{S\ni i}\Pi_S ,
+\]
+where the sign is negative when \(j\ne0\) and \(i_j\in S\setminus F\).
+Products of such operators have the same form, because the \(\Pi_S\) are
+mutually orthogonal projections. Hence every conditional operator on the data
+before replacement is a linear combination of the \(\Pi_S\).
+
+\subsection{Locating all errors}
+
+The test finds an error with certainty when no other unrecorded error lies in
+the same group. We therefore look for a family of groups which isolates some
+unrecorded error as long as many of them are left. This is a selector in the
+sense of group testing \cite{selectors}. The size of each group matters here
+because of \eqref{test}. In the following lemma, \(S\) stands for the
+unrecorded errors at the beginning of a round of tests and \(U\) for those
+that are still unrecorded at its end.
+
+\begin{lemma}\label{selector}
+For \(1\le s\le M\) there exists a family of at most
+\(40s(1+\lceil\log(M/s)\rceil)\) subsets of \([M]\), each of size at most
+\(16M/s\), such that
+\[
+ U\subseteq S\subseteq[M],\quad |S|\le s,\quad |U|>s/2
+ \quad\Longrightarrow\quad
+ \exists G:\quad |G\cap U|=|G\cap S|=1 .
+\]
+One can find such a family by finite search.
+\end{lemma}
+\begin{proof}
+For \(s=1\) take \([M]\). Otherwise include each position independently
+with probability \(1/s\) in \(G_0\), and replace \(G_0\) by the empty
+set if \(|G_0|>16M/s\). Call the result \(G\). For fixed \(U,S\), the set
+\(G_0\) isolates an element of \(U\) if it contains exactly one element of
+\(S\) and this element lies in \(U\). Since \(\E|G_0|=M/s\), Markov's
+inequality controls the replacement, and
+\begin{align*}
+ \Pr\{|G\cap U|=|G\cap S|=1\}
+ &\ge \Pr\{|G_0\cap U|=|G_0\cap S|=1\}-\Pr\{|G_0|>16M/s\}\\
+ &\ge \frac{|U|}{s}(1-1/s)^{|S|-1}
+       -\frac{\E|G_0|}{16M/s}\\
+ &\ge \frac1{2\mathrm e}-\frac1{16}>\frac1{10}.
+\end{align*}
+The number of pairs \((U,S)\) is at most
+\[
+ 2^s\sum_{j=0}^{s}\binom Mj
+ \le 2^s(M/s)^s(1+s/M)^M
+ \le(2\mathrm e M/s)^s .
+\]
+For \(p\) independent groups the union bound gives
+\[
+ \Pr\{\text{some pair is missed}\}
+ \le(2\mathrm e M/s)^s\exp(-p/10)<1
+ \quad\text{if }p=40s(1+\lceil\log(M/s)\rceil).
+\]
+So some choice of \(p\) groups misses no pair. One can test all pairs for
+each candidate family.
+\end{proof}
+
+We can now correct the entire subspace \(\operatorname{ran}\Pi_{\le K}\) of
+\eqref{sectors}, including superpositions of different error sets.
+
+\begin{lemma}\label{repair}
+For \(0\le K\le M\) there is a trace-preserving LOCC protocol
+\(\mathcal D\) using at most \(M L_b(K/M)\) units on every branch, with
+\begin{equation}\label{effect}
+ \mathcal D^*(P^{\otimes M})\ \ge\ \Pi_{\le K}.
+\end{equation}
+In particular, \(\mathcal D(\omega)=P^{\otimes M}\) whenever
+\(\supp\omega\subseteq\operatorname{ran}\Pi_{\le K}\).
+\end{lemma}
+\begin{proof}
+For \(K=0\) take the identity. For \(K>0\) the parties can always prepare
+\(M\) new copies directly, which gives the bound \(bM\). We now prove the
+search bound. The protocol searches in stages, and each stage halves the
+bound on the number of errors that are still missing from the record. When
+none is missing, the recorded copies are replaced by fresh ones.
+
+\step{1. Reduction of the number of remaining errors}
+At a stage starting with at most \(s\) unrecorded errors, test the
+groups of Lemma~\ref{selector} in order, omitting empty groups. In a
+fixed sector let \(S_0\) and \(U\) be the unrecorded sets at the start
+and end of this stage. If \(|U|>s/2\), some group satisfies
+\[
+ G\cap S_0=G\cap U=\{i\}.
+\]
+When this group is tested, the remaining set \(S'\) satisfies
+\(U\subseteq S'\subseteq S_0\), because errors are only added to the record.
+Hence
+\[
+ \{i\}=G\cap U\subseteq G\cap S'\subseteq G\cap S_0=\{i\},
+ \qquad\text{that is,}\qquad G\cap S'=\{i\}.
+\]
+The test then records \(i\) with certainty, contradicting \(i\in U\).
+Consequently
+\[
+ |S_0|\le s\quad\Longrightarrow\quad |U|\le\lfloor s/2\rfloor .
+\]
+We take \(s_i=\lfloor K/2^i\rfloor\) for all \(i\ge0\) with \(s_i\ge1\).
+The last stage has \(s_i=1\), and after it no error is left unrecorded.
+If the record would exceed \(K\), the protocol stops with a fixed
+product output. This cannot happen in a sector with \(|S|\le K\), and it
+limits the cost in all the others.
+
+\step{2. Cost}
+Set \(u=\log(M/s)\). A stage has at most \(40s(2+u)\) tests, each on a group
+of size at most \(16M/s\). By \eqref{test} the cost of a stage is at most
+\begin{align*}
+ 40s(2+u)\,6\sqrt{16M/s}\,(b+u+6)
+     &=960\sqrt{Ms}\,(2+u)(b+u+6).
+\end{align*}
+Write \(f_b(t)=\sqrt t(8+\log(1/t))(b+8+\log(1/t))\). Then
+\(\sqrt{Ms}=M\sqrt{s/M}\), and the cost of the stage is at most
+\(960Mf_b(s/M)\).
+
+We next sum over the stages. For \(z\ge0\),
+\[
+ \frac{f_b(2^{-z}t)}{f_b(t)}
+ \le 2^{-z/2}(1+z/8)^2
+ \le \exp\big((1/4-(\ln 2)/2)z\big)\le1 .
+\]
+Thus \(f_b\) and \(L_b\) are nondecreasing. Since
+\(s_i/M\le2^{-i}K/M\), the first inequality with \(z=i\) and
+\(q=2^{-1/2}\) gives
+\begin{align*}
+ \sum_i f_b(s_i/M)
+ &\le f_b(K/M)\sum_{i\ge0}q^i(1+i/8)^2\\
+ &= f_b(K/M)\left(\frac1{1-q}
+     +\frac{q}{4(1-q)^2}+\frac{q(1+q)}{64(1-q)^3}\right)
+ < 7 f_b(K/M).
+\end{align*}
+Replacing the recorded positions by fresh copies costs at most \(bK\), and
+\(bK\le Mf_b(K/M)\). The total is at most
+\[
+ 960M\sum_i f_b(s_i/M)+bK
+     \le(960\cdot7+1)M f_b(K/M)<2^{13}M f_b(K/M).
+\]
+Choosing the cheaper of the two methods, we use at most \(ML_b(K/M)\) units.
+
+\step{3. Coherent inputs}
+So far we have followed one sector at a time. The input may also be a
+superposition of vectors from different sectors, possibly entangled with a
+reference system. This makes no difference, because the record singles out
+one of the sectors.
+
+For a complete transcript \(\nu\) up to replacement, let \(A_\nu\)
+denote the conditional operator on the registers, and let \(F_\nu\) be the
+final record. We have seen that \(A_\nu\) is a linear combination of the
+\(\Pi_S\). By Step~1, the final record in a sector with \(|S|\le K\) is
+always \(S\) itself. A transcript with a different record has coefficient
+zero there, that is,
+\[
+ A_\nu=\sum_S c_{\nu,S}\Pi_S,\qquad
+ |S|\le K,\ c_{\nu,S}\ne0\quad\Longrightarrow\quad F_\nu=S .
+\]
+Thus \(A_\nu\Pi_{\le K}\) is zero or a scalar multiple of
+\(\Pi_{F_\nu}\). Outside \(F_\nu\) each factor lies in the
+one-dimensional range of \(P\). For a vector \(\ket\eta\) in
+\(\operatorname{ran}\Pi_{\le K}\otimes\mathcal H_R\), where
+\(\mathcal H_R\) is any reference system, this means that
+\[
+ A_\nu\ket\eta
+ =\ket\phi^{\otimes[M]\setminus F_\nu}\otimes\ket{\eta_\nu}_{F_\nu R}
+\]
+for some vector \(\eta_\nu\). The positions in \(F_\nu\) are now discarded
+and filled with fresh copies of \(\phi\). After replacement the output on
+this branch is \(P^{\otimes M}\), independently of any reference.
+
+To obtain \eqref{effect}, put \(B=\mathcal D^*(P^{\otimes M})\) and
+\(\Pi=\Pi_{\le K}\). Every input in the range of \(\Pi\) passes the final
+test \(P^{\otimes M}\) with certainty. Hence
+\[
+ 0\le B\le\one,\qquad \Pi(\one-B)\Pi=0
+ \quad\Longrightarrow\quad
+ (\one-B)^{1/2}\Pi=0
+ \quad\Longrightarrow\quad
+ B=\Pi+(\one-\Pi)B(\one-\Pi)\ge\Pi .\qedhere
+\]
+\end{proof}
+
+\subsection{Repetition and the converse}
+
+We apply Lemma~\ref{repair} to independent blocks. The errors inside one
+block may be arbitrarily correlated. Only the number of errors in each block
+matters, and these numbers are independent.
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+Lemmas~\ref{cuts} and~\ref{pairs} settle the zero case and positivity
+of \(\gamma\). Assume henceforth that every active cut is present.
+
+\step{1. The number of errors}
+Choose a finite protocol with output \(\omega\) and
+\(\delta=1-\tr H_m\omega<t<1\), resetting local target factors.
+Such choices are available for each \(t>\delta_{n,m}\) below one.
+For a given target factor \(T_j\), its mean infidelity \(\delta_j\)
+is at most \(\delta\), since its projector tensored with the identity
+dominates the full target projector. In this paragraph use
+\(\Pi_S^{(j)}\) for the sectors of this factor alone and \(\omega_j\)
+for its whole \(m\)-position marginal. In one block
+\(\sum_S |S|\tr(\Pi_S^{(j)}\omega_j)=m\delta_j\).
+Under independent repetitions the counts \(X_l\) for this factor
+are independent across blocks. Put \(M=mL,\ K=\lfloor tM\rfloor\).
+Hoeffding's inequality applied to \(X_l/m\in[0,1]\) gives
+\begin{equation}\label{tail}
+ 1-\tr\!\left(\Pi_{\le K}^{(j)}\omega_j^{\otimes L}\right)
+ =\Pr\left\{L^{-1}\sum_{l=1}^L X_l/m>t\right\}
+ \le \exp(-2L(t-\delta)^2).
+\end{equation}
+This uses only a probability distribution in the analysis. The parties
+need not measure the counts.
+
+\step{2. The corrected output}
+Run Lemma~\ref{repair} separately on each \(T_j\). The link sets are
+disjoint, so a common budget of \(mL L_b(t)\) units suffices for all
+factors. No independence between factors is needed. Given ideal supplies,
+the marginal output on \(T_j\) is the result of its own correction map
+because all other maps preserve trace. For commuting projectors \(P_j\)
+one has \(\one-\prod_j P_j\le\sum_j(\one-P_j)\).
+Use this inequality with the joint target projectors of the different
+factors. For \(0<\gamma'<\gamma\) the total input count
+\[
+ N_L=nL+\lceil mL L_b(t)/\gamma'\rceil
+\]
+supplies the integer cost with failure probability at most \(2^{-c_1 L}\)
+for large \(L\), by Lemma~\ref{pairs}. Thus the unconditional output
+\(\Omega_L\) satisfies, by \eqref{effect}, \eqref{tail} and \eqref{distance},
+\[
+ \|\Omega_L-\phi^{\otimes M}\|_1
+ \le2\sqrt{2^{-c_1 L}+f\exp(-2L(t-\delta)^2)} .
+\]
+
+\step{3. The rate}
+For input size \(N\), take \(L=\lfloor N/(n+m L_b(t)/\gamma')\rfloor\).
+Then \(mL L_b(t)/\gamma'\le N-nL\), where the right side is an integer. Hence
+\(N_L\le N\), and
+\[
+ \frac{mL}{N}\ \longrightarrow\
+ \frac{m}{n+mL_b(t)/\gamma'} .
+\]
+Discarding surplus outputs proves \eqref{exponential} at every strict
+subrate of this fraction. Now take \(t\downarrow\delta_{n,m}\) and
+\(\gamma'\uparrow\gamma\). By continuity of \(L_b\) the fraction tends to the
+one in \eqref{law}. When \(\delta_{n,m}=1\), we have \(L_b(1)=b\), and the
+fraction in \eqref{law} is at most \(\gamma/b\), attainable as a supremum by
+direct preparation. For any strict subrate a single choice with
+positive slack suffices.
+
+\step{4. The converse}
+Denote the first and second suprema in \eqref{law} by \(R_H,R_J\).
+So far \(\rate\ge R_H\ge R_J\), where the second inequality follows from
+\(\delta_{n,m}\le\varepsilon_{n,m}\).
+For every achievable \(r>0\), \(m_n=\lfloor rn\rfloor\) gives
+\[
+ \varepsilon_{n,m_n}\to0
+ \quad\Longrightarrow\quad
+ R_J\ge\lim_{n\to\infty}
+  \frac{m_n/n}{1+(m_n/n)L_b(\varepsilon_{n,m_n})/\gamma}=r .
+\]
+Taking the supremum over \(r\) gives \(R_J\ge\rate\).
+\end{proof}
+
+The formula also limits what a single block can do. Let \(R=\rate>0\). By
+\eqref{law}, every block satisfies
+\[
+ \frac1R\le\frac{n+(m/\gamma)L_b(\delta_{n,m})}{m}
+        =\frac nm+\frac{L_b(\delta_{n,m})}{\gamma},
+\]
+and solving for \(L_b\) gives
+\begin{equation}\label{gap}
+ L_b(\delta_{n,m})\ \ge\ \gamma\left(\frac1R-\frac nm\right).
+\end{equation}
+Thus \eqref{gap} bounds the mean infidelity away from zero whenever
+the proposed rate exceeds \(R\) by a fixed positive amount. This conclusion concerns a single
+randomly chosen output position.
+
+\subsection{Mixed sources and pure targets}
+
+For a density operator \(\rho\) and an entangled pure target \(\phi\)
+define \(R=R(\rho\to\phi)\) as in \eqref{definition}. Let \(R_{\rm m}\)
+denote the supremum of limiting yields along sequences of blocks whose
+individual output marginals converge in trace norm to \(\phi\), uniformly
+over all positions. Let \(R_{\rm c},R_{\rm mc}\) denote the joint and
+marginal variants allowing a finite-dimensional catalyst, returned
+exactly in its marginal and possibly correlated with the output. Its
+dimension may depend on the block. A joint guarantee for the output
+alone suffices in this definition.
+
+\begin{theorem}\label{catalysis}
+For every finite number of parties, every source \(\rho\) and every
+entangled pure target \(\phi\),
+\[
+ R_{\rm c}=R_{\rm mc}=R_{\rm m}=R .
+\]
+\end{theorem}
+\begin{proof}
+\step{1. Removing a catalyst}
+We give a finite-dimensional version of the recycling argument of
+\cite[Corollary~2 and Supplemental Material]{APS}, using the chain
+rule for relative entropy. We show that
+\(R_{\rm c}\le R_{\rm mc}\le R_{\rm m}\). The first inequality follows
+by discarding registers. For the second, fix one catalytic block taking
+\(n\) inputs to \(m\) outputs, with catalyst \(\tau\) of total dimension
+\(d\). Write \(B\) for \emph{all} its output registers and \(\omega_B\)
+for their joint state on this input. We reproduce the block marginals
+to arbitrary accuracy without a catalyst and with asymptotically
+negligible overhead.
+
+Use the catalyst register as memory, feeding the same protocol fresh
+inputs at each step. Measure \(B\) after each step with a fixed product
+of local informationally complete measurements. Such measurements
+exist by taking a spanning family of rank-one projectors, scaling their
+sum below the identity and adding the residual effect. By linear
+inversion, the trace norm of the state difference is bounded by a finite constant \(K\)
+times the \(\ell^1\) distance between outcome distributions. Let
+\(Q_j,P_j\) be the laws of the first \(j\) outcomes starting with
+\(\tau\) and with the free product state \(\one/d\), respectively.
+Then \(P_j\ge Q_j/d\) entrywise. Thus \(D_j=D(Q_j\|P_j)\) is nondecreasing
+and bounded by \(\log d\), where \(D\) is classical
+relative entropy. For any \(u>0\) we can fix \(j\) so large that, for
+every \(L\ge1\),
+\[
+ \E_{h\sim Q_j}D\!\left(Q_{L\mid h}\|P_{L\mid h}\right)
+       =D_{j+L}-D_j\le u^2 .
+\]
+Here \(h\) is the observed history and the conditional laws concern the
+next \(L\) steps. Their mean \(\ell^1\) distance is at most \(2u\).
+Indeed \(-\ln t\ge1-t\) applied to square-root likelihood ratios yields
+\(\sum_z(\sqrt{q_z}-\sqrt{p_z})^2\le(\ln 2)D(q\|p)\), and
+Cauchy--Schwarz gives the bound.
+
+Start with \(\one/d\). After \(j\) steps, keep the memory with probability
+\(Q_j(h)/(dP_j(h))\) whenever \(P_j(h)>0\).
+Success occurs with probability \(1/d\), and the history on success
+has law \(Q_j\). Take the first success among \(T\) independent attempts
+and use a fixed product fallback on failure. Run \(L\) further steps
+without measuring the outputs. Measuring any one future block would
+give the corresponding marginal of the conditional future law, since
+measurements of earlier outputs with outcomes discarded leave the
+memory marginal unchanged. For the true catalyst the unconditional
+output at every step is \(\omega_B\) by exact return. Thus the norm
+error on each simulated block relative to \(\omega_B\) is at most
+\(2Ku+2(1-1/d)^T\). The yield is \(Lm/[n(L+jT)]\). Fixing \(u,j,T\)
+first and then taking \(L\) large proves the second inequality. This
+construction uses finite LOCC trees. If the given block uses a limit
+of finite protocols, one can first form the entire finite repetition
+with that block and then approximate the resulting ordinary channel.
+No exact catalytic return is required of this approximation.
+
+\step{2. A positive supply from a mixed source}
+
+Partial trace gives \(R\le R_{\rm m}\). After a shared random permutation
+all marginals equal \(\bar\omega=m^{-1}\sum_i\omega_i\), with
+\[
+ \tfrac12\|\bar\omega-\phi\|_1\le\sqrt{1-\tr H_m\omega},
+ \qquad
+ 1-\tr H_m\omega\le\tfrac12\max_i\|\omega_i-\phi\|_1 .
+\]
+Assume \(R_{\rm m}>0\). We first produce a \emph{fixed} supply rate
+independent of the blocks to be corrected. At each link apply the
+single-copy filter of Lemma~\ref{pairs} to the target itself. Its
+success probability is positive and its conditional output is a Bell
+pair. A marginal from one sufficiently accurate finite block on \(\rho\)
+works simultaneously for all these finitely many choices of filter.
+Indeed, a success map is trace-norm contractive on Hermitian differences,
+and normalization is continuous at a positive success probability.
+Thus each filter still succeeds with positive probability and bilateral
+Pauli twirling of its conditional output gives a Bell-diagonal state of
+entropy less than one.
+
+Repeat this fixed preparation independently on disjoint groups of
+inputs for the different links. With probability tending to one there
+are linearly many successes on every link. Retaining a fixed number below
+the mean with linear slack gives independent copies of the conditional
+state on success. The hashing protocol \cite[Sec.~3.2.3 of the preprint]{BDSW} gives a
+positive yield \(1-S\) in the limit for a Bell-diagonal state of entropy
+\(S<1\). Thus for some \(\eta>0\), \(N\) inputs yield
+\(\lfloor\eta N\rfloor\) units with vanishing \emph{joint} trace error,
+using a fixed output on shortage.
+
+Now choose any other block of yield \(m/n\) and mean infidelity
+\(\delta<t<1\). The repetition and repair argument above uses only the
+output of this block and the independent supply of units. Contractivity
+adds at most the trace error of the supply to the final error. Hence
+\[
+ R\ge\left(\frac nm+\frac{L_b(t)}{\eta}\right)^{-1}.
+\]
+Take blocks approaching any positive marginal yield with \(t\to0\).
+This proves \(R\ge R_{\rm m}\), including the case of unbounded yields
+by first restricting to finite subrates.
+Since an ordinary protocol can ignore a catalyst,
+\(R\le R_{\rm c}\). This closes the chain of inequalities.
+\end{proof}
+
+In particular, conversion of a single copy with arbitrarily small
+target error and exact return of a correlated catalyst is possible
+precisely when \(R\ge1\), as in \cite[Theorem~1]{APS}. For necessity
+apply Step~1 to such blocks. For sufficiency take \(n\) inputs and
+produce \(n-o(n)\) good outputs, padding to \(n\) with local products
+and randomly permuting. Write \(\zeta_l\) for the first \(l\) marginals
+of this symmetric output, with \(\zeta_0\) trivial. Its one-copy
+marginal approaches \(\phi\). Use a uniform shared label \(j\in[n]\)
+and conditional catalyst
+\(\rho^{\otimes(j-1)}\otimes\zeta_{n-j}\), using local padding of
+registers if necessary. For \(j<n\) store the incoming copy, release
+one of the remaining outputs and increment \(j\). For \(j=n\) run
+the block on all \(n\) inputs, release one output and reset the label
+to one. The marginal of the catalyst is unchanged and the released
+state is \(\zeta_1\).
+
+\section{A correction for joint fidelity}\label{sec:flag}
+
+When the block is already close to the joint target, one can correct its
+amplitude directly, without searching for errors. Suppose that a branch of
+the protocol ends in \(x\) and that the target is \(y=\alpha x+d_xw\) with
+\(w\perp x\). Only the component along \(w\) is missing. The parties prepare
+\(x\) and \(w\) in superposition, marked by a shared binary
+flag as in the direct-sum construction of \cite[proof of Theorem~4.2]{Vrana}.
+Measuring all but one of the flags in the Hadamard basis leaves a
+single local filter to perform, and this filter adds the two components with
+the right weights.
+
+A second decomposition is useful for this test. Assume all active
+cuts are entangled in \(\psi\). For each part \(C\) of the source
+partition, write \(\psi_C,\phi_C\) for the pure factors on \(C\).
+Here \(\phi_C\) may itself be a product of several target factors.
+Use \(\varepsilon^C_{n,m}\) and \(R_C\) for the corresponding joint
+infidelity and rate, taking \(R_C=+\infty\) for a local product target.
+
+\begin{proposition}\label{factorize}
+For every \(n,m\ge1\),
+\[
+ 1-\varepsilon_{n,m}=\prod_C (1-\varepsilon^C_{n,m}),
+ \qquad \rate=\min_C R_C .
+\]
+\end{proposition}
+\begin{proof}
+Independent protocols give the lower bound on the joint score.
+For the reverse bound, fix a finite protocol and condition on its
+transcript so far, refining Kraus outcomes. The state is still a product
+over the parts \(C\). At each node assign to each part the supremal
+joint score obtainable from its current state by the parties in that
+part alone. When one party acts, the expected value for its part cannot
+increase, since its measurement followed by arbitrarily good conditional
+continuations is an available protocol. The other values do not change.
+Thus the product of the nonnegative values cannot increase in expectation.
+At each leaf it bounds the actual product score. This proves the first
+identity. A product of finitely many numbers in \([0,1]\) tends to one
+exactly when each tends to one. Equation~\eqref{distance} and discarding
+surplus copies give the rate identity.
+\end{proof}
+
+For each \(C\) with entangled target let \(T_C\) be the union of the
+nonsingleton target parts in \(C\). Choose one centre and a star on
+\emph{all} of \(T_C\). Let \(b_C,\gamma_C\) be the corresponding
+quantities from \eqref{supply} and the preceding definition of \(b\),
+using the source \(\psi_C\) and this single star. The localization
+proof in Lemma~\ref{pairs} applies to every such link, since
+\(\psi_C\) is irreducible. Put
+\[
+ b_*=\max_C b_C,\qquad \gamma_*=\min_C\gamma_C ,
+\]
+omitting product targets. These stars may differ from those in
+Theorem~\ref{main}. They allow us to prepare an arbitrary vector on
+the active registers of one source part.
+
+\begin{proposition}\label{prop:flag}
+Suppose every active cut is entangled in the source.
+Put \(a(d)=d/(1+d)\) and \(d_{n,m}=\sqrt{\varepsilon_{n,m}}\). Then
+\begin{equation}\label{flaglaw}
+ \rate=\sup_{n,m\ge1}
+ \frac{m}{(1+d_{n,m})^2
+ \left[n+\gamma_*^{-1}\{h(a(d_{n,m}))+mb_*\,a(d_{n,m})\}\right]} .
+\end{equation}
+\end{proposition}
+
+In \eqref{flaglaw}, the factor \((1+d_{n,m})^2\) accounts for trials in which the filter
+fails. The term \(h(a(d_{n,m}))\) counts the units for the flag, and
+\(mb_*\,a(d_{n,m})\) those for the copies of \(w\).
+
+\begin{proof}
+First work on one source part \(C\) with entangled target. Write
+\(T=T_C,\ b=b_C,\ \gamma=\gamma_C\) and suppress the subscript \(C\)
+on the states. We first give the filter for one pure branch, then
+count its resources over many occurrences, and finally average over
+the branches.
+
+\step{1. One branch}
+After discarding the inactive output systems, refine all terminal
+operations to single Kraus operators. This leaves the active marginal
+unchanged and can only improve the joint score after local resets.
+Let \(x\) be a unit branch vector on the active registers and
+\(y=\phi^{\otimes m}\) their target vector. Choose the phase so that
+\[
+ \alpha=\langle x\mid y\rangle\ge0,\quad
+ d_x=\sqrt{1-\alpha^2},\quad
+ \ket y=\alpha\ket x+d_x\ket w,\quad w\perp x,\quad \|w\|=1 .
+\]
+For \(d_x=0\) keep \(x\) and use no assistance. Otherwise put
+\(p=a(d_x)\) and \(k_C=|T|\), so that \(1-p=1/(1+d_x)\). The flagged vector is
+\[
+ \ket{\eta_x}=
+ \sqrt{1-p}\ket{0}^{\otimes k_C}\ket x+
+ \sqrt p\ket{1}^{\otimes k_C}\ket w .
+\]
+A Hadamard measurement of a remote flag can only change the sign of the
+second term. After the remote measurements the centre corrects the parity
+of the outcomes. The remaining flag and data are in the state
+\[
+ \frac{\ket0\ket x+\sqrt{d_x}\ket1\ket w}{\sqrt{1+d_x}} .
+\]
+The centre now measures its flag. The measurement bra
+\(B_x=(\alpha\bra0+\sqrt{d_x}\bra1)/\sqrt{1+d_x}\)
+satisfies
+\begin{align*}
+ \|B_x\|^2&=(1-d_x^2+d_x)/(1+d_x)\le1,\\
+ (B_x\otimes\one)
+ \frac{\ket0\ket x+\sqrt{d_x}\ket1\ket w}{\sqrt{1+d_x}}
+ &=\frac{\alpha\ket x+d_x\ket w}{1+d_x}
+  =\frac{\ket y}{1+d_x}.
+\end{align*}
+By the first line this is an admissible measurement operator.
+Success therefore gives the exact target with probability
+\((1+d_x)^{-2}\).
+
+\step{2. Preparing the flags}
+We prepare \(\eta_x\) for \(L\) occurrences at once. Their flags form a
+string \(s\in\{0,1\}^L\) with weight \(P_p(s)=p^{|s|}(1-p)^{L-|s|}\), and it
+is enough to prepare the typical strings. For fixed \(\eta>0\) use the set
+\[
+ \mathcal A=\{s:\ |s|\le L(p+\eta),\
+                 -\log P_p(s)\le L(h(p)+\eta)\}.
+\]
+The weight and surprisal are sums of bounded independent variables.
+Consequently
+\[
+ P_p(\mathcal A^c)\le 2^{-c_\eta L},\qquad
+ |\mathcal A|\le 2^{L(h(p)+\eta)}
+\]
+for large \(L\). One unit prepares one uniform shared bit in coherent
+superposition, and \(\ell=\lceil L(h(p)+\eta)\rceil\) units give a uniform
+superposition of \(2^\ell\) labels. We have to
+change its weights into \(q_s=P_p(s\mid\mathcal A)\), where the labels are
+enumerated and \(q\) is padded by zero.
+The centre uses the diagonal measurement
+\begin{align}
+ M_j&=\sum_{i=0}^{2^\ell-1}\sqrt{q_{i+j}}\proj{i},\qquad
+       \sum_{j=0}^{2^\ell-1}M_j^*M_j=\one ,\nonumber\\
+ 2^{-\ell/2}\sum_i\ket i^{\otimes k_C}
+   &\ \xrightarrow{\ M_j,\ i\mapsto i+j\ }\
+          \sum_s\sqrt{q_s}\ket s^{\otimes k_C},\label{cyclic}
+\end{align}
+where the shift is cyclic, performed by all parties, and the last
+vector is normalized conditionally on \(j\). Thus outcome \(j\) puts the
+weight \(q_{i+j}\) on the label \(i\), and the shift moves this weight to its
+proper place.
+
+Next we attach the data. In addition to the \(L\) copies of \(x\), prepare
+\(L'=\lceil L(p+\eta)\rceil\) copies of \(w\) at cost \(mb L'\).
+Permuting registers locally, controlled by \(s\), gives
+\[
+ \sum_{s\in\mathcal A}\sqrt{q_s}\ket s^{\otimes k_C}
+ \left(\bigotimes_{i=1}^L\ket{x_{s_i}}\right)\ket{r_s},
+ \qquad
+ x_0=x,\quad x_1=w,\quad
+ r_s=x^{\otimes |s|}\otimes w^{\otimes(L'-|s|)} .
+\]
+The surplus \(r_s\) consists of the copies that were not needed. Since it
+depends on \(s\), discarding it would destroy the superposition of the
+labels. It must be erased coherently. At each party, conditional on the
+shared label and prior outcomes, let \(\lambda_{s,j}\) and \(e_{s,j}\) be
+the eigenvalues and eigenvectors of the reduced surplus, padded to a common
+dimension \(\mu\). Complete the bases arbitrarily on unused labels.
+Measure in the controlled basis
+\[
+ \ket{f_{s,u}}=\frac1{\sqrt\mu}\sum_{j=0}^{\mu-1}
+        e^{2\pi\mathrm i ju/\mu}\ket{e_{s,j}},\qquad
+ \Pr(u\mid s)=\sum_j\lambda_{s,j}|\langle f_{s,u}\mid e_{s,j}\rangle|^2
+             =\frac1\mu .
+\]
+More precisely, the local Kraus operator on label and surplus is
+\[
+ K_u=\sum_s\proj{s}\otimes\bra{f_{s,u}},\qquad
+ \sum_u K_u^* K_u=\one .
+\]
+Thus no residual register stores the controlled basis vector.
+The probability of \(u\) does not depend on \(s\), and each outcome leaves the
+label weights unchanged. At the last party
+the remaining scalars have known phases, removable on its label.
+The squared overlap with \(\eta_x^{\otimes L}\) is now \(P_p(\mathcal A)\).
+The cost per occurrence is at most
+\[
+ \frac{\lceil L(h(p)+\eta)\rceil+mb\lceil L(p+\eta)\rceil}{L}
+ \longrightarrow h(p)+mbp+(1+mb)\eta .
+\]
+
+\step{3. Averaging}
+Repeat a fixed finite protocol with branch probabilities \(p_x\)
+and joint infidelity \(\varepsilon\). Out of \(L\) trials use
+\(\lfloor L(p_x-\eta)_+\rfloor\) occurrences of each \(x\), declaring
+failure on a shortfall. On ideal product flags keep any fraction
+strictly below the success probability of Step~1. The two shortfall
+probabilities decay exponentially by Hoeffding's inequality for fixed
+positive slack. Step~2 changes the final trace error by an exponentially
+small amount by contractivity. There are finitely many branches.
+
+We now count outputs and inputs per trial. An occurrence of \(x\) gives
+\(m\) targets with probability \((1+d_x)^{-2}\), and by Step~2 it costs
+\(h(a(d_x))+mb\,a(d_x)\) units. By Lemma~\ref{pairs} each unit costs
+\(1/\gamma\) additional copies of \(\psi\). Letting the slacks tend to zero,
+we reach every rate below
+\[
+ \frac{m\,\E(1+d_x)^{-2}}
+      {n+\gamma^{-1}\,\E\!\left[h(a(d_x))+mb\,a(d_x)\right]} ,
+\]
+where \(\E\) is the average over the branches. By definition
+\(\E d_x^2=1-\E|\langle x\mid y\rangle|^2=\varepsilon\). The function
+\((1+d)^{-2}\) is convex and decreasing, \(a\) is concave and increasing, and
+\(h\) is concave and increasing on \([0,\frac12]\).
+Putting \(d=\sqrt\varepsilon\) gives
+\begin{align*}
+ \E d_x&\le\sqrt{\E d_x^2}=d,\\
+ \E(1+d_x)^{-2}&\ge(1+\E d_x)^{-2}\ge(1+d)^{-2},\\
+ \E a(d_x)&\le a(\E d_x)\le a(d)\le\tfrac12,\\
+ \E\!\left[h(a(d_x))+mb\,a(d_x)\right]
+ &\le h(a(d))+mb\,a(d).
+\end{align*}
+Insert the second line in the numerator and the last line in the denominator.
+Then
+\[
+ \rate\ge\frac{m}{(1+d)^2
+ \left[n+\gamma^{-1}\{h(a(d))+mb\,a(d)\}\right]} .
+\]
+Let \(\varepsilon\downarrow\varepsilon^C_{n,m}\). By
+Proposition~\ref{factorize}, \(\varepsilon^C_{n,m}\le\varepsilon_{n,m}\).
+The bound can only decrease when we replace \(d,b,\gamma\) by
+\(d_{n,m},b_*,\gamma_*\), respectively. It therefore holds for every
+\(R_C\) and hence for their minimum. Conversely, along any achievable
+positive rate \(r\), \(d_{n,\lfloor rn\rfloor}\to0\), and the corresponding
+fractions converge to \(r\).
+\end{proof}
+
+\section{Finite linear programs for unrestricted LOCC}\label{sec:grid}
+
+Abel \cite[Lemma~3.1, Theorem~10.1 and Proposition~12.3]{Abel}
+uses convex splitting of normalized effects and the least separately
+concave majorant for classical-output discrimination. His argument also
+gives computable uniform round bounds in that setting. Here the terminal
+score optimizes the remaining local isometries for a prescribed quantum
+output. The lattice program and its error estimate give an explicit
+bound on the depth for fixed dimensions. For related discretizations of
+directional convex envelopes see Oberman and Ruan \cite{OR}.
+
+We now compute a fixed block. The special form of the tests \(H_m\) and
+\(J_m\) plays no role here, and the objective can be any effect
+\(0\le H\le\one\) on a prescribed output space. The input is a unit
+vector \(\chi\). Write
+\[
+ V=\sup_{\Lambda\in\LO}\tr H\Lambda(\proj{\chi}).
+\]
+The supremum runs over protocols with any number of rounds and is not an
+optimization over finitely many parameters. To bring it into a finite form,
+we first express \(V\) by repeated convex decompositions of one local matrix at
+a time. Restricting the matrices to a lattice and the decompositions to
+midpoints then leads to a finite linear program. The bound for its error will
+be uniform in the depth of the original tree.
+
+\subsection{Local effects and convex decompositions}
+
+Consider one branch of a protocol, and let \(A_i\) be the product of the
+Kraus operators that party \(i\) has applied along this branch. Up to a local
+unitary, \(A_i\) is determined by the positive matrix \(A_i^*A_i\). When
+party \(i\) measures again, with Kraus operators \((B_j)_j\), this matrix is
+split according to
+\[
+ A_i^*A_i=\sum_jA_i^*B_j^*B_jA_i ,
+\]
+and the matrices of the other parties do not change. After normalizing
+the traces, the sum becomes a convex combination. A protocol is therefore a
+tree in the space of tuples of positive matrices. It starts at the identity,
+and each node splits one matrix. We now make this precise.
+
+Pad the input and output at party \(i\) to dimension
+\(D_i=\max\{d_i^{\rm in},d_i^{\rm out}\}\). Extend \(H\) by zero on the
+orthogonal complement of the output space. Set
+\begin{align*}
+ \mathcal K_i&=\{X_i\ge0:\ \tr X_i=D_i\},\qquad
+ \mathcal K=\prod_i\mathcal K_i,\qquad I=(\one_i)_i,\\
+ v(X)&=\left(\bigotimes_i\sqrt{X_i}\right)\ket\chi,\\
+ f(X)&=\max_{U_i\in{\rm U}(D_i)}
+               \langle v(X)|U^*HU|v(X)\rangle,\qquad U=\bigotimes_i U_i .
+\end{align*}
+In particular, \(v(X)\) is unnormalized. The number \(f(X)\) is the best
+score that local unitaries can still reach when the protocol stops at \(X\).
+A split replaces one coordinate
+by the members of a convex decomposition
+\begin{equation}\label{split}
+ X_i=\sum_j t_jY_j,\qquad
+ t_j>0,\quad\sum_jt_j=1,\quad Y_j\in\mathcal K_i .
+\end{equation}
+A finite tree starts at \(I\), and its edge weights are the \(t_j\).
+Denote the product of the weights on the path to a leaf \(\ell\) by
+\(p_\ell\), and the tuple at this leaf by \(X^\ell\). A function is
+separately concave if it is concave in each
+whole matrix \(X_i\) with the other matrices fixed.
+
+\begin{proposition}\label{tree}
+The optimum equals
+\begin{equation}\label{treevalue}
+ V=\sup_{\mathcal T}\sum_{\ell}p_\ell f(X^\ell)
+   =\inf\{g(I): g\ge f\text{ on }\mathcal K,\
+                     g\text{ separately concave}\}.
+\end{equation}
+\end{proposition}
+
+The two expressions bound \(V\) from opposite sides. Every tree gives a lower
+bound. A separately concave function \(g\) does not increase on average along
+a split, so its value at the root is an upper bound for the score of every
+tree, whatever its depth.
+
+\begin{proof}
+\step{1. From protocols to trees}
+First extend a finite protocol to the padded input by testing the
+original local subspaces. Refine to single Kraus outcomes. For a
+cumulative local map \(A_i\) and a subsequent measurement \((B_j)_j\),
+write
+\begin{align*}
+ A_i^*A_i&=c_i X_i,\qquad c_i=D_i^{-1}\tr A_i^*A_i,\\
+ A_i^*B_j^*B_j A_i&=c_{ij}Y_j,\qquad
+       c_{ij}=D_i^{-1}\tr A_i^*B_j^*B_j A_i,\\
+ c_iX_i&=\sum_j c_{ij}Y_j,\qquad
+ c_i=\sum_j c_{ij},\qquad t_j=c_{ij}/c_i .
+\end{align*}
+Dividing the last line by \(c_i\) gives a split of the form \eqref{split}.
+Zero effects can be omitted. The effects always act on the original
+padded input, irrespective of intermediate dimensions. At each leaf
+polar decomposition in the padded spaces gives
+\[
+ A_i=\sqrt{c_i}\,U_i\sqrt{X_i^\ell},\qquad
+ \prod_i c_i=p_\ell,\qquad
+ \left\|\sqrt H\left(\bigotimes_i A_i\right)\ket\chi\right\|^2
+      \le p_\ell f(X^\ell).
+\]
+Summing over the leaves bounds the score of the protocol by the value of the
+tree. The weights \(p_\ell\) are auxiliary. The physical branch probability
+is \(p_\ell\|v(X^\ell)\|^2\).
+
+\step{2. From trees to protocols}
+Conversely, let \(P_i\) be the support projection of \(X_i\) and take
+the inverse on its support. For \eqref{split},
+\begin{align*}
+ 0\le t_jY_j\le X_i
+ &\quad\Longrightarrow\quad \sqrt{Y_j}P_i=\sqrt{Y_j},\\
+ B_j&=\sqrt{t_j}\sqrt{Y_j}X_i^{-1/2},\\
+ \sum_j B_j^*B_j&=X_i^{-1/2}\Big(\sum_jt_jY_j\Big)X_i^{-1/2}=P_i,\qquad
+ B_j\sqrt{X_i}=\sqrt{t_j}\sqrt{Y_j}.
+\end{align*}
+So the measurement \((B_j)_j\) carries out the split.
+The extra outcome \(\one-P_i\) has zero probability. At a leaf apply
+the maximizing \(U_i\), project onto the local output spaces and reset
+on failure. Joint success contributes exactly the padded score,
+and the remaining contribution is nonnegative.
+
+\step{3. The dual expression}
+Let \(F(X)\) be the tree supremum with root \(X\).
+The one-node tree gives \(F\ge f\). Attaching near-optimal trees after
+any split yields
+\[
+ F(X)\ge\sum_j t_j F(X_1,\ldots,Y_j,\ldots,X_k).
+\]
+Thus \(F\) is itself separately concave.
+Conversely any separately concave \(g\ge f\) bounds every tree by
+iterating this inequality,
+\[
+ g(I)\ge\sum_\ell p_\ell g(X^\ell)\ge\sum_\ell p_\ell f(X^\ell).
+\]
+Hence \(F\) attains the infimum in \eqref{treevalue}.
+\end{proof}
+
+\subsection{A lattice and a stopping rule}
+
+Choose algebraic orthonormal bases of the traceless Hermitian matrices
+for the Hilbert--Schmidt inner product. Use the coordinates of \(X-I\)
+in these bases, and denote the translated product by \(K\subset\R^d\).
+The root \(I\) of the tree is now the origin.
+We write \(f(x)\) for the same payoff in these coordinates. Put
+\[
+ d=\sum_i(D_i^2-1),\qquad A=\prod_iD_i,\qquad
+ B=\Big(\sum_iD_i^2\Big)^{1/2}.
+\]
+The case \(d=0\) has \(V=f(0)\), so assume \(d\ge1\). Then
+\begin{equation}\label{size}
+ \{x:\|x\|\le1\}\subseteq K\subseteq\{x:\|x\|\le B\},
+ \qquad 0\le f\le A,\qquad
+ |f(x)-f(y)|\le2kA\sqrt{\|x-y\|}.
+\end{equation}
+For the inclusions, note that \(\|X_i-\one_i\|_{\op}\le1\) implies
+\(X_i\ge0\), and that
+\[
+ \|X_i-\one_i\|_{\rm HS}^2=\tr X_i^2-D_i\le D_i^2 .
+\]
+The bounds on \(f\) follow from \(\|X_i\|_{\op}\le D_i\), since
+\(f(X)\le\|v(X)\|^2\le\prod_i\|X_i\|_{\op}\le A\).
+To compare two points, put \(\rho=\|X_i-Y_i\|_{\op}\). Operator
+monotonicity of the square root gives
+\[
+ \sqrt{X_i}\le\sqrt{Y_i+\rho\one}\le\sqrt{Y_i}+\sqrt\rho\,\one .
+\]
+Interchange \(X_i,Y_i\) to get
+\(\|\sqrt{X_i}-\sqrt{Y_i}\|_{\op}\le\sqrt\rho\), and telescope the local
+tensor factors. Thus
+\[
+ \|v(X)-v(Y)\|\le k\sqrt A\sqrt{\|x-y\|},\qquad
+ \|v(X)\|+\|v(Y)\|\le 2\sqrt A .
+\]
+Hence, for every \(U\),
+\begin{align*}
+ \Big|\big\|\sqrt H\,Uv(X)\big\|^2-\big\|\sqrt H\,Uv(Y)\big\|^2\Big|
+ &\le\|v(X)-v(Y)\|\,\big(\|v(X)\|+\|v(Y)\|\big)\\
+ &\le2kA\sqrt{\|x-y\|},
+\end{align*}
+and \eqref{size} follows uniformly over \(U\).
+
+For mesh \(h_0>0\), let \(K_{h_0}=K\cap h_0\Z^d\).
+A move \(w\ne0\) at \(z\in K_{h_0}\) is allowed when \(w\) is supported
+on the coordinates of one party and \(z\pm w\in K_{h_0}\). Such a move
+splits \(z\) into the two lattice points \(z+w\) and \(z-w\) with equal
+weights. The lattice version of the infimum in \eqref{treevalue} is the
+finite linear program
+\begin{equation}\label{lp}
+ \begin{aligned}
+ &\text{minimize} &&\sum_{z\in K_{h_0}} u(z)\\
+ &\text{subject to}&& f(z)\le u(z)\le A,\\
+ &&& 2u(z)\ge u(z+w)+u(z-w)
+                    &&\text{for every allowed move}.
+ \end{aligned}
+\end{equation}
+The feasible set is compact and contains the constant \(A\).
+The number of variables is at most \((1+2B/h_0)^d\).
+The minimizer \(u\) is unique, since the pointwise minimum of two
+feasible functions is feasible. Write \(V_{h_0}=u(0)\).
+
+The solution \(u\) also tells the parties how to proceed. Where \(u=f\) they
+stop, and where \(u>f\) they follow a move for which the constraint in
+\eqref{lp} is an equality. The next lemma shows that they stop soon.
+
+\begin{lemma}\label{stop}
+For every integer \(j\ge1\) there is a tree of binary splits of depth
+at most \(j\lceil2B^2/h_0^2\rceil\) whose value is at least
+\(V_{h_0}-A2^{-j}\). In particular \(V_{h_0}\le V\).
+\end{lemma}
+\begin{proof}
+Whenever \(u(z)>f(z)\), at least one move is tight, since otherwise
+one could decrease \(u(z)\) alone. At such a point move to \(z+w\) or
+\(z-w\) with equal auxiliary probabilities. Stop at the first time
+\(\tau\) with \(u(Z_\tau)=f(Z_\tau)\) and keep the position fixed
+thereafter. Conditionally on \(Z_j=z\) before stopping,
+\begin{align*}
+ \E[u(Z_{j+1})\mid Z_j=z]&=\tfrac12(u(z+w)+u(z-w))=u(z),\\
+ \E[\|Z_{j+1}\|^2\mid Z_j=z]&=\|z\|^2+\|w\|^2\ge\|z\|^2+h_0^2 .
+\end{align*}
+The first line says that \(u\) is preserved on average. The second says that
+the squared distance from the origin grows by at least \(h_0^2\) on average
+in each step before stopping. The distance never exceeds \(B\). Hence, for
+any starting point and integer \(l\ge1\),
+\[
+ h_0^2\sum_{j=0}^{l-1}\Pr\{\tau>j\}
+ \le \E\|Z_l\|^2-\|Z_0\|^2\le B^2 .
+\]
+The probabilities \(\Pr\{\tau>j\}\) decrease in \(j\). Thus for
+\(l_0=\lceil2B^2/h_0^2\rceil\),
+\[
+ \Pr\{\tau>l_0\}\le\frac1{l_0}\sum_{j=0}^{l_0-1}\Pr\{\tau>j\}
+ \le\frac{B^2}{l_0h_0^2}\le\frac12 .
+\]
+Conditioning after each \(l_0\) moves gives
+\(\Pr\{\tau>jl_0\}\le2^{-j}\).
+With \(Z_0=0\), termination at depth \(jl_0\) pays
+\[
+ \E f(Z_{jl_0})\ge \E u(Z_{jl_0})-A\Pr\{\tau>jl_0\}
+                  \ge V_{h_0}-A2^{-j}.
+\]
+Each move is a split of the form \eqref{split}. Letting \(j\to\infty\) gives
+\(V_{h_0}\le V\).
+\end{proof}
+
+\subsection{An upper bound independent of the number of rounds}
+
+The midpoint inequalities in \eqref{lp} test only lattice directions.
+To apply \eqref{treevalue} we need concavity in every direction of a
+single party. We obtain it by averaging the lattice values with a
+piecewise polynomial and comparing second differences. Put
+\[
+ \kappa(z)=\prod_{j=1}^d(1-z_j^2)_+^5,\qquad t_+=\max(t,0),\qquad
+ \Delta_r^2p(y)=p(y+r)+p(y-r)-2p(y).
+\]
+We will use the explicit constants
+\begin{align*}
+ M_d&=5^{5d},\qquad C_d=128 M_d\big(10(4/3)^5\big)^d,\\
+ C_*&=2kA\sqrt{(3B+1)\sqrt d}
+       +A C_d\left(\sqrt d+\frac{(d+2)B^2}{2}\right).
+\end{align*}
+
+\begin{theorem}\label{grid}
+For every rational \(0<\xi\le1/(4d)\), the program \eqref{lp} with
+\(h_0=\xi^7\) satisfies
+\begin{equation}\label{gridbound}
+ V_{h_0}\le V\le V_{h_0}+C_*\xi .
+\end{equation}
+For fixed \(D=(D_i)_i\), one can attain a score of at least
+\(V-\epsilon\) with \(O_D(\epsilon^{-14}\log(1/\epsilon))\) local
+measurements along each branch as \(\epsilon\downarrow0\).
+\end{theorem}
+\begin{proof}
+The lower bound is Lemma~\ref{stop}. For the upper bound we construct a
+separately concave majorant \(g\) of \(f\) with
+\(g(0)\le V_{h_0}+C_*\xi\) and apply \eqref{treevalue}. The construction has
+four steps. In Step~1 we average \(u\) and obtain a function \(p\) whose
+second differences are given by a quadratic form up to a fourth-order error.
+Step~2 shows that \(p\) is still almost above \(f\). In Step~3 the
+inequalities of the linear program show that the quadratic form is almost
+nonpositive in every direction of a single party. In Step~4 a small multiple
+of \(\|x\|^2\) removes the remaining curvature, and the fourth-order error
+disappears when we subdivide the steps. Set
+\[
+ a=\xi^2,\qquad h_0=\xi^7,\qquad
+ \lambda=1-3a\sqrt d,\qquad s=\sqrt{a h_0}.
+\]
+Here \(a\) is the width of the average, \(\lambda\) is a contraction factor
+which keeps us away from the boundary of \(K\), and \(s\) is a step length.
+
+\step{1. Averaging}
+Extend \(u\) by zero to the full lattice \(\mathcal L=h_0\Z^d\).
+For any bounded \(v\) on \(\mathcal L\) set
+\begin{align*}
+ Z&=\sum_{z\in\mathcal L}\kappa(z/a),\\
+ P_v(y)&=Z^{-1}\sum_{z\in\mathcal L}v(z)\kappa((y-z)/a),
+ &p&=P_u,\qquad W=P_1 .
+\end{align*}
+Each sum at a fixed point is finite. For \(\|r\|\le a\) we claim
+that there is a symmetric matrix \(H_y\), independent of \(r\), with
+\begin{align}
+ |W(y+r)-W(y)|&\le C_d\|r\|/a,\qquad
+             \|H_y\|_{\op}\le A C_d/a^2,\label{diff1}\\
+ |\Delta_r^2p(y)-r^{\mathsf T}H_y r|
+       &\le (A C_d/16)\|r\|^4/a^4 .\label{diff2}
+\end{align}
+
+To see this, we first study \(\kappa\) along a line. Take \(\|e\|=1\),
+\(|t|\le1\), and expand
+\[
+ B_{x,e}(t)=
+ \mathbf 1_{\{\|x\|_\infty\le1\}}
+      \prod_{j=1}^d(1-x_j^2-2tx_je_j-t^2e_j^2)^5
+      =\sum_{l=0}^{10d} b_l(x,e)t^l .
+\]
+The binomial theorem gives \(\sum_l|b_l(x,e)|\le(1+2+1)^{5d}\le M_d\).
+The polynomial \(B_{x,e}(t)\) equals \(\kappa(x+te)\) unless \(x\) and
+\(x+te\) lie on opposite sides of a face of the cube. In that case
+the crossing coordinate satisfies
+\(\big|1-(x_j+te_j)^2\big|\le3|t|\), and this factor enters with the fifth
+power.
+When \(x\) is inside, all the other factors before taking fifth powers
+are bounded in modulus by \(3\). When \(x\) is outside, only a point
+\(x+te\) inside can contribute to \(\kappa\). Thus
+\begin{align*}
+ |\kappa(x+te)-B_{x,e}(t)|&\le 3^{5d}|t|^5,\\
+ |\kappa(x+te)-\kappa(x)|&\le 2M_d|t|,\\
+ |\Delta_{te}^2\kappa(x)-2b_2(x,e)t^2|&\le 4M_d|t|^4 .
+\end{align*}
+The last two lines follow from the first and from the bound on
+\(\sum_l|b_l(x,e)|\), because \(3^{5d}\le M_d\),
+\(B_{x,e}(0)=\kappa(x)\) and
+\[
+ B_{x,e}(t)+B_{x,e}(-t)-2B_{x,e}(0)-2b_2(x,e)t^2
+ =2\sum_{l\ge4,\ l\text{ even}}b_l(x,e)t^l .
+\]
+
+We now sum over the lattice.
+The coefficient \(b_2(x,e)\) is quadratic in \(e\). For \(r\ne0\) use
+\(t=\|r\|/a,\ e=r/\|r\|\) and define the quadratic form
+\[
+ r^{\mathsf T}H_y r=\frac{2}{Za^2}
+       \sum_{z\in\mathcal L}u(z)b_2((y-z)/a,r),
+\]
+where \(b_2(x,r)\) is the same coefficient with \(r\) in place of \(e\).
+Counting the contributing points gives
+\[
+ Z\ge(a/(2h_0))^d(3/4)^{5d},\qquad
+ \#\{z\in\mathcal L:\|y-z\|_\infty\le2a\}\le(5a/h_0)^d .
+\]
+The number of these points divided by \(Z\) is at most
+\[
+ \left(\frac{5a}{h_0}\right)^d\left(\frac{2h_0}{a}\right)^d
+ \left(\frac43\right)^{5d}=\big(10(4/3)^5\big)^d=\frac{C_d}{128M_d}.
+\]
+Summing the preceding bounds and dividing by \(Z\) proves
+\eqref{diff1}--\eqref{diff2}. At every lattice point \(W=1\), so
+comparison with a nearest lattice point yields
+\begin{equation}\label{mass}
+ |W(y)-1|\le C_d\sqrt d\,h_0/a .
+\end{equation}
+
+The value of \(p\) at the origin is controlled by symmetry.
+There the weights \(\kappa(z/a)/Z\) factor over the \(k\)
+parties and are even in each party's vector. Their support lies in
+the unit ball in \(K\). Pairing opposite vectors, one party at a time,
+in \eqref{lp} gives
+\begin{equation}\label{root}
+ p(0)=\E u(Z_1,\dots,Z_k)
+ \le\E u(0,Z_2,\dots,Z_k)\le\cdots\le u(0).
+\end{equation}
+Here the \(Z_i\) are the independent coordinate vectors of the
+averaging distribution.
+
+\step{2. Pointwise lower estimate}
+For \(x\in K\) let \(y=\lambda x\). By convexity and \eqref{size},
+\[
+ y+3a\sqrt d\,\{v:\|v\|\le1\}\subseteq K .
+\]
+A contributing \(z\) satisfies
+\[
+ \|z-y\|\le a\sqrt d,\qquad
+ \|z-x\|\le\|z-y\|+3a\sqrt d\,\|x\|\le (3B+1)a\sqrt d .
+\]
+In particular \(z\in K_{h_0}\). With
+\(E_0=2kA\sqrt{(3B+1)a\sqrt d}\), equations \eqref{size} and \eqref{mass}
+imply
+\begin{align}
+ u(z)&\ge f(z)\ge (f(x)-E_0)_+,\nonumber\\
+ p(\lambda x)&\ge W(\lambda x)(f(x)-E_0)_+
+ \ge f(x)-E_0-A C_d\sqrt d\,h_0/a .\label{pointwise}
+\end{align}
+
+\step{3. From lattice directions to all directions}
+Fix a unit vector \(v\) supported on one party. In general \(sv\) is not a
+lattice vector. We replace it by a random lattice vector with the same
+mean. Round each coordinate of
+\(sv\) to one of its two adjacent multiples of \(h_0\), with probabilities
+chosen to preserve its mean. Keep grid coordinates fixed. The resulting
+vector \(w\) is supported on the same party, with
+\begin{equation}\label{rounding}
+ \E w=sv,\qquad \|w-sv\|\le\sqrt d\,h_0,\qquad
+ \|w\|\le 2s\le a .
+\end{equation}
+For \(y=\lambda x\) every contributing \(z\) has \(z\pm w\in K_{h_0}\).
+Changing the summation index and using \eqref{lp} gives
+\begin{align*}
+ &p(y+w)+p(y-w)-2p(y)\\
+ &\qquad=\frac1Z\sum_{z\in\mathcal L}\kappa((y-z)/a)
+            \big(u(z+w)+u(z-w)-2u(z)\big)\le0 .
+\end{align*}
+This includes \(w=0\). So the second difference of \(p\) is nonpositive for
+every such \(w\), and we pass from \(w\) to \(v\) by taking the mean of the
+quadratic form. Since \(2s\le a\), equations
+\eqref{diff1}--\eqref{diff2} give
+\begin{align*}
+ w^{\mathsf T}H_y w
+ &\le \frac{A C_d}{16a^4}\|w\|^4
+ \le A C_d\,s^4/a^4,\\
+ s^2 v^{\mathsf T}H_yv
+ &=\E[w^{\mathsf T}H_y w]
+     -\E[(w-sv)^{\mathsf T}H_y(w-sv)]\\
+ &\le A C_d\left(s^4/a^4+d h_0^2/a^2\right).
+\end{align*}
+The cross terms vanish by \eqref{rounding}. The choice \(s^2=ah_0\) makes the
+two terms comparable. Dividing by \(s^2\) we obtain
+\begin{equation}\label{curvature}
+ v^{\mathsf T}H_yv\le A C_d(d+2)h_0/a^3=:\beta .
+\end{equation}
+
+\step{4. The majorant}
+On \(K\) set
+\[
+ g(x)=p(\lambda x)+E_0+A C_d\sqrt d\,h_0/a
+                       +\tfrac12\beta(B^2-\|x\|^2).
+\]
+Then \(g\ge f\) by \eqref{pointwise}. We show that \(g\) is separately
+concave. For \(r\) supported on one
+party with \(x\pm r\in K\) and \(\|r\|\le a\), use \eqref{diff2}
+and \eqref{curvature} to obtain
+\begin{align*}
+ \Delta_r^2g(x)&=\Delta_{\lambda r}^2p(\lambda x)-\beta\|r\|^2\\
+ &\le(\lambda^2-1)\beta\|r\|^2+(A C_d/16a^4)\|r\|^4
+ \le(A C_d/16a^4)\|r\|^4 .
+\end{align*}
+The second-order term is gone, and only an error of fourth order is left.
+It disappears when we divide the step into many small ones.
+For a step \(r\) of arbitrary length with \(x\pm r\in K\) on the same
+line, choose any integer \(l\ge1\) with \(\|r\|/l\le a\).
+Summing the second differences twice gives
+\begin{align*}
+ \Delta_r^2g(x)
+ &=\sum_{j=1-l}^{l-1}(l-|j|)\,
+                 \Delta_{r/l}^2g(x+jr/l)\\
+ &\le \frac{A C_d\|r\|^4}{16a^4l^4}
+           \sum_{j=1-l}^{l-1}(l-|j|)
+ =\frac{A C_d\|r\|^4}{16a^4l^2}.
+\end{align*}
+The left side does not depend on \(l\).
+Hence \(\Delta_r^2g(x)\le0\). Iterating midpoint concavity gives
+concavity at dyadic weights, and continuity gives all weights.
+By \eqref{treevalue} and \eqref{root},
+\begin{align*}
+ V&\le g(0)\le V_{h_0}+E_0+A C_d\sqrt d\,h_0/a+\tfrac12\beta B^2\\
+  &\le V_{h_0}+C_*\xi ,
+\end{align*}
+since \(\sqrt a=\xi,\ h_0/a=\xi^5,\ h_0/a^3=\xi\).
+
+For the second assertion, take \(\xi\) of order \(\epsilon/C_*\) with
+\(C_*\xi\le\epsilon/2\)
+and \(j=\lceil\log(2A/\epsilon)\rceil\) in Lemma~\ref{stop}. This gives
+the claimed depth, up to a constant number of terminal operations.
+\end{proof}
+
+\subsection{Computing the coefficients}
+
+For algebraic data all steps in \eqref{lp} are finite algebraic
+calculations. In particular, in real and imaginary coordinates, the
+conditions
+\[
+ R_i\ge0,\quad R_i^2=X_i,\quad U_i^*U_i=\one
+\]
+on the square roots \(R_i=\sqrt{X_i}\) and the unitaries \(U_i\)
+are polynomial. Compactness and quantifier elimination over
+real closed fields \cite[chapter on quantifier elimination]{BPR}
+give \(f(z)\) and maximizing
+unitaries as real algebraic data. The linear program has algebraic
+coefficients and can be solved exactly, for instance by enumerating
+vertices. The matrices in the proof of Proposition~\ref{tree} then
+implement the truncated tree.
+
+For amplitudes supplied to arbitrary precision, use normalized algebraic
+approximants \(\psi',\phi'\). Contractivity and the tensor telescoping
+identity give, uniformly in \(\Lambda\),
+\begin{align}
+ \big|\tr H_m\Lambda(\psi^{\otimes n})
+       -\tr H'_m\Lambda((\psi')^{\otimes n})\big|
+  &\le n\|\psi-\psi'\|_1+\|\phi-\phi'\|_1,\label{approxH}\\
+ \big|\tr J_m\Lambda(\psi^{\otimes n})
+       -\tr J'_m\Lambda((\psi')^{\otimes n})\big|
+  &\le n\|\psi-\psi'\|_1+m\|\phi-\phi'\|_1.\label{approxJ}
+\end{align}
+The bounds \eqref{approxH} and \eqref{approxJ} hold also for the suprema.
+Together with Theorem~\ref{grid} and Lemma~\ref{stop} they give a
+certified interval and a finite protocol to any prescribed accuracy.
+
+We can now remove the optimization over channels from \eqref{law}.
+Once the target partition is given, the following construction
+requires no further rank information about the target.
+For each \(n,m\), form \(d\) from the padded block dimensions. Let
+\(v_{n,m,j}\) denote \(u(0)\) in \eqref{lp} for
+\(\chi=\psi^{\otimes n}\), \(H=H_m\), and \(h_0=(4dj)^{-7}\).
+The target is entangled, so \(d\ge1\). By \eqref{gridbound},
+\[
+ 0\le (1-\delta_{n,m})-v_{n,m,j}\le C_* /(4dj).
+\]
+Thus \(1-v_{n,m,j}\) is never smaller than \(\delta_{n,m}\) and converges to
+it as \(j\to\infty\).
+Since \(L_b\) is continuous and nondecreasing, for \(\gamma>0\) we obtain
+\begin{equation}\label{finiteformula}
+ \boxed{\displaystyle
+ \rate=\sup_{n,m,j\ge1}
+ \frac{m}{n+(m/\gamma)L_b(1-v_{n,m,j})}.}
+\end{equation}
+For fixed \(n,m,j\) all the coefficients of the linear program are
+obtained from local matrices and the given vectors.
+
+\section{Computing protocols and estimating the rate}\label{sec:alg}
+
+An amplitude description specifies the dimensions and returns rational
+real and imaginary parts to error at most \(2^{-k}\) on request \(k\).
+An exact algebraic description instead specifies real algebraic numbers
+by defining polynomials and isolating intervals. From approximations alone
+one cannot decide whether a marginal has rank one. The protocols in
+\eqref{uniform} have to avoid this question, and we first construct them
+without testing any rank.
+
+\begin{proof}[Proof of Theorem~\ref{effective}]
+The fixed-block assertion follows from Theorem~\ref{grid}
+and \eqref{approxH}--\eqref{approxJ}.
+
+\step{1. The protocols}
+For input length \(N\) we look for the largest number of outputs, up to
+\(N^2\), whose joint infidelity is below a prescribed threshold. Put
+\[
+ e_N=2^{-2\lceil\sqrt N\rceil-2}.
+\]
+Compute rational numbers \(a_{N,m}\) and choose an integer \(m_N\) by
+\begin{align*}
+ |a_{N,m}-\varepsilon_{N,m}|&\le e_N/8
+                           &&(1\le m\le N^2),\\
+ m_N&=\max\big(\{0\}\cup\{m\in[N^2]:a_{N,m}\le e_N/2\}\big).
+\end{align*}
+For \(m_N=0\) discard everything. Otherwise
+\(\varepsilon_{N,m_N}\le e_N/2+e_N/8=5e_N/8\).
+Choose algebraic approximants with right side of \eqref{approxJ}
+at most \(e_N/16\). For these approximants choose a grid and stopping
+depth as in Lemma~\ref{stop} with \(C_*\xi+A2^{-j}\le e_N/8\). The approximation \eqref{approxJ}
+enters twice, once for the optimal value and once for the protocol, and the
+resulting protocol satisfies
+\begin{align*}
+ 1-\tr J_{m_N}\Gamma_N(\psi^{\otimes N})
+ &\le 5e_N/8+2(e_N/16)+e_N/8< e_N,\\
+ \|\Gamma_N(\psi^{\otimes N})-J_{m_N}\|_1
+ &\le 2\sqrt{e_N}=2^{-\lceil\sqrt N\rceil}.
+\end{align*}
+
+\step{2. Their rates}
+For \(0<r<R=\rate\), equation \eqref{exponential} gives eventually
+\[
+ \lfloor rN\rfloor\le N^2,\qquad
+ a_{N,\lfloor rN\rfloor}\le 2^{-cN}+e_N/8\le e_N/2 .
+\]
+The last inequality holds because \(e_N\) decays only like
+\(2^{-2\sqrt N}\). Hence \(m_N\ge\lfloor rN\rfloor\) eventually, and
+\(\liminf_N m_N/N\ge R\). When \(R=0\), Lemmas~\ref{cuts}
+and~\ref{pairs} imply that \(m_N=0\) eventually. Otherwise,
+at every \(N\) with \(m_N>0\), \eqref{law} gives
+\[
+ \frac{N}{m_N}\ge \frac1R-\frac{L_b(e_N)}{\gamma}
+        \longrightarrow\frac1R .
+\]
+This proves \(\limsup_N m_N/N\le R\).
+
+\step{3. Strict lower bounds}
+For exact algebraic descriptions the ranks of the marginals on all cuts
+are decidable. If an active cut is missing, the rate is zero. Otherwise
+\(\gamma>0\) is computable by
+quantifier elimination in \eqref{supply}. In particular, for \(q\ge0\),
+\begin{equation}\label{ce}
+ q<\rate\quad\Longleftrightarrow\quad
+ \exists n,m\ge1:\quad
+ q\big(n+(m/\gamma)L_b(\delta_{n,m})\big)<m .
+\end{equation}
+Enumerate the pairs and refine the intervals for all pairs in parallel.
+A true strict inequality is eventually certified. A false one is
+never certified. Negative \(q\) and the zero-rate case are immediate.
+\end{proof}
+
+Each term of \eqref{finiteformula} gives a protocol at any strictly
+smaller rate.
+In \eqref{ce} one can retain strict slack, replace \(\gamma\) by a
+smaller rational and \(\delta_{n,m}\) by a larger rational, and take a
+finite tree from Lemma~\ref{stop}. The binomial estimate in
+Lemma~\ref{pairs} and \eqref{tail} then give an effective error bound
+for all sufficiently large lengths. Direct preparation handles the
+alternative \(L_b=b\).
+
+We next ask what is needed to compute the rate itself. For exact algebraic
+amplitudes, an oracle \(0'\) for the halting problem decides whether the
+search in \eqref{ce} terminates. Bisection from zero to a rational upper bound
+in \eqref{cut} gives certified precision, including at a midpoint
+equal to the rate. For approximation programs, the positivity test
+\[
+ S_D(x)>0\quad\Longleftrightarrow\quad
+ 1-\tr(x_D^2)>0
+\]
+is itself computably enumerable. Finitely many halting queries decide
+these tests. Once the positive cuts have been specified, \(\gamma\)
+is computable from amplitude approximations by compact maximization
+in \eqref{supply}. For example, let \(\sigma,\sigma'\) be the reduced
+operators of two slices obtained from input vectors at distance \(\eta\).
+Then
+\[
+ \|\sigma-\sigma'\|_1\le2\eta,\qquad
+ |2\lambda_2(\sigma)-2\lambda_2(\sigma')|
+ \le2\|\sigma-\sigma'\|_{\op}\le4\eta ,
+\]
+and the maximized \(2\lambda_2\) changes by at most \(4\eta\). Once supplied with the finite cut data, the search in \eqref{ce}
+is an ordinary program, so deciding its termination needs no second jump.
+For arbitrary amplitude
+oracles the same reasoning uses the halting problem relative to those
+oracles.
+
+The halting oracle cannot be avoided when the amplitudes are given by
+approximations. The following example also shows why the certified state
+error in \eqref{uniform} cannot in general be turned into a stopping rule for
+the rate.
+
+\begin{theorem}\label{jump}
+On three-qubit states supplied by approximation programs, estimating
+\(\rate\) to additive error \(1/4\) computes the halting problem.
+This holds even when all amplitudes are promised to be rational.
+\end{theorem}
+\begin{proof}
+We use a target whose third qubit is entangled with the others by an
+arbitrarily small amount. For \(0\le t\le1/2\) take
+\[
+ \ket x=\tfrac35\ket{000}+\tfrac45\ket{110},\qquad
+ \ket{y_t}=\frac{(1-t^2)\ket x+2t\ket{111}}{1+t^2}.
+\]
+The two summands are orthogonal and
+\((1-t^2)^2+4t^2=(1+t^2)^2\), so \(y_t\) is a unit vector. The \(A\) cut is
+entangled throughout. The state \(x\) is a product across the \(C\) cut.
+For \(y_t\) on this cut,
+\[
+ \det (y_t)_C=\frac{36t^2(1-t^2)^2}{25(1+t^2)^4},\qquad
+ R(x\to y_t)=
+ \begin{cases}
+ 1,&t=0\quad\text{by the identity and \eqref{cut}},\\
+ 0,&t>0\quad\text{by Lemma~\ref{cuts}} .
+ \end{cases}
+\]
+Thus \(C\) is active in \(y_t\) for every \(t>0\), and the rate drops from
+one to zero however small \(t\) is.
+
+For a program \(P\) let \(t_P=2^{-s-1}\) if \(P\) first halts at
+step \(s\), and \(t_P=0\) otherwise. The amplitudes of \(y_{t_P}\) can be
+approximated without knowing whether \(P\) halts. At precision \(2^{-k}\)
+simulate \(k+3\) steps, using zero if no halt is seen. This is accurate
+enough, because a later halt gives \(t_P\le2^{-k-4}\) and
+\[
+ \|\ket{y_t}-\ket x\|=\frac{2t}{\sqrt{1+t^2}}\le2t .
+\]
+Every estimate within \(1/4\) is below \(1/2\) exactly when \(P\)
+halts. The construction supplies a program for the amplitudes, without
+requiring their exact fractions.
+\end{proof}
+
+\section{A mixed-state cost in a pure-state conversion}\label{sec:cost}
+
+The example in Theorem~\ref{jump} uses a product cut. To treat exact
+fractions we will use a family in which both states contain a qubit
+GHZ factor, so that all three cuts are entangled in both of them. We first
+show how the rate on this family detects the
+entanglement cost of an arbitrary bipartite state.
+
+Write \(\ket G=(\ket{000}+\ket{111})/\sqrt2\) and
+\(\ket\Phi=(\ket{00}+\ket{11})/\sqrt2\) on \(AB\). The entanglement
+cost \(\EC(\rho)\) is the infimum of the number of Bell pairs per copy
+needed to form \(\rho^{\otimes m}\) by bipartite LOCC with trace error
+tending to zero. Hayden, Horodecki and Terhal
+\cite[Theorem~1]{HHT} express this cost in terms of the entanglement
+of formation \(\EF\) as
+\begin{align}
+ \EC(\rho)&=\lim_{m\to\infty}m^{-1}\EF(\rho^{\otimes m}),&
+ \EF(\sigma)&=\min_{\sigma=\sum_i p_i\proj{v_i}}
+                   \sum_i p_i S((v_i)_A).\label{formation}
+\end{align}
+Let \(\SN(\sigma)\) denote the least \(K\) for which such a decomposition
+exists with every \(v_i\) of Schmidt rank at most \(K\).
+The condition \(\SN(\sigma)\le2^k\) is equivalent to preparation from
+\(k\) Bell pairs. Refining the branches gives necessity. For sufficiency
+one samples the label, prepares the corresponding vector locally and
+teleports its compressed second share.
+
+\subsection{Coherent formation and a cost test}\label{sec:auxcost}
+
+We give the two ingredients for the threshold argument, including
+proofs of the forms needed here. The first is the coherent formation
+construction of Gu, Wang and Qiu
+\cite[Supplement, Sec.~S6.2, Eqs.~(S263)--(S267)]{GWQ}.
+We use an empirical mixture on a typical subspace.
+
+\begin{lemma}\label{formationlemma}
+For every purification \(y_{ABC}\) of \(\tau_{AB}\) and every
+\(\eta>0\), there are LOCC channels \(\Lambda_m\) satisfying
+\begin{equation}\label{gwq}
+ \left\|\Lambda_m\!\left(
+ G^{\otimes\lceil m(S(\tau)+\eta)\rceil}\otimes
+ \Phi^{\otimes\lceil m(\EC(\tau)+\eta)\rceil}\right)
+       -y^{\otimes m}\right\|_1\longrightarrow0 .
+\end{equation}
+\end{lemma}
+\begin{proof}
+Choose a fixed \(l\) and a finite pure ensemble of \(\tau^{\otimes l}\)
+whose mean entanglement divided by \(l\) is below
+\(\EC(\tau)+\eta/4\), by \eqref{formation}. Take independent draws
+on the full \(l\)-blocks and any fixed finite ensemble on the remainder.
+The resulting random pure vector \(v\) has mean projector
+\(\tau^{\otimes m}\). Given the draws, sample a Schmidt label according
+to its squared coefficient. Its surprisal is a sum of independent
+bounded block surprisals with mean at most
+\(m(\EC(\tau)+\eta/4)+O(1)\), averaging over the draws and labels.
+Keep the Schmidt terms of surprisal at most \(m(\EC(\tau)+\eta/2)\)
+and normalize, substituting a fixed product vector for an empty
+truncation. Call the new vector \(v'\). The discarded weight tends to
+zero in mean by the law of large numbers. Hence
+\(\E\|v-v'\|_1=o(1)\) for the projectors by \eqref{distance}.
+Every \(v'\) has Schmidt rank at most \(2^{m(\EC(\tau)+\eta/2)}\).
+
+Let \(L=2^{\lceil m(S(\tau)+\eta)\rceil}\). Take \(L\) independent
+draws of \(v\), with empirical mean projector \(M\).
+For the spectral projector \(P\) of \(\tau^{\otimes m}\) on
+eigenvalues at least \(2^{-m(S(\tau)+\eta/2)}\), we have
+\(\tr[(\one-P)\tau^{\otimes m}]=o(1)\) and
+\[
+ \E\|P(M-\tau^{\otimes m})P\|_1
+ \le\sqrt{\rank P\,\E\|M-\tau^{\otimes m}\|_{\rm HS}^2}
+ \le\sqrt{2^{m(S(\tau)+\eta/2)}/L}=o(1).
+\]
+Independence cancels the cross terms in the variance. For a state
+\(\sigma\), factoring through \(\sqrt{\sigma}\) gives
+\(\|\sigma-P\sigma P\|_1\le2\sqrt{\tr[(\one-P)\sigma]}\).
+Thus \(\E\|M-\tau^{\otimes m}\|_1=o(1)\), and truncating every draw
+preserves this estimate. Fix a list of the \(v'_i\) attaining vanishing
+error.
+
+Use the GHZ states as a uniform shared coherent label \(i\in[L]\).
+Controlled by this label, \(A\) prepares \(v'_i\) locally in Schmidt
+coordinates and teleports the compressed second register of a common
+padded dimension. Teleportation with correction implements the identity
+even on coherent inputs and has uniform outcomes. Both parties apply
+the controlled Schmidt isometries, measure their labels in Fourier
+bases and send the outcomes to \(C\), which removes the resulting
+phase. This prepares
+\(L^{-1/2}\sum_i\ket{v'_i}_{AB}\ket i_C\).
+The \(AB\) marginal approaches \(\tau^{\otimes m}\), so a local
+isometry at \(C\), allowing extra pure ancillas, aligns this purification
+with \(y^{\otimes m}\) up to vanishing error. Indeed, for marginals
+\(\sigma,\rho\), polar decomposition on the purifying system gives
+maximum overlap \(\|\sqrt{\sigma}\sqrt{\rho}\|_1\), which tends to one
+by \cite[Eq.~(46)]{FvdG}. Discarding extra registers finishes the proof.
+\end{proof}
+
+The next lemma is the equal-marginal case of Schmitt's theorem
+\cite[Theorem~1.1 and Eq.~(3)]{Schmitt}. We adapt the purification
+perturbation in that work to all \(s\) pairs at once. For related
+results see \cite{WB,PG}.
+
+\begin{lemma}\label{coupled}
+If a state \(\omega\) on \(A^sB^s\) has all \(s\) pair marginals
+equal to \(\rho\), then \(\EC(\omega)\ge s\EC(\rho)\).
+\end{lemma}
+\begin{proof}
+We use convexity of \(\EC\). For a binary mixture this follows by
+sampling a word of \(n\) labels and preparing the two groups separately
+at rates slightly above their costs. Deviations of the two counts beyond
+any fixed linear slack have vanishing probability. Permuting into the
+sampled order and forgetting the labels gives the mixture to vanishing
+error. Also \(\EC(\rho^{\otimes s})=s\EC(\rho)\) by \eqref{formation}.
+
+Write \(P=\rho^{\otimes s}\). The support of \(\omega\) lies in that
+of \(P\), since every local kernel projection has expectation zero.
+Let \(\chi_{ABR}\) be a minimal purification of \(\rho\),
+\(\ket u=\ket\chi^{\otimes s}\), and set
+\[
+ \ket v=\big[(P-\omega)P^{-1}\otimes\one_{R^s}\big]\ket u,
+ \qquad W=(\rho\otimes\chi_R)^{\otimes s},
+\]
+with inverse on the support. Tracing \(\ket v\!\bra u\) over \(R^s\)
+gives \(P-\omega\). Its reduction to any single triple \(A_iB_iR_i\)
+is zero. Indeed the contraction on all other triples inserts the
+other \(s-1\) copies of \(\rho\) to the right of \((P-\omega)P^{-1}\),
+leaving \(\tr_{\widehat i}(P-\omega)\rho^{-1}=0\) acting on
+\(\ket\chi\). In particular \(\langle u\mid v\rangle=0\).
+
+Choose \(c>0\) such that \(cW\ge\proj v/4\), possible by support.
+For \(t>0\) the following is a state,
+\[
+ \widehat\sigma_t=
+ \frac{(\ket u+t\ket v/2)(\bra u+t\bra v/2)
+       +t^2(cW-\proj v/4)}{1+ct^2}.
+\]
+Its reduction to the pairs is \(\sigma_t=P+a(P-\omega)\) with
+\(a=t/(1+ct^2)\). Each triple marginal is
+\((1-\delta)\chi+\delta(\rho\otimes\chi_R)\), where
+\(\delta=ct^2/(1+ct^2)\). Convexity applied to
+\(P=(\sigma_t+a\omega)/(1+a)\) gives
+\begin{equation}\label{perturb}
+ a[s\EC(\rho)-\EC(\omega)]\le\EC(\sigma_t)-s\EC(\rho).
+\end{equation}
+
+Take \(n\) copies of the extension. On each \(R_i^n\) measure the
+rank-one POVM giving an optimal formation ensemble of
+\(\rho^{\otimes n}\) on the ideal purification, with outcome \(X_i\).
+Such a POVM is obtained in Schmidt coordinates by conjugating the
+ensemble projectors weighted by their probabilities by
+\((\rho^{\otimes n})^{-1/2}\) on the support and transposing.
+Purify the extension and measure the extra environment in a basis.
+This gives a pure ensemble for \(\sigma_t^{\otimes n}\). Subadditivity
+and dropping classical conditioning bound its mean entanglement by
+\(\sum_i S(A_i^n\mid X_i)\).
+
+For each \(i\) its triple marginal is obtained from the ideal one by
+replacing each pair independently by \(\rho\) with probability
+\(\delta\), leaving \(R_i\) untouched. These replacements commute with
+the measurement. Given the replacement set \(J\), discarding the old
+\(A\) registers there and adjoining the fresh ones increases entropy
+by at most \(2|J|\log\dim A\), by the entropy triangle inequality.
+Forgetting \(J\) costs at most \(nh(\delta)\). Thus
+\[
+ \EF(\sigma_t^{\otimes n})\le
+ s\big[\EF(\rho^{\otimes n})+n h(\delta)+2n\delta\log\dim A\big].
+\]
+Divide by \(n\) and take \(n\to\infty\). The right side of
+\eqref{perturb} is at most \(O(t^2\log(1/t))\) as \(t\downarrow0\).
+Division by \(a\) proves the assertion.
+\end{proof}
+
+We record how this gives the uniform test of
+\cite[Theorem~3.1, Eq.~(45)]{Schmitt}.
+
+\begin{lemma}\label{costtest}
+For \(0\le t'<\EC(\tau)\) there are \(c>0\) and effects
+\(0\le Q_m\le\one\) on \(A^mB^m\) such that, for all sufficiently
+large \(m\),
+\begin{equation}\label{schmitt}
+ \tr[(\one-Q_m)\tau^{\otimes m}]
+  +\sup_{\SN(\sigma)\le 2^{\lfloor mt'\rfloor}}\tr(Q_m\sigma)
+     \le 2^{-cm}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Choose \(u<\EC(\tau)\) and \(0<\delta<1\) with \(t'/(1-\delta)<u\).
+The set \(\{\rho:\EC(\rho)\le u\}\) is convex and compact by
+the convexity argument in Lemma~\ref{coupled} and continuity
+\cite[Corollary~4]{Winter}. A product of local informationally complete
+measurements maps this set to a compact convex set of distributions
+excluding the distribution for \(\tau\). Strictly separate by a linear
+functional and rescale its coefficients into \([0,1]\). Using each
+coefficient as the acceptance probability on that outcome gives an
+LOCC test with success \(p\) on \(\tau\) and at most \(q<p\) on all
+states in the set.
+
+At each of \(\lfloor\delta m\rfloor\) steps choose a uniform remaining
+pair and apply this test. Condition on the history before a step.
+If the initial Schmidt number was at most \(2^{\lfloor mt'\rfloor}\),
+the remaining state still obeys this bound by local Kraus refinement.
+For its \(s\ge(1-\delta)m\) pairs, average over simultaneous permutations.
+The common marginal \(\rho\) of this average is the law of the next
+pair. Lemma~\ref{coupled} gives \(s\EC(\rho)\le mt'\), since the
+permuted mixture can also be prepared with \(\lfloor mt'\rfloor\)
+Bell pairs. Thus the conditional acceptance probability is at most
+\(q\). The total count is dominated by a binomial count with parameter
+\(q\), by coupling successive decisions to independent uniform numbers.
+On \(\tau^{\otimes m}\) the count is binomial with parameter \(p\).
+Accepting at a fraction of at least \((p+q)/2\) proves \eqref{schmitt}
+by Hoeffding's inequality.
+\end{proof}
+
+\subsection{Formation at the entropy of the purifying party}
+
+Take a purification \(v_\rho\) of \(\rho_{AB}\) at \(C\) and put
+\begin{align}
+ y_\rho&=G\otimes v_\rho,\qquad \tau=(y_\rho)_{AB},\nonumber\\
+ g&=1+S(\rho)=S(\tau)=S_C(y_\rho),\qquad
+ \EC(\tau)=\EC(\rho).\label{family}
+\end{align}
+The last equality uses only the addition and removal of
+\(\frac12(\proj{00}+\proj{11})\) locally using shared randomness.
+The state \(y_\rho\) will be the target. As sources, for \(g\ge1\) and
+\(t\ge0\) take
+\begin{equation}\label{source}
+ x_{g,t}=G(g)\otimes B(t),\quad
+ \ket{G(g)}=\sum_i\sqrt{p_i}\ket{iii},\quad
+ \ket{B(t)}=\sum_j\sqrt{q_j}\ket{jj}_{AB},
+ \quad H(p)=g,\quad H(q)=t ,
+\end{equation}
+where \(H\) is Shannon entropy and \(G(g)\) contains a factor \(G\).
+Asymptotically \(x_{g,t}\) is worth \(g\) GHZ states and \(t\) Bell pairs per
+copy.
+
+We recall how these numbers arise. For a distribution
+\(p\), measuring the type \(\nu\) of the common label in \(n\) copies
+leaves a uniform shared superposition of size
+\[
+ \binom n{n\nu}=\frac{n!}{\prod_i(n\nu_i)!},\qquad
+ nH(\nu)-|\supp p|\log(n+1)\le\log\binom n{n\nu}\le nH(\nu).
+\]
+With probability tending to one, \(H(\nu)=H(p)+o(1)\).
+Conversely the labels with
+\(-\log p^{\otimes n}(i^n)\le nH(p)+n^{2/3}\) have total probability
+tending to one and number at most \(2^{nH(p)+n^{2/3}}\).
+By \eqref{cyclic} a larger uniform label suffices in either conversion.
+The same argument holds for \(q\) with two parties. Thus concentration
+yields \(ng-o(n)\) GHZ states and \(nt-o(n)\) Bell pairs, and dilution
+uses \(ng+o(n)\) and \(nt+o(n)\), with integer rounding and vanishing
+error.
+
+\begin{theorem}\label{threshold}
+For every finite-dimensional bipartite state \(\rho\), \(g=1+S(\rho)\)
+and \(t\ge0\),
+\begin{equation}\label{thresholdformula}
+ R(x_{g,t}\to y_\rho)\le1,\qquad
+ R(x_{g,t}\to y_\rho)=1
+       \quad\Longleftrightarrow\quad t\ge\EC(\rho).
+\end{equation}
+\end{theorem}
+
+The GHZ part of \eqref{source} is just enough for the entropy of
+the target at \(C\). The theorem says that the Bell pairs must then cover the full
+entanglement cost of \(\rho\), and that the GHZ states cannot replace them.
+
+\begin{proof}
+The \(C\) cut in \eqref{cut} gives \(R(x_{g,t}\to y_\rho)\le g/g=1\).
+
+\step{Sufficiency}
+Let \(t\ge\EC(\rho)\) and \(0<r<1\). Choose \(\eta>0\) so small that
+\begin{align*}
+ r(g+\eta)&<g,\\
+ r(g+\eta)+r(\EC(\rho)+\eta)&<g+t .
+\end{align*}
+By the first line, concentration yields enough GHZ states for
+Lemma~\ref{formationlemma}. The
+excess GHZ states cover any Bell deficit. Indeed, a measurement of the \(C\)
+qubit of \(G\) in the Hadamard basis gives
+\[
+ (\bra{\pm}_C\otimes\one)\ket G=\tfrac12(\ket{00}\pm\ket{11}),
+\]
+which is \(\Phi\) after a phase correction at \(A\). By the second line the
+number of available Bell pairs satisfies
+\[
+ nt+n\big(g-r(g+\eta)\big)-o(n)\ \ge\ rn(\EC(\rho)+\eta)
+\]
+for large \(n\). Concentration followed by \eqref{gwq} gives
+\(\lfloor rn\rfloor\) targets. This includes \(t=\EC(\rho)=0\).
+
+\step{Necessity}
+Suppose \(t<t'<\EC(\rho)\) and \(R(x_{g,t}\to y_\rho)=1\).
+Choosing rates tending to one and errors tending to zero, then using
+dilution, gives a sequence with
+\begin{equation}\label{diagonal}
+ \frac mn\to1,\qquad
+ \ell=ng+o(n),\quad k=nt+o(n)\le\lfloor mt'\rfloor,\qquad
+ \|\Lambda(G^{\otimes\ell}\otimes\Phi^{\otimes k})
+         -y_\rho^{\otimes m}\|_1\to0 .
+\end{equation}
+There are fewer Bell pairs here than the cost of \(\rho^{\otimes m}\), and we
+have to show that the \(\ell\) GHZ states do not make up for the difference.
+We use the same channel twice, first with a coherent GHZ label and
+then with its dephased version. After dephasing, the GHZ states are only
+shared randomness, and the test \eqref{schmitt} rejects the output on \(AB\).
+We then compare the two outputs. Put
+\begin{align*}
+ \zeta&=2^{-\ell}\sum_{i,j=1}^{2^\ell}
+          \ket{iii}\!\bra{jjj}\otimes\Phi^{\otimes k},&
+ \zeta_0&=2^{-\ell}\sum_{i=1}^{2^\ell}
+          \proj{iii}\otimes\Phi^{\otimes k},\\
+ \omega&=\Lambda(\zeta),&
+ \omega_0&=\Lambda(\zeta_0).
+\end{align*}
+With \(\ket{e_i}=\ket{iii}\otimes\ket\Phi^{\otimes k}\), Cauchy--Schwarz on
+the common label gives, for every vector \(\ket c\),
+\[
+ \langle c|\zeta|c\rangle
+ =2^{-\ell}\Big|\sum_{i=1}^{2^\ell}\langle c\mid e_i\rangle\Big|^2
+ \le\sum_{i=1}^{2^\ell}|\langle c\mid e_i\rangle|^2
+ =2^\ell\langle c|\zeta_0|c\rangle .
+\]
+This is the first of the following relations, and the second is its image
+under \(\Lambda\),
+\begin{equation}\label{dephase}
+ \zeta\le 2^\ell\zeta_0\quad\Longrightarrow\quad
+ \omega\le 2^\ell\omega_0,\qquad
+ \omega_0=\sum_j p_j\,\sigma_j^{AB}\otimes\xi_j^C,\quad
+ \SN(\sigma_j)\le2^k .
+\end{equation}
+For the decomposition of \(\omega_0\), note that
+conditional on the dephased label each product Kraus branch
+is product across \(AB\mid C\), and its \(AB\) Schmidt rank is bounded
+by the rank of the initial Bell state. This reasoning allows arbitrary
+interaction. The convex hull in \eqref{dephase} is compact in the
+fixed output dimensions.
+
+The factor \(2^\ell\) in \eqref{dephase} is large, since
+\(\ell=mg+o(m)\). The target compensates for it, because its marginal at
+\(C\) has entropy \(mg\) and typical eigenvalues of about \(2^{-mg}\). To use
+this, let \(\ket Y=\ket{y_\rho}^{\otimes m}\) and take \(Q_m,c\) from
+Lemma~\ref{costtest}. For \(0<\beta<c\), use a Schmidt decomposition
+\(\ket Y=\sum_i\sqrt{\lambda_i}\ket{a_i}_{AB}\ket{b_i}_C\) to define
+\[
+ P_C=\sum_{\lambda_i\le 2^{-m(g-\beta)}}\proj{b_i},
+ \qquad \ket w=(\sqrt{Q_m}\otimes P_C)\ket Y .
+\]
+The weak law for the single-copy surprisal gives
+\(\tr(P_C Y_C)\to1\). Since \(0\le\sqrt{Q_m}\otimes P_C\le\one\),
+\begin{align*}
+ \|\ket w-\ket Y\|^2
+ &\le 1-\langle Y|Q_m\otimes P_C|Y\rangle\\
+ &\le\tr[(\one-Q_m)\tau^{\otimes m}]+\tr[(\one-P_C)Y_C]\to0,\\
+ \tr_C\proj w
+ &=\sqrt{Q_m}\left(\sum_{\lambda_i\le 2^{-m(g-\beta)}}
+             \lambda_i\proj{a_i}\right)\sqrt{Q_m}
+ \le 2^{-m(g-\beta)}Q_m .
+\end{align*}
+So \(w\) is close to the target, and its marginal on \(AB\) is dominated by a
+small multiple of the test. We evaluate \(\omega\) on \(w\) in two ways.
+Using \eqref{dephase}, then \(\xi_j\le\one\), then the bound on
+\(\tr_C\proj w\), and finally \eqref{schmitt}, we get
+\begin{align*}
+ \langle w|\omega|w\rangle
+ &\le 2^\ell\sum_j p_j\langle w|\sigma_j\otimes\xi_j|w\rangle\\
+ &\le 2^\ell\sum_j p_j\tr\!\left(\sigma_j\tr_C\proj w\right)\\
+ &\le 2^{\ell-m(g-\beta)}\sum_jp_j\tr(Q_m\sigma_j)\\
+ &\le 2^{\ell-mg-m(c-\beta)}\longrightarrow0 .
+\end{align*}
+The limit is zero because \(\ell-mg=o(m)\) and \(\beta<c\).
+On the other hand, \eqref{diagonal} implies
+\[
+ \langle w|\omega|w\rangle
+ \ge|\langle w\mid Y\rangle|^2-\|\omega-\proj Y\|_1
+ \longrightarrow1 ,
+\]
+a contradiction.
+\end{proof}
+
+\begin{corollary}\label{nearone}
+If \(t<\EC(\rho)\), there are \(\eta,c'>0\) such that for every
+sufficiently large \(n\) and every \(m\ge(1-\eta)n\),
+\[
+ \sup_{\Lambda\in\LO}
+ \tr\!\left[y_\rho^{\otimes m}
+       \Lambda(x_{g,t}^{\otimes n})\right]\le2^{-c'n}.
+\]
+\end{corollary}
+\begin{proof}
+Choose \(t<t'<\EC(\rho)\), take \(c\) from \eqref{schmitt}, and fix
+\(0<\beta<c\). Take \(\epsilon,\eta>0\) so small that
+\[
+ (t+\epsilon)/(1-\eta)<t',\qquad
+ (g+\epsilon)/(1-\eta)<g+c-\beta .
+\]
+Replace the source by dilution from
+\(\ell=\lceil n(g+\epsilon)\rceil\) GHZ states and
+\(k=\lceil n(t+\epsilon)\rceil\) Bell pairs. The trace error is
+\(2^{-\Omega(n)}\) by Hoeffding applied to the bounded surprisals on
+their positive supports, followed by \eqref{distance}. For all the
+indicated \(m\), \(k\le\lfloor mt'\rfloor\) and
+\(\ell-m(g+c-\beta)\le-\Omega(m)\). The previous proof gives
+\(\langle w|\omega|w\rangle\le2^{-\Omega(m)}\).
+The same concentration bound for \(P_C\), together with
+\eqref{schmitt}, gives \(\|w-Y\|=2^{-\Omega(m)}\).
+Changing the test vector costs at most \(2\|w-Y\|\) in expectation.
+Contractivity accounts for the initial dilution error.
+\end{proof}
+
+There is also a route to the necessity statement through
+\cite[Eq.~(4)]{GWQ}. Their profile is the regularized relative entropy
+distance per copy to states of Schmidt number at most
+\(\lfloor2^{mu}\rfloor\) at length \(m\). It vanishes above cost
+\cite[Sec.~S4]{GWQ}. Below cost, choose \(u<t'<\EC(\rho)\) in
+\eqref{schmitt}. Binary data processing for relative entropy gives
+a lower bound \((1-2^{-cm})cm-1\) before division by \(m\), uniformly
+on the smaller Schmidt class. Thus the target profile is positive at
+any \(t<u<\EC(\rho)\), while the source profile is zero. The equal
+\(C\)-entropies then preclude limiting rate one by that inequality.
+
+\section{Exact rational data and minimum output entropy}\label{sec:entropy}
+
+We now use Theorem~\ref{threshold} to compare two approximation problems,
+one for conversion rates and one for the output entropy of channels.
+For a channel \(\mathcal N\) with a real rational Choi matrix define
+\begin{equation}\label{hmin}
+ h_s(\mathcal N)=\frac1s\min_\omega S(\mathcal N^{\otimes s}(\omega)),
+ \qquad h_\infty(\mathcal N)=\inf_{s\ge1}h_s(\mathcal N).
+\end{equation}
+Inputs \(\omega\) in this minimum may be complex and entangled across
+uses. Subadditivity of \(s h_s\) gives \(h_s\to h_\infty\).
+The dimensions are part of the input.
+
+\begin{theorem}\label{reduction}
+An oracle for additive approximation of \(\rate\) on genuinely
+tripartite unit vectors with exact real rational coordinates suffices
+to approximate \(h_\infty(\mathcal N)\) to any prescribed positive
+rational tolerance. The reduction works for every sequence of valid
+oracle answers. Even one fixed positive rational tolerance for all
+rate queries suffices.
+\end{theorem}
+
+The link between the two problems is Lemma~\ref{subspace}. It writes
+\(h_\infty(\mathcal N)\) as the least entanglement cost of a state supported on
+a certain subspace, and by Theorem~\ref{threshold} this cost can be read off
+from conversion rates. The states that occur are real but in general not
+rational. We replace them by rational ones and control the change of the rate.
+Two searches that run in parallel then approach \(h_\infty(\mathcal N)\) from
+below and from above.
+
+\subsection{Minimizing the cost on a subspace}
+
+We take the Choi matrix with the unnormalized maximally entangled
+vector. The positive square root of the Choi matrix gives real algebraic Kraus
+operators \(K_i\) by unvectorizing its columns. Let
+\[
+ V=\sum_i K_i\otimes\ket i:\C^d\longrightarrow
+          \mathcal H_A\otimes\mathcal H_B,\qquad W=\operatorname{ran}V .
+\]
+Then \(V^*V=\one\) and \(\mathcal N(\omega)=\tr_B(V\omega V^*)\). For a pure
+input \(v\), the output entropy of \(\mathcal N\) is thus the entropy of
+entanglement of the vector \(Vv\in W\) between \(A\) and \(B\).
+
+For the identity below we apply Lemma~\ref{coupled} after symmetrizing
+the pairs. The equal-marginal case proved there suffices even when a
+minimizing channel input has no permutation symmetry.
+
+\begin{lemma}\label{subspace}
+For this real isometry,
+\begin{equation}\label{mincost}
+ h_\infty(\mathcal N)=
+ \min\{\EC(\rho):\rho\ge0,\ \tr\rho=1,\
+                    \bar\rho=\rho,\ \supp\rho\subseteq W\}.
+\end{equation}
+The operations in \(\EC\) are unrestricted complex LOCC.
+\end{lemma}
+\begin{proof}
+\step{1. Every feasible cost is at least \(h_\infty\)}
+If \(\supp\rho\subseteq W\), every positive-weight component of
+\(\rho^{\otimes s}=\sum_jp_j\proj{z_j}\) belongs to \(W^{\otimes s}\).
+Thus \(z_j=V^{\otimes s}v_j\) for unit \(v_j\), and
+\[
+ \sum_jp_j S((z_j)_{A^s})
+ =\sum_jp_j S\!\left(\mathcal N^{\otimes s}(\proj{v_j})\right)
+ \ge s h_s(\mathcal N).
+\]
+Since this holds for every decomposition,
+\(\EF(\rho^{\otimes s})\ge sh_s(\mathcal N)\), and \eqref{formation} gives
+\[
+ \EC(\rho)=\lim_s s^{-1}\EF(\rho^{\otimes s})\ge h_\infty(\mathcal N).
+\]
+
+\step{2. The value \(h_\infty\) is reached}
+Conversely, choose a pure minimizer in \eqref{hmin} by concavity, and
+let \(z\) be its isometric image in \(W^{\otimes s}\). Put \(Z=\proj z\).
+This state need not be real, and its pair marginals may differ from each
+other. Shared randomness removes both defects.
+For the simultaneous permutation \(U_\pi\) of the two sets of \(s\)
+registers, define
+\[
+ \sigma_s=\frac1{2s!}\sum_{\pi\in\mathfrak S_s}
+            U_\pi(Z+\bar Z)U_\pi^*,\qquad
+ \rho_s=\frac1{2s}\sum_{i=1}^s(Z_{A_i B_i}+\bar Z_{A_i B_i}).
+\]
+Every pair marginal of \(\sigma_s\) is \(\rho_s\). It is real and supported on
+\(W\) because \(\bar W=W\). The vectors \(z,\bar z\) have the same Schmidt
+coefficients across \(A^s\mid B^s\), so they are locally unitarily
+equivalent. Shared randomness and local unitaries therefore give
+\(Z\to\sigma_s\) exactly. By the marginal inequality and the monotonicity of
+the cost,
+\[
+ s\EC(\rho_s)\le\EC(\sigma_s)\le\EC(Z)
+       =S(Z_{A^s})=s h_s(\mathcal N).
+\]
+The feasible set in \eqref{mincost} is compact and \(\EC\) is continuous
+in fixed dimension \cite[Corollary~4]{Winter}. Taking the infimum over
+\(s\) proves the opposite inequality and attainment.
+\end{proof}
+
+\subsection{Replacing real vectors by rational ones}
+
+For a genuine triple \(x\), let \(\gamma(x)\) be \eqref{supply} with
+all parties active and centre \(A\). Nearby states convert into each other at
+a rate close to one. Indeed, for unit vectors \(x,x'\) in the
+same format, the identity protocol and \eqref{law} with \(n=m=1\) give
+\begin{align}
+ 1-|\langle x\mid x'\rangle|^2
+ &\le\|\ket x-\ket{x'}\|^2,\nonumber\\
+ R(x\to x')&\ge
+  \left(1+\frac{L_b(\min\{1,\|\ket x-\ket{x'}\|^2\})}{\gamma(x)}\right)^{-1}
+ \label{local}
+\end{align}
+when both triples are genuine. For a chain of strict rates \(r,s\),
+trace errors add by contractivity, and
+\(\lfloor s\lfloor rN\rfloor\rfloor\ge srN-s-1\). Consequently
+\begin{equation}\label{composition}
+ R(x\to z)\ge R(x\to y)R(y\to z).
+\end{equation}
+Suppose that \(x,u\) and \(y,v\) admit conversions in each direction
+at rate at least \(\alpha\in(0,1)\). Applying \eqref{composition} twice
+in each direction gives
+\begin{align*}
+ R(x\to y)&\ge R(x\to u)R(u\to v)R(v\to y)\ge\alpha^2R(u\to v),\\
+ R(u\to v)&\ge R(u\to x)R(x\to y)R(y\to v)\ge\alpha^2R(x\to y).
+\end{align*}
+Together these are the bounds
+\begin{equation}\label{comparison}
+ \alpha^2R(u\to v)\le R(x\to y)\le\alpha^{-2}R(u\to v).
+\end{equation}
+
+Let \(\mathcal H\) be the total space of a given format. Its real rational
+unit vectors are dense among the real ones, by the parametrization
+\[
+ q\in\mathbb Q^{\dim\mathcal H-1}\quad\longmapsto\quad
+ \frac{(2q,1-\|q\|^2)}{1+\|q\|^2}.
+\]
+For computable genuine real vectors \(x,y\) and rational \(0<\alpha<1\),
+enumerate real rational unit vectors \(u,v\) and search in parallel for
+strict lower bounds \(>\alpha\) in \eqref{local} for all four directions.
+The search terminates by continuity and positivity of \(\gamma\).
+If \(R(x\to y)\le B_0\), then \(R(u\to v)\le\alpha^{-2}B_0\).
+A rational rate interval for \(R(u\to v)\) of width \(\eta\),
+intersected with \([0,\alpha^{-2}B_0]\), therefore yields an interval
+for \(R(x\to y)\) of width at most
+\[
+ \alpha^{-2}\eta+(\alpha^{-2}-\alpha^2)\alpha^{-2}B_0 .
+\]
+This is as small as we like when \(\alpha\) is close to one and \(\eta\) is
+small. One can take a rational upper bound \(B_0\) from \eqref{cut}. In the application below
+\(B_0=1\).
+
+\subsection{Two strict tests for the channel entropy}
+
+The equality in \eqref{thresholdformula} will be used only through a
+strict test on one side of the desired entropy. A finite input to the
+channel supplies the test on the other side.
+
+\begin{proof}[Proof of Theorem~\ref{reduction}]
+Parameterize all the feasible states in \eqref{mincost} by
+\[
+ \mathcal Z=\{Z\in\R^{d\times d}:\|Z\|_{\rm HS}=1\},\quad
+ \rho_Z=VZZ^{\mathsf T}V^{\mathsf T},\qquad
+ \ket{v_{\rho_Z}}=\sum_{i,j}(\sqrt{\rho_Z})_{ij}\ket i_{AB}\ket j_C .
+\]
+Surjectivity follows by taking \(Z=(V^{\mathsf T}\rho V)^{1/2}\).
+Let \(b_A=\lceil\log\dim\mathcal H_A\rceil\). For rational
+\(0\le t\le b_A\) define
+\begin{equation}\label{maxrate}
+ F(t)=\max_{Z\in\mathcal Z}
+        R\big(x_{1+S(\rho_Z),t}\to y_{\rho_Z}\big).
+\end{equation}
+By Theorem~\ref{threshold}, \(F(t)=1\) means that some feasible state has
+cost at most \(t\). We show that \(F(t)\) can be computed from rational rate
+queries and then use it to locate \(h_\infty(\mathcal N)\).
+
+\step{1. A common finite format}
+Choose integers \(L\ge\max\{1,\log\dim(\mathcal H_A\otimes\mathcal H_B)\}\)
+and \(L'\ge\max\{1,b_A\}\).
+For \(0\le p\le1/2\), let
+\[
+ \ket{g_p}=\sqrt{1-p}\ket{000}+\sqrt p\ket{111},\qquad
+ \ket{b_p}=\sqrt{1-p}\ket{00}+\sqrt p\ket{11}.
+\]
+Take \(G(g)=G\otimes g_p^{\otimes L}\), \(B(t)=b_q^{\otimes L'}\)
+with \(h(p)=(g-1)/L\), \(h(q)=t/L'\). These choices and \eqref{family}
+give real computable vector families on \(\mathcal Z\).
+
+\step{2. Effective compact maximization}
+We detail the modulus since the rational oracle takes only exact
+fractions. For \(Z,Z'\in\mathcal Z\),
+\[
+ \|\rho_Z-\rho_{Z'}\|_1
+ \le(\|Z\|_{\rm HS}+\|Z'\|_{\rm HS})\|Z-Z'\|_{\rm HS}
+ =2\|Z-Z'\|_{\rm HS}.
+\]
+Entropy has the dimension-dependent bound of \cite[Theorem~1]{Aud}.
+The positive square root satisfies
+\[
+ \|\sqrt{\rho}-\sqrt{\rho'}\|_{\rm HS}
+ \le\sqrt{\dim(\mathcal H_A\otimes\mathcal H_B)}\sqrt{\|\rho-\rho'\|_1}
+\]
+by the operator bound used in \eqref{size}. For \(h^{-1}\) on
+\([0,1/2]\) in its probability variable, take a rational mesh of width
+\(1/(2J)\). Compute a positive lower bound on
+\[
+ \min_{0\le i<J}\{h((i+1)/(2J))-h(i/(2J))\}.
+\]
+A smaller change in entropy changes the probability by at most \(1/J\).
+These estimates and tensor telescoping give computable uniform moduli
+for both vector families.
+
+Every vector in either family contains \(G\). For each format the set
+\(\{G\otimes z:\|z\|=1\}\) is compact semialgebraic and consists solely
+of genuine triples. Minimizing \(\gamma\) over this set by quantifier
+elimination gives a positive lower bound. Hence \eqref{local}
+and \eqref{comparison} give a computable mesh on \(\mathcal Z\) such
+that nearby rates \(R_1,R_2\) satisfy
+\[
+ \alpha^2R_1\le R_2,\qquad \alpha^2R_2\le R_1,\qquad
+ |R_1-R_2|\le1-\alpha^2 ,
+\]
+using \(R_1,R_2\le1\). This proves continuity and attainment in
+\eqref{maxrate}. A finite net is obtained by rounding the entries of
+\(Z\) on a sufficiently fine grid and normalizing nonzero grid points.
+On each net point use \eqref{comparison} with rational vectors. If
+the resulting intervals have width at most \(\eta\) and endpoints
+\(l_j,u_j\), then
+\[
+ \max_j l_j\le F(t)\le\max_j u_j+1-\alpha^2 .
+\]
+Thus \(F(t)\) is computable relative to the rate oracle.
+
+\step{3. Strict comparisons}
+By attainment, Theorem~\ref{threshold} and Lemma~\ref{subspace},
+\begin{align*}
+ F(t)=1
+ &\ \Longleftrightarrow\ \exists Z\in\mathcal Z:\ \EC(\rho_Z)\le t\\
+ &\ \Longleftrightarrow\ h_\infty(\mathcal N)\le t .
+\end{align*}
+It follows that
+\begin{align*}
+ t<h_\infty(\mathcal N)
+ &\ \Longleftrightarrow\ F(t)<1,\\
+ h_\infty(\mathcal N)<t
+ &\ \Longleftrightarrow\
+ \exists s,\ \exists\text{ algebraic unit vector }v:\quad
+ S(\mathcal N^{\otimes s}(\proj v))<st .
+\end{align*}
+The last equivalence uses concavity, density and continuity.
+Approximations of \(F(t)\) can never confirm the equality \(F(t)=1\), but
+they eventually confirm the strict inequality \(F(t)<1\) when it holds. In
+the other direction, a search over \(s\) and \(v\) eventually finds a
+suitable input to the channel when there is one. Run both
+strict tests over the rationals in \([0,b_A]\) in parallel. Starting
+with the endpoints \(0,b_A\), retain the largest certified lower bound
+and the smallest certified upper bound. Every strict comparison is
+eventually found, so the interval reaches any prescribed width.
+
+\step{4. Fixed tolerance}
+For every integer \(k\ge1\),
+\[
+ R(x^{\otimes k}\to y)=kR(x\to y).
+\]
+Using input lengths \(kN\) gives one inequality. Conversely,
+\(\lfloor N/k\rfloor\) groups leave fewer than \(k\) inputs unused
+and give the other inequality with arbitrarily small rate slack.
+Tensor powers preserve rational coordinates and genuine entanglement.
+Dividing a query answer of tolerance \(\eta_0\) by \(k\) gives tolerance
+\(\eta_0/k\).
+\end{proof}
+
+\subsection{The computational degree}
+
+\begin{proof}[Proof of Theorem~\ref{hardness}]
+Write \(\mathcal A_R\) for rational rate estimation and
+\(\mathcal A_h\) for estimation of \(h_\infty\) on real rational
+Choi matrices. With \(\mathcal S\) denoting the strict threshold set on
+algebraic inputs we have
+\[
+ 0'\le_T\mathcal A_h\le_T\mathcal A_R
+       \le_T\mathcal S\le_T0'.
+\]
+The first reduction is proved in Theorem~\ref{channelhard} below.
+The second is Theorem~\ref{reduction}, including its fixed-tolerance
+assertion. Bisection using \eqref{cut} gives the third, even for
+estimation on all algebraic data. The last follows from
+\eqref{ce} and the exact cut tests. All searches use strict inequalities
+and work for every valid choice of estimates.
+\end{proof}
+
+\section{Conclusion}
+For pure sources the product cuts decide whether a positive rate is
+possible. In the positive case every finite conversion block gives
+an explicit lower bound, and the supremum recovers the rate. The
+correction argument also resolves the marginal-rate question for
+arbitrary sources and pure targets. The lattice program controls
+the precision and depth needed at one fixed block. Theorem~\ref{hardness}
+shows why this control cannot give a uniform stopping rule for
+estimating the limiting rate on rational inputs of varying dimensions.
+Two questions remain. Is the rate uniformly computable for exact
+algebraic triples of fixed local dimensions? Does any one pair of
+algebraic states have a noncomputable rate? The reduction in
+Section~\ref{sec:entropy} uses growing local dimensions and a sequence
+of different instances.
+
+\clearpage
+\appendix
+
+\section{A reduction from finite actions to output entropy}\label{app:start}
+
+\begin{theorem}\label{channelhard}
+An oracle which estimates regularized minimum output entropy to within
+one bit on real rational channels of arbitrary finite dimensions
+computes the halting problem.
+\end{theorem}
+
+We prove the theorem here to specify all the lower-bound ingredients used
+in Theorem~\ref{hardness}. The channel theorem in this generality is due
+to J.~Wang \cite{Wang}. Our proof builds on the approach of Sections~III--VII
+and Appendices~A--B of that paper, in particular the two Pauli masks, the
+control registers, and the use of paired observations to encode permutations.
+We prove the channel bound from the finite-action theorem below.
+We use only triangular relations, a single biased product law for the first
+mask, and a Boolean noise calculation for identifying the partners.
+We compute the comparison term by counting walks through degree three.
+These changes also permit a one-sided proof using a computable threshold.
+The related reduction of Xiao \cite{Xiao} concerns coherent information.
+
+The construction proceeds in three steps. Appendix~\ref{app:quantum}
+bounds the entropy of an arbitrary input after the random masks.
+Appendix~\ref{app:class} extracts a matching from the resulting
+classical information. Appendix~\ref{app:comparisons} turns deviations
+from an action into an entropy penalty and gives the decision procedure.
+
+\subsection{Finite actions and triangles}
+A finite test \(T\) specifies generators, finitely many words in them and
+their inverses, and a rational rejection probability for each list of
+fixed-point bits. Assign permutations of \([n]\) to the generators,
+choose a uniform point, and evaluate the words at that point. We compose
+in traversal order. Reversing the written words converts between the two
+composition conventions. We use the following consequence of the
+Aldous--Lyons undecidability theorem
+\cite[Theorems~7.3--7.4]{BCLV}, \cite[Theorem~1.1]{BCV},
+in the finite-action formulation of \cite[Theorem~8 and the paragraph following it]{LTV}.
+From a program one can compute a test \(T\) such that
+\begin{itemize}
+\item if the program halts, some finite action has zero rejection,
+\item otherwise every finite action has rejection at least \(\lambda_T>0\).
+\end{itemize}
+We will not need to know \(\lambda_T\).
+
+We encode the test using a directed graph of types. Write \(a\) for its
+number of vertices and let \(D_0\ge1\) bound every in- and out-degree.
+Each type \(s\) has a permutation \(\sigma_s\). Introduce a symbol \(e\)
+for the identity, symbols for generators, prefixes and their formal
+inverses, and impose relations of length three of the forms
+\[
+  a_1\,a_1^{-1}\,e=1,\qquad
+  a_1\,a_2\,a_3^{-1}=1
+       \quad(a_3\text{ extends prefix }a_1\text{ by letter }a_2).
+\]
+Here the superscript on a formal symbol denotes a new variable until
+the relation is enforced. Empty words use \(e\). The local rejection
+rule also rejects whenever the bit for \(e\) is false.
+
+Use a separate type for each symbol. Give each listed relation three
+fresh occurrence types and draw its oriented triangle. For an occurrence
+\(o\) of a symbol \(s\) introduce fresh \(u,v\) and the two triangles
+\[
+ o\longrightarrow u\longrightarrow v\longrightarrow o,\qquad
+ s\longrightarrow u\longrightarrow v\longrightarrow s.
+\]
+Keep the shared arrow only once. There are no loops or digons.
+Every triangle containing a new \(u\) or \(v\) is one of these two,
+and the remaining triangles are disjoint occurrence triangles.
+For each triangle \(C\), let \(d_C\) be the fraction moved by the product
+of its three permutations, independent of cyclic rotation. Put
+\(d_\triangle=\sum_C d_C\), counting each triangle once.
+If \(r(\sigma)\) denotes the mean rejection on the symbol types
+including the identity check, then
+\begin{equation}\label{trianglecons}
+ \inf_{\text{actions on }[n]}\Pr(\text{reject})
+             \le C_T\big(r(\sigma)+d_\triangle\big).
+\end{equation}
+Indeed, normalized Hamming distance on permutations is invariant under
+left and right multiplication. Each occurrence and its symbol are within
+the sum of the two adjoining defects, by comparison to
+\((\sigma_u\sigma_v)^{-1}\). Also \(\sigma_e\) is within \(r(\sigma)\)
+of the identity. Substitution in the inverse relations and induction on
+prefix length now bound the distance of each representative to its word
+in the actual generators by \(O_T(r(\sigma)+d_\triangle)\).
+Each bit changes only where these two permutations differ. Conversely
+every action extends to all the variables with zero triangle defects and
+the original rejection probability.
+
+\subsection{What the channel will measure}
+One use is called a site. Each site has a first and a second quantum
+register for each type. For \(n\) uses put \(N=an\), indexing each side
+by pairs \((v,s)\), \(v\in[n]\). We call these registers ports. A
+reference input for \(\sigma\) is a product of maximally entangled pairs
+between first port \((v,s)\) and second port
+\((\sigma_s^{-1}(v),s)\). A measurement of the same \(b\) computational
+bits on each side produces two arrays of uniform strings, the second
+a permutation of the first. The channel acts on one site and has no access to \(n\) or to
+these permutations.
+
+The difficulty lies in proving a lower bound for arbitrary inputs across
+the \(2N\) ports. The next two sections derive two consequences
+of a small output entropy.
+\begin{enumerate}
+\item A quantitative bound on the entropy deficits of the two arrays,
+and nearly optimal information between random samples of them.
+\item A bijection under which one can predict matched subtuples at
+small entropy cost. The bijection may depend on the realized arrays.
+\end{enumerate}
+We then compare strings at the same site. An arrow from type \(s\)
+to type \(t\) compares a first \(s\) with a second \(t\). On the reference
+input this takes the index \((v,s)\) to \((\sigma_t(v),t)\). Three
+such comparisons detect whether a triangle closes. An additional
+local test evaluates the required fixed-point bits.
+
+From now on, all constants implicit in \(O(\cdot)\) are absolute until
+the type graph is used again, after which they may depend on \(T\).
+They are independent of the input and of \(n\). For a random choice
+revealed as a classical flag we compute entropy conditional on that flag,
+averaging over its values. We restore all flag entropies at the end.
+All random choices at distinct ports are independent unless explicitly
+coupled in the proof. We use \(H\) for Shannon entropy and \(S\) for
+von Neumann entropy, including entropy of classical-quantum systems.
+At a flag with several possible output sizes we use an orthogonal
+direct sum, or pad by pure ancillas. The notation \(I(U:V\mid W)\) denotes conditional
+mutual information. We use data processing for quantum relative entropy
+and strong subadditivity \cite{Lindblad,LR}.
+
+\section{Entropy estimates for the two masks}\label{app:quantum}
+
+\subsection{Pauli spaces}
+Fix an even \(b\ge10\). Each port has \(d=119b\) qubits and each side
+has \(D=dN\) qubits. Ignoring scalar phases, the Pauli operators are
+a binary vector space with alternating form given by commutation.
+For a label subspace \(U\) let its mask average conjugations by the
+Paulis in the symplectic orthogonal \(U^\perp\). Orthogonality of
+characters shows that precisely the coefficients in \(U\) survive.
+A nondegenerate \(2l\)-space generates a full matrix algebra on a
+factor of \(l\) qubits. Indeed, in a symplectic basis the commuting
+phase operators give equal-dimensional simultaneous eigenspaces,
+which the shift operators identify. In these coordinates the mask
+keeps that factor and depolarizes its commutant. A space of dimension
+\(2l\) with radical dimension \(j\) lies in such a factor of width
+\(l+j/2\), by adjoining a dual partner for each radical basis element.
+
+We record two entropy facts. With a reference held fixed the entropy
+\(s(U)\) after a mask satisfies submodularity,
+\begin{equation}\label{sm}
+ s(U)+s(V)\ge s(U+V)+s(U\cap V).
+\end{equation}
+For nested spaces, the entropy gain in passing to the smaller one
+is the relative entropy to the further masked state. This follows by
+averaging the logarithm of the latter, which is invariant under the
+twirl. Apply the mask \(V\) to the two states for \(U+V,U\) and use
+data processing. The support assertion follows since the identity
+occurs in every twirl. Also, the complementary channel at fixed mask
+has maximally mixed output on the maximally mixed input, of dimension
+\(2^{2D-\dim U}\) for a side of \(D\) qubits. This follows by using
+the normalized Pauli displacements as Kraus operators and taking their
+Hilbert--Schmidt inner products.
+
+For a submodular function \(s\) on subsets, let \(s[t]\) denote its
+mean under independent inclusion at probability \(t\). Differentiating
+the finite polynomial twice gives a sum of expected mixed differences,
+so \(s[t]\) is concave. In particular
+\[
+ s[t]\ge (1-t)s(\varnothing)+t s(\Omega)
+\]
+on ground set \(\Omega\). Applying this inequality first within any
+subset \(U\), then on its complement, gives
+\begin{equation}\label{prodchord}
+ s[t]\ge (1-t)^2s(\varnothing)+t^2s(\Omega)
+          +t(1-t)(s(U)+s(U^c)).
+\end{equation}
+Reversing signs gives the supermodular versions. We will also apply
+these facts to ordinary subsystem entropies by strong subadditivity.
+
+\subsection{The blocks of a port}
+We spell out the mask construction based on \cite[Sec.~IV]{Wang}.
+The label space is a vector-space direct sum of 60 nondegenerate blocks
+of respective widths \(r=2b\) for the first 59 and \(b\) for the last.
+The sum need not be symplectically orthogonal. We need a small
+radical for every subcollection and sufficient
+overlap of the algebras to force high entropy on either whole side.
+
+Choose a list \(\mathcal L\) of five invertible binary \(r\)-by-\(r\)
+matrices, including the identity, such that for every subspace \(U\)
+\begin{equation}\label{dimexp}
+ \dim U-\dim\bigcap_{L\in\mathcal L}L^{-1}U
+ \ \ge\ \tfrac3{10}\min(\dim U,r-\dim U).
+\end{equation}
+To see existence take the other four independently uniform. A bad
+pair \(V\subseteq U\) of dimensions \(j,i\) satisfies
+\(i-j<0.3\min(i,r-i)\), \(1\le i<r\), and \(LV\subseteq U\) for all four.
+There are at most \(16\cdot2^{i(r-i)+j(i-j)}\) pairs for prescribed
+dimensions, by counting ordered independent vectors and dividing by
+the number of bases (use \(\prod_{l\ge1}(1-2^{-l})>1/4\), by taking the
+first two factors and bounding the tail by \(1-\sum_{l\ge3}2^{-l}\)).
+For one matrix the probability is at most \(2^{-j(r-i)}\) by exposing
+a basis. The union bound is at most
+\(16r^2 2^{-1.5(r-1)}<1\), using \(j\ge0.7i\) and \(i-j\le0.3(r-i)\).
+All choices below can therefore be made by finite search.
+
+Start with three physical controls of \(r\) qubits each and keep their
+Pauli spaces as three blocks. For each of the eight independent choices
+of computational or Hadamard basis on the controls, write their labels
+as \(x,y,z\). In this setting use one fresh \(r\)-qubit helper for
+each of the seven pairs of linear maps
+\[
+ (u,v)=(x+z,y),\qquad(y+z,x),\qquad
+ (x+Ly,z)\quad(L\in\mathcal L).
+\]
+On that helper use the algebra obtained by conjugating its Pauli
+algebra by a phase \(Rv\) followed by a shift \(u\), controlled in
+these bases. The invertible matrix \(R\) may differ between helpers.
+Its labels \((s,t)\) represent the helper phase \(s\) and shift
+\(R^{-\mathsf T}t\) times the control sign
+\((-1)^{s\cdot u+t\cdot v}\), up to scalar phases. These 56 graph
+blocks together with the three controls span the old space in direct
+sum by projection onto the helpers.
+
+For the last block adjoin \(b\) fresh qubits. For \(w\in\mathbb F_2^r\)
+let \(F(w)\) shift the first control by \(w\). When the first control is
+computational in a helper's setting, include on that helper the shift
+by the change in \(u\) and the phase by \(R\) times the change in \(v\).
+These changes are linear in \(w\) and at most one is nonzero for each
+helper. They cancel the commutation signs with its graph. Thus the
+\(F(w)\) commute mutually and with all graph blocks. Among the controls
+they pair only with the phases of the first. Take the two generator
+lists of the last block to be
+\[
+ L_i=\widetilde X_i F(e_i),\qquad
+ L_i'=\widetilde Z_i F(e_{b+i}),\qquad 1\le i\le b ,
+\]
+where the tildes act on the new qubits. They have canonical symplectic
+pairings and are independent modulo the old space. We call this the
+payload block. We may use symplectic coordinates in which the \(L_i\)
+are computational phases. Concretely we relabel the binary vector space
+by a symplectic change of basis and use standard Paulis with those
+labels. This preserves the tensor-factor arguments. Indeed a symplectic
+basis of phase and shift labels, with Hermitian representatives,
+is realized by a unitary obtained by applying the shifts to a common
+phase eigenvector. The other side uses the conjugate unitary, so
+the reference Bell vector is invariant. No change-of-basis matrix
+is required in the channel entries.
+
+We can arrange for every union of blocks to have radical dimension
+at most 240. Eliminate the included control blocks in the matrix of
+the alternating form. The correction on the payload diagonal vanishes
+because its coupling uses only phases of one control. Eliminate the
+payload if present. In the remaining matrix only the individual graph
+diagonals depend on the \(R\) matrices. Their action is
+\((s,t)\mapsto(Mt,M^{\mathsf T}s)\), \(M=R^{-\mathsf T}\).
+Indeed off-diagonal pairings come solely from the control signs.
+For uniform invertible \(M\),
+\[
+ \sum_{s,t}\max_{\alpha,\beta}
+ \Pr\{Mt=\alpha,\ M^{\mathsf T}s=\beta\}
+ \le 1+2+\frac{2^r-1}{2^{r-1}-1}\le6 .
+\]
+With both inputs nonzero, conditional on \(Mt=\alpha\), the second
+output is uniform among nonzero vectors with prescribed pairing with
+\(t\), by invariance under the stabilizer of \(t\). The other terms count
+zero or one nonzero input. For a proposed kernel vector the off-diagonal
+part fixes the required diagonal output in each block. Independence
+thus bounds the expected kernel size by \(6^{56}\). Summing over all
+unions gives at most \(2^{60}6^{56}<2^{240}\), proving the claim.
+
+\subsection{The ordinary experiment}
+Use conjugate Pauli coordinates on the second side. The first mask
+retains each whole block independently with probability \(\theta=4/5\).
+The ordinary second mask retains an independent uniformly chosen
+half-dimensional subspace of every block. Let \(P_U\) denote a fixed
+first mask retaining blocks \(U\), of total width \(w(U)\), and \(Q\)
+the random ordinary second output. For any reference Bell pairing
+between ports the mean joint entropy is \((2-\theta)D\). Indeed a Bell
+pair subjected to masks with spaces \(U_1,U_2\) is a uniform mixture
+of orthogonal Bell displacements in \(U_1^\perp+U_2^\perp\), of entropy
+\(2d-\dim(U_1\cap U_2)\). Each retained first block contributes its
+width to this intersection, regardless of which half is used opposite it.
+
+For a pure input on the two sides \(A,B\) put
+\[
+ \Delta=D-S(A)=D-S(B),\quad
+ g(U)=S(P_U Q)-2D+w(U),\qquad G=g[\theta].
+\]
+We prove
+\begin{equation}\label{rigid}
+ G\ge-300N,\qquad \Delta\le C(G+301N)
+\end{equation}
+for an absolute \(C\). In particular both arrays obtained by measuring
+the payload phases have entropy at least \(Nb-\Delta\), by comparing
+to the maximally mixed state.
+
+\paragraph{A collision estimate.}
+For a reference \(E\) correlated arbitrarily with \(B\), let
+\(\omega_{EQ}\) be the output at fixed flags. For each block set \(V\)
+on \(B\) let \(B_V\) be a factor containing its algebra of width at most
+\(w(V)+120N\), using the radical bound separately at each port. Then
+\begin{equation}\label{purity}
+ 2^D\,\E\tr(\omega_{EQ}^2)
+ \le 2^{180N}\max_V\tr(\rho_{E B_V}^2).
+\end{equation}
+Expand in orthogonal Paulis on \(B\). Each coefficient on \(E\) is
+\(\tr_B[(I\otimes W)\rho]\) for a Pauli \(W\), with the normalization
+\(2^{-D}\) in the reconstruction. The left side is the sum of squared
+Hilbert--Schmidt norms of these coefficients times their survival
+probabilities. For exact block support \(V\) that probability is
+\(\prod_{i\in V}(2^{d_i}+1)^{-1}\le2^{-w(V)}\), where \(d_i\) denotes
+block width. Completing the sum for this support to all Paulis on
+\(B_V\) costs at most \(2^{w(V)+120N}\tr(\rho_{E B_V}^2)\) by the same
+orthogonality. There are \(2^{60N}\) supports.
+
+Since \(S(\omega)\ge-\log\tr(\omega^2)\), Jensen gives
+\(S(EQ)\ge D-180N\). In particular the ordinary output and its
+flagwise complement have this entropy bound on every input, by using a
+trivial or purifying reference. Enclose a first union \(U\) in a
+factor, keep that factor as reference and depolarize its complement.
+This adds at least \(D-w(U)-120N\) bits. Further masking cannot
+decrease entropy. It follows that \(g(U)\ge-300N\).
+
+\paragraph{Decoupling the factors.}
+Put \(E_0=G+301N\). By \eqref{prodchord} applied to \(g\), every block
+union satisfies \(g(U)\le O(E_0)\). For a nondegenerate union generating
+a factor \(J\) with commutant \(J'\), it follows that
+\(S(J\mid Q)=g(U)-g(\varnothing)\le O(E_0)\). We claim
+\begin{equation}\label{factorinfo}
+ I(J:J')\le 2S(J\mid Q)+360N.
+\end{equation}
+Here is a proof controlling every possible enclosing factor in
+\eqref{purity} at once. For a pure state on \(JJ'B\) and any splitting
+\(B=KK'\),
+\[
+ \|\rho_{JK}\|_{\op}\le
+ \sqrt{\|\rho_J\|_{\op}\|\rho_{J'}\|_{\op}\rank\rho_B}.
+\]
+In fact the left side is the largest squared overlap with a product
+across \(JK:J'K'\). Schmidt expand its two factors with weights
+\(p_i,q_j\). In the corresponding \(J,J'\) bases let \(a_{ij}\) be
+the squared norms of the slices of the given state on \(B\), and
+\(c_{ij}\) the diagonal entries of its support projection on \(B\)
+in the paired \(K,K'\) bases. The overlap squared is at most
+\[
+ \left(\sum_{ij}\sqrt{p_iq_j a_{ij}c_{ij}}\right)^2
+ \le \left(\sum_{ij}\sqrt{p_iq_j}a_{ij}\right)
+      \left(\sum_{ij}\sqrt{p_iq_j}c_{ij}\right).
+\]
+Use Cauchy--Schwarz with the row and column sums of \(a\) on the first
+factor, and \(\sum c_{ij}^2\le\rank\rho_B\) on the second.
+
+Project \(l\) independent copies onto the three marginal typical spaces
+of \(J,J',B\). These projections commute. Taking surprisal tolerances
+tending to zero sufficiently slowly makes their joint success probability
+\(1-o(1)\). In the normalized projected state the first two marginal
+operator norms are at most \(2^{-l(S(J)-o(1))}\) and
+\(2^{-l(S(J')-o(1))}\), since the other projections decrease the
+unnormalized marginals. The last rank is at most \(2^{l(S(B)+o(1))}\).
+The displayed inequality and \(S(B)=S(JJ')\) bound every purity in
+\eqref{purity} with reference \(J^l\) by \(2^{-l I(J:J')/2+o(l)}\).
+The entropy change from projecting is \(o(l)\) by \cite{Aud} for fixed
+\(N,b\), uniformly in the flags. Jensen, division by \(l\) and
+\(S(Q)\le D\) give \eqref{factorinfo}.
+
+\paragraph{From the factors to the controls.}
+All mutual informations of the form \eqref{factorinfo} are \(O(E_0)\).
+Use any settings at the individual ports, and let \(x,y,z\) now denote
+the arrays of control outcomes. Select the corresponding helper at each
+port for one of the seven maps. Write \(T\) for the array of computational
+helper outcomes, \(R\) for the block diagonal matrix of phase maps and
+\(v^*\) for the outcome in the basis opposite to \(v\).
+The graph contains the observable \(T+u\), and its commutant contains
+\(u\) and \(v^*+R^{\mathsf T}T\). This follows by commuting with the
+two lists of graph generators. These three observables commute with
+one another. The control factor has the physical helpers in its
+commutant. Consequently, up to additive \(O(E_0)\),
+\[
+ H(u)\le H(T+u)\le H(T)\le H(v^*).
+\]
+For the first two inequalities condition the sum on \(T\), then on
+\(u\), using \(I(T:u),I(T+u:u)\le O(E_0)\). For the last, the entropy
+of \(v^*\) dominates
+\(H(v^*+R^{\mathsf T}T\mid T+u,u)\). Dropping \(T+u\) increases the
+latter by at most \(O(E_0)\). Conditioning further on \(v^*\) leaves
+\(H(T\mid u,v^*)\ge H(T)-O(E_0)\).
+
+The total correlation of \(x,y,z\) is \(O(E_0)\), by successively
+using \eqref{factorinfo} on the control factors. Thus each sum has
+entropy at least that of either summand up to \(O(E_0)\). For example, the first map gives \(H(x)\le H(y^*)+O(E_0)\)
+and the second gives the reverse comparison with the two settings
+chosen appropriately. The three maps with sums \(x+z,y+z,x+y\)
+give both comparisons for any two controls in arbitrary settings. All control
+entropies, and those of all seven sums, therefore equal \(Nh+O(E_0)\)
+for a common \(h\).
+
+Choose the three settings at each port by independent fair coins.
+Take a uniform port and write \(F\) for its index, the settings, and all
+earlier control outcomes. In the rest of this paragraph \(x,y,z\) are
+the current \(r\)-bit symbols. Set \(\epsilon=E_0/N\).
+By the chain rule \(H(x,y,z\mid F)=3h+O(\epsilon)\), while each
+individual conditional entropy is at most \(h+O(\epsilon)\) by retaining
+only its own history. Thus each equals \(h+O(\epsilon)\) and the
+conditional total correlation is \(O(\epsilon)\). Each sum has the same
+entropy estimate by retaining its own history for the upper bound and
+conditioning on a summand for the lower bound.
+
+Put \(W=x+z\). Given \(F,W\), draw two independent copies
+\((x_1,z_1),(x_2,z_2)\) of the conditional pair. Then
+\[
+\begin{aligned}
+ H(x_1+x_2\mid F,W)
+ &=H(x_1+z_2\mid F,W)\\
+ &\le I(x_1,z_2:x_2,z_1\mid F)
+ \le 2I(x:z\mid F)+H(W\mid F).
+\end{aligned}
+\]
+The cross sums coincide, so either cross pair determines the sum.
+The last inequality uses the joint entropy
+\(2H(x,z\mid F)-H(W\mid F)\) and subadditivity for each cross pair.
+Since \(H(x\mid F,W)=h+O(\epsilon)\), the conditional entropy increase
+under doubling is \(O(\epsilon)\).
+
+By the entropic Marton theorem \cite[Theorem~1.8]{GGMT}, for an
+\(r\)-bit law \(P\) and independent \(X,X'\) of that law there is
+a subspace \(U\) with
+\[
+ 2H(X\bmod U)+\dim U-H(X)\le11[H(X+X')-H(X)] .
+\]
+Indeed adding a uniform point of \(U\) makes the conditional law uniform
+within each coset. The left side dominates both the quotient entropy and
+\(|\dim U-H(X)|\). Choose \(U\) deterministically from the law of \(x\)
+at each \(F,W\). We obtain
+\[
+ H(x\bmod U\mid F,W)=O(\epsilon),\qquad
+ \E\dim U=h+O(\epsilon).
+\]
+For each \(L\) we have \(I(x+Ly:y\mid F,W)=O(\epsilon)\), since
+\(H(x+Ly\mid F)\le h+O(\epsilon)\) and
+\(H(x\mid y,F,W)\ge h-O(\epsilon)\) by the total correlation bound.
+The information can only decrease on reduction modulo \(U\).
+Given \(y,F,W\) the reduced sum is a translate of \(x\bmod U\).
+Hence its conditional entropy given \(F,W\) is \(O(\epsilon)\), and so
+is that of \(Ly\bmod U\). For
+\(V=\bigcap_{L\in\mathcal L}L^{-1}U\) these five quotients determine
+\(y\bmod V\). Thus
+\[
+ h-O(\epsilon)\le H(y\mid F,W)\le \E\dim V+O(\epsilon).
+\]
+The current \(y\)-basis affects neither the conditional law defining
+\(U\) nor the state of the current second control given the other
+conditioning data. Indeed all the outcomes in those data are measured
+on other registers, so ignoring the current \(y\)-outcome removes its
+basis choice from their law. For conjugate bases the mean measurement entropy
+is at least \(r/2\). To see this, compare the state to its dephasing
+in one basis by relative entropy, then measure in the other, where
+the dephased state is uniform. Passing to the quotient loses at most
+\(\dim V\) bits. It follows that
+\(\E(r/2-\dim V)_+=O(\epsilon)\). Also
+\(\E(\dim U-\dim V)=O(\epsilon)\). By \eqref{dimexp} and
+\[
+ r-\dim U\le \min(\dim U,r-\dim U)+2(r/2-\dim V)_+
+\]
+we get \(r-h=O(\epsilon)\).
+
+Finally each graph array has entropy deficit \(O(E_0)\).
+Its marginal is obtained by reading the corresponding controls and
+undoing the controlled displacements on the helpers. The relative
+entropy of this classical-quantum input to independent uniform labels
+and the original helper marginal is the label deficit plus the
+label-helper mutual information, both \(O(E_0)\). Uniform independent
+labels depolarize each helper because the map to \((u,Rv)\) is onto.
+Data processing proves the assertion. Twirling a factor costs its
+deficit plus its mutual information with the commutant. Costs of successive
+Pauli twirls are at most the sum of the individual costs on the initial
+state by commutation and data processing. Twirling all graph factors
+kills every nonidentity control Pauli, since the signs span the phases
+and shifts of all three controls. Restricting the relative entropy
+gain to the controls bounds their deficit by \(O(E_0)\).
+The control twirl now costs \(O(E_0)\) and kills every nonidentity
+payload Pauli by the independent couplings \(F(e_i),F(e_{b+i})\).
+This also bounds the payload deficit and its twirl cost. Together
+the blocks span the entire first side, proving \eqref{rigid}.
+
+\subsection{Reading a small part of each side}
+
+Write \(X_i,Y_i\) for the \(b\)-bit outcomes of the payload phases and
+their conjugates on the two sides. We use the joint distribution of
+all such outcomes on the original input. Take a small rational \(p>0\).
+Independently at each second port, with probability \(p\) replace its
+ordinary mask by a uniformly chosen one of three special masks. Each
+keeps the span of the payload phases and a half-dimensional subspace
+in each old block, commuting with the payload phases. In the first
+control exclude the first \(b\) phases, partition the other \(3b\)
+generators into three lists of \(b\), and omit a different list in
+each choice. Elsewhere use three halves with trivial common intersection.
+Thus the common retained space is precisely the payload phase space.
+At a special port the output is classical in the phase sectors.
+Extract \(Y_i\) and identify each sector with the zero sector by a
+product of the bare \(\widetilde Z_i\) in the original physical
+coordinates, transported under the same relabelling of Pauli labels.
+They flip exactly the required phases and commute with the old algebra
+because they act on fresh qubits. Using the dressed generators
+\(L_i'\) here could change an old control sign.
+This identification preserves entropy even with a reference.
+Indeed the masked state is block diagonal in the sectors, and on
+each sector the correction is an isometry with its sector label
+retained. Denote
+the resulting second output by \(Q_p\).
+
+On the first side keep the biased product masks above. At each completely
+empty first port, with probability \(p\) replace the output by a classical
+measurement of \(X_i\), reporting either the whole string or a random
+surjective linear hash to \(b/2\) bits, with equal probabilities.
+The hash map is a flag. Write
+\[
+ a_0=p(1-\theta)^{60}/2,\qquad \mu=3a_0/2 .
+\]
+Each kind of readout has probability \(a_0\). Let \(M\) be the readouts,
+\(P\) the remaining first outputs and \(S\) the second special set.
+Put
+\begin{equation}\label{basemasked}
+ B_0=(2-\theta-2a_0)D+(1-p)\mu Nb,\qquad
+ g_*=S(PM Q_p)-B_0 .
+\end{equation}
+On a Bell pairing this entropy is at most \(B_0\). The removed empty
+outputs were independent maximally mixed states. The new readout adds
+at most its width unless the partner is special, when it is already
+known. We need the next converse for every pure input.
+
+\begin{lemma}\label{samplelemma}
+For sufficiently small \(p>0\) there is an absolute \(c_0\) such that,
+with \(E=g_*+c_0 N\),
+\[
+ E\ge N,\qquad \Delta=O(E),\qquad
+ p\mu Nb-\big[pNb-H(Y_S\mid M)\big]\le O(E).
+\]
+The entropies of sampled tuples here and below condition on their
+sampling flags.
+\end{lemma}
+\begin{proof}
+Let \(g_p(U)=S(P_UQ_p)-2D+w(U)\), \(G_p=g_p[\theta]\).
+Fix the first mask. Couple the two second experiments by using the
+same ordinary masks off \(S\). On a special port the expected dimension
+of intersection of the ordinary and special spaces is at most 60.
+Indeed, in a block of width \(l\) the expected number of common nonzero vectors
+is \((2^l-1)/(2^l+1)\). Apply \eqref{sm} to the two second spaces.
+For the sum, enlarging to the full space at switches lowers entropy.
+For the intersection, reducing to zero there increases entropy by at
+most the number of remaining generators, since each binary twirl adds
+at most a bit. Averaging the two modified entropies uses the chord
+bound on switch sets (both are nested product families). If \(h_0,h_p\)
+denote the original joint entropies with this first mask and \(h_I,h_D\)
+the values for the identity and full depolarization on the second side,
+\[
+ h_p+h_0\ge 2(1-p)h_0+p(h_I+h_D)-60pN.
+\]
+Unitality gives \(h_D\ge2D-\Delta\). Purity and the complementary
+mask bound by data processing give \(h_I\ge2D-2w(U)-\Delta\).
+Consequently
+\[
+ G_p\ge(1-2p)G-2p\Delta-60pN.
+\]
+By \eqref{rigid}, \(G_p\ge-O(N)\) and
+\(\Delta+|G|\le O(G_p+C_1 N)\) for an absolute \(C_1\) and small \(p\).
+
+For a second input of deficit \(\delta\), the mean output entropy
+of both \(Q_p\) and its flagwise complement is at least
+\(D-p\delta-180N\). Indeed, the special masks and complements before
+sector extraction are unital with equal input and output dimensions.
+Replace them by identities for a lower bound. Purifying the input gives
+the entropy of the reference and the opposite ordinary outputs on
+\(S^c\). The chord bound on this random subset interpolates between
+the reference of entropy \(D-\delta\) and the full opposite output
+with reference of entropy at least \(D-180N\), by \eqref{purity}.
+Thus \(g_p(\varnothing),g_p(\Omega)\ge-K\) for \(K=p\Delta+180N\).
+For disjoint block sets \(U,W\), submodularity and \eqref{prodchord} give
+\[
+ g_p(U)+g_p(W)-g_p(U\cup W)-g_p(\varnothing)
+ \le (G_p+K)/[\theta(1-\theta)].
+\]
+Indeed enlarging \(W\) to \(U^c\) increases the left side.
+Take \(W\) to contain all blocks at ports where \(U\) retains none.
+These ports are tensor factors disjoint from the support of the
+retained blocks. The left side equals \(I(A_W:P_U\mid Q_p)\)
+after canceling the mixed spectators.
+
+Preassign readout types on all empty ports. For the entire prospective
+tuple of width \(w\), its deficit is at most \(\Delta\) by data processing.
+Its information with \(Q_p\) is at most \(K+pw\). Conditioning on the
+classical tuple increases the average second-input deficit by at most
+\(w\), and the switch sets remain independent. Its further information
+with \(P_U\) given \(Q_p\) is bounded by the preceding display. Width
+minus conditional entropy of a subtuple is supermodular and vanishes
+at the empty set. The activation probability \(p\) thus multiplies the
+full bound by at most \(p\). Since \(p\E w=\mu Nb\),
+\[
+\begin{aligned}
+ g_* &=G_p+p\mu Nb-[\mu Nb-H(M\mid P Q_p)]\\
+ &\ge G_p-p\{\Delta+K+(G_p+K)/[\theta(1-\theta)]\}.
+\end{aligned}
+\]
+The discarded first outputs are mixed spectators. For sufficiently
+small \(p\) this proves \(g_*\ge -O(N)\) and
+\(\Delta+|G_p|=O(E)\) with \(c_0\) chosen large enough.
+The bracket on the first line equals \(I(M:Q_p)\) up to \(O(E)\)
+by the deficit and conditional information bounds. Hence
+\(I(M:Q_p)\ge p\mu Nb-O(E)\).
+
+To isolate the classical component, write \(d(R)=D-S(Q_R\mid M)\)
+for the conditional deficit of a second mask retaining \(R\).
+It is increasing and supermodular. At fixed \(S\) cycle all the special
+choices simultaneously through the three variants, obtaining
+\(R_0,R_1,R_2\). Let \(R_+\) retain the entire special ports. Then
+\[
+ d(R_0\cap R_1\cap R_2)\ge\sum_{j=0}^2d(R_j)-2d(R_+).
+\]
+Each term in the sum averages at least \(I(M:Q_p)\), since cycling
+preserves the flag law and the output dimension is \(2^D\) at fixed flags. The identity-on-switches
+estimate above bounds the last deficit in mean by
+\(p(\Delta+\mu Nb)+180N\). The intersection retains just the classical
+symbols on the switches. Conditional on \(M,Y_S\), the remaining
+ordinary masks are independent of their input and have deficit at most
+\(180N\) in mean by \eqref{purity}. Substitution proves the last claim.
+\end{proof}
+
+\section{Recovering paired positions from sampled information}\label{app:class}
+
+We adapt the matching argument of \cite[Sec.~V and Appendix~A]{Wang}.
+The key step here uses three sampling laws to reduce prediction of a
+symbol to a Boolean function of one membership bit.
+
+\begin{lemma}\label{match}
+Under the conclusion of Lemma~\ref{samplelemma} there is a permutation
+\(\pi=\pi(X,Y)\) from first to second positions with the following
+property. For every random subset \(J\) and \(J'=\pi(J)\),
+\begin{equation}\label{predict}
+ H(X_J\mid Y_{J'},J,J')+H(Y_{J'}\mid X_J,J,J')\le O(E/p^2).
+\end{equation}
+The sets may depend on the arrays and on other random variables. Each
+tuple is in its own index order.
+\end{lemma}
+\begin{proof}
+Write \(K=E/p^2\). We give the details because sending a permutation
+could cost \(\log(N!)\) bits, which is too large even at fixed port width.
+
+\paragraph{Interpolation.}
+Let \(S\) now have arbitrary independent inclusion probability \(v\),
+and write \(Z=Y_S\). Suppress all independent sampling sets and hash
+maps in the conditional entropies in this paragraph. Let \(U\) consist
+of one fresh half-width hash at each first position, using the same
+maps as \(M\) wherever needed. Write \(B,R\) for the sets of nonempty
+and full readouts, respectively. The tuple \(M\) is equivalent to
+\((U_B,X_R)\). Applying the chord bound to these two sets gives
+\[
+ H(M\mid Z)\ge H(U_B\mid Z)+H(X_R\mid U,Z)
+ \ge a_0 H(X\mid Z)+a_0 H(U\mid Z).
+\]
+For a fair independent subset \(A\),
+\[
+ H(U\mid Z)\ge H(X_A\mid Z)\ge\tfrac12 H(X\mid Z).
+\]
+For the first inequality split a uniform invertible binary transform of
+one symbol into two equal halves. Each has the required hash law and
+the sum of their conditional entropies dominates the full conditional
+entropy. Replace one hash at a time by the entire symbol or nothing
+with equal probabilities, keeping all other observations. The second
+inequality is the chord bound.
+
+Take \(D_1=C E\) large enough to dominate the two array deficits and
+the error in Lemma~\ref{samplelemma}. The concave function
+\[
+ F(v)=H(M,Z)-(\mu+v-\mu v)Nb+D_1
+\]
+dominates the sum of three nonnegative quantities,
+\[
+\begin{aligned}
+ &a_0[H(U\mid Z)-H(X\mid Z)/2],\\
+ &\mu[H(X,Z)-Nb+D_1],\\
+ &(1-\mu)[H(Z)-vNb+D_1].
+\end{aligned}
+\]
+For the last term supply the omitted symbols of \(Y\). The sampling
+lemma gives \(F(p)\le 2D_1\). Concavity on the interval joining \(v\)
+to the opposite endpoint of \([0,1]\) gives \(F(v)\le 2D_1/p\)
+for \(p\le1/2\). Since \(a_0\) is an absolute constant times \(p\),
+\begin{align}
+ H(X\mid Z)&=(1-v)Nb+O(K),\nonumber\\
+ H(X_A\mid Z)&=H(X\mid Z)/2+O(K)=H(U\mid Z)+O(K),\nonumber\\
+ H(Z\mid X_A)&=vNb/2+O(K),\qquad I(X_A:X_{A^c}\mid Z)=O(K).
+ \label{samplesplit}
+\end{align}
+The last line follows by the chain rule and symmetry.
+
+\paragraph{Quantization of predictions.}
+Let \(W=(A,X_A,S,Y_S)\), with the independent hash maps still
+given as side information. For \(i\notin A\) put
+\(\ell_i(S)=-\log\Pr(X_i\mid W)\), evaluated at the observed symbol.
+Define \(f_i(S)=\mathbf1_{\{\ell_i(S)\le b/2\}}\). On null events
+choose values arbitrarily. This rule for fixed arrays and \(A\)
+is independent of the sampling density. We claim
+\begin{align}
+ \E\sum_{i\notin A}|\ell_i(S)-b(1-f_i(S))|&=O(K),\nonumber\\
+ \E\sum_{i\notin A} f_i(S)&=vN/2+O(K/b).
+ \label{hits}
+\end{align}
+For the proof, in averaged entropies with \(Z\) keep conditioning on
+the sampling flags. Pair a fair set missing \(i\) with the set obtained
+by adjoining \(i\). This gives
+\[
+ H(X\mid W)\le\sum_i H(X_i\mid W)
+ =\E_A\sum_{i\in A} H(X_i\mid X_{A\setminus\{i\}},Z)
+ \le H(X_A\mid Z).
+\]
+The two ends equal \((1-v)Nb/2+O(K)\).
+Moreover \(H(X_A\mid U,Z)\le H(X_A\mid Z)/2\) by the hash bound
+on \(A\). Thus
+\[
+\begin{aligned}
+ 0&\le\sum_i[H(U_i\mid W)-H(X_i\mid W)/2]\\
+ &\le H(X_A\mid Z)/2-H(X\mid U,W)\\
+ &\le H(X_A\mid Z)+H(U\mid Z)-H(X\mid Z)=O(K).
+\end{aligned}
+\]
+Indeed, expand each hash entropy as the difference between the
+symbol entropy and its residual entropy given the hash. The sum of
+the residual entropies is at least \(H(X\mid U,W)\) by conditioning
+and subadditivity. For the last line use
+\[
+ H(X\mid U,W)=H(X\mid Z)-H(U\mid Z)-H(X_A\mid U,Z).
+\] For a realized symbol of mass
+\(2^{-\ell}\) the expected mass of its hash bin is at most
+\(2^{-\ell}+2^{-b/2}\), by counting nonzero vectors in the kernel.
+Jensen bounds the mean hash surprisal below by
+\(\min(\ell,b/2)-1\). The expected excess \((\ell-b)_+\) is bounded by
+an absolute constant since \(\Pr(\ell>b+t)\le2^{-t}\).
+Now use
+\[
+ |\ell-b\mathbf1_{\{\ell>b/2\}}|
+ =2\min(\ell,b/2)-\ell+2(\ell-b)_+
+\]
+and \(K\ge N\) to obtain \eqref{hits}.
+
+\paragraph{A Boolean noise calculation.}
+For two disjoint random cells \(S,T\) obtained by assigning each position
+independently to \(S,T\) or neither with fixed probabilities, the expected
+number of simultaneous hits is \(O(K/b)\). To verify this let \(J\)
+be the simultaneous hits outside \(A\), and put \(W_0=(A,X_A,S,T)\).
+Equation~\eqref{samplesplit} for the two cells and their union gives
+\(I(Y_S:Y_T\mid W_0)=O(K)\). Given either cell's symbols, describe \(J\)
+in \(N\) bits and predict \(X_J\) using the product of its one-symbol
+conditional probabilities. Expected log loss bounds conditional entropy
+by nonnegativity of relative entropy, even for a data-dependent \(J\).
+By \eqref{hits} the cost is \(O(K)\). Use the chain rule inequality
+\begin{equation}\label{twopred}
+ H(U\mid W)\le I(V:V'\mid W)+H(U\mid V,W)+H(U\mid V',W)
+\end{equation}
+with \(U=(J,X_J)\) and the two predictors. The left side is at least
+\(b\E|J|-D_1\) by supplying all remaining symbols of \(X\) outside
+\(A\cup J\). This proves the assertion.
+
+For any fixed finite number of independent-per-position cells of given
+probabilities summing to one, \eqref{hits} and the double-hit estimate
+show that, with \(O(K/b)\) exceptional indices in expectation, exactly
+one cell is hit. Applying the same fact to unions and complements
+and excluding double hits on disjoint unions shows simultaneously
+that a union is hit precisely when it contains the selected cell.
+All these assertions concern indices outside \(A\).
+Here and below the number of cells is bounded by four.
+
+Fix the data and \(i\notin A\), and set \(f=f_i\), \(g=2f-1\).
+Use first a fair set \(S\) and its complement, then two independent
+fair sets \(S,T\) and their four cells. Let \(\delta\) be the sum of
+the probabilities of failure of the preceding union rule in these
+experiments and in the following third experiment. Take \(S,T\)
+with independent coordinate pairs of probabilities \(3/8,1/8,1/8,3/8\)
+for membership \(00,01,10,11\), respectively. Thus
+\(\E_{X,Y,A}\sum_{i\notin A}\delta=O(K/b)\).
+In the third experiment a disagreement of \(f(S),f(T)\) agrees with
+a hit on \(S\mathbin{\triangle}T\) up to probability \(\delta\).
+A uniform four-cell partition shows that a density-\(1/4\) sample
+is hit with probability \(1/4+O(\delta)\) by exchangeability. Hence
+\[
+ |\E g|\le 2\delta,\qquad
+ \E g(S)g(T)=\tfrac12+O(\delta)
+\]
+for the correlated pair. Expand \(g\) in the orthonormal characters
+\(\prod_{j\in B}(2\mathbf1_{\{j\in S\}}-1)\). Independence of coordinate
+pairs gives correlation \(\sum_B2^{-|B|}\widehat g(B)^2\).
+By Parseval the mass off level one is \(O(\delta)\).
+
+For clarity, this implies proximity to a single signed bit with linear
+error. Write \(L\) for the level-one projection with coefficients \(c_j\).
+Then \(\E(L-g)^2=O(\delta)\) and \(\E L^6\le15\) by expanding even
+multiplicities. Cauchy--Schwarz applied to
+\((L-g)(L^3+gL^2+L+g)\) gives
+\(\E L^4=1+O(\sqrt\delta)\). Since
+\(\E L^4=3(\sum c_j^2)^2-2\sum c_j^4\), some \(|c_j|\ge1/2\)
+for sufficiently small \(\delta\). The half-difference in coordinate
+\(j\) takes values \(0,\pm1\), has mean \(c_j\) and variance at most
+the Fourier mass above level one. Thus
+\(|c_j|-c_j^2\le O(\delta)\), giving \(1-|c_j|\le O(\delta)\).
+To exclude a negative sign for sufficiently small \(\delta\),
+take independent fair \(S,T\). Then \(f(S\cap T)=f(S)f(T)\) except for
+probability \(\delta\). If both bits were complemented, the right side
+would approximate \(\mathbf1_{\{j\notin S\cup T\}}\) to error \(O(\delta)\).
+When \(j\) is absent from the intersection, an event of probability
+\(3/4\), the conditional probability of absence from the union is
+\(1/3\), even given all other coordinates. Thus every function of
+\(S\cap T\) has prediction error at least \(1/4\). Increasing the absolute
+constant handles all larger \(\delta\). Therefore the best membership
+bit \(j_A(i)\) has disagreement probability \(O(\delta)\) for fair \(S\).
+
+\paragraph{Adaptive subsets and collisions.}
+Put \(J_A=\{i\notin A:j_A(i)\in S\}\) for fresh fair \(S\).
+Given \(S,Y_S,A,X_A\), send the sets \(J_A\) and the exceptional
+positions in it, pay \(b\) bits for each exception and use \eqref{hits}
+on the rest. The total expected length in entropy units is \(O(K)\).
+Removing \(X_A\) costs at most
+\(H(J_A)+I(X_{A^c}:X_A\mid Y_S,S,A)=O(K)\)
+by \eqref{samplesplit}. Do this also with \(A^c\) and combine the two
+lists, describing their indices. Fix one choice of \(A\) attaining
+at most the mean cost. The resulting map \(j=j(X,Y)\) satisfies
+\[
+ H(X_{j^{-1}(S)}\mid Y_S,S)=O(K)
+\]
+for every mask \(S\) uniform conditional on the arrays.
+The estimate concerns tuples in index order and does not require
+revealing which second index was assigned to each first one.
+
+Now let \(B\) be any random subset. Take an independent fair \(S\)
+and set \(T=S\mathbin{\triangle} B^c\). Both masks are separately
+fair even given the data. They agree on \(B\) and are complementary
+outside. Given \(Y_B,B,S,T\), either \(Y_S\) or \(Y_T\) suffices to
+recover the tuple on \(j^{-1}(S\cap B)\) at cost \(O(K)\), allowing
+\(O(N)\) bits for index sets. Their conditional mutual information is
+at most \(D_1+3N\). Indeed, outside \(B\) the two parts partition the unused
+symbols, and \(H(Y\mid B,S,T)\ge Nb-D_1-3N\).
+Apply \eqref{twopred}, then repeat with the complementary masks.
+Dropping the fresh masks costs at most \(2N\) bits. We have proved
+\(H(X_{j^{-1}(B)}\mid Y_B,B)=O(K)\) for every such \(B\).
+
+Take \(B=\operatorname{im}j\). Then \(Nb-D_1\le N+b\E|B|+O(K)\).
+Retain one preimage at each occupied position and biject the excess
+to the missing positions with deterministic tie breaking. Only \(O(K/b)\)
+positions move in expectation. Describing their sets and the moved
+symbols costs \(O(K)\), giving the first direction of \eqref{predict}.
+The reverse follows by the chain rule from
+\(H(X_J\mid J,J')\ge b\E|J|-D_1-2N\) and
+\(H(Y_{J'}\mid J,J')\le b\E|J|\).
+\end{proof}
+
+\section{Local comparisons and the halting reduction}\label{app:comparisons}
+
+We use the local comparisons of \cite[Secs.~VI--VII and Appendix~B]{Wang}
+with the triangle presentation of Appendix~\ref{app:start}. We count
+short walks directly, retaining a bound valid at every scale for a
+perfect action.
+
+\subsection{Flag probabilities and type alignment}
+
+Take integers \(\ell\ge10\) and set
+\[
+ p=\ell^{-1},\qquad q=p^6,\qquad z=q^2,\qquad
+ b=2p^{-48},\qquad \tau=bpz^3 .
+\]
+Thus \(bz^4=2\) and \(\tau\to\infty\).
+Only the raw first readouts and special second symbols are manipulated.
+For bounding entropy loss, a first quantum output whose mask retains
+the payload can also be measured to reveal \(X_i\). This measurement
+is used only in the proof. Its joint law with the classical readouts
+is the marginal of the full array law because its spectral projections
+are fixed by the mask. Assign width 1 to such an observation or a full
+classical symbol, \(1/2\) to a hash and 0 to an absent observation.
+Before any deletions the two sides have mean widths
+\(x=\theta+\mu,\ y=p\). For a special output the symbol is a separate
+classical register after sector identification. Deleting or processing
+it always leaves the other registers in place.
+
+Independently delete each raw first or special second observation at
+type \(s\) with unconditional probability \(d_s=p^5s/a\) on that side.
+Thus on eligible ports the conditional probabilities are \(d_s/a_0\)
+and \(d_s/p\), respectively. Leave the rest of the quantum output
+unchanged. Put
+\[
+ x_s=x-d_s,\quad y_s=y-d_s,\quad
+ f(u,v)=u+v-uv,\qquad
+ T_0=\sum_{s=1}^a [f(x,y)-f(x_s,y_s)] .
+\]
+At a site, an arrow \(s\to t\) is proposed at the surviving raw first
+port \(s\) and at the surviving special second port \(t\), with
+unconditional probability \(q\) at each end. Also allow a check from
+the first to the second port of the same type, with unconditional
+probability \(q^3\) at each end, for every type. Each port proposes
+at most one operation. For each eligible port divide the probabilities
+by its survival-and-eligibility probability. Proposals are independent
+between physical ports. Execute an operation only when both ends agree.
+Thus each arrow occurs with probability \(z\), a check with probability
+\(z^3\). The flags reveal all choices, including failed proposals.
+Use only \(\ell\) large enough that
+\begin{equation}\label{admiss}
+ p^5\le a_0/2,\quad (D_0+1)q\le a_0/4,\quad
+ 3D_0 z\le 1/2.
+\end{equation}
+These conditions are computable and eventually hold. They also imply
+that each port has a full observation with no proposal with probability
+at least \(p/4\).
+
+For any realized matching \(\pi\) of Lemma~\ref{match}, let \(m_0\)
+count the positions sent to a different type. The entropy lost to
+deletions is at most
+\begin{equation}\label{delnew}
+ nbT_0-\frac{bp^{10}}{2a^2}\E m_0+O_T(p^2 E+N).
+\end{equation}
+Here and below all comparison estimates are in mean, even if we
+describe costs for particular flags. To prove \eqref{delnew}, restore
+deleted second symbols first. Take the set of all initially special
+second positions and its matched first set, at cost at most \(2N\)
+bits. Complete the surviving first observations to full symbols on
+that set, paying \(b(1-\alpha)\) at width \(\alpha\). By
+\eqref{predict} prediction of the second tuple then costs \(O(E/p^2)\)
+bits. More precisely, for a pair of types \(s,t\), the completion
+cost must be charged with probability \(d_t/p\). To see the weighting
+rigorously, partition the special positions by their second type
+before taking preimages. For each type use the chain rule in physical
+order, predicting a deleted entry given all predecessors, either
+retained or already restored. In detail, for a tuple \(Z\), side
+information \(W\) and an independent deletion set \(D\) with common
+inclusion probability \(u\),
+\[
+ H(Z_D\mid Z_{D^c},W,D)
+ \le \sum_i u H(Z_i\mid Z_{<i},W)=u H(Z\mid W).
+\]
+Here \(W\) includes the opposite observations and both index sets.
+Completing a width-\(\alpha\) observation requires at most
+\(b(1-\alpha)\) bits since the hash fibers have that logarithmic size.
+After completion \eqref{predict} bounds the remaining full-tuple
+entropy even when the sets depend on the arrays. The deletion coins of this side are
+independent of the arrays, chosen sets and first observations. Thus
+the partial reconstruction costs at most \(d_t/p\) times the full
+conditional entropy for that type, in addition to the set descriptions.
+Restore raw first symbols next, grouping by first type and using the
+restored second observations. The error term from the two predictions
+is \(O_T((p^5/a_0+p^4)E/p^2)=O_T(p^2 E)\).
+
+For each matched pair the resulting mean completion cost divided by
+\(b\) is
+\[
+ d_t(1-x_s)+d_s(1-y)=f(x,y)-f(x_s,y_t).
+\]
+The list of \(d_t\)'s is a permutation of the list of \(d_s\)'s,
+so the difference from the same-type sum is
+\(-\tfrac12\sum (d_s-d_t)^2\). This proves \eqref{delnew}.
+Only a bounded number of index lists were sent. At no point is the
+permutation supplied to a decoder.
+
+\subsection{The cost of a comparison}
+
+Replace the two symbols on each executed arrow by their binary sum.
+An executed check temporarily erases both symbols. We first compute
+the loss before the check produces any new output.
+View a matched pair \((i,\pi(i))\) as one vertex indexed by \(i\).
+An operation between first port \(i\) and second port \(j\) gives a
+directed edge \(i\to\pi^{-1}(j)\). Write \(\mathcal D\) for this graph
+on incident vertices. In- and out-degrees are at most one. Remove
+the check edges, keeping their vertices, to obtain \(\mathcal D'\).
+Write \(\alpha_i',\beta_i'\) for the first and second widths after
+setting the width of every consumed symbol to zero. Define
+\[
+ L=\#\{\text{cycles of }\mathcal D'\}
+   +\sum_{\text{paths }P\text{ of }\mathcal D'}
+       (1-\beta'_{\operatorname{start}P})(1-\alpha'_{\operatorname{end}P}),
+\]
+counting isolated vertices as paths of length zero.
+
+\begin{lemma}\label{comparisonloss}
+The mean loss is at most \(b\E L+O_T(N+zE/p^4)\).
+For fixed \(\pi\) and independent uniform \(X_i\) with
+\(Y_{\pi(i)}=X_i\), given just the stated classical observations,
+the loss is exactly \(b\E L\).
+\end{lemma}
+\begin{proof}
+In the independent copy model all incident vertices have a full
+observation before comparison. The sums determine each component of
+\(\mathcal D'\) up to one common shift. A cycle loses one full symbol.
+On a path a full second observation at the start fixes the shift.
+Otherwise the last first observation fixes its width in bits, since
+every hash is balanced. This proves the equality.
+
+For general inputs write \(V\) for the consumed classical tuple and
+\(W\) for the retained sums. The entropy loss is \(H(V\mid W,R)\)
+where \(R\) includes the remaining outputs and flags. Measure the
+unconsumed first payloads when available, discard all other quantum
+systems and retain the observations, widths, proposals and hash maps.
+This only increases the conditional entropy. We give a decoding
+argument for the resulting classical variables.
+
+First supply in full the consumed symbols in components of \(\mathcal D\)
+with at least four edges. Each such component with \(j\) edges contains
+at least \(j/4\) runs of four successive distinct edges. For fixed
+arrays there are at most \(N(D_0+1)^4\) candidate runs, each requiring
+eight independent proposals. The cost is \(O_T(Nbz^4)=O_T(N)\).
+On the remaining graph, start a path with a full second observation
+at its initial vertex if possible. Predict the first symbol from the
+second at this vertex and use the retained sum to obtain the next second
+symbol. Otherwise start at the last vertex by completing its first
+observation, paying \(b(1-\alpha'_{\rm end})\), and proceed backwards.
+Stop once all required symbols on the path have been obtained. For a
+cycle start with one supplied second symbol. This costs at most \(bL\)
+apart from predictions. Only predictions across matched pairs require
+proof of an additional bound.
+
+In each small component of \(\mathcal D\) order the paths of
+\(\mathcal D'\) by smallest vertex and process them successively,
+using a deterministic starting vertex on a cycle. Each vertex calls for
+at most one prediction. Schedule these predictions in at most four
+rounds, with at most one prediction per original component per round.
+Classify them by round and direction. For each of the eight classes,
+include as additional pairs, independently with probability \(1/2\),
+vertices outside \(\mathcal D\) where both symbols are fully observed.
+For each enlarged class give its two index sets, marking the actual
+predictions on both sides. Mark also the symbols supplied directly.
+All these descriptions cost \(O(N)\) bits. Initial completions together
+with propagation through the known physical sums after each round
+make all sources available at the next round. The two index sets suffice
+for a prediction of a tuple in its own physical order.
+
+We detail why only a small fraction of the error in \eqref{predict}
+is charged. For one class let \(J,J'=\pi(J)\) be its two enlarged
+sets and \(I\subseteq J\) the actual first-side targets, taking for
+now the direction from second to first. Put
+\[
+ l_i=-\log\Pr(X_i\mid J,J',Y_{J'},X_{J\cap[1,i)}),
+ \qquad i\in J.
+\]
+The sum of expected log losses is \(O(E/p^2)\) by \eqref{predict}.
+The decoder already knows \(X_{J\setminus I}\), so using these laws
+in order costs at most \(\E\sum_{i\in I}l_i\), by the cross-entropy
+bound. Null prefixes may be assigned any law. Conditional on the
+arrays and \(J,J'\), the \(l_i\) are fixed and
+\[
+ \Pr(i\in I\mid X,Y,J,J')\le O_T(z/p^2).
+\]
+Indeed, fix a candidate component through \(i\) of \(j=1,2,3\) edges
+and all random choices outside its vertices. Its specified proposals
+have probability at most \(z^j\). When \(i\) is a target it is the
+only member of this class in the component. Instead require both
+ports of \(i\) to have full width without a proposal, require no
+other proposal within the component and use the padding coins to add
+only \(i\) there. The probability is at least a fixed constant times
+\(p^2\), since there are at most eight ports, the two full choices each
+have probability at least \(p/4\), and all other no-proposal probabilities
+are at least \(1/2\). No edge crossed its boundary, so the outside
+schedule and both prescribed enlarged sets are unchanged. Comparing
+these two probabilities, averaging outside choices and summing over
+the bounded number of possible small components proves the claim.
+Thus the charged error is \(O_T(zE/p^4)\). For the other direction, take the log losses in second-side
+index order and use the second entropy in \eqref{predict}. Summing the eight costs gives
+the bound.
+\end{proof}
+
+\subsection{A polynomial for the arrow loss}
+
+First ignore checks. Repair all cross-type assignments of \(\pi\) by
+keeping the within-type matches and pairing the remaining positions
+within types in a fixed order. This is possible since both sides have
+\(n\) positions per type. Denote the result by \(\pi'\) and put
+\(\pi'(v,s)=(\sigma_s^{-1}(v),s)\). The repair changes the expected
+arrow loss in the copy model, in symbol units, by at most
+\(O_T(zm_0)\) at each fixed \(\pi\). Indeed, change the matching by at
+most \(m_0\) transpositions of second partners. At each transposition
+only components incident to the two vertices before or after the swap
+can be affected, each with weight at most one. The chance of any
+incident arrow is \(O_T(z)\).
+
+For a directed walk \(w\) with first and last types \(s,t\) write
+\(c(w)=(1-y_s)(1-x_t)\). Form the explicit polynomial
+\begin{equation}\label{polynomial}
+ P(z)=\sum_{j=1}^3 z^j
+       \sum_{\substack{w\text{ of length }j\\\text{all types distinct}}}
+                    c(w)
+        + z^3\,\#\{\text{directed triangles}\}.
+\end{equation}
+Triangles are counted up to rotation. For fixed \(\pi'\) the mean
+arrow loss in the copy model, in symbol units, is at most
+\begin{equation}\label{walkupper}
+ n P(z)-\tfrac14 n z^3 d_\triangle+N D_0^4 z^4 .
+\end{equation}
+It is at least \(nP(z)\) when all triangle defects vanish.
+To prove this, lift each walk by applying the permutation at the
+target of every arrow. For a path of \(j\) arrows visiting \(j+1\)
+distinct vertices, the two exterior port choices are independent of
+the required proposals. Its expected contribution is \(z^j c(w)\).
+This counts maximal paths with their exact weights because a subpath
+extended at either end has a full exterior observation and contributes zero.
+Through length three the only possible repeated type is the closing
+type of a triangle. A closed lift contributes \(z^3\). A failed lift
+can contribute at most three paths, one per rotation, each with
+\(c(w)\le 1-\theta+p^5<1/4\). Thus each failure loses at least
+\(z^3/4\). Longer components have weight at most one and contain
+four successive arrows, giving the last term of \eqref{walkupper}.
+This also proves the asserted lower bound.
+
+\subsection{Fixed points and the final test}
+
+At each site and type \(s\), let \(E_i=\mathbf1_{\{X_i=Y_i\}}\)
+and \(F_i=\mathbf1_{\{\sigma_s(v)=v\}}\), where \(i=(v,s)\).
+Set \(f_-=n^{-1}\E\sum_i F_i(1-E_i)\). First,
+\begin{equation}\label{false}
+ b\E\sum_i E_i(1-F_i)=O_T(E/p^2).
+\end{equation}
+The repair kept every fixed point. Among false positives take those
+indices belonging to an independent fair set whose original preimages
+lie outside it. Each is retained with probability \(1/4\).
+For this random \(J\) and \(I=\pi^{-1}(J)\) one has \(I\cap J=\varnothing\),
+\(X_J=Y_J\), and
+\[
+ b\E|J|-\Delta-2N
+ \le H(X_J\mid X_I,I,J)\le O(E/p^2).
+\]
+Supply all \(X\) outside \(J\) for the first inequality and use
+\eqref{predict} for the other.
+
+For a check at \(i\), after erasing its two symbols, output \(b\)
+independent fair bits and a second \(b\)-bit string. Toss an independent
+flagged coin with probability \(\gamma_s=1-x_s-y_s\) of heads.
+The second string is independent uniform on heads when \(E_i=0\),
+and is zero otherwise. Keep the bit \(E_i\) hidden. Here
+\(1/12\le\gamma_s\le1\). Conditional on the erased symbols, the
+mean entropy added is \(b[1+\gamma_s(1-E_i)]\), a lower bound even
+without that conditioning.
+
+To compute the loss increment in Lemma~\ref{comparisonloss}, evaluate
+the copy model at fixed \(\pi\). For a fixed point of \(\pi\) the
+checked vertex loses one symbol. Otherwise it touches two vertices,
+with loss between \(2-\beta_i-\alpha_{\pi^{-1}(i)}\) and 2 in symbol
+units, where these widths precede comparisons. The lower bound follows
+by giving every other observation before processing. It is exact if
+neither exterior port participates in another operation. Given a check,
+the probability of interference is \(O_T(z)\), since each further incident
+operation needs two unused physical proposals. The exterior widths have
+their original means. For all but at most \(2m_0\) indices the matching
+and its inverse agree with the repair there. Thus the mean loss per
+check at those indices is \(1+\gamma_s(1-F_i)+O_T(z)\). This argument
+also follows by erasing the checked pairs in any order after forming
+the sums. For the exceptional indices use the bound 2. Multiplying by
+\(z^3\), subtracting the fresh entropy, and applying \eqref{false}
+gives a net addition to the \emph{upper bound on loss} of at most
+\[
+ -nbz^3 f_-/12+O_T(N+bz^3\E m_0+z^3 E/p^2).
+\]
+We used \(bz^4=2\). Lemma~\ref{comparisonloss} is applied only once,
+to all comparisons jointly.
+
+Let \(H_{\rm fl}\) be the entropy per site of the flags so far.
+All flags are sampled independently of the input state. They include
+mask choices, hash maps, deletion, proposal and check coins, but no
+measured symbol or equality bit. The auxiliary choices in the proofs
+of the entropy bounds are not channel outputs. Define
+the computable per-site baseline
+\[
+ B=H_{\rm fl}+B_0/n-b[T_0+P(z)] .
+\]
+Here \(P(z)\) is given by \eqref{polynomial} and \(B_0/n\) is
+independent of \(n\). Collecting
+\eqref{basemasked}, \eqref{delnew}, \eqref{walkupper} and the check
+bound, the output entropy before the final test is at least
+\begin{align}
+ n B&+[1-O_T(p^2+z/p^4+z^3/p^2)]E-O_T(N)\nonumber\\
+ &+b[p^{10}/(2a^2)-O_T(z)]\E m_0
+  +nbz^3\left(\E d_\triangle/4+f_-/12\right).
+ \label{beforetest}
+\end{align}
+
+We need a one-sided upper bound for a perfect action valid for
+\emph{every} admissible \(\ell\). Use its reference Bell pairing.
+Depolarize the ordinary second outputs opposite activated first
+readouts, at the end. This can only increase entropy. Equivalently do
+it before deletions, as these ordinary outputs are never processed.
+The pre-deletion entropy excluding flags is then exactly \(B_0\).
+At a special second port the residual state after sector identification
+is independent of the symbol when its partner is an activated first
+readout. On this Bell pair the conditional second state is uniform
+within its sector. When the first mask keeps the payload, it reveals
+the second symbol perfectly. When it omits the payload, only old
+labels can occur in the paired Pauli expansion. The conditional
+residual joint state is then independent of the symbol since the
+bare corrections commute with every old label. This proves that for
+the symbols being erased the remaining side information is exactly
+the available copy observations, including a hash if reported.
+For a retained payload the second symbol can be read in orthogonal
+sectors, so additional side information on that pair is immaterial.
+Independence across pairs now gives exact deletion loss \(nbT_0\).
+The arrow loss is at least \(nbP(z)\). The checks cannot increase the
+mean entropy. At a fixed point the loss and addition are one symbol,
+and elsewhere the loss is at least \(1+\gamma_s\) in mean and the
+addition at most that much by the alphabet size at each coin outcome.
+Thus the entropy including flags is at most \(nB\).
+
+Finally let \(D_*\) be the one-site output dimension so far. At each site independently, with rational probability
+\(\xi=1/L_*\), where \(L_*=1+\lceil\log D_*\rceil\), replace the entire
+channel by the following branch and flag the replacement. Measure the two arrays
+locally at the site and apply the test of the symbol types to their
+equality bits, including the \(e\) check. On rejection output a uniform
+string of length \(\tau L_*\), an integer, and otherwise the all-zero
+string of that length. The rejection event itself is hidden.
+Writing \(\bar r\) for the mean rejection on the full array law, the
+entropy change differs from
+\[
+ n h(\xi)+n\tau\bar r
+\]
+by at most \(n\). Indeed, conditioned on the replaced sites, the other
+outputs have unchanged marginal. Removing one output changes entropy
+by at most \(\log D_*\) by the entropy triangle inequality. Conditional
+on the rejection events the new strings contribute their exact mean
+length on rejection, and forgetting the events changes entropy by at
+most one bit per replaced site.
+
+Put \(B_*=B+h(\xi)\). For a perfect action
+\(\bar r\le a2^{-b}\) by independence at moved points. Thus
+\begin{equation}\label{yescase}
+ h_\infty(\mathcal N_{T,\ell})\le B_*+1+a
+\end{equation}
+for every admissible \(\ell\), since \(\tau 2^{-b}\le1\).
+On any input, compare the equality bits
+and the fixed-point bits using the same rejection coin. By
+\eqref{trianglecons} and \eqref{false}, in the nonhalting case
+\[
+ \bar r\ge \lambda_T/C_T-\E d_\triangle-f_-
+                 -O_T(E/(nbp^2)).
+\]
+The arrays used for the final test and for the comparison estimates
+have a common distribution, even though they are read in different
+branches. In particular the matching is fixed given the arrays
+before averaging over the site.
+Since \(z=p^{12}\), \(\tau/(bp^2)=z^3/p\) and
+\(\tau/(bz^3)=p\), insertion in \eqref{beforetest} leaves nonnegative
+coefficients on \(E,\E m_0,\E d_\triangle,f_-\) for all sufficiently
+large \(\ell\). We obtain, uniformly over pure inputs and all \(n\),
+\begin{equation}\label{nocase}
+ h_n(\mathcal N_{T,\ell})
+ \ge B_*+\tau\lambda_T/C_T-O_T(1).
+\end{equation}
+Concavity permits restricting the minimum to pure inputs. The same
+lower bound holds for the infimum over \(n\).
+
+\begin{proof}[Completion of the proof of Theorem~\ref{channelhard}]
+All spaces and choices in this construction are finite and effective.
+Pauli conjugations have real rational superoperator entries, since
+each Pauli is a signed permutation up to scalar phase. In the chosen
+coordinates the payload measurements are computational and the
+sector corrections are Paulis. The channel therefore has a real
+rational Choi matrix. Its baseline is computable from one-site data
+and the type graph. Given a program, simulate it and in parallel
+run through the integers \(\ell\) satisfying \eqref{admiss}. At each one estimate
+\(h_\infty\) within one bit by the oracle and \(B_*+1+a\) within one
+bit by ordinary computation. Announce nonhalting if the first estimate
+exceeds the second by more than two. Equation~\eqref{yescase} prevents
+false announcements, and \eqref{nocase} forces eventual detection
+in the nonhalting case. This uses neither an effective threshold for
+the asymptotic estimates nor a decision at equality.
+\end{proof}
+
+\section*{Declaration of generative AI use}
+\addcontentsline{toc}{section}{Declaration of generative AI use}
+The author used
+ChatGPT (OpenAI) to study the literature, check arguments, suggest
+simplifications and edit the text. ChatGPT supplied two arguments with little input from the author.
+These were the passage from lattice directions to separate concavity
+in Steps~3 and~4 of Theorem~\ref{grid} and the comparison of coherent
+and dephased GHZ labels in Theorem~\ref{threshold}.
+
+In revision ChatGPT proposed  the multipartite generalization,
+including the polynomial localization argument, the mixed-source
+extension and Proposition~\ref{factorize}. 
+ChatGPT also assisted with references, mathematical checks and editing.
+The author is responsible for the statements, proofs and citations.
+
+\phantomsection
+\addcontentsline{toc}{section}{References}
+\begingroup
+\small
+\begin{thebibliography}{99}
+\setlength{\itemsep}{1.6pt plus 0.5pt minus 0.5pt}
+\setlength{\parskip}{0pt}
+
+\bibitem{BBPS}
+C.~H.~Bennett, H.~J.~Bernstein, S.~Popescu and B.~Schumacher,
+Concentrating partial entanglement by local operations,
+\doi{10.1103/PhysRevA.53.2046}{\emph{Phys. Rev. A} \textbf{53},
+2046--2052 (1996)}. \arxiv{quant-ph/9511030}.
+
+\bibitem{Nielsen}
+M.~A.~Nielsen,
+Conditions for a class of entanglement transformations,
+\doi{10.1103/PhysRevLett.83.436}{\emph{Phys. Rev. Lett.} \textbf{83},
+436--439 (1999)}. \arxiv{quant-ph/9811053}.
+
+\bibitem{BPRST}
+C.~H.~Bennett, S.~Popescu, D.~Rohrlich, J.~A.~Smolin and A.~V.~Thapliyal,
+Exact and asymptotic measures of multipartite pure-state entanglement,
+\doi{10.1103/PhysRevA.63.012307}{\emph{Phys. Rev. A} \textbf{63},
+012307 (2000)}. \arxiv{quant-ph/9908073}.
+
+\bibitem{TS}
+A.~V.~Thapliyal and J.~A.~Smolin,
+The power of LOCCq state transformations,
+\doi{10.1103/PhysRevA.68.062324}{\emph{Phys. Rev. A} \textbf{68},
+062324 (2003)}. \arxiv{quant-ph/0212098}.
+
+\bibitem{SVW}
+J.~A.~Smolin, F.~Verstraete and A.~Winter,
+Entanglement of assistance and multipartite state distillation,
+\doi{10.1103/PhysRevA.72.052317}{\emph{Phys. Rev. A} \textbf{72},
+052317 (2005)}. \arxiv{quant-ph/0505038}.
+
+\bibitem{Vrana}
+P.~Vrana,
+Asymptotic continuity of additive entanglement measures,
+\doi{10.1109/TIT.2022.3143845}{\emph{IEEE Trans. Inform. Theory}
+\textbf{68}, 3208--3217 (2022)}. \arxiv{2107.08537}.
+
+\bibitem{GKS}
+R.~Ganardi, T.~V.~Kondra and A.~Streltsov,
+Catalytic and asymptotic equivalence for quantum entanglement,
+\doi{10.1103/PhysRevLett.133.250201}{\emph{Phys. Rev. Lett.}
+\textbf{133}, 250201 (2024)}.
+
+\bibitem{APS}
+J.~Ao, A.~Philip and A.~Streltsov,
+Equivalence of correlated catalytic and marginal asymptotic transformations
+in quantum resource theories,
+\arxiv{2611.06573} (2026).
+
+\bibitem{GWQ}
+J.~Gu, C.~Wang and X.~Qiu,
+No finite reversible entanglement-generating set for three-qubit pure
+states, \arxiv{2612.22293} (2026), including Supplemental Material.
+
+\bibitem{Schmitt}
+L.~Schmitt,
+A marginal bound on entanglement cost and classical capacity,
+\arxiv{2612.24962} (2026).
+
+\bibitem{Wang}
+J.~Wang,
+Noncomputability of quantum, private and classical capacities,
+\href{https://hexagonmath.org/pdf/2612.02176v1}{Hexagon Math
+preprint 2612.02176v1} (2026).
+
+\bibitem{BCLV}
+L.~Bowen, M.~Chapman, A.~Lubotzky and T.~Vidick,
+The Aldous--Lyons conjecture I: Subgroup tests,
+\arxiv{2408.00110} (2024).
+
+\bibitem{BCV}
+L.~Bowen, M.~Chapman and T.~Vidick,
+The Aldous--Lyons conjecture II: Undecidability,
+\arxiv{2501.00173} (2025).
+
+\bibitem{LTV}
+C.~Lyons, G.~Terlov and Z.~Vidny\'anszky,
+The ineffectiveness of the regularity lemma for bounded degree graphs,
+\arxiv{2505.06215} (2025).
+
+\bibitem{FvdG}
+C.~A.~Fuchs and J.~van de Graaf,
+Cryptographic distinguishability measures for quantum-mechanical states,
+\doi{10.1109/18.761271}{\emph{IEEE Trans. Inform. Theory} \textbf{45},
+1216--1227 (1999)}. \arxiv{quant-ph/9712042}.
+
+\bibitem{CLMOW}
+E.~Chitambar, D.~Leung, L.~Man\v{c}inska, M.~Ozols and A.~Winter,
+Everything you always wanted to know about LOCC (but were afraid to ask),
+\doi{10.1007/s00220-014-1953-9}{\emph{Commun. Math. Phys.}
+\textbf{328}, 303--326 (2014)}. \arxiv{1210.4583}.
+
+\bibitem{Aud}
+K.~M.~R.~Audenaert,
+A sharp continuity estimate for the von Neumann entropy,
+\doi{10.1088/1751-8113/40/28/S18}{\emph{J. Phys. A} \textbf{40},
+8127--8136 (2007)}. \arxiv{quant-ph/0610146}.
+
+\bibitem{Hoeffding}
+W.~Hoeffding,
+Probability inequalities for sums of bounded random variables,
+\doi{10.1080/01621459.1963.10500830}{\emph{J. Amer. Statist. Assoc.}
+\textbf{58}, 13--30 (1963)}.
+
+\bibitem{SS}
+L.~Schmitt and D.~Sutter, Distillable entanglement is continuous,
+\arxiv{2610.35722} (2026).
+
+\bibitem{BHMT}
+G.~Brassard, P.~H{\o}yer, M.~Mosca and A.~Tapp,
+Quantum amplitude amplification and estimation,
+\doi{10.1090/conm/305/05215}{\emph{Contemp. Math.} \textbf{305},
+53--74 (2002)}. \arxiv{quant-ph/0005055}.
+
+\bibitem{selectors}
+A.~De Bonis, L.~G\k{a}sieniec and U.~Vaccaro,
+Generalized framework for selectors with applications in optimal group
+testing, in \emph{Automata, Languages and Programming}, ICALP 2003,
+Lecture Notes in Computer Science, vol.~2719,
+Springer, Berlin, pp.~81--96 (2003).
+
+\bibitem{BDSW}
+C.~H.~Bennett, D.~P.~DiVincenzo, J.~A.~Smolin and W.~K.~Wootters,
+Mixed-state entanglement and quantum error correction,
+\doi{10.1103/PhysRevA.54.3824}{\emph{Phys. Rev. A} \textbf{54},
+3824--3851 (1996)}. \arxiv{quant-ph/9604024}.
+
+\bibitem{Abel}
+S.~Abel, Complete certificates for LOCC state discrimination and the
+exact domino value, \doi{10.2139/ssrn.7573038}{SSRN 7573038} (2026).
+
+\bibitem{OR}
+A.~M.~Oberman and Y.~Ruan, A partial differential equation for the
+rank one convex envelope, \arxiv{1605.03155} (2016).
+
+\bibitem{BPR}
+S.~Basu, R.~Pollack and M.-F.~Roy,
+\doi{10.1007/3-540-33099-2}{\emph{Algorithms in Real Algebraic Geometry}},
+2nd ed., Algorithms and Computation in Mathematics, vol.~10,
+Springer, Berlin (2006).
+
+\bibitem{HHT}
+P.~M.~Hayden, M.~Horodecki and B.~M.~Terhal,
+The asymptotic entanglement cost of preparing a quantum state,
+\doi{10.1088/0305-4470/34/35/314}{\emph{J. Phys. A} \textbf{34},
+6891--6898 (2001)}. \arxiv{quant-ph/0008134}.
+
+\bibitem{WB}
+N.~Wyderka, R.~Brinster, H.~Kampermann, D.~Bru\ss{} and T.~V.~Kondra,
+Correlations do not decrease entanglement cost, \arxiv{2612.27106} (2026).
+
+\bibitem{PG}
+M.~Parentin and R.~Ganardi, All about entanglement cost,
+\arxiv{2612.27193} (2026).
+
+\bibitem{Winter}
+A.~Winter,
+Tight uniform continuity bounds for quantum entropies:
+conditional entropy, relative entropy distance and energy constraints,
+\doi{10.1007/s00220-016-2609-8}{\emph{Commun. Math. Phys.}
+\textbf{347}, 291--313 (2016)}. \arxiv{1507.07775}.
+
+\bibitem{Xiao}
+M.~Xiao, The uncomputability of quantum capacity, \arxiv{2612.19998} (2026).
+
+\bibitem{Lindblad}
+G.~Lindblad, Completely positive maps and entropy inequalities,
+\doi{10.1007/BF01609396}{\emph{Commun. Math. Phys.}
+\textbf{40}, 147--151 (1975)}.
+
+\bibitem{LR}
+E.~H.~Lieb and M.~B.~Ruskai, Proof of the strong subadditivity of
+quantum-mechanical entropy,
+\doi{10.1063/1.1666274}{\emph{J. Math. Phys.} \textbf{14},
+1938--1941 (1973)}.
+
+\bibitem{GGMT}
+W.~T.~Gowers, B.~Green, F.~Manners and T.~Tao,
+On a conjecture of Marton,
+\doi{10.4007/annals.2025.201.2.5}{\emph{Ann. of Math.} \textbf{201},
+515--549 (2025)}. \arxiv{2311.05762}.
+
+\end{thebibliography}
+\endgroup
+\end{document}

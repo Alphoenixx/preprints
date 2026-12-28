@@ -23,3 +23,5 @@ December 27: version 2 of *Zero-Error Transmission at Prescribed Block Lengths*,
 December 28: added three preprints: *Undecidability of Quantum State Preparation without Communication*, *Constant Approximate Degree and Unbounded Quantum Query Complexity*, *Exponential Quantum Advantage for Total Functions in Three-Party Number-on-Forehead Communication*.
 
 December 28: added two preprints: *Undecidability of Efficient Universality for a Single Two-Qudit Interaction*, *A Counterexample to the Inverse Conjecture for the Fourth Pauli Uniformity Norm*.
+
+December 28: added *Finite-Block Formulas and Computability for Asymptotic Multipartite Entanglement Conversion*.
