@@ -21,3 +21,5 @@ December 28: added three preprints: *Undecidability of Quantum State Preparation
 December 28: added two preprints: *Undecidability of Efficient Universality for a Single Two-Qudit Interaction*, *A Counterexample to the Inverse Conjecture for the Fourth Pauli Uniformity Norm*.
 
 December 28: added *Finite-Block Formulas and Computability for Asymptotic Multipartite Entanglement Conversion*.
+
+December 28: version 2 of *Finite-Block Formulas and Computability for Asymptotic Multipartite Entanglement Conversion*, now titled *The Range of Asymptotic Tripartite Entanglement Conversion Rates*. Rewritten around a new main result: the conversion rates between genuinely tripartite pure states with real rational amplitudes are exactly the positive left computably enumerable reals, with fixed local dimensions on any bounded interval of rates. The finite-block lower bounds and the exponential decay of the error are kept. The general multipartite setting, the catalytic rates, the linear-program algorithm and the Turing-degree statement are no longer part of the paper. The folder was renamed to match the new title.
