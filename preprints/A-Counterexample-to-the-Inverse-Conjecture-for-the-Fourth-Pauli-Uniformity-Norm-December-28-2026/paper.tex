@@ -1,0 +1,1217 @@
+
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{microtype}
+\usepackage[margin=27mm,footskip=12mm]{geometry}
+\usepackage{xcolor}
+\definecolor{linkblue}{RGB}{22,66,104}
+\usepackage[colorlinks=true,allcolors=linkblue,breaklinks=true,
+  pdftitle={A counterexample to the inverse conjecture for the fourth Pauli uniformity norm},
+  pdfsubject={Quantum higher-order Fourier analysis and the Clifford hierarchy},
+  pdfkeywords={Pauli uniformity, Clifford hierarchy, Gowers norms, inverse theorems}]{hyperref}
+\usepackage{bookmark}
+\urlstyle{same}
+\raggedbottom
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\setlength{\emergencystretch}{1em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\F}{\mathbb F_p}
+\newcommand{\E}{\mathbb E}
+\newcommand{\C}{\mathcal C}
+\newcommand{\PP}{\mathcal P}
+\newcommand{\D}{\mathcal D}
+\newcommand{\W}{\mathcal W}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\ket}[1]{\lvert #1\rangle}
+\newcommand{\bra}[1]{\langle #1\rvert}
+\newcommand{\pn}[2]{\lVert #1\rVert_{P^{#2}}}
+\newcommand{\e}[1]{\mathrm e_p(#1)}
+\newcommand{\T}{\mathsf T}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\adj}{\dagger}
+\DeclareMathOperator{\Tr}{Tr}
+\DeclareMathOperator{\rk}{rank}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\codim}{codim}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{\texttt{arXiv:#1}}}
+\newcommand{\paper}[2]{\href{https://doi.org/#1}{\emph{#2}}}
+
+\title{\vspace{-1.6em}\Large\bfseries
+  A counterexample to the inverse conjecture\\
+  for the fourth Pauli uniformity norm}
+\author{(author: see paper.pdf)\\[0.3em]
+  \small Department of Computer Science and Engineering\\
+  \small Government College of Engineering and Ceramic Technology, Kolkata, India}
+\date{\vspace{-1.4em}}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+If a unitary has large Pauli uniformity of order $k$, must it correlate
+with a gate at level $k-1$ of the Clifford hierarchy by an amount
+independent of the number of qudits? We answer this question of Bu, Gu
+and Jaffe negatively for $k=4$ in every prime local dimension $p$.
+We construct fourth-level permutations of the computational basis on
+$mr+2m+2r$ qudits. Their fourth Pauli uniformity norms tend to $p^{-3/8}$
+from above as $m,r\to\infty$. For $m\geq8r$ the maximum absolute
+normalized trace overlap with a third-level gate is exactly
+$p^{-r}+(1-p^{-r})p^{-m}$, which tends to zero as $r\to\infty$.
+A quadratic shear attains this value. The optimum is unchanged when
+competing gates can act jointly on the active registers and arbitrarily
+many idle qudits. The proof compares the commuting actions of conjugated
+Paulis with linear maps whose commutators have large rank.
+\end{abstract}
+
+\begingroup\small
+\noindent\textit{Keywords.} Clifford hierarchy, Pauli uniformity, inverse theorems, Gowers norms.\\
+\textit{2020 Mathematics Subject Classification.} Primary 81P68. Secondary 11B30, 81P45.
+\par\endgroup
+
+\section{Introduction}
+
+The fourth Pauli uniformity norm of a unitary equals one exactly when
+the unitary lies in the third level of the Clifford hierarchy. How much of this
+description survives when the norm is only bounded away from zero?
+We give a family of qubit gates for which the norm exceeds
+$2^{-3/8}>0.77$ while the overlap with every third-level gate tends to
+zero. The same construction works in every prime dimension.
+
+Fix a prime $p$. On $n$ qudits of local dimension $p$, write
+$\tau(M)=p^{-n}\Tr M$ and let $W_a$, $a\in\F^{2n}$, be representatives
+of the Pauli operators modulo scalar phases. The Clifford hierarchy of
+Gottesman and Chuang~\cite{GC} starts with the Pauli group
+$\C^{(1)}$. Its higher levels are defined by
+\[
+ \C^{(j+1)}
+ =\{V\in\mathrm U(p^n): V\C^{(1)}V^\adj\subseteq\C^{(j)}\}.
+\]
+In particular, $\C^{(2)}$ is the Clifford group. We measure overlap with
+level $j$ by
+\[
+ \rho_j(U)=\max_{V\in\C^{(j)}}|\tau(U^\adj V)|.
+\]
+Each level is closed by induction on $j$, so compactness gives the maximum.
+
+Bu, Gu and Jaffe~\cite{BGJ} introduced the Pauli uniformity measures
+by iterating $\partial_aM=W_aMW_a^\adj M^\adj$. In recursive form,
+\begin{equation}\label{eq:rec}
+ \pn M1=|\tau(M)|,\qquad
+ \pn M{k+1}^{2^{k+1}}=\E_a\pn{\partial_a M}k^{2^k}.
+\end{equation}
+The measures of orders two, three and four are norms. At every order
+$k\geq5$ the triangle inequality fails in some dimension~\cite{Unal}.
+
+For a unitary $U$ and $k\geq3$, Bu, Gu and Jaffe
+\cite[Theorem~5]{BGJ} proved that $\pn Uk=1$ if and only if
+$U\in\C^{(k-1)}$. Their inverse conjecture
+\cite[Conjecture~9]{BGJ} asks whether, for every fixed $p,k$ and
+$\varepsilon>0$, there is a $\delta(p,k,\varepsilon)>0$ such that
+\begin{equation}\label{eq:question}
+ \pn Uk\geq\varepsilon\quad\Longrightarrow\quad
+ \rho_{k-1}(U)\geq\delta(p,k,\varepsilon)
+\end{equation}
+for all $n$. The hierarchy overlap in \cite[Definition~7]{BGJ}
+is $\rho_{k-1}(U)^2$. We use the notation $P^k$ of Bao
+et al.~\cite{Bao} for the measure denoted by $Q^k$ in~\cite{BGJ}.
+
+\subsection{The counterexample}
+
+Let $m,r\geq1$ and $j\geq0$ be integers. We use $n=mr+2m+2r+j$
+qudits with registers
+\[
+ x,c\in\F^m,\qquad y,z\in\F^r,\qquad B\in\F^{m\times r},
+ \qquad \xi\in\F^j.
+\]
+Define the permutation unitary $U=U_{m,r,j}$ by
+\begin{equation}\label{eq:gate}
+ U^\adj\ket{x,y,z,B,c,\xi}
+ =\ket{x,y,z,B+xy^\T,c+Bz,\xi}.
+\end{equation}
+Thus $U$ first subtracts $xy^\T$ from $B$ and then subtracts $Bz$
+from $c$, using the updated matrix. Write $V_0$ for the second
+operation alone, so $V_0$ sends $c$ to $c-Bz$ and fixes all other
+registers. The direction of \eqref{eq:gate} matters. He, Robitaille and
+Tan~\cite{HRT} found, for each $k\geq3$, a qubit permutation in
+$\C^{(3)}$ whose inverse lies outside $\C^{(k)}$. We check the level
+of $U$ directly.
+
+\begin{theorem}\label{thm:main}
+Let $p$ be prime and put $g_s=p^{-3}+(1-p^{-3})p^{-s}$. For all
+$m,r,j$ as above, $U\in\C^{(4)}\setminus\C^{(3)}$ and
+\begin{equation}\label{eq:mainP}
+ p^{-6}<g_mg_r\leq\pn U4^{16}\leq g_mg_r+p^{-2m}+p^{-2r}.
+\end{equation}
+For $m\geq8r$, the gate $V_0$ is an optimal third-level approximant,
+and
+\begin{equation}\label{eq:mainR}
+ \rho_3(U)=\tau(U^\adj V_0)=p^{-r}+(1-p^{-r})p^{-m}.
+\end{equation}
+The maximum here is over all third-level gates on the full $n$-qudit
+space, including gates that act jointly on the active and idle registers.
+\end{theorem}
+
+For $m\geq8r$, expanding $g_mg_r$ in \eqref{eq:mainP} gives
+\begin{equation}\label{eq:expansion}
+ \pn U4^{16}=p^{-6}+(p^{-3}-p^{-6})p^{-r}+O(p^{-2r}),
+\end{equation}
+with an absolute implied constant. The norm stays above its limiting
+value even at finite $r$. Counting the basis vectors with $xy^\T=0$ gives
+the overlap with $V_0$. The main issue is to rule out a better
+approximation by any third-level unitary.
+
+\begin{corollary}\label{cor:alln}
+For every prime $p$ and every $n\geq26$, put
+\[
+ r=\left\lfloor\frac{\sqrt{8n+81}-9}{8}\right\rfloor .
+\]
+There is an $n$-qudit permutation $U\in\C^{(4)}$ with
+\[
+ \pn U4>p^{-3/8},\qquad
+ \rho_3(U)=p^{-r}+(1-p^{-r})p^{-8r}.
+\]
+In particular, \eqref{eq:question} fails for $k=4$ and every
+$0<\varepsilon\leq p^{-3/8}$.
+\end{corollary}
+\begin{proof}
+The stated $r$ is the largest integer with $8r^2+18r\leq n$.
+Take $m=8r$ and $j=n-(8r^2+18r)$ in Theorem~\ref{thm:main}.
+Since $r=\sqrt{n/8}+O(1)$, the overlap tends to zero as $n\to\infty$.
+\end{proof}
+
+\subsection{Relation to inverse theorems}
+
+The question comes from the inverse theory of the Gowers uniformity
+norms~\cite{G98,G01}. For a diagonal unitary $D=\diag(f)$, the Pauli
+derivative is a multiplicative difference of $f$, so
+$\pn D4=\|f\|_{U^4}$. If this norm is at least $\varepsilon$, the
+finite-field inverse theorem of Tao and Ziegler
+\cite[Theorem~1.11]{TZ} gives a function $Q:\F^n\to\mathbb R/\mathbb Z$
+whose fourth additive differences vanish and for which
+\[
+ \left|\E_x f(x)\exp(-2\pi iQ(x))\right|\geq c(p,\varepsilon)>0.
+\]
+The gate $E=\diag(\exp(2\pi iQ))$ satisfies $\pn E4=1$, hence
+$E\in\C^{(3)}$. The left side is $|\tau(E^\adj D)|$. Thus
+\eqref{eq:question} holds for diagonal unitaries at order four.
+
+In characteristic two, Green and Tao~\cite[Theorem~1.4]{GT} and,
+independently, Lovett, Meshulam and Samorodnitsky~\cite{LMS} showed
+that the phase of the fourth elementary symmetric polynomial has large
+$U^4$ norm while its maximum correlation with a classical cubic phase
+tends to zero. Circle-valued polynomials resolve this obstruction.
+The permutations in \eqref{eq:gate} have small overlap with the entire
+third level, even in arbitrarily large characteristic.
+
+For general matrices, Jamneshan and \"Unal~\cite{JU} relate Pauli
+uniformity to the matrix-valued uniformity functionals of Gowers and
+Hatami~\cite{GH}. Indeed the Weyl orbit $F_U(a)=W_aUW_a^\adj$ satisfies
+\[
+ F_U(a+b)F_U(a)^\adj=F_{\partial_b U}(a).
+\]
+At order three for qubits, Hinsche et al.~\cite[Theorem~1.3]{Hinsche}
+proved \eqref{eq:question} with polynomial dependence on $\varepsilon$.
+At order four, Bao et al.~\cite[Theorem~2]{Bao} proved, for an absolute
+constant $L$ and all prime dimensions, that
+\[
+ \rho_3(U)^2\geq 1-L(1-\pn U4).
+\]
+This bound is positive near norm one. Bao et al.\ asked whether some
+positive bound holds for every fixed threshold
+\cite[Section~1.2 and Conjecture~14]{Bao}. Corollary~\ref{cor:alln}
+answers this question negatively. For qubits it also disproves the
+order-four case of the $1\%$ inverse conjecture of Bri\"et et
+al.~\cite[Conjecture~1]{survey}. The $99\%$ theorem is unaffected.
+
+\subsection{Proof strategy}
+
+For the norm we conjugate each Pauli by $U$. After removing Clifford
+factors, we are left with a translation of $c$ by a quadratic function.
+A Fourier transform in $c$ turns it into a cubic phase. The third
+difference of that phase gives two linear systems with three columns.
+The systems hold when six scalar products vanish, an event of
+probability $g_mg_r$. Section~\ref{sec:uniformity} gives the exact
+count of all solutions.
+
+For the overlap we fix the control $s=(y,z)$ and regard $U$ as a
+linear permutation $C_s$ of the remaining data. For a shift $h=(v,w)$
+of the control, the relative permutation $C_{s+h}C_s^\adj$ is one of
+the maps
+\[
+ A_{h,b}(x,B,c)=(x,B-xv^\T,c-Bw+bx),\qquad b\in\F.
+\]
+Composing two such maps in opposite orders changes the $c$ coordinate
+by $({v'}^\T w-v^\T w')x$. This difference has rank $m$ whenever
+the displayed scalar is nonzero. For a third-level competitor $V$,
+the Cliffords $VW_aV^\adj$ commute up to phase, so
+their actions on Pauli labels commute exactly.
+
+Section~\ref{sec:blocks} makes the comparison on individual matrix
+blocks. This allows $V$ to mix the control and data registers.
+Section~\ref{sec:optimal} uses the rank calculation to show that large
+block overlaps concentrate on a single coset of an isotropic subspace.
+When $m\geq8r$ and the average block overlap exceeds $p^{-r}$, each
+shift in that subspace admits exact agreement on the relevant Pauli
+labels. This forces a stronger bound outside the coset and determines
+the optimum.
+
+Vectors are columns, ranks are over $\F$ and averages are uniform.
+Write $\ind$ for an indicator, $\e t=\exp(2\pi i t/p)$,
+$\ip MN=\tau(M^\adj N)$ and $A^{-\T}=(A^{-1})^\T$.
+We fix an order on matrix entries and omit idle registers in formulas.
+Theorem and appendix numbers refer to the preprint when one is cited.
+\section{The fourth Pauli uniformity norm}\label{sec:uniformity}
+
+\subsection{Pauli derivatives}
+
+For $a=(s,t)\in\F^{2n}$ put $W_a=X_sZ_t$, where
+\[
+ X_s\ket q=\ket{q+s},\qquad
+ Z_t\ket q=\e{t^\T q}\ket q.
+\]
+The Pauli group $\PP=\C^{(1)}$ is generated by the $W_a$ and the scalar
+$p$th roots of unity, together with $iI$ when $p=2$. Its normalizer is
+the Clifford group $\C^{(2)}$. For $b=(s',t')$ we have
+\begin{align}
+ W_a W_b&=\e{t^\T s'}W_{a+b},&
+ W_a W_b W_a^\adj&=\e{[a,b]}W_b,\label{eq:weyl}\\
+ [a,b]&=t^\T s'-{t'}^\T s,&
+ \tau(W_a^\adj W_b)&=\ind_{a=b}.\notag
+\end{align}
+The $W_b$ therefore form an orthonormal basis, and every matrix $M$ has
+the expansion
+\[
+ M=\sum_b\widehat M(b)W_b,\qquad \widehat M(b)=\ip{W_b}M .
+\]
+Since $\E_a\e{[a,b]}=\ind_{b=0}$, averaging the conjugates of $M$ over
+all Paulis leaves only the term with $b=0$.
+\begin{equation}\label{eq:twirl}
+ \E_a W_a M W_a^\adj
+ =\sum_b\widehat M(b)W_b\,\E_a \e{[a,b]}
+ =\widehat M(0)W_0
+ =\tau(M)I.
+\end{equation}
+
+In particular, $\E_a\tau(\partial_aM)=|\tau(M)|^2$. This gives the
+equivalence of \eqref{eq:rec} with the average of iterated derivatives
+in \cite[Definitions~7 and~8]{Bao}.
+For the norm of order two, \eqref{eq:weyl} and character orthogonality
+give
+\begin{align}
+ \tau(\partial_aM)
+ &=\tau(W_aMW_a^\adj M^\adj)
+   =\sum_b\e{[a,b]}|\widehat M(b)|^2,\notag\\
+ \pn M2^4
+ &=\E_a\Bigl|\sum_b\e{[a,b]}|\widehat M(b)|^2\Bigr|^2
+   =\sum_b|\widehat M(b)|^4.\label{eq:P2}
+\end{align}
+Applying \eqref{eq:P2} to $\partial_aM$ gives
+\begin{align}
+ \pn M3^8
+ &=\E_a\sum_b\bigl|\ip{W_b}{W_a M W_a^\adj M^\adj}\bigr|^4
+ \notag\\
+ &=\E_a\sum_b\bigl|\ip{W_a^\adj W_b}{M W_a^\adj M^\adj}\bigr|^4
+ \notag\\
+ &=\E_a\sum_b\bigl|\ip{W_b}{M W_a M^\adj}\bigr|^4.
+ \label{eq:P3}
+\end{align}
+In the last step we used that $W_a^\adj W_b$ and $W_a^\adj$ agree with
+$W_{b-a}$ and $W_{-a}$ up to scalar phases. We then relabeled $b$ and
+replaced $a$ by $-a$.
+
+Conjugation by a Clifford permutes the $W_a$ up to phase. For Cliffords
+$C,D$ we have
+\[
+ \bigl|\ip{W_b}{(CMD)W_a(CMD)^\adj}\bigr|
+ =\bigl|\ip{C^\adj W_bC}{M(DW_aD^\adj)M^\adj}\bigr|,
+\]
+so relabeling both indices in \eqref{eq:P3} gives
+\begin{equation}\label{eq:invariance}
+ \pn{CMD}3=\pn M3 .
+\end{equation}
+
+Idle qudits have no effect on the norm or on the level. For
+$U=U_0\otimes I$ with $j$ idle qudits, \eqref{eq:rec} gives
+\[
+ \partial_{(a,b)}U=\partial_a U_0\otimes I,\qquad
+ \pn U k=\pn{U_0}k.
+\]
+Also $U(W_a\otimes W_b)U^\adj=(U_0W_aU_0^\adj)\otimes W_b$, and by
+induction on the level, tensoring with a Pauli preserves membership in
+each level. We may therefore take $j=0$ for the rest of this section.
+
+\subsection{Reduction to a cubic phase}\label{sec:reduction}
+
+Let $F$ be the permutation in \eqref{eq:gate}, so that
+$U^\adj\ket a=\ket{F(a)}$ and $U\ket a=\ket{F^{-1}(a)}$. To invert $F$
+we first recover the old matrix, and then use it to recover the old
+value of $c$.
+\begin{equation}\label{eq:inv}
+ F^{-1}(x,y,z,B,c)
+ =\bigl(x,y,z,B-xy^\T,c-(B-xy^\T)z\bigr).
+\end{equation}
+Take a shift $t=(u,v,w,T,s)$ and a basis label $a=(x,y,z,B,c)$. Then
+\[
+ UX_tU^\adj\ket a=UX_t\ket{F(a)}=U\ket{F(a)+t}
+ =\ket{F^{-1}(F(a)+t)}.
+\]
+Write $(x',y',z',B',c')=F^{-1}(F(a)+t)$ and $D=T-uv^\T$. Since
+\[
+ F(a)+t=(x+u,\;y+v,\;z+w,\;B+xy^\T+T,\;c+Bz+s),
+\]
+formula \eqref{eq:inv} gives
+\begin{align}
+ (x',y',z')&=(x+u,y+v,z+w),\notag\\
+ B'&=B+xy^\T+T-(x+u)(y+v)^\T\notag\\
+   &=B+D-xv^\T-uy^\T,\label{eq:shiftB}\\
+ c'&=c+Bz+s-B'(z+w)\notag\\
+   &=c+Bz+s-(B+D-xv^\T-uy^\T)(z+w)\notag\\
+   &=c+s-Bw-D(z+w)+xv^\T(z+w)+uy^\T(z+w).
+ \label{eq:shiftc}
+\end{align}
+Everything here is affine in $a$ except for the two terms $x(v^\T z)$
+and $u(y^\T z)$ of $c'$. We separate them from the rest by writing
+$c'=L_t(a)+Q_{u,v}(x,y,z)$, where
+\begin{align}
+ Q_{u,v}(x,y,z)&=x(v^\T z)+u(y^\T z),\notag\\
+ L_t(a)&=c+s-Bw-D(z+w)+x(v^\T w)+u(y^\T w).\notag
+\end{align}
+The register $c$ enters $L_t(a)$ only as a summand. So we may first add
+$Q_{u,v}(x,y,z)$ to $c$ and then apply the affine part, which gives the
+factorization
+\begin{align}
+ S_{u,v}(a)&=(x,y,z,B,c+Q_{u,v}(x,y,z)),\notag\\
+ A_t(a)&=(x',y',z',B',L_t(a)),\notag\\
+ UX_tU^\adj&=A_t S_{u,v}.\label{eq:shear}
+\end{align}
+We use the same letter for a permutation of the basis labels and for its
+unitary. The map $A_t$ is invertible, since we can recover $(x,y,z)$,
+then $B$ and then $c$ from its value.
+
+We now find the level of each factor. Let $A(q)=Mq+b$ with $M$
+invertible. For a function $f$ taking values in $\F$, let
+$D_f\ket q=\e{f(q)}\ket q$. We have
+\begin{align}
+ A X_h Z_\ell A^\adj&=\e{-\ell^\T M^{-1}b}X_{Mh}Z_{M^{-\T}\ell},
+ \label{eq:affine}\\
+ D_f X_h Z_\ell D_f^\adj\ket q
+ &=\e{\ell^\T q+f(q+h)-f(q)}\ket{q+h}.\notag
+\end{align}
+Thus $A$ is Clifford, and so is $D_f$ if $\deg f\leq2$, since then
+$f(q+h)-f(q)$ is affine in $q$.
+In particular $A_t$ is Clifford, and so is $UZ_\ell U^\adj$, because
+\[
+ UZ_\ell U^\adj\ket a=UZ_\ell\ket{F(a)}=\e{\ell^\T F(a)}\ket a
+\]
+and $\ell^\T F(a)$ has degree at most two.
+
+For the shear, let $d=(x,y,z)$ and $Q=Q_{u,v}$. In the registers $d$ and
+$c$ we have
+\begin{align*}
+ S_{u,v}X_{(h,k)}S_{u,v}^\adj\ket{d,c}
+ &=S_{u,v}X_{(h,k)}\ket{d,c-Q(d)}\\
+ &=\ket{d+h,\;c+k+Q(d+h)-Q(d)},\\
+ S_{u,v}Z_{(h,k)}S_{u,v}^\adj\ket{d,c}
+ &=\e{h^\T d+k^\T(c-Q(d))}\ket{d,c}.
+\end{align*}
+The first permutation is affine and the second exponent is quadratic, so
+both operators are Clifford and $S_{u,v}\in\C^{(3)}$. This argument
+applies to any shear $(d,c)\mapsto(d,c+Q(d))$ with $\deg Q\leq2$.
+
+Multiplication by Cliffords on either side preserves the third level.
+Indeed, for $C,D\in\C^{(2)}$ and $S\in\C^{(3)}$ we have
+$D\PP D^\adj=\PP$, and hence
+\[
+ (CSD)\PP(CSD)^\adj
+ =C(S\PP S^\adj)C^\adj\subseteq C\C^{(2)}C^\adj=\C^{(2)}.
+\]
+Together with \eqref{eq:shear} this gives
+\begin{equation}\label{eq:fourth}
+ UW_{t,\ell}U^\adj=(UX_tU^\adj)(UZ_\ell U^\adj)
+ =A_t S_{u,v}(UZ_\ell U^\adj)\in\C^{(3)},
+ \qquad U\in\C^{(4)}.
+\end{equation}
+
+We insert the same factorization into the norm. In \eqref{eq:rec} we may
+index the derivatives by $(-t,\ell)$. Since
+$W_{-t,\ell}^\adj=Z_{-\ell}X_t$,
+\begin{align}
+ \partial_{(-t,\ell)}U
+ &=W_{-t,\ell}\,UZ_{-\ell}X_tU^\adj\notag\\
+ &=W_{-t,\ell}(UZ_{-\ell}U^\adj)(UX_tU^\adj)\notag\\
+ &=W_{-t,\ell}(UZ_{-\ell}U^\adj) A_t S_{u,v}.\notag
+\end{align}
+All factors to the left of $S_{u,v}$ are Clifford, so
+\eqref{eq:invariance} removes them.
+\begin{equation}
+ \pn U4^{16}
+ =\E_{t,\ell}\pn{\partial_{(-t,\ell)}U}3^8
+   =\E_{u,v}\pn{S_{u,v}}3^8. \label{eq:meanS}
+\end{equation}
+
+It remains to diagonalize the shear. On the register $c$ let
+$\mathcal F\ket c=p^{-m/2}\sum_b\e{b^\T c}\ket b$. Then
+\[
+ \mathcal F X_s\mathcal F^\adj=Z_s,\qquad
+ \mathcal F Z_s\mathcal F^\adj=X_{-s},
+\]
+so $\mathcal F$ is Clifford. For fixed $(x,y,z)$ the shear translates $c$
+by $Q_{u,v}(x,y,z)$, and $\mathcal F$ turns this translation into
+multiplication by $\e{b^\T Q_{u,v}(x,y,z)}$. The unused register $B$ can be omitted. By \eqref{eq:invariance},
+\begin{align}
+ \pn{S_{u,v}}3
+ &=\pn{\mathcal F S_{u,v}\mathcal F^\adj}3
+   =\pn{D_{f_{u,v}}}3,\notag\\
+ f_{u,v}(x,b,y,z)
+ &=b^\T Q_{u,v}(x,y,z)\notag\\
+ &=(b^\T x)(v^\T z)+(b^\T u)(y^\T z).\label{eq:cubic}
+\end{align}
+
+\subsection{Counting the third differences}
+
+By \eqref{eq:meanS} and \eqref{eq:cubic} we have to average
+$\pn{D_{f_{u,v}}}3^8$ over $u$ and $v$. The third difference of
+$f_{u,v}$ is linear in the three $x$-directions and in the three
+$y$-directions. Averaging over these six vectors leaves two systems of
+linear equations, and we count their solutions.
+
+For $\alpha\in\F^3$ define
+\[
+ M(\alpha)=
+ \begin{pmatrix}
+  0&\alpha_3&\alpha_2\\
+  \alpha_3&0&\alpha_1\\
+  \alpha_2&\alpha_1&0
+ \end{pmatrix},
+ \qquad \nu(\alpha)=\dim\ker M(\alpha).
+\]
+For $s\geq1$ and $\alpha,\beta\in\F^3$, put
+\begin{equation}\label{eq:N}
+ N_s(\alpha,\beta)
+ =\ind_{\beta=0}\,p^{s\nu(\alpha)}
+  +\ind_{M(\alpha)\beta=0}\,(p^s-1)p^{(s-1)\nu(\alpha)}.
+\end{equation}
+
+\begin{proposition}\label{prop:count}
+For all $m,r\geq1$ and $j\geq0$,
+\begin{equation}\label{eq:count}
+ \pn U4^{16}=p^{-4(m+r)}
+ \sum_{\alpha,\beta\in\F^3}N_m(\alpha,\beta)N_r(\beta,\alpha).
+\end{equation}
+In particular, $\pn U4<1$ and \eqref{eq:mainP} holds.
+\end{proposition}
+
+\begin{proof}
+Write $\delta_h f(q)=f(q+h)-f(q)$. For any $\F$-valued function $g$ we have
+\[
+ |\E_q\e{g(q)}|^2
+ =\E_{q,q'}\e{g(q')-g(q)}
+ =\E_{q,h}\e{\delta_h g(q)}.
+\]
+For a diagonal phase, $\partial_{(s,t)}D_f=D_{\delta_{-s}f}$. We unfold
+\eqref{eq:rec} and apply the last identity to
+$g=\delta_{h_2}\delta_{h_1}f$ to obtain
+\[
+ \pn{D_f}3^8
+ =\E_{h_1,h_2}\bigl|\E_q\e{\delta_{h_2}\delta_{h_1}f(q)}\bigr|^2
+ =\E_{q,h_1,h_2,h_3}\e{\delta_{h_3}\delta_{h_2}\delta_{h_1}f(q)}.
+\]
+
+Now let $f=f_{u,v}$. Write $h_i=(x_i,b_i,y_i,z_i)$ and collect the
+directions as columns
+\[
+ X=[x_1\ x_2\ x_3],\quad R=[b_1\ b_2\ b_3],\quad
+ Y=[y_1\ y_2\ y_3],\quad Z=[z_1\ z_2\ z_3].
+\]
+Here $X,R$ have $m$ rows and $Y,Z$ have $r$ rows. Put
+$\alpha=Z^\T v$ and $\beta=R^\T u$, so that $\alpha_k=v^\T z_k$ and
+$\beta_k=b_k^\T u$. The third difference is the alternating sum
+\[
+ \delta_{h_3}\delta_{h_2}\delta_{h_1}f(q)
+ =\sum_{I\subseteq\{1,2,3\}}(-1)^{3-|I|}
+       f\Bigl(q+\sum_{i\in I}h_i\Bigr).
+\]
+By \eqref{eq:cubic}, $f$ is a sum of products of three linear forms.
+When these products are multiplied out, a term involving just the
+directions indexed by $J$ has total coefficient
+\[
+ \sum_{J\subseteq I\subseteq\{1,2,3\}}(-1)^{3-|I|}
+ =\ind_{|J|=3}.
+\]
+This cancellation works also in characteristics two and three. Only
+terms using each direction once survive, so
+\begin{align}
+ \delta_{h_3}\delta_{h_2}\delta_{h_1}f(q)
+ &=\sum_{\substack{i,j,k\\\text{pairwise distinct}}}
+   \bigl((b_j^\T x_i)(v^\T z_k)+(b_k^\T u)(y_i^\T z_j)\bigr)\notag\\
+ &=\sum_{\substack{i,j,k\\\text{pairwise distinct}}}
+       \bigl(x_i^\T b_j\alpha_k+y_i^\T z_j\beta_k\bigr)\notag\\
+ &=\Tr(X^\T R M(\alpha))+\Tr(Y^\T Z M(\beta)).
+ \label{eq:polarize}
+\end{align}
+The last line holds because $M(\alpha)$ has entry $\alpha_k$ in position
+$(j,i)$ whenever $\{i,j,k\}=\{1,2,3\}$. The traces are over $\F$.
+
+For any matrix $A$ of the same size as $X$,
+\[
+ \E_X\e{\Tr(X^\T A)}
+ =\prod_{i,j}\E_{s\in\F}\e{s A_{ij}}=\ind_{A=0},
+\]
+and the same holds for $Y$. Neither $\alpha$ nor $\beta$ involves $X$ or
+$Y$. Substituting \eqref{eq:polarize} in \eqref{eq:meanS} and averaging
+first over $X$ and $Y$, we obtain
+\begin{equation}\label{eq:prob}
+ \pn U4^{16}
+ =\Pr_{R,Z,u,v}\bigl[R M(\alpha)=0,\ ZM(\beta)=0\bigr].
+\end{equation}
+
+To prove \eqref{eq:count}, we fix the values $\alpha,\beta\in\F^3$ and
+count the solutions of the two systems
+\[
+ RM(\alpha)=0,\quad R^\T u=\beta,
+ \qquad
+ ZM(\beta)=0,\quad Z^\T v=\alpha .
+\]
+The first system involves only $(R,u)$ and the second only $(Z,v)$, so we
+may count them separately. Let $K=\ker M(\alpha)$, so that
+$|K|=p^{\nu(\alpha)}$. Since $M(\alpha)$ is symmetric, the equation
+$RM(\alpha)=0$ says that the transposed rows $r_1,\ldots,r_m$ of $R$ lie
+in $K$. The second equation is $\sum_i u_ir_i=\beta$. For fixed $u$,
+\[
+ \#\{(r_1,\ldots,r_m)\in K^m:\ \textstyle\sum_i u_i r_i=\beta\}
+ =
+ \begin{cases}
+  |K|^m\ind_{\beta=0},&u=0,\\
+  |K|^{m-1}\ind_{\beta\in K},&u\ne0 .
+ \end{cases}
+\]
+In the second case take an index $i$ with $u_i\ne0$. The $r_j$ with
+$j\ne i$ are free in $K$, and
+$r_i=u_i^{-1}(\beta-\sum_{j\ne i}u_jr_j)$ then lies in $K$ exactly when
+$\beta$ does. Summing over the $p^m$ vectors $u$ gives
+$N_m(\alpha,\beta)$ in \eqref{eq:N}. In the same way the number of
+choices of $(Z,v)$ is $N_r(\beta,\alpha)$. There are $p^{4m+4r}$ equally
+likely quadruples $(R,u,Z,v)$, which proves \eqref{eq:count}.
+
+We turn to \eqref{eq:mainP}. If $\alpha=\beta=0$, both equations in
+\eqref{eq:prob} hold. Since $\alpha$ depends only on $(Z,v)$ and $\beta$
+only on $(R,u)$, the two are independent, and
+\begin{align*}
+ \Pr[\alpha=0]&=\Pr[v=0]+\Pr[v\ne0]p^{-3}=g_r,\\
+ \Pr[\beta=0]&=\Pr[u=0]+\Pr[u\ne0]p^{-3}=g_m,\\
+ \Pr[\alpha=\beta=0]&=g_mg_r .
+\end{align*}
+This is the lower bound. For the upper bound we have to add the cases
+where $\alpha\ne0$ or $\beta\ne0$. If $a\in\F^3$ is nonzero, some
+principal minor of $M(a)$ equals $-a_i^2\ne0$, and so $\rk M(a)\geq2$.
+Since $R$ is independent of $\alpha$ and $Z$ is independent of $\beta$,
+\begin{align*}
+ \Pr[RM(\alpha)=0,\ \alpha\ne0]
+ &=\sum_{a\ne0}\Pr[\alpha=a]\,p^{-m\rk M(a)}
+ \leq p^{-2m},\\
+ \Pr[ZM(\beta)=0,\ \beta\ne0]
+ &=\sum_{a\ne0}\Pr[\beta=a]\,p^{-r\rk M(a)}
+ \leq p^{-2r}.
+\end{align*}
+The union bound proves the upper estimate in \eqref{eq:mainP}.
+The strict lower estimate follows from $g_s>p^{-3}$. Also
+$\Pr[\alpha\ne0]>0$ and, conditional on $\alpha\ne0$, the first
+equation in \eqref{eq:prob} has probability at most $p^{-2m}<1$.
+This proves $\pn U4<1$.
+\end{proof}
+
+For a Clifford $C$, each conjugated Pauli in \eqref{eq:P3} has exactly
+one nonzero coefficient, of modulus one. Hence $\pn C3=1$. If $U$
+were in $\C^{(3)}$, every $\partial_aU$ would be Clifford, giving
+$\pn U4=1$ by \eqref{eq:rec}. Proposition~\ref{prop:count} rules this
+out. Together with \eqref{eq:fourth}, this proves the hierarchy
+assertion of Theorem~\ref{thm:main}.
+
+\section{Comparing two diagonal blocks}\label{sec:blocks}
+
+We now restore the idle register $\xi$. Set $H=\F^r\oplus\F^r$ and
+$N=|H|=p^{2r}$. We call $s=(y,z)\in H$ the control and
+$(x,B,c,\xi)$ the data. Write $\D$ for the data Hilbert space,
+$\tau_{\D}$ for its normalized trace and $K_{t,s}$ for the operator
+$(\bra t\otimes I)K(\ket s\otimes I)$ on $\D$.
+
+\subsection{The relative permutations}
+
+On $\mathbb C^H\otimes\D$, \eqref{eq:inv} gives
+\begin{equation}\label{eq:controlled}
+ U=\sum_{s\in H}\ket s\bra s\otimes C_s,\qquad
+ C_s(x,B,c)=(x,B-xy^\T,c-(B-xy^\T)z).
+\end{equation}
+Each $C_s$ is a linear permutation of the data and hence a Clifford.
+For $h=(v,w)\in H$ and $b\in\F$, put
+\begin{equation}\label{eq:linear}
+ A_{h,b}(x,B,c)=(x,B-xv^\T,c-Bw+bx).
+\end{equation}
+Both maps fix $\xi$. Applying $C_s^\adj$ and then $C_{s+h}$ gives
+\begin{align}
+ C_{s+h}C_s^\adj(x,B,c)
+ &=C_{s+h}(x,B+xy^\T,c+Bz)\notag\\
+ &=(x,B-xv^\T,c+Bz-(B-xv^\T)(z+w))\notag\\
+ &=A_{h,v^\T(z+w)}(x,B,c).\label{eq:relative}
+\end{align}
+
+For any Clifford $K$, denote its action on Pauli labels by $\sigma_K$,
+so that
+\[
+ K W_a K^\adj=\lambda_K(a)W_{\sigma_K a},\qquad |\lambda_K(a)|=1 .
+\]
+Equation~\eqref{eq:weyl} gives additivity, hence linearity over the
+prime field. Also $\sigma_{K K'}=\sigma_K\sigma_{K'}$,
+$\sigma_{K^\adj}=\sigma_K^{-1}$ and $\sigma_{W_a}=I$.
+By \eqref{eq:affine}, the action of $A_{h,b}$ on the \emph{data}
+Pauli labels is
+\begin{equation}\label{eq:R}
+ R_{h,b}=A_{h,b}\oplus A_{h,b}^{-\T}.
+\end{equation}
+Here and below the data labels include both labels of each idle qudit.
+
+\subsection{A trace estimate for a single block}
+
+To compare a full Clifford $K$ with a data Clifford $D$, consider the
+Paulis that preserve each control value. They have the form
+$Z_k\otimes P_u$, with $k\in H$ and $P_u$ a data Pauli. Denote the
+data label space by $\mathcal V_{\D}$. The labels of these Paulis form
+the subspace
+\[
+ \W=\{(0,k,u):k\in H,\ u\in\mathcal V_{\D}\},\qquad
+ \pi:\W\to\mathcal V_{\D},\quad (0,k,u)\mapsto u.
+\]
+We order full labels as control shift, control phase and data label.
+For linear maps $T$ on the full label space and $R$ on
+$\mathcal V_{\D}$, define
+\begin{equation}\label{eq:agreement}
+ \begin{aligned}
+ J(T,R)&=\{q\in\W:Tq\in\W,\ \pi Tq=R\pi q\},\\
+ d(T,R)&=\codim_{\W}J(T,R).
+ \end{aligned}
+\end{equation}
+The first condition requires the output control shift to vanish.
+The second compares the two output data labels. The output control
+phase is unrestricted.
+
+\begin{lemma}\label{lem:block}
+For every Clifford $K$ on $\mathbb C^H\otimes\D$, every Clifford $D$
+on $\D$ and every $s,t\in H$,
+\begin{equation}\label{eq:block}
+ |\tau_{\D}(D^\adj K_{t,s})|^2
+ \leq p^{-d(\sigma_K,\sigma_D)}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Let $P$ range uniformly over the data Pauli representatives. Apply the
+twirl \eqref{eq:twirl} to $K_{t,s}^\adj D$ and use cyclicity to get
+\begin{align*}
+ |\tau_{\D}(D^\adj K_{t,s})|^2
+ &=\E_P\tau_{\D}\big(D^\adj K_{t,s}P K_{t,s}^\adj D P^\adj\big)\\
+ &=\E_P\tau_{\D}\big((DPD^\adj)^\adj K_{t,s}P K_{t,s}^\adj\big).
+\end{align*}
+The last product $K_{t,s}P K_{t,s}^\adj$ is the $(t,t)$ block of
+$K(\ket s\bra s\otimes P)K^\adj$. Expanding
+$\ket s\bra s=\E_{k\in H}\e{-k^\T s}Z_k$ shows that the last average is
+\[
+ \E_{k,P}\e{-k^\T s}
+ \tau_{\D}\big((DPD^\adj)^\adj
+       [K(Z_k\otimes P)K^\adj]_{t,t}\big).
+\]
+For $P=P_u$, the operator in brackets is a Pauli up to phase, with
+label $\sigma_K(0,k,u)$. Its $(t,t)$ block vanishes unless this label
+lies in $\W$. When it lies in $\W$, the trace vanishes by Pauli
+orthogonality unless its data label is $\sigma_Du$. Thus the only
+possible contributions come from $J(\sigma_K,\sigma_D)$. Each has
+modulus at most one, and their proportion is
+$p^{-d(\sigma_K,\sigma_D)}$.
+\end{proof}
+
+Without a control register, \eqref{eq:block} reduces to the familiar
+bound $|\tau(D^\adj K)|^2\leq p^{-\rk(\sigma_K-\sigma_D)}$ for two
+Cliffords on the same space. See Zhu~\cite[Appendix~B]{Zhu} for the
+corresponding fixed-point formula. Here the use of $\W$ avoids a
+factor of $N$ when extracting an individual block.
+
+\subsection{From block overlaps to commuting actions}
+
+Fix an arbitrary $V\in\C^{(3)}$ on the full space. Set
+\begin{equation}\label{eq:diag}
+ a_s=\tau_{\D}(C_s^\adj V_{s,s}),\qquad
+ \theta=\E_s|a_s|.
+\end{equation}
+Every $V_{s,s}$ is a contraction. By \eqref{eq:controlled},
+\begin{equation}\label{eq:theta}
+ |a_s|\leq1,\qquad
+ |\tau(U^\adj V)|=\left|\E_s a_s\right|\leq\theta.
+\end{equation}
+No block structure is assumed for $V$.
+
+For each full Pauli label $a$, let $T_a=\sigma_{VW_aV^\adj}$. These
+maps are defined because $V$ is third-level. They commute, since
+\[
+ (VW_aV^\adj)(VW_{a'}V^\adj)
+ =\e{[a,a']}(VW_{a'}V^\adj)(VW_aV^\adj)
+\]
+and scalar phases disappear on labels. For each $h\in H$, put
+\begin{equation}\label{eq:dh}
+ d_h=\min_{a\in\F^{2n},\, b\in\F}d(T_a,R_{h,b}),
+\end{equation}
+so the minimizing pair of labels may depend on $h$.
+
+\begin{lemma}\label{lem:pair}
+For all $s,t\in H$,
+\begin{equation}\label{eq:pair}
+ |a_t\overline{a_s}|\leq p^{-d_{t-s}/2}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Let $h=t-s$ and put $D_P=C_tPC_s^\adj$ for a data Pauli $P$.
+Twirling $V_{s,s}^\adj C_s$ gives
+\begin{align}
+ a_t\overline{a_s}
+ &=\E_P\tau_{\D}\big(C_t^\adj V_{t,t}P V_{s,s}^\adj C_s P^\adj\big)
+ \notag\\
+ &=\E_P\tau_{\D}\big(D_P^\adj V_{t,t}P V_{s,s}^\adj\big).
+ \label{eq:pairtwirl}
+\end{align}
+To express the product of the two blocks of $V$ as a block of a
+conjugated Pauli, use the identity
+\[
+ \ket t\bra s=X_h\ket s\bra s=\E_{k\in H}\e{-k^\T s}X_h Z_k.
+\]
+Writing $K_{k,P}=V(X_h Z_k\otimes P)V^\adj$, we get
+\[
+ V_{t,t}P V_{s,s}^\adj
+ =[V(\ket t\bra s\otimes P)V^\adj]_{t,s}
+ =\E_k\e{-k^\T s}(K_{k,P})_{t,s}.
+\]
+Hence
+\begin{equation}\label{eq:extract}
+ a_t\overline{a_s}=\E_{P,k}\e{-k^\T s}
+    \tau_{\D}\big(D_P^\adj(K_{k,P})_{t,s}\big).
+\end{equation}
+Each $K_{k,P}$ is a Clifford with label action $T_a$ for some $a$.
+Also $D_P$ is Clifford, and $\sigma_{D_P}=\sigma_{C_t C_s^\adj}$
+since $\sigma_P=I$. For $h=(v,w)$ and $s=(y,z)$,
+\eqref{eq:relative} gives $\sigma_{D_P}=R_{h,v^\T(z+w)}$.
+Lemma~\ref{lem:block} therefore bounds the modulus of each trace
+in \eqref{eq:extract} by $p^{-d_h/2}$.
+\end{proof}
+
+\section{The exact third-level overlap}\label{sec:optimal}
+
+\subsection{Two rank bounds}
+
+On $H$ use the nondegenerate alternating form
+\[
+ \omega(h,g)={v'}^\T w-v^\T w',\qquad h=(v,w),\quad g=(v',w').
+\]
+For $R=R_{h,b}$ and $Q=R_{g,e}$, let $M=RQ-QR$. We will need
+\begin{equation}\label{eq:commrank}
+ \rk M=2m\,\ind_{\omega(h,g)\ne0},\qquad M(R-I)=0.
+\end{equation}
+Write the active data shift and phase labels as $(x,B,c)$ and
+$(\lambda,\Lambda,\mu)$, respectively. By \eqref{eq:linear}, the
+action on phase labels is
+\[
+ A_{h,b}^{-\T}(\lambda,\Lambda,\mu)
+ =\big(\lambda+\Lambda v+(v^\T w-b)\mu,\ 
+       \Lambda+\mu w^\T,\ \mu\big).
+\]
+On shift labels, $A_{h,b}A_{g,e}$ sends $c$ to
+$c-B(w+w')+(b+e+{v'}^\T w)x$. Reversing the order replaces
+${v'}^\T w$ by $v^\T w'$. Subtracting in both the shift and phase
+coordinates gives
+\begin{equation}\label{eq:comm}
+ M(x,B,c,\lambda,\Lambda,\mu)
+ =(0,0,\omega(h,g)x,-\omega(h,g)\mu,0,0).
+\end{equation}
+The idle coordinates of the difference are zero. The two nonzero
+blocks have rank $m$ each when $\omega(h,g)\ne0$. Since $R$ fixes
+both $x$ and $\mu$, we also have $MR=M$. This proves
+\eqref{eq:commrank} in every characteristic.
+
+\begin{lemma}\label{lem:rank}
+If $\omega(h,g)\ne0$, then
+\begin{align}
+ d_h+d_g&\geq m,\label{eq:weakrank}\\
+ d_h=0&\quad\Longrightarrow\quad d_g\geq2m.\label{eq:strongrank}
+\end{align}
+\end{lemma}
+
+\begin{proof}
+Choose minimizers in \eqref{eq:dh} for $h$ and $g$. Write $T,S$ for
+the two commuting full label actions and $R=R_{h,b},Q=R_{g,e}$ for
+the corresponding data actions. Put
+\[
+ X=J(T,R),\qquad Y=J(S,Q),\qquad F=\ker\big((RQ-QR)\pi\big)\leq\W.
+\]
+Since $\pi$ is onto, \eqref{eq:commrank} gives $\codim_{\W}F=2m$.
+
+Take $q\in X\cap Y$ such that $Tq\in Y$ and $Sq\in X$. The two
+orders of composition give
+\[
+ RQ\pi q=R\pi Sq=\pi TSq=\pi STq=Q\pi Tq=QR\pi q.
+\]
+Thus $q\in F$. Requiring $q\in X\cap Y$ costs at most $d_h+d_g$
+dimensions. On $X\cap Y$, both $T$ and $S$ take values in $\W$,
+so the two further conditions impose at most $d_g$ and $d_h$
+additional independent equations, respectively. This proves
+$2m\leq2(d_h+d_g)$.
+
+Suppose now that $d_h=0$. Then $X=\W$, so $T\W\subseteq\W$ and
+$\pi T=R\pi$ on $\W$. The second identity in \eqref{eq:commrank}
+gives
+\[
+ (RQ-QR)\pi(T-I)=(RQ-QR)(R-I)\pi=0.
+\]
+In particular $(T-I)\W\subseteq F$. Consider the linear map
+\[
+ \varphi:Y\longrightarrow F/(Y\cap F),\qquad
+ q\longmapsto (T-I)q+(Y\cap F).
+\]
+If $q\in\ker\varphi$, then $Tq\in Y$. Also $Sq\in\W=X$ since $q\in Y$.
+The preceding comparison of the two orders now gives $q\in F$.
+Thus $\ker\varphi\subseteq Y\cap F$, and rank--nullity yields
+\[
+ \dim Y\leq\dim(Y\cap F)+\dim F-\dim(Y\cap F)=\dim F.
+\]
+It follows that $d_g=\codim_{\W}Y\geq2m$.
+\end{proof}
+
+\subsection{An isotropic subspace of shifts}
+
+Continue to fix $V\in\C^{(3)}$. Put
+\[
+ \alpha=p^{-r},\qquad \eta=p^{-m/4}.
+\]
+By Lemma~\ref{lem:rank}, the shifts $h$ with $d_h<m/2$ are pairwise
+orthogonal for $\omega$. Their span is therefore isotropic. Every
+isotropic subspace $L$ satisfies $L\subseteq L^\perp$ and
+$\dim L+\dim L^\perp=2r$. When $\dim L<r$, adjoining any vector
+in $L^\perp\setminus L$ preserves isotropy. We can thus choose an
+isotropic $L$ of dimension $r$ containing all these shifts.
+Then $L=L^\perp$, $|L|/N=\alpha$, and Lemma~\ref{lem:pair} gives
+\begin{equation}\label{eq:off}
+ t-s\notin L\quad\Longrightarrow\quad |a_t a_s|\leq\eta .
+\end{equation}
+
+Let $A=\max_s |a_s|$ and choose $s_0$ attaining it. If $A>0$, then
+\eqref{eq:off} bounds $|a_t|$ by $\eta/A$ off $s_0+L$. Thus
+\begin{equation}\label{eq:split}
+ \theta\leq \alpha A+(1-\alpha)\eta/A .
+\end{equation}
+To obtain the exact optimum we use the ranks inside $L$ to improve
+the bound outside $L$.
+
+\begin{lemma}\label{lem:coset}
+Assume $m\geq8r$. If $\theta>\alpha$, then $d_h=0$ for every
+$h\in L$ and $d_g\geq2m$ for every $g\notin L$.
+\end{lemma}
+
+\begin{proof}
+Since $\eta\leq\alpha^2$, \eqref{eq:split} gives
+$A(1-A)<\alpha(1-\alpha)$. As $A\geq\theta>\alpha$, factoring gives
+$(A-\alpha)(A-(1-\alpha))>0$, so $A>1-\alpha$.
+
+Assume that $d_h>0$ for some $h\in L$. Put
+\[
+ d=\min\bigl\{4r,\max_{h\in L}d_h\bigr\},\qquad q=p^{-d/2}.
+\]
+Then $\alpha^2\leq q\leq 2^{-1/2}<3/4$. We claim that
+$d_g\geq 8r-d$ for every $g\notin L$. When $d=4r$, this follows
+from $d_g\geq m/2$. Otherwise, since $L=L^\perp$, there is an $h\in L$
+with $\omega(h,g)\ne0$. Now \eqref{eq:weakrank} gives
+$d_g\geq m-d_h\geq 8r-d$.
+
+Consequently, for $t\notin s_0+L$, \eqref{eq:pair} gives
+$A|a_t|\leq p^{-(8r-d)/2}=\alpha^4/q$. Inserting this in the
+coset average and using $A>1-\alpha$ gives
+\begin{equation}\label{eq:A}
+ 1<\frac{\theta}{\alpha}\leq A+\frac{(1-\alpha)\alpha^3}{q A},
+ \qquad 1-A<\frac{\alpha^3}{q}.
+\end{equation}
+
+Now choose $h\in L$ with $d_h\geq d$. Then $|a_s a_{s+h}|\leq q$
+by \eqref{eq:pair}. Expanding $(A-|a_s|)(A-|a_{s+h}|)\geq0$ gives
+\[
+ |a_s|+|a_{s+h}|\leq A+q/A .
+\]
+Translation by $h$ permutes $s_0+L$, so the mean of $|a_s|$ there is
+at most $(A+q/A)/2$. Applying this improvement inside the coset gives
+\[
+ 1<\frac{\theta}{\alpha}\leq
+ \frac{A+q/A}{2}+\frac{(1-\alpha)\alpha^3}{q A}.
+\]
+Multiply by $2A$ and use \eqref{eq:A} to get
+\[
+ 1<(1-A)^2+q+\frac{2(1-\alpha)\alpha^3}{q}
+ <q+\frac{2(1-\alpha)\alpha^3}{q}+\frac{\alpha^6}{q^2}.
+\]
+The last expression is convex in $q$ on $[\alpha^2,3/4]$. At
+$q=\alpha^2$ it equals $2\alpha\leq1$. At $q=3/4$ it is at most
+$3/4+1/6+1/36=17/18$, since $\alpha\leq1/2$ and
+$\alpha(1-\alpha)\leq1/4$. This contradiction proves $d_h=0$ on $L$.
+
+For each $g\notin L$, take $h\in L$ with $\omega(h,g)\ne0$.
+Equation~\eqref{eq:strongrank} now gives $d_g\geq2m$.
+\end{proof}
+
+\subsection{Attaining the bound}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Section~\ref{sec:uniformity} proves the hierarchy assertion and
+\eqref{eq:mainP}. Assume $m\geq8r$. It suffices to consider
+$\theta>\alpha$, since the right side of \eqref{eq:mainR} exceeds
+$\alpha$. Lemma~\ref{lem:coset} and \eqref{eq:pair} give
+$|a_t|\leq p^{-m}/A$ for every
+$t\notin s_0+L$. Thus
+\begin{equation}\label{eq:finalbound}
+ |\tau(U^\adj V)|\leq\theta
+ \leq \alpha A+(1-\alpha)p^{-m}/A
+ \leq \alpha+(1-\alpha)p^{-m}.
+\end{equation}
+For the last inequality, subtract the middle bound from the right
+side to obtain
+\[
+ (1-A)\left(\alpha-\frac{(1-\alpha)p^{-m}}{A}\right)\geq0.
+\]
+The second factor is strictly positive since $A>\alpha$ and
+$p^{-m}\leq\alpha^2$.
+
+Finally $V_0$ sends $c$ to $c-Bz$, so the quadratic shear calculation
+in Section~\ref{sec:reduction} gives $V_0\in\C^{(3)}$. The normalized
+trace of $U^\adj V_0$ counts the fraction of basis labels on which
+the two permutations agree. By \eqref{eq:inv}, this is
+\[
+ \Pr[xy^\T=0]
+ =\Pr[y=0]+\Pr[y\ne0,\ x=0]
+ =p^{-r}+(1-p^{-r})p^{-m}.
+\]
+This proves \eqref{eq:mainR} for every $j\geq0$.
+\end{proof}
+
+\subsection{Bounds for other matrix sizes}\label{sec:sizes}
+
+For all $m,r\geq1$ the same argument yields
+\begin{equation}\label{eq:general}
+ \alpha+(1-\alpha)p^{-m}\leq \rho_3(U)
+ \leq\max\big\{\sqrt\eta,\ \alpha+(1-\alpha)\eta\big\}.
+\end{equation}
+The lower bound comes from $V_0$. For the upper bound, if
+$A\leq\sqrt\eta$, then $\theta\leq\sqrt\eta$. Otherwise the right
+side of \eqref{eq:split} is convex in $A$ on $[\sqrt\eta,1]$, so its
+maximum occurs at an endpoint. This proves \eqref{eq:general}.
+
+Averaging \eqref{eq:off} over $s,t$ and using $|a_t a_s|\leq1$
+on the remaining pairs gives the simpler estimate
+\begin{equation}\label{eq:square}
+ \rho_3(U)^2\leq\alpha+(1-\alpha)\eta .
+\end{equation}
+For $m=r$, \eqref{eq:square} gives $\rho_3(U)^2\leq p^{-r}+p^{-r/4}$ on
+$r^2+4r$ active qudits. For every $n\geq14$ one can take
+\[
+ r=\left\lfloor\frac{\sqrt{4n+25}-5}{4}\right\rfloor,\qquad
+ m=4r,\qquad j=n-4r^2-10r .
+\]
+Then $r\geq1$, $j\geq0$ and $\eta=\alpha$, so
+$\pn U4>p^{-3/8}$ and $\rho_3(U)^2\leq2p^{-r}-p^{-2r}$.
+
+\subsection{Where an optimal gate agrees with the permutation}
+
+Assume again that $m\geq8r$. Write $U=G_z F_y$,
+where $F_y$ subtracts $xy^\T$ from $B$ and $G_z$ subtracts $Bz$
+from $c$. Here $y,z$ denote the control registers. For fixed
+$y_0,z_0\in\F^r$, the gates
+\[
+ G_z F_{y_0}\qquad\text{and}\qquad G_{z_0}F_y
+\]
+are third-level, since fixing a control turns the corresponding
+shear into a linear map. The first agrees with $U$ exactly when
+$x(y-y_0)^\T=0$. The second agrees exactly when
+$(B-xy^\T)(z-z_0)=0$. For fixed $x,y,z$ with $z\ne z_0$, a uniform
+matrix $B$ makes $(B-xy^\T)(z-z_0)$ uniform in $\F^m$.
+Both families therefore attain the optimum $\alpha+(1-\alpha)p^{-m}$.
+
+We now give a necessary condition for optimality. For $Y\leq\F^r$,
+let $Y^\perp$ denote its orthogonal complement for the usual dot product.
+
+\begin{corollary}\label{cor:equality}
+Assume $m\geq8r$ and $V\in\C^{(3)}$ attains $\rho_3(U)$.
+After multiplying $V$ by a scalar of modulus one, there are $s_0\in H$
+and $Y\leq\F^r$ such that for $S=s_0+(Y\oplus Y^\perp)$,
+\begin{align*}
+ V(\ket s\otimes\psi)&=U(\ket s\otimes\psi)
+ &&(s\in S,\ \psi\in\D),\\
+ \tau_{\D}(C_s^\adj V_{s,s})&=p^{-m} &&(s\notin S).
+\end{align*}
+\end{corollary}
+
+\begin{proof}
+Equality in \eqref{eq:finalbound} forces $A=1$. Every term in the
+average must attain its individual bound, so $|a_s|=1$ on $s_0+L$
+and $|a_s|=p^{-m}$ elsewhere. Equality in the triangle inequality in
+\eqref{eq:theta} gives a common phase. Remove it. For $s\in s_0+L$,
+the contraction $C_s^\adj V_{s,s}$ has normalized trace one, so it is
+the identity. Indeed, each diagonal entry has real part at most one,
+and equality for every entry fixes each basis vector. As $V$ is unitary,
+all other blocks in that column vanish.
+
+It remains to determine the form of $L$. Fix $h=(v,w)\in L$.
+For each $s=(y,z)\in s_0+L$, the Clifford $K_h=V(X_h\otimes I)V^\adj$
+takes $\ket s\otimes\psi$ to
+$\ket{s+h}\otimes A_{h,v^\T(z+w)}\psi$ by \eqref{eq:relative}.
+For each data Pauli $P$, the operator $K_h(I\otimes P)K_h^\adj$
+is a Pauli. On the output slice $s+h$ it acts by
+$A_{h,b}P A_{h,b}^\adj$ with $b=v^\T(z+w)$. A Pauli has the same
+data label on every slice, so $R_{h,v^\T(z+w)}$ is constant on the coset.
+By \eqref{eq:linear} and \eqref{eq:R}, different values of $b$ give
+different $R_{h,b}$. Replacing $s$ by $s+(v',w')$ shows that
+$v^\T w'=0$ for all $(v,w),(v',w')\in L$. Taking $Y$ to be the
+projection of $L$ onto the first factor, we get
+$L\subseteq Y\oplus Y^\perp$. Both spaces have dimension $r$.
+\end{proof}
+
+The two families above realize $Y=\{0\}$ and $Y=\F^r$, respectively.
+When $r=1$ and $m\geq8$, these are the only possibilities for $Y$.
+Thus the set of control slices on which an optimizer agrees with $U$
+up to a common phase is exactly a line $y=y_0$ or a line $z=z_0$.
+
+\section{Further questions}\label{sec:further}
+
+For fixed $p$, define
+\[
+ b_p(\varepsilon)=
+ \inf_{n\geq1}\ 
+ \inf_{\substack{U\in\mathrm U(p^n)\\ \pn U4\geq\varepsilon}}
+ \rho_3(U),\qquad 0<\varepsilon\leq1 .
+\]
+Corollary~\ref{cor:alln} gives $b_p(p^{-3/8})=0$, whereas
+\cite[Theorem~2]{Bao} gives $b_p(\varepsilon)>0$ for $\varepsilon$
+sufficiently close to one. What is the supremum of the thresholds
+at which $b_p$ vanishes? In particular, does $b_p(\varepsilon)>0$
+hold for every $\varepsilon>p^{-3/8}$?
+
+For this family, how far below $m=8r$ does \eqref{eq:mainR} persist?
+At orders $k\geq5$ the same examples satisfy $\rho_{k-1}(U)=1$,
+since $U\in\C^{(4)}$ and the hierarchy is nested.
+
+\section*{Author contributions and use of AI}
+
+Most of the original arguments are due to the author. The author
+used ChatGPT (OpenAI) to check proofs and calculations, study related
+work, explore extensions and revise the exposition. ChatGPT supplied
+the comparison of two diagonal blocks in Lemma~\ref{lem:pair} with
+little input from the author.
+
+During revision, ChatGPT proposed and drafted the exact overlap proof,
+including Lemma~\ref{lem:block}, the stronger rank bound~\eqref{eq:strongrank}
+and Lemma~\ref{lem:coset}. It also proposed and drafted the additional
+optimizers, the improved bounds in Section~\ref{sec:sizes} and
+Corollary~\ref{cor:equality}, and assisted with computational checks,
+references and typesetting. The author takes responsibility for the manuscript.
+
+\clearpage
+\begin{thebibliography}{99}
+\setlength{\itemsep}{0.55em}
+\setlength{\parskip}{0pt}
+
+\bibitem{Bao}
+Z.~Bao, J.~Bri\"et, D.~Castro-Silva, P.~van Dordrecht and J.~Helsen,
+\emph{On Clifford hierarchy testing and near-extremizers of
+noncommutative uniformity norms}, \arxiv{2605.26983} (2026).
+
+\bibitem{survey}
+J.~Bri\"et, D.~Castro-Silva, A.~Dutt and T.~Gur,
+\emph{Additive combinatorics and quantum information theory},
+Electronic Colloquium on Computational Complexity,
+Report~\mbox{TR26-371} (2026), \arxiv{2612.18993}.
+
+\bibitem{BGJ}
+K.~Bu, W.~Gu and A.~Jaffe,
+\paper{10.1073/pnas.2515667122}{Quantum higher-order Fourier analysis
+and the Clifford hierarchy}, Proc.\ Natl.\ Acad.\ Sci.\ USA
+\textbf{122} (2025), no.~45, e2515667122. \arxiv{2508.15908}.
+
+\bibitem{GC}
+D.~Gottesman and I.~L.~Chuang,
+\paper{10.1038/46503}{Demonstrating the viability of universal quantum
+computation using teleportation and single-qubit operations},
+Nature \textbf{402} (1999), 390--393.
+
+\bibitem{G98}
+W.~T.~Gowers,
+\paper{10.1007/s000390050065}{A new proof of Szemer\'edi's theorem
+for arithmetic progressions of length four},
+Geom.\ Funct.\ Anal.\ \textbf{8} (1998), 529--551.
+
+\bibitem{G01}
+W.~T.~Gowers, \paper{10.1007/s00039-001-0332-9}{A new proof of
+Szemer\'edi's theorem}, Geom.\ Funct.\ Anal.\ \textbf{11} (2001),
+465--588.
+
+\bibitem{GH}
+W.~T.~Gowers and O.~Hatami,
+\paper{10.1070/SM8872}{Inverse and stability theorems for approximate
+representations of finite groups}, Sb.\ Math.\ \textbf{208} (2017),
+no.~12, 1784--1817. \arxiv{1510.04085}.
+
+\bibitem{GT}
+B.~Green and T.~Tao,
+\paper{10.55016/ojs/cdm.v4i2.62086}{The distribution of polynomials over
+finite fields, with applications to the Gowers norms},
+Contrib.\ Discrete Math.\ \textbf{4} (2009), no.~2, 1--36.
+\arxiv{0711.3191}.
+
+\bibitem{HRT}
+Z.~He, L.~Robitaille and X.~Tan,
+\paper{10.4230/LIPIcs.TQC.2026.2}{Characterization of permutation gates
+in the third level of the Clifford hierarchy}, in
+\emph{21st Conference on the Theory of Quantum Computation, Communication
+and Cryptography (TQC 2026)}, LIPIcs \textbf{389} (2026), 2:1--2:17.
+\arxiv{2510.04993}.
+
+\bibitem{Hinsche}
+M.~Hinsche, Z.~Bao, P.~van Dordrecht, J.~Eisert, J.~Bri\"et and
+J.~Helsen, \paper{10.1145/3798129.3800801}{Clifford testing:
+algorithms and lower bounds}, in \emph{Proceedings of the 58th Annual ACM
+Symposium on Theory of Computing (STOC 2026)}, 2026, 869--873.
+Full version \arxiv{2510.07164}.
+
+\bibitem{JU}
+A.~Jamneshan and B.~\"Unal,
+\emph{The Weyl-orbit embedding and a representation-theoretic
+characterization of the Clifford hierarchy}, \arxiv{2606.16862v3} (2026).
+
+\bibitem{LMS}
+S.~Lovett, R.~Meshulam and A.~Samorodnitsky,
+\paper{10.4086/toc.2011.v007a009}{Inverse conjecture for the Gowers norm
+is false}, Theory Comput.\ \textbf{7} (2011), 131--145.
+\arxiv{0711.3388}.
+
+\bibitem{TZ}
+T.~Tao and T.~Ziegler,
+\paper{10.1007/s00026-011-0124-3}{The inverse conjecture for the Gowers
+norm over finite fields in low characteristic},
+Ann.\ Comb.\ \textbf{16} (2012), 121--188. \arxiv{1101.1469}.
+
+\bibitem{Unal}
+B.~\"Unal, \emph{Norm properties of quantum uniformity measures},
+\arxiv{2610.17454} (2026).
+
+\bibitem{Zhu}
+H.~Zhu, \paper{10.1103/PhysRevA.96.062336}{Multiqubit Clifford groups
+are unitary 3-designs}, Phys.\ Rev.\ A \textbf{96} (2017), 062336.
+\arxiv{1510.02619}.
+
+\end{thebibliography}
+\end{document}
