@@ -14,11 +14,7 @@ December 26: added *Counterexamples to Structure Conjectures for Matroids Exclud
 
 December 27: added seven preprints: *Positivity of Connected Kerov Polynomials for Jack Characters*, *Two Conjectures of Koolen and Bang on Geometric Distance-Regular Graphs*, *Wilf-Equivalence of Finite Sets of Patterns Is Undecidable*, *RE-Completeness and Exact Dimensions for Quantum Solutions of Modular Linear Systems*, *A Decidability Dichotomy for Homomorphism Indistinguishability over Minor-Closed Graph Classes*, *Free Energy and Dimensions of Random Young Diagrams*, *The Boundary of the Multidimensional Young Graph*.
 
-December 27: added *Zero-Error Transmission at Prescribed Block Lengths*.
-
 December 27: added four preprints: *The Complexity Spectrum of Exact Quantum Satisfiability with a Single Stoquastic Projector*, *A Four-Qubit Unitary with No Causally Faithful Circuit*, *Communication-Optimal MIP\* = RE*, *The Lattice of Closed Qubit Gate Families*.
-
-December 27: version 2 of *Zero-Error Transmission at Prescribed Block Lengths*, now titled *Arbitrarily Delayed Zero-Error Transmission and Superactivation of Quantum Channels*. Revised and extended. The new abstract adds a bound within 1 + o(1) qubits per use of the maximum, an exact transition at any prescribed block length, a single helper channel with qutrit output for superactivation, and undecidability in fixed dimensions. The folder was renamed to match the new title.
 
 December 28: added three preprints: *Undecidability of Quantum State Preparation without Communication*, *Constant Approximate Degree and Unbounded Quantum Query Complexity*, *Exponential Quantum Advantage for Total Functions in Three-Party Number-on-Forehead Communication*.
 
