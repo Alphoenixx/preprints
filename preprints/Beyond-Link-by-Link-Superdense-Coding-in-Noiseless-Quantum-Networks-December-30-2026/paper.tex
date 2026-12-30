@@ -1,0 +1,575 @@
+\documentclass[aps,prl,reprint]{revtex4-2}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amsthm}
+\usepackage{tgtermes,newtxmath}
+\usepackage{microtype}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\definecolor{relayink}{HTML}{243344}
+\definecolor{bottleneck}{HTML}{154D93}
+\definecolor{distributor}{HTML}{006B61}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+  pdftitle={Beyond Link-by-Link Superdense Coding in Noiseless Quantum Networks},
+  pdfkeywords={quantum network coding, index coding, guessing games, multiple unicast}
+}
+\newcommand{\Q}{\mathrm{Q},0}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\EA}{\mathrm{EA}}
+\newcommand{\cl}{\mathrm{cl}}
+\newcommand{\rev}{\mathrm{rev}}
+\newcommand{\gn}{\operatorname{gn}}
+\newcommand{\cC}{\mathcal C}
+\newcommand{\Y}{\mathcal Y}
+\newcommand{\ket}[1]{\lvert #1\rangle}
+\newcommand{\HH}{\mathrm{H}}
+\newcommand{\refdoi}[2]{\href{https://doi.org/#1}{#2}}
+
+\begin{document}
+
+\title{Beyond Link-by-Link Superdense Coding in Noiseless Quantum Networks}
+\author{(author: see paper.pdf)}
+\affiliation{Department of Computer Science and Engineering,
+Government College of Engineering and Ceramic Technology, Kolkata, India}
+
+\begin{abstract}
+With preshared entanglement, superdense coding doubles every
+classically achievable rate on a noiseless network. We construct
+directed acyclic networks where the gain grows polynomially in
+the number $k$ of source--destination pairs. Starting from a
+product state, all pairs can simultaneously approach a rate of
+two classical bits per round with zero error. The rate region remains $[0,2]^k$
+with arbitrary preshared entanglement. Under unrestricted classical
+network coding the common rate is at most $k^{-\alpha}$ for some
+absolute $\alpha>0$.
+\end{abstract}
+\maketitle
+
+\paragraph{Introduction.}
+Holevo's 1973 bound \cite{Holevo} limits an unassisted qubit to
+one classical bit. In 1992 Bennett and Wiesner \cite{BW}
+introduced superdense coding.
+
+Suppose every classical link in a noiseless communication network
+is replaced by a quantum link of the same dimension. Superdense
+coding allows us to double every classically achievable rate,
+provided entanglement is available. Does this exhaust the advantage
+of quantum communication? We show that even a network that must
+generate and distribute its own entanglement can exceed this benchmark.
+
+Let $\cC(G)$ be the closed rate region for independent uniform
+classical messages, unrestricted coding and vanishing joint error.
+Edge $e$ carries $c_e$ bits per round. With $c_e$ qubits instead,
+write $\cC_{\Q}$ for a product initial state across vertices and
+$\cC_{\EA}$ for arbitrary preshared entanglement. No communication
+is free. Denote the largest common rates in $\cC$ and $\cC_{\Q}$
+by $C_{\cl}$ and $C_{\Q}$.
+
+In 2006 Leung, Oppenheim and Winter \cite[Sec.~IV.D]{LOW} asked
+whether $\cC_{\EA}(G)=2\cC(G)$ (Proposition~P).
+In 2011 Jain, Franceschetti and Meyer \cite[Theorem~III.3, Fig.~2]{JFM}
+distributed Bell pairs over extra edges to beat routing for quantum
+messages. Our comparison allows all classical network codes.
+
+\noindent\textbf{Theorem.}
+\textit{For some absolute $\alpha>0$ and every sufficiently large $k$,
+there is a finite noiseless directed acyclic network $G_k$ with
+$k$ pairs such that}
+\begin{equation}\label{eq:main}
+ \boxed{\begin{aligned}
+ \cC_{\Q}(G_k)&=\cC_{\EA}(G_k)=[0,2]^k,\\
+ 0<C_{\cl}(G_k)&\le k^{-\alpha}.
+ \end{aligned}}
+\end{equation}
+\textit{Zero-error protocols approach the corner $(2,\ldots,2)$.}
+Thus Proposition~P fails by an unbounded factor,
+\[
+ \boxed{\frac{C_{\Q}(G_k)}{C_{\cl}(G_k)}
+              \ge 2k^\alpha\longrightarrow\infty .}
+\]
+
+\noindent\textbf{Organization.}
+We use a reverse index code for the quantum protocol. A guessing
+game gives a gap between directions, which we amplify by
+lexicographic products \cite{BKL}.
+
+\noindent\textbf{Conventions and notation.}
+Logs are binary, $x_T=(x_i)_{i\in T}$, and $F^\rev$ reverses
+all arcs of $F$.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+ x=1pt,y=1pt,
+ v/.style={circle,draw=relayink,fill=white,minimum size=21pt,
+   line width=.7pt,inner sep=0pt},
+ edge/.style={-{Stealth[length=4.4pt,width=3.6pt]},draw=relayink,
+   line width=.75pt,shorten >=.5pt,shorten <=.5pt},
+ supply/.style={edge,draw=distributor,dash pattern=on 3pt off 2pt,
+   line width=.65pt},
+ lab/.style={inner sep=2.5pt}]
+ \node[v,draw=distributor,fill=distributor,text=white] (o) at (100,73) {$o$};
+ \node[anchor=west,text=distributor,font=\small] at (114,73) {$6kB$ per link};
+ \node[v] (si) at (0,0) {$s_i$};
+ \node[v] (sj) at (39,0) {$s_j$};
+ \node[v,fill=bottleneck!6] (p) at (78,0) {$p$};
+ \node[v,fill=bottleneck!6] (q) at (122,0) {$q$};
+ \node[v] (ti) at (161,0) {$t_i$};
+ \node[v] (tj) at (200,0) {$t_j$};
+ \foreach \u in {si,sj,p,q,ti,tj}
+    \draw[supply] (o) -- (\u);
+ \draw[edge] (sj) -- node[lab,below] {$B$} (p);
+ \draw[edge,draw=bottleneck,line width=1.6pt]
+    (p) -- node[lab,below,text=bottleneck] {$B$} (q);
+ \draw[edge] (q) -- node[lab,below] {$1$} (ti);
+ \draw[edge,rounded corners=8pt] (si.310) -- (20,-24)
+   -- node[lab,below] {$B$} (58,-24) -- (p.230);
+ \draw[edge,rounded corners=8pt] (q.310) -- (142,-24)
+   -- node[lab,below] {$1$} (180,-24) -- (tj.230);
+ \draw[edge,rounded corners=10pt] (si.south) -- (0,-47)
+   -- node[lab,above] {$1$} (200,-47) -- (tj.south);
+\end{tikzpicture}
+\caption{Two branches for $i\to j$ in $F$. The lower edge carries
+side information. The bold edge is shared and the dashed edges
+distribute states from $o$.}
+\label{fig:network}
+\end{figure}
+
+\paragraph{The network.}
+In index coding on a loopless digraph $F$ on $[k]$, one
+sender knows all $x_i$. Receiver $i$ wants $x_i$ and knows
+$x_{N_i^-}$, where $N_i^-,N_i^+$ are its in- and out-neighbors.
+For $\ell$ broadcast bits and $t$ bits per message,
+$\beta(F)=\inf\ell/t$ is the same for zero and vanishing error
+\cite[Remark~1]{AK}.
+
+For an integer $B\ge1$ take pairs $(s_i,t_i)$, relays $p,q$ and
+a distributor $o$ with no input. The edges (Fig.~\ref{fig:network}) are
+\begin{equation}\label{eq:edges}
+ \begin{aligned}
+ s_i&\xrightarrow{B}p\xrightarrow{B}q\xrightarrow{1}t_i
+        &&(i\in[k]),\\
+ s_i&\xrightarrow{1}t_j &&(i\to j\text{ in }F),\\
+ o&\xrightarrow{6kB}v &&(v\ne o).
+ \end{aligned}
+\end{equation}
+Fix the classical coins by averaging. Then $o$ sends constants.
+For $t$ bits per message in $\tau$ rounds the transcript $P$ on
+the single edge $p\to q$ satisfies
+\[
+ |P|\le\tau B,\qquad \widehat x_i=d_i(P,x_{N_i^-}).
+\]
+Broadcasting $P$ preserves the error. Thus $\beta(F)\le
+\liminf\tau B/t$ as the error vanishes. By time sharing,
+\begin{equation}\label{eq:class}
+ 1/k\le C_{\cl}\le B/\beta(F).
+\end{equation}
+
+\paragraph{The one-qubit cut.}
+Only $q\to t_i$ enters $\{o,t_i\}\cup\{s_j:j\ne i\}$.
+This side's memory $R$ is initially independent of the $h_i$-bit
+message $Z_i$. Each qubit $A$ received adds
+\[
+ I(Z_i:A\mid R)=S(A\mid R)-S(A\mid RZ_i)\le 2 ,
+\]
+since $|S(A\mid\cdot)|\le1$ for von Neumann entropy.
+By data processing and Fano's inequality at error $\epsilon$,
+\[
+ (1-\epsilon)h_i-1\le I(Z_i:\widehat Z_i)\le 2\tau .
+\]
+Hence $\cC_{\EA}\subseteq[0,2]^k$.
+
+\paragraph{Physical mechanism.}
+Suppose $F^\rev$ admits a zero-error broadcast of $B$ bits
+for single-bit messages. Two copies give $x_i\in\F^2$ and
+\begin{equation}\label{eq:reverse}
+ E(x)\in\F^{2B},\qquad d_i^\rev(E(x),x_{N_i^+})=x_i .
+\end{equation}
+In reverse, $t_i$ sends $x_i$ to $q$ and to $s_j$ for $j\in N_i^-$.
+Relay $q$ sends $E(x)$ via $p$ to all sources.
+
+Vertex $o$ prepares a coherent superposition of these executions.
+The sources encode their messages as phases. Hadamard measurements
+erase the auxiliary registers, and the vertices that computed the
+words in reverse can cancel the measurement phases \cite{KLGNR}.
+All communication follows the forward edges \eqref{eq:edges}.
+
+\paragraph{Forward quantum code.}
+Vertex $o$ distributes
+\begin{equation}\label{eq:state}
+ 2^{-k}\sum_{x\in(\F^2)^k}\ket{x}_q
+ \bigotimes_i\bigl(\ket{x_i}_{t_i}\ket{E(x),x_{N_i^+}}_{s_i}\bigr).
+\end{equation}
+For each solid edge of capacity $c$, $o$ sends one half of
+each of $c$ Bell pairs to each endpoint. Including \eqref{eq:state},
+the loads from $o$ are at most $6kB$ qubits,
+\[
+ \begin{array}{c|c@{\qquad}c|c}
+ s_i&3(B+|N_i^+|)&p&(k+1)B\\
+ t_i&3+|N_i^-|&q&B+3k
+ \end{array}.
+\]
+For message $z_i\in\F^2$, source $s_i$ applies the phase
+$(-1)^{z_i\cdot d_i^\rev(a)}$ on basis input $a$. By
+\eqref{eq:reverse} the total phase is $(-1)^{z\cdot x}$.
+Measuring a word $w$ in the Hadamard basis gives a factor
+\[
+ \langle u|\HH^{\otimes |w|}\ket w
+       =2^{-|w|/2}(-1)^{u\cdot w}.
+\]
+Superdense coding carries $2c$ bits per solid edge. For
+$E(x)$ and $x_j$, respectively, $s_i$ sends
+\[
+ s_i\xrightarrow{\alpha_i\in\F^{2B}}p,\qquad
+ s_i\xrightarrow{\lambda_{ij}\in\F^2}t_j\quad(j\in N_i^+).
+\]
+Relay $p$ sends $a=\sum_i\alpha_i$ to $q$, which cancels
+the broadcast phase on $\ket x_q$ by applying
+\[
+ (-1)^{a\cdot E(x)}=\prod_i(-1)^{\alpha_i\cdot E(x)} .
+\]
+Relay $q$ measures $x$ in the Hadamard basis and sends the
+two bits $\nu_j$ for $x_j$ to $t_j$. Each $t_j$ can now cancel
+its remaining factor
+\[
+ (-1)^{\mu_j\cdot x_j},\qquad
+ \mu_j=\nu_j+\sum_{i\in N_j^-}\lambda_{ij}.
+\]
+After normalization the destinations hold
+\[
+ 2^{-k}\sum_x(-1)^{z\cdot x}\ket x
+       =\bigotimes_j\HH^{\otimes2}\ket{z_j}.
+\]
+Measuring in the Hadamard basis gives $z_j$. One block per
+round on four-edge paths gives $2\tau/(\tau+3)\to2$. Hence
+\begin{equation}\label{eq:cube}
+ [0,2]^k\subseteq\cC_{\Q}\subseteq\cC_{\EA}\subseteq[0,2]^k .
+\end{equation}
+
+\paragraph{The side-information graph.}
+We seek $D$ with $\beta(D)>\beta(D^\rev)$. Set $N=[5]$,
+$\bar T=N\setminus T$ and $d=10^6$. For nonempty $T,S\subseteq N$
+let $h_T=H(Y_T)$ and $a_T=\lceil dh_T\rceil$ using Kaced's
+law \cite{Kaced} at $\varepsilon=1/16$,
+\[
+ \begin{array}{c|c}
+ 16\Pr(Y=y)&y\\ \hline
+ 1&00000,\ 01100,\ 10010,\ 11000\\
+ 3&00001,\ 01001,\ 10001,\ 11001
+ \end{array}
+\]
+Each projection has an atom of mass in $[1/16,1/2]$, so
+$h_T\ge1/16$. Write $U=(U_T)_T$, similarly $M,K$, and
+$X_T=(X_i)_{i\in T}$. Subscript $-T$ omits block $T$. Each
+vertex sees all vertices in the blocks listed in its row.
+\begin{equation}\label{eq:graph}
+ \begin{array}{c|c|l}
+  &\text{size}&\text{in-neighbors}\\ \hline
+ U_T&a_T-200& U_{-T},W,K\\
+ M_T&d|T|& M_{-T},U,X_T\\
+ X_i&d&(U_S,M_S)_{S\ni i}\\
+ W&a_N&X_N\\
+ K_T&a_T&M_T
+ \end{array}
+\end{equation}
+Call the $R$ vertices of the 62 blocks $U_T,M_T$ return coordinates.
+Put $n=|V(D)|$ and $b=n-R=5d+a_N+\sum_T a_T$.
+In the guessing game \cite{Baber}, each vertex guesses its
+symbol from its in-neighbors over an alphabet of size $s\ge2$.
+On the set $\mathcal A$ where all guesses are correct,
+$\Rightarrow$ denotes functional dependence. By \eqref{eq:graph},
+\[
+ \begin{array}{rcl}
+ D&:&(U,M)\Rightarrow(X_N,K)\Rightarrow W,\\
+ D^\rev&:&(U,M)\Rightarrow(W,K,M)\Rightarrow X_N .
+ \end{array}
+\]
+Thus $|\mathcal A|\le s^R$. Maximizing over strategies, we
+prove for $\delta=500$ that
+\begin{equation}\label{eq:win}
+ \max|\mathcal A_D|\le s^{R-\delta},\qquad
+ \max|\mathcal A_{D^\rev}|=s^R.
+\end{equation}
+
+\paragraph{Entropy bound on $D$.}
+For the uniform law on a nonempty winning set, put
+$\Delta=R-H_s(U,M)=R-\log_s|\mathcal A_D|$ in base $s$.
+For return coordinates $V$ and their complement $V'$,
+\[
+ H_s(V\mid V')=R-\Delta-H_s(V')\ge |V|-\Delta .
+\]
+Set $A_T=(U_{-T},M)$, $C_T=(U_{-N},M_{-T})$ and
+\[
+ Q_T=d|T|-H_s(X_T\mid X_{\bar T},W).
+\]
+Since $A_T\Rightarrow(K,X_{\bar T})$, $(A_T,W)\Rightarrow U_T$
+and $X_N\Rightarrow W$, we have
+\begin{align*}
+ &a_T-200-\Delta\le H_s(U_T\mid A_T)\\
+ &\quad\le H_s(W\mid A_T)\le H_s(W\mid X_{\bar T})\\
+ &\quad= H_s(X_T\mid X_{\bar T})-H_s(X_T\mid X_{\bar T},W)\\
+ &\quad\le Q_T .
+\end{align*}
+For the upper bound we recover $U_N,M_T$ together.
+\[
+ \begin{aligned}
+ C_T&\Rightarrow K_{-T},\\
+ (C_T,W,K_T)&\Rightarrow (U,M_{-T})\Rightarrow X_{\bar T},\\
+ (C_T,W,K_T,X_T)&\Rightarrow (U_N,M_T).
+ \end{aligned}
+\]
+Hence
+\begin{align*}
+ &a_N-200+d|T|-\Delta\le H_s(U_N,M_T\mid C_T)\\
+ &\quad\le H_s(W,K_T,X_T\mid C_T)\\
+ &\quad\le a_N+a_T+H_s(X_T\mid C_T,W,K_T)\\
+ &\quad\le a_N+a_T+d|T|-Q_T .
+\end{align*}
+Thus
+\begin{equation}\label{eq:qt}
+ |Q_T-dh_T|\le |Q_T-a_T|+1\le 201+\Delta .
+\end{equation}
+
+\paragraph{A non-Shannon inequality.}
+Write $\bar f_J=f_{\bar J}$, $13=\{1,3\}$, etc.
+Let $L(f)=\sum_J c_J f_J$. For each $J$ with $c_J\ne0$
+we give the positive weights $w_z=16\Pr(Y_{\bar J}=z)$.
+\[
+ \begin{array}{@{}l|r|l@{}}
+ J& c_J&(w_z)_z\\ \hline
+ 13,14,23,24&1&6,6,2,1,1\\
+ 15,25&2&7,7,1,1\\
+ 12&3&12,2,1,1\\
+ 123,124&-1&12,3,1\\
+ 34&-1&3,3,3,3,1,1,1,1\\
+ 5&-1&4,4,3,3,1,1\\
+ 125&-3&14,1,1\\
+ 1,2&-2&6,6,1,1,1,1
+ \end{array}
+\]
+Since $\sum_Jc_J=\sum_Jc_J|J|=0$ and $\sum_J|c_J|=22$,
+\begin{align*}
+ h_{\bar J}&=4-\tfrac1{16}\sum_z w_z\log w_z,\\
+ 8L(\bar h)&=10+6\log3-7\log7\\
+ &=\log\frac{746496}{823543}<-\log\frac{11}{10}<-\tfrac18 ,
+\end{align*}
+where $(11/10)^8>2$.
+The inequality of Makarychev et al. \cite[Theorem~1]{MMRV}
+at $n=2$, $(u,v,z,x_1,x_2)=(X_1,X_2,X_5,X_3,X_4)$ is
+$L((H_s(X_J))_J)\ge0$. Conditioning on $W$ and using
+\eqref{eq:qt} gives
+\begin{align*}
+ \bar Q_J&=d(5-|J|)-H_s(X_N\mid W)+H_s(X_J\mid W),\\
+ 0&\le L((H_s(X_J\mid W))_J)=L(\bar Q)\\
+ &\le dL(\bar h)+22(201+\Delta)\\
+ &<-15625+22(201+\Delta).
+\end{align*}
+Hence $\Delta>15625/22-201>500$.
+
+\paragraph{Winning on $D^\rev$.}
+Take the alphabet $\mathbb Z/s\mathbb Z$, $\rho=\log s$ and
+$r=16\lfloor d\rho/16\rfloor$. Let $\Y$ be the binary
+$r\times5$ matrices with $r\Pr(Y=y)$ copies of each row $y$.
+For $n_z=r\Pr(Y_T=z)$, the number of distinct projections is
+\[
+ \frac{2^{rh_T}}{(r+1)^7}\le
+ P_T=\frac{r!}{\prod_z n_z!}\le 2^{rh_T}.
+\]
+The count vector $(n_z)_z$ in $r$ independent draws has
+probability $P_T2^{-rh_T}$, maximal among at most $(r+1)^7$
+vectors since the counts sum to $r$. Moving one count
+from $m_u>n_u$ to $m_v<n_v$ on the support multiplies the
+probability by $m_un_v/((m_v+1)n_u)>1$.
+
+Since $h_T\le3$, $r>d\rho-16$ and $\rho\ge1$,
+\begin{align*}
+ r+1&\le 1+d\rho\le(1+d)^\rho<s^{20},\\
+ 2^{rh_T}&\ge s^{dh_T}2^{-48}\ge s^{dh_T-48},\\
+ s^{a_T-189}&< s^{dh_T-188}\le P_T\le s^{a_T}.
+\end{align*}
+Choose $y(U)\in\Y$ greedily in lexicographic order of $U$.
+Each earlier $U'$ agreeing off $T$ forbids $y_T(U')$.
+Every projection has equally many completions by row permutation.
+The excluded fraction is at most
+\[
+ \sum_T\frac{s^{a_T-200}-1}{P_T}<31s^{-11}<1 .
+\]
+Thus $(y_T,U_{-T})\Rightarrow U_T$. Index $y_T$ by $[y_T]$
+in $a_T$ symbols and encode each column $y_i$ in $d$ symbols
+since $2^r\le s^d$. For $M_T=(M_{Ti})_{i\in T}$, $|M_{Ti}|=d$,
+the reverse rules modulo $s$ are
+\begin{align*}
+ W&=[y_N(U)],\qquad K_T=[y_T(U)],\\
+ X_i&=y_i+\sum_{S\ni i}M_{Si},\\
+ U_T:\quad y_i&=X_i-\sum_{S\ni i}M_{Si}\quad(i\in T),\\
+ M_T:\quad M_{Ti}&=X_i-y_i-\sum_{S\ni i,\,S\ne T}M_{Si}.
+\end{align*}
+In \eqref{eq:graph} reversed, $W,K_T$ see $U$, $X_i$ reads $y_i$
+from $W$, $M_T$ reads $y_T$ from $K_T$, and $U_T$ knows
+$M,U_{-T}$. Extend the rules arbitrarily elsewhere. Each
+return tuple extends uniquely to a win, proving \eqref{eq:win}.
+
+\paragraph{From winning sets to broadcasts.}
+Fixing the $\ell$ broadcast bits of a zero-error code leaves a
+guessing strategy over $2^t$ symbols. By \eqref{eq:win},
+\[
+ 2^{nt}\le 2^\ell\max|\mathcal A|
+ \ \Longrightarrow\
+ \begin{cases}
+ \beta(D)\ge b+\delta,\\
+ \beta(D^\rev)\ge b.
+ \end{cases}
+\]
+On $D^\rev$ let $w$ extend the return coordinates of $x$ to a win.
+Since $e=x-w$ vanishes there, broadcast its other $b$ symbols.
+For guessing rule $g_i$ and in-neighborhood $I_i$,
+\[
+ x_i=e_i+g_i(x_{I_i}-e_{I_i}).
+\]
+Thus $\beta(D^\rev)=b$. The same code works for every $s$.
+
+\paragraph{Amplification.}
+For distinct $u,v\in V(D)^m$ let $j$ be their first differing
+coordinate. In $F=D^{\circ m}$, $u\to v$ iff $u_j\to v_j$ in $D$.
+Put $k=n^m$, $B=b^m$. By Arbabjolfaei and Kim
+\cite[Eq.~(7)]{AK},
+\begin{equation}\label{eq:product}
+ \begin{aligned}
+ F^\rev&=(D^\rev)^{\circ m},\\
+ \beta(F)&=\beta(D)^m\ge(b+\delta)^m,\\
+ \beta(F^\rev)&=\beta(D^\rev)^m=B .
+ \end{aligned}
+\end{equation}
+For a scalar reverse code, encode each first-coordinate class
+in $b^{m-1}$ symbols by induction. At each position use the
+$b$-symbol code across classes. A receiver computes the broadcasts
+of all incoming classes, decodes its own class broadcast, then its
+symbol.
+
+By \eqref{eq:class}, \eqref{eq:cube} and \eqref{eq:product},
+with $\gamma=\log_n(1+\delta/b)$,
+\[
+ 0<C_{\cl}(G_k)\le\left(\frac b{b+\delta}\right)^m=k^{-\gamma},
+ \quad C_{\Q}(G_k)=2 .
+\]
+For $n^m\le k<n^{m+1}$, $m\ge1$, add $k-n^m$ disjoint
+unit links for new pairs, with a unit link from $o$ to each
+endpoint for Bell halves. Each new pair has quantum capacity
+two. Since $k<n^{2m}$, $C_{\cl}(G_k)\le n^{-m\gamma}\le
+k^{-\gamma/2}$. Thus \eqref{eq:main} holds with $\alpha=\gamma/2$.
+Each capacity-$c$ link represents $c$ parallel unit links.\hfill$\square$
+
+\noindent\textbf{Corollary 1 (Index coding).}
+\textit{Reversal can change the broadcast rate by a polynomial
+factor.} By \eqref{eq:product},
+\[
+ \frac{\beta(F)}{\beta(F^\rev)}\ge(1+\delta/b)^m=|V(F)|^\gamma .
+\]
+
+\noindent\textbf{Corollary 2 (Guessing games).}
+\textit{One digraph separates the directions for every $s\ge2$.}
+By \eqref{eq:win},
+\[
+ \gn(D,s)=\log_s\max|\mathcal A_D|
+ \le R-\delta<R=\gn(D^\rev,s).
+\]
+Taking limits gives $\gn(D)<\gn(D^\rev)$, answering
+Baber et al.\ \cite[Theorem~3.4, Problem~6.8]{Baber} affirmatively.
+
+\noindent\textbf{Corollary 3 (Classical network coding).}
+\textit{A genuine one-way bottleneck exists, as asked by Riis
+in 2007 \cite[p.~6]{Riis}.}
+Split each return vertex of $D$ into an input with its outgoing
+arcs and a paired output with its incoming arcs \cite[Sec.~8.2]{Riis}.
+The interior is acyclic. Give each arc unit capacity and replace
+each interior vertex by a unit edge from its incoming side to its
+outgoing side. This construction commutes with reversal.
+Each input and each head of a new edge may forward its single
+symbol unchanged, since each successor can apply the intended
+encoding function locally. Thus a solution gives guesses that
+win on every return tuple. Conversely, if $\max|\mathcal A|=s^R$,
+every return tuple occurs by injectivity, and evaluating guesses
+in order solves the network. By \eqref{eq:win} this holds for
+every $s\ge2$ in reverse and for none in the original direction.
+
+\paragraph{Conclusion.}
+Superdense coding still sends two bits per qubit. The extra gain
+comes from the distributed state \eqref{eq:state}. Both that state
+and the Bell pairs fit on the links from $o$. Holevo's bound
+for an unassisted link remains intact.
+
+\paragraph{AI Use Disclosure.}
+The author used ChatGPT (OpenAI, GPT-6.3 Astra) to study related
+work and check arguments. ChatGPT assisted
+with checking the construction and proofreading. It contributed
+to the joint entropy estimate \eqref{eq:qt} and the extension to
+arbitrary alphabets. The author takes full responsibility for the
+manuscript.
+
+\begin{thebibliography}{99}
+
+\bibitem{Holevo}
+A.~S. Holevo,
+\href{https://www.mathnet.ru/eng/ppi903}{Bounds for the quantity of
+information transmitted by a quantum communication channel},
+\emph{Probl. Inf. Transm.} \textbf{9}, 177 (1973).
+
+\bibitem{BW}
+C.~H. Bennett and S.~J. Wiesner,
+\refdoi{10.1103/PhysRevLett.69.2881}{Communication via one- and
+two-particle operators on Einstein--Podolsky--Rosen states},
+\emph{Phys. Rev. Lett.} \textbf{69}, 2881 (1992).
+
+\bibitem{LOW}
+D.~Leung, J.~Oppenheim and A.~Winter,
+\refdoi{10.1109/TIT.2010.2048442}{Quantum network communication --- the
+butterfly and beyond}, \emph{IEEE Trans. Inf. Theory} \textbf{56}, 3478 (2010).
+
+\bibitem{JFM}
+A.~Jain, M.~Franceschetti and D.~A. Meyer,
+\refdoi{10.1063/1.3555801}{On quantum network coding},
+\emph{J. Math. Phys.} \textbf{52}, 032201 (2011).
+
+\bibitem{BKL}
+A.~Blasiak, R.~Kleinberg and E.~Lubetzky,
+\refdoi{10.1109/FOCS.2011.39}{Lexicographic products and the power
+of non-linear network coding}, \emph{Proc. IEEE FOCS} (2011), 609--618.
+
+\bibitem{AK}
+F.~Arbabjolfaei and Y.-H.~Kim,
+\refdoi{10.1109/TIT.2019.2961919}{Generalized lexicographic products
+and the index coding capacity},
+\emph{IEEE Trans. Inf. Theory} \textbf{66}, 1520 (2020).
+
+\bibitem{KLGNR}
+H.~Kobayashi, F.~Le Gall, H.~Nishimura and M.~Roetteler,
+\refdoi{10.1109/ISIT.2011.6033701}{Constructing quantum network coding
+schemes from classical nonlinear protocols},
+\emph{Proc. IEEE ISIT} (2011), 109--113.
+
+\bibitem{Kaced}
+T.~Kaced,
+\refdoi{10.1109/TIT.2018.2823328}{Information inequalities are not
+closed under polymatroid duality}, \emph{IEEE Trans. Inf. Theory} \textbf{64}, 4379 (2018).
+
+\bibitem{Baber}
+R.~Baber, D.~Christofides, A.~N. Dang, E.~R. Vaughan and S.~Riis,
+\refdoi{10.1109/TIT.2016.2628819}{Graph guessing games and
+non-Shannon information inequalities},
+\emph{IEEE Trans. Inf. Theory} \textbf{63}, 4257 (2017),
+\href{https://arxiv.org/pdf/1410.8349#page=18}{Problem~6.8}.
+
+\bibitem{MMRV}
+K.~Makarychev, Y.~Makarychev, A.~Romashchenko and N.~Vereshchagin,
+\refdoi{10.4310/CIS.2002.v2.n2.a3}{A new class of non-Shannon-type
+inequalities for entropies},
+\emph{Commun. Inf. Syst.} \textbf{2}, 147 (2002).
+
+\bibitem{Riis}
+S.~Riis,
+\href{https://arxiv.org/abs/0711.4175}{Graph entropy, network coding
+and guessing games}, arXiv:0711.4175 (2007).
+
+\end{thebibliography}
+\end{document}

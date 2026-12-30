@@ -1,0 +1,2660 @@
+
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[a4paper,hmargin=46mm,top=45mm,bottom=47mm,
+  headheight=14pt,headsep=7mm,footskip=12mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,microtype,xcolor,tikz}
+\usepackage{fancyhdr,needspace,enumitem}
+\usepackage[font=small,labelfont=bf,labelsep=period]{caption}
+\definecolor{linkblue}{RGB}{22,64,105}
+\usepackage[colorlinks=true,linkcolor=linkblue,citecolor=linkblue,
+  urlcolor=linkblue,linktoc=all,bookmarksnumbered=true,bookmarksdepth=2,
+  pdfkeywords={Secure two-party computation, malicious security,
+    computational overhead, quantum adversaries, sparse LPN},
+  pdftitle={Constant Computational Overhead for Maliciously Secure Two-Party Computation},
+  pdfsubject={Two-party computation with abort for arbitrary Boolean circuits}]{hyperref}
+\usepackage{bookmark}
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\sectionmark}[1]{\markboth{\thesection.\enspace #1}{}}
+\fancyhead[L]{\small\itshape\nouppercase{\leftmark}}
+\fancyhead[R]{\small\thepage}
+\setlength{\emergencystretch}{1.4em}
+\setlength{\parindent}{1.35em}
+\setlist[itemize]{leftmargin=1.55em,itemsep=2pt,parsep=0pt,topsep=4pt}
+\setlist[enumerate]{leftmargin=1.8em,itemsep=3pt,parsep=0pt,topsep=4pt}
+\setlength{\jot}{4pt}
+\setlength{\textfloatsep}{14pt plus 3pt minus 3pt}
+\setlength{\intextsep}{14pt plus 3pt minus 3pt}
+\renewcommand{\topfraction}{.91}
+\renewcommand{\bottomfraction}{.85}
+\renewcommand{\textfraction}{.08}
+\renewcommand{\floatpagefraction}{.74}
+\raggedbottom
+\clubpenalty=9500
+\widowpenalty=9500
+\displaywidowpenalty=9500
+\predisplaypenalty=10000
+\postdisplaypenalty=50
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}[theorem]
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{assumption}[theorem]{Assumption}
+\newtheorem{construction}[theorem]{Construction}
+\numberwithin{equation}{section}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\cF}{\mathcal F}
+\newcommand{\cFaux}{\cF_{\mathrm{aux}}}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\trans}{^{\mathsf T}}
+\newcommand{\getsr}{\mathrel{\leftarrow_{\$}}}
+\newcommand{\capprox}{\mathrel{\approx_{\mathrm q}}}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\unit}{\mathbf e}
+\newcommand{\tilO}{\widetilde O}
+\newcommand{\prg}{\mathsf{G}}
+\newcommand{\cost}{\operatorname{cost}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\Real}{\mathsf{Real}}
+\newcommand{\Ideal}{\mathsf{Ideal}}
+\newcommand{\comm}{\operatorname{comm}}
+\newcommand{\randbits}{\operatorname{rand}}
+\newcommand{\step}[2]{\par\addvspace{.6\baselineskip}\needspace{4\baselineskip}%
+  \noindent\textbf{Step #1. #2.}\enspace\ignorespaces}
+\newcommand{\stanza}[1]{\par\addvspace{.45\baselineskip}%
+  \noindent\textbf{#1.}\enspace\ignorespaces}
+\newcommand{\paper}[2]{\href{#1}{#2}}
+
+% The front page lists sections and the two main statements.
+% Subsections remain accessible from the PDF bookmarks.
+\makeatletter
+\newcommand{\resultentry}[3]{%
+  \@dottedtocline{1}{1.85em}{0pt}%
+    {\hspace*{2.75em}\hyperref[#1]{\textit{#2~\ref*{#1}. #3}}}{\pageref{#1}}}
+\newcommand{\briefcontents}{%
+  \begingroup
+  \setcounter{tocdepth}{1}%
+  \small
+  \renewcommand{\l@section}{\@dottedtocline{1}{0em}{1.85em}}%
+  \renewcommand{\@dotsep}{4.8}%
+  \setlength{\parskip}{1pt}%
+  \pdfbookmark[1]{Contents}{frontcontents}%
+  \begin{center}\normalsize\bfseries Contents\end{center}%
+  \@starttoc{toc}%
+  \endgroup}
+\makeatother
+
+\title{Constant Computational Overhead for\\
+  Maliciously Secure Two-Party Computation}
+\author{(author: see paper.pdf)}
+\date{}
+
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+  {\fontsize{15.1}{19.8}\selectfont\bfseries
+    Constant Computational Overhead for\\
+    Maliciously Secure Two-Party Computation\par}
+  \vspace{1.2em}
+  {\large (author: see paper.pdf)\par}
+  \vspace{.45em}
+  {\small Department of Computer Science and Engineering\\
+  Government College of Engineering and Ceramic Technology\\
+  Kolkata, India\par}
+\end{center}
+
+\begingroup
+\small
+\begin{center}\normalsize\bfseries Abstract\end{center}
+\noindent
+Can two parties evaluate an arbitrary Boolean circuit with malicious
+security at constant computational overhead? We give a conditional
+affirmative answer to this question of Ishai, Kushilevitz, Ostrovsky
+and Sahai (STOC 2008). For a circuit of size \(N\), our classical
+protocol uses \(O(N)+\poly(\lambda)\) bit operations in total,
+where \(\lambda\) is the security parameter. The cost includes
+preprocessing, communication and randomness. The protocol achieves
+stand-alone security with abort in the plain model against a quantum
+polynomial-time adversary that statically corrupts either party.
+We assume quantum security of decisional learning with errors and
+of sparse learning parity with noise for a fixed public matrix family.
+A deterministic polynomial-time algorithm for generating these
+matrices is part of the assumption.
+We check the gate messages on the actual transcript before releasing
+the output masks. The check reduces to a quadratic polynomial in a
+short secret vector and a sublinear number of private reads.
+Depth and fan-out are unrestricted.\par
+\medskip
+{\raggedright
+\noindent\textbf{Keywords.} Secure two-party computation, malicious security,
+\mbox{computational overhead}, quantum adversaries, sparse LPN\par}
+\endgroup
+
+\briefcontents
+\clearpage
+
+\section{Introduction}\label{sec:intro}
+
+Ishai, Kushilevitz, Ostrovsky and Sahai~\cite[Sections~5.1--5.2]{IKOS}
+obtained constant computational overhead for semi-honest two-party
+computation and asked whether the same bound is possible against
+malicious parties. We answer this question under two computational
+assumptions. The cost includes the work needed to prepare all
+correlated randomness.
+
+A single incorrect gate message can affect every later message.
+Checking the transcript at the end therefore raises two questions.
+What keeps the messages private while the computation is in progress?
+How can the parties check every gate without paying the cost of a
+generic secure computation at every gate? We mask each wire and check a
+single system of equations before opening any output.
+
+\subsection{Assumptions and cost model}\label{sec:result}
+
+Sparse learning parity with noise (LPN) supplies the masks.
+We use decisional learning with errors (LWE) only for private
+computation on short strings. Section~\ref{sec:small} fixes its
+parameters.
+A dyadic integer is a power of two. Write \(U_m\) for a uniform
+\(m\)-bit string and \(\capprox\) for computational
+indistinguishability with negligible advantage against polynomial-size
+quantum circuits with polynomial-size quantum advice independent
+of the sample. For an ensemble indexed by \(m\), size and advantage
+are measured as functions of \(m\). All logarithms are to base two.
+We write \(\getsr\) for uniform sampling, \(\wt\) for Hamming
+weight and \([m]=\{0,\ldots,m-1\}\).
+
+\begin{assumption}[Fixed sparse LPN]\label{ass:sparse}
+There are rational constants \(1/2<\alpha<1\), \(0<\beta<1\),
+an integer \(d\ge1\), and a deterministic polynomial-time algorithm
+with the following property. On input \(1^m\) for dyadic \(m\),
+the algorithm gives a matrix \(A_m\) and a positive rational \(p_m\)
+satisfying
+\[
+ \begin{aligned}
+  n_m&=2^{\lfloor\alpha\log m\rfloor},&
+  A_m&\in\F^{m\times n_m},\\
+  0<p_m&\le m^{-\beta},&
+  \max_{j\in[m]}\wt((A_m)_{j,*})&\le d .
+ \end{aligned}
+\]
+For \(s\getsr\F^{n_m}\) and independent noise \(e\in\F^m\),
+\begin{equation}\label{eq:ass}
+             (A_m,A_ms+e)\ \capprox\ (A_m,U_m).
+\end{equation}
+\needspace{12\baselineskip}
+Put \(b_m=1/p_m\) and \(t_m=mp_m\). Fix one of the following
+laws for the family. The block laws require an integer \(b_m\)
+dividing \(m\), and the fixed-weight law requires an integer \(t_m\).
+\begin{itemize}
+\item In each consecutive block of length \(b_m\), choose a uniform
+position independently. Put a one there and zeros elsewhere.
+\item Use the same positions, with an independent fair bit at each chosen
+position.
+\item Choose the support uniformly among the \(t_m\)-subsets of the
+\(m\) positions.
+\item Choose the bits independently with \(\Pr[e_j=1]=p_m\).
+\end{itemize}
+\end{assumption}
+
+The first law is the regular noise of Boyle et al.~\cite[Remark~11 and the paragraph preceding Theorem~30]{BCG}.
+We require~\eqref{eq:ass} for one fixed choice of law.
+The matrix generation algorithm is part of the hypothesis.
+The compiler uses that algorithm at several lengths. A guarantee averaged over random matrices would require
+a separate reduction. Padding by zero columns leaves the distribution
+in~\eqref{eq:ass} unchanged, so we can take \(\alpha>1/2\).
+
+\stanza{Circuit size and total cost}
+We use the circuit measure of Ishai et al.~\cite[Section~2.1]{IKOS}.
+For \(n_{\rm in}\) input bits, \(n_{\rm g}\) Boolean gates of fan-in
+at most two and \(n_{\rm out}\) output ports put
+\[
+                   N=n_{\rm in}+n_{\rm g}+n_{\rm out}.
+\]
+Let \(n_{\rm dir}\) count distinct input wires whose values are
+required as outputs by the party that does not own the input.
+The parties share the description of \(C\) and communicate over an
+authenticated classical point-to-point channel. A uniform compiler
+constructs their interactive circuits in deterministic polynomial time
+from \(C\) and \(1^\lambda\), where \(\lambda\ge1\).
+Write \(G_P,R_P,T_P\) for the number of local Boolean gates,
+random bits and bits sent by the prescribed algorithm of party \(P\).
+We charge the entire execution of the compiled circuits, including
+input-independent preprocessing. Thus
+\begin{align*}
+  \comm(\Pi_C)&=T_0+T_1, \qquad \randbits(\Pi_C)=R_0+R_1,\\
+  \cost(\Pi_C)&=G_0+G_1+\comm(\Pi_C)+\randbits(\Pi_C).
+\end{align*}
+Each transmitted bit is counted once. The connections in \(C\) and the compiled circuits are fixed.
+We exclude the cost of writing circuit descriptions. A missing or malformed message causes abort.
+
+\needspace{22\baselineskip}
+\subsection{Main result}\label{sec:main}
+
+\begin{theorem}\label{thm:main}
+\addtocontents{toc}{\protect\resultentry{thm:main}{Theorem}{Constant computational overhead}}
+Suppose Assumption~\ref{ass:sparse} holds and decisional LWE is
+quantum secure for the parameters in Section~\ref{sec:small}.
+There are constants \(c>0\), \(0<\tau<1\), an integer \(h\ge1\)
+and a uniform compiler with the following property. For every
+Boolean circuit \(C\) of size \(N\) and every \(\lambda\ge1\),
+the compiler gives a classical plain-model two-party protocol with
+\begin{equation}\label{eq:bound}
+ \boxed{\cost(\Pi_C)\le cN+c(1+\lambda)^h}\,.
+\end{equation}
+The protocol realizes \(C\) with abort against a malicious quantum
+polynomial-time adversary that statically corrupts either party.
+Its stand-alone distinguishing advantage is negligible in \(N+\lambda\).
+For \(X=\max\{N,(2\lambda)^h\}\), the same protocol satisfies
+\begin{equation}\label{eq:communication}
+\begin{aligned}
+ \comm(\Pi_C)
+   &\le n_{\rm in}+2n_{\rm g}+n_{\rm dir}+O(X^{1-\tau}),\\
+ \randbits(\Pi_C)&=O(X^{1-\tau}).
+\end{aligned}
+\end{equation}
+There is no restriction on circuit depth or fan-out.
+\end{theorem}
+
+The constants depend only on the fixed assumptions and constructions.
+In particular,
+\[
+ X^{1-\tau}\le N^{1-\tau}+(2\lambda)^{h(1-\tau)}.
+\]
+The linear communication term counts one bit per input, two per
+original gate and one per direct transfer. All other communication,
+including delivery of the output masks, is in the remainder.
+
+\begin{corollary}[Linear total cost]\label{cor:linear}
+\addtocontents{toc}{\protect\resultentry{cor:linear}{Corollary}{Linear total cost}}
+Under the hypotheses of Theorem~\ref{thm:main}, if
+\(N\ge(2\lambda)^h\), then
+\[
+\begin{aligned}
+ \cost(\Pi_C)&=O(N),\\
+ \comm(\Pi_C)&\le n_{\rm in}+2n_{\rm g}+n_{\rm dir}+O(N^{1-\tau}),\\
+ \randbits(\Pi_C)&=O(N^{1-\tau}).
+\end{aligned}
+\]
+\end{corollary}
+\begin{proof}
+We have \((1+\lambda)^h\le(2\lambda)^h\le N\) and \(X=N\).
+Substitute these bounds in~\eqref{eq:bound} and~\eqref{eq:communication}.
+\end{proof}
+
+The exponent \(h\) absorbs the cost of generic secure computation
+on short strings. We derive a sufficient choice in
+Section~\ref{sec:cost}.
+Security in \(N+\lambda\) implies the usual security in \(\lambda\)
+when \(N=\poly(\lambda)\).
+
+\needspace{15\baselineskip}
+\subsection{Two identities behind the protocol}\label{sec:overview}
+
+\stanza{The decision to release}
+We work over \(\F\).
+Write \(t_w\) for the public value on wire \(w\) and \(r_w\)
+for the sum of the two masks. At an input the sender's message
+fixes its effective input to be \(t_w+r_w\). At a gate \(z\) with
+predecessors \(x,y\) and truth function \(g_z\), the discrepancy is
+\[
+ f_z=t_z+r_z+g_z(t_x+r_x,t_y+r_y).
+\]
+Let \(P\) be corrupt and \(Q\) honest. Write \(m_z^P\) for the
+message actually sent by \(P\). Compute its prescription
+\(\widehat m_z^P\) using the data issued to \(P\) and the
+\emph{actual} public messages at earlier gates. The two prescriptions
+in Section~\ref{sec:evaluation} give
+\[
+\begin{aligned}
+ f_z&=(m_z^P+\widehat m_z^P)+(m_z^Q+\widehat m_z^Q)\\
+    &=m_z^P+\widehat m_z^P .
+\end{aligned}
+\]
+The second line uses only the honesty of \(Q\) at the current gate.
+Thus even after an earlier deviation, the simulator can determine
+whether \(f=0\) from the transcript and \(P\)'s preprocessing data.
+The parties must test this condition with negligible error
+while keeping the masks private.
+
+\needspace{12\baselineskip}
+\stanza{The cost of verification}
+Write \(r=\ell+E\), where \(\ell\) is linear in a short secret
+vector \(s\) and \(E\) is represented by private points.
+For an AND gate set \(u_w=t_w+\ell_w\). Then
+\begin{align*}
+ f_z&=u_z+E_z+(u_x+E_x)(u_y+E_y)\\
+    &=\underbrace{u_z+u_xu_y}_{\text{quadratic in }s}
+     +\underbrace{E_z+E_x(u_y+E_y)+E_yu_x}_{\text{point corrections}} .
+\end{align*}
+After evaluation, the parties choose a sparse linear check \(H\).
+Let \(h_z\) be its column at \(z\), and let \(\mu(s)\) list the
+constant, linear and quadratic monomials. Collecting coefficients
+in the first part and grouping point contributions in the second gives
+\[
+ \boxed{Hf=A\mu(s)+\sum_{e,z}c_{e,z}h_z}\,.
+\]
+Here \(A\) is public and \(c_{e,z}\) is the contribution of point
+event \(e\) to gate \(z\). The parties assemble \(A\) locally.
+They evaluate the first term privately on the short vector and obtain
+the second from private reads of public tables. The same representation supplies the
+product shares used during evaluation.
+
+\needspace{7\baselineskip}
+A wire may feed many gates. We give each use its own record,
+group noise coordinates by their total number of uses and, after
+the first group, charge repetitions to the preceding group. This keeps the total
+number of slots linear. For a fixed table of \(B\) records of
+\(O(\log B)\) bits, the read circuit uses \(O(B)\) local gates and
+\(o(B)\) private gates.
+
+\stanza{Opening the outputs}
+Wires with different sets of recipients use independent mask
+descriptions. When release begins, the simulator must explain earlier
+messages using the descriptions that will be disclosed. It does so
+using the ideal outputs. When execution stops earlier, it may instead
+replace every active honest mask. Section~\ref{sec:sim} compares the
+two contributions to the distinguishing advantage separately.
+
+\subsection{Relation to earlier work}
+
+\stanza{Computational overhead}
+Ishai et al.~\cite[Theorem~5.5 and Section~5.2]{IKOS} proposed
+postponing the consistency check until just before output delivery.
+For malicious security they obtained constant communication overhead.
+De Castro et al.~\cite{AQO} obtained maliciously secure Boolean
+computation with cost \(\tilO(N+\lambda)\) under their Ring-LWE
+assumption. Their bound controls both parameters up to logarithmic
+factors, even for \(N\) comparable to \(\lambda\).
+Our bound removes the logarithmic factors on \(N\) and allows
+a larger additive polynomial in \(\lambda\).
+
+Boyle et al.~\cite[Theorems~30, 39 and 43]{BCG} constructed
+constant-overhead malicious batch oblivious transfer (OT).
+For general Boolean circuits they obtained security up to additive
+attacks and a route to full security via constant-overhead Boolean
+circuits that detect algebraic manipulation~\cite{GIW}.
+We check the gate equations directly. In the arithmetic setting,
+Applebaum and Konstantini~\cite[Corollary~2.3 and Section~3.3]{AK}
+obtained constant arithmetic overhead for active security in the
+OT hybrid over large fields. Here costs are counted in Boolean gates
+and include the realization of the private operations.
+
+\stanza{Short descriptions and private reads}
+Our use of mask products follows Beaver~\cite{Beaver}.
+Applebaum et al.~\cite[Corollary~2 and Sections~5.2 and~6.2]{ABCM}
+used structured seeds for semi-honest computation. We use their ideas
+of iteration and matching. The occurrence counts in
+Lemma~\ref{lem:mask} account for both the propagation of an inner
+noise coordinate and the fan-out of each affected wire.
+
+\needspace{11\baselineskip}
+Boyle, Gilboa, Hamilis, Ishai and Nof~\cite[Theorem~1.1]{PIR}
+use private information retrieval to authenticate computation
+from sparse descriptions of multiplication triples. For \(m\) parties,
+\(n\) multiplication gates and weight \(w\), their bound is
+\(O(m^2wn)\), with polylogarithmic \(w\) in the stated instantiations.
+Both approaches read a public database at private positions.
+Here the reads supply the point corrections to \(Hf\), while the
+public coefficient array accounts for the quadratic part.
+
+\needspace{10\baselineskip}
+\stanza{Communication}
+Liu et al.~\cite{BitGC} obtain two bits per gate in the general case
+and \(1+o(1)\) on layered circuits. Li, Lin and Lu~\cite{LLL} and
+Lu et al.~\cite{LCCR} study low communication per garbler with
+additional terms depending on depth and input and output lengths.
+Our objective is the total Boolean work including preprocessing.
+The number of rounds may grow with the circuit.
+
+\stanza{Organization}
+Sections~\ref{sec:masks} and~\ref{sec:tools} build the masks and
+private operations. Sections~\ref{sec:protocol} and~\ref{sec:verify}
+give the protocol and its check. Sections~\ref{sec:sim}
+and~\ref{sec:cost} prove security and the cost bounds.
+Appendices~\ref{app:sample} and~\ref{app:enc} give the details of
+noise sampling and encryption, respectively.
+
+\stanza{Conventions}
+Unless specified otherwise, arithmetic is over \(\F\).
+Vectors are columns. Write \(\operatorname{SD}\) for statistical distance.
+The unit vectors are \(\unit_j\), with \(\unit_\bot=0\) by convention.
+\(D_{w,*}\) and \(D_{*,w}\) denote a row and a column.
+The notation \(\tilO\) suppresses powers of the logarithm of the
+ambient length. Private inputs and outputs may have different lengths
+for the two parties. The public circuit is available to all algorithms.
+Auxiliary quantum information is arbitrary.
+Assumption~\ref{ass:sparse} is in force throughout. Only the
+plain-model implementation in Section~\ref{sec:small} uses LWE.
+
+\clearpage
+
+\section{Masks and linear checks}\label{sec:masks}
+
+We need a pseudorandom mask with a short description and a linear
+test with few output bits. Both come from the same matrices. The
+transpose of an iterated linear map will serve twice, first to test
+a vector for zero and then to assign the nonzero noise positions to
+distinct buckets.
+
+\subsection{Independence of small column sets}
+
+Fix a dyadic length \(m\). Starting with \(m_0=m\), define
+\begin{equation}\label{eq:iter}
+\begin{aligned}
+ r_*&=\min\{j\ge1:\alpha^j\le1/4\},&
+ m_{i+1}&=n_{m_i},\\
+ D_0&=I_m,& D_{i+1}&=D_iA_{m_i}\quad(0\le i<r_*),\\
+ J_m&=D_{r_*}\trans,& R_m&=m_{r_*}.
+\end{aligned}
+\end{equation}
+Write \(d_*=d^{r_*}\) and \(\delta=\beta\alpha^{r_*-1}/4\).
+Since \(m_{i+1}\in(m_i^\alpha/2,m_i^\alpha]\),
+\begin{equation}\label{eq:dim}
+ m_i=\Theta(m^{\alpha^i}),\qquad
+ R_m\le m^{1/4},\qquad
+ \max_{w}\wt((D_i)_{w,*})\le d^i\le d_* .
+\end{equation}
+In particular, each column of \(J_m\) has at most \(d_*\) ones.
+
+For any of the four laws in Assumption~\ref{ass:sparse} and \(S\subseteq[m]\),
+\begin{equation}\label{eq:marginal}
+       \Pr[S\subseteq\supp e]\le p_m^{|S|}\le m^{-\beta|S|}.
+\end{equation}
+For fixed weight, the probability is zero if \(|S|>t_m\), and otherwise
+equals \(\prod_{j<|S|}(t_m-j)/(m-j)\le(t_m/m)^{|S|}\).
+For blocks it vanishes when two positions lie in the same block.
+The remaining cases follow by independence. We use the one-coordinate
+bound now and the full estimate in \eqref{eq:group}.
+
+\begin{lemma}\label{lem:syndrome}
+For all large dyadic \(m\), any \(\Delta_m=\lfloor m^\delta\rfloor\)
+columns of \(J_m\) are linearly independent.
+\end{lemma}
+
+\begin{proof}
+First consider \(A_m\trans\). If \(A_m\trans x=0\) and
+\(0<\wt(x)\le m^{\beta/2}\), then
+\begin{align*}
+ \Pr[x\trans(A_ms+e)=1]
+ &=\Pr[x\trans e=1]\\
+ &\le\sum_{j\in\supp x}\Pr[e_j=1]
+ \le \wt(x)p_m\le m^{-\beta/2},\\
+ \Pr[x\trans U_m=1]&=1/2 .
+\end{align*}
+Such an \(x\) at infinitely many lengths would give a family of
+parity tests, with \(x\) as advice, contradicting \eqref{eq:ass}.
+
+Now let \(0<\wt(x)\le\Delta_m\), \(x_0=x\) and
+\(x_{i+1}=A_{m_i}\trans x_i\). For \(i<r_*\),
+\[
+ \wt(x_i)\le d^i\Delta_m
+ \le d_*m^\delta
+ < m_i^{\beta/2},
+ \qquad m_i^{\beta/2}=\Omega(m^{2\delta}).
+\]
+Thus \(x_i\ne0\) implies \(x_{i+1}\ne0\), so \(J_mx=x_{r_*}\ne0\).
+
+\end{proof}
+
+\subsection{A statistical test with short challenges}\label{sec:rowtest}
+
+For an error in at most \(\Delta_m\) positions, Lemma~\ref{lem:syndrome}
+already gives a deterministic test. A larger error meets at least
+\(\Delta_m\) rows. We use independent coins in these rows, but need
+only two short strings within each row.
+
+\begin{construction}\label{con:rowtest}
+In row \(v\) of \(J_m\) let
+\[
+ \mathcal N_v=\supp((J_m)_{v,*}),\qquad
+ u_v=\left\lceil\sqrt{|\mathcal N_v|}\right\rceil .
+\]
+Place the elements of \(\mathcal N_v\) in increasing order in a
+\(u_v\times u_v\) square, filling successive rows. Independently
+for each \(v\), draw \(x_v,y_v\getsr\F^{u_v}\). The challenge
+is \(\rho=((x_v,y_v))_{v\in[R_m]}\). For \(w\) in cell \((i,j)\)
+of the square at \(v\), put \(\rho_{v,w}=(x_v)_i(y_v)_j\).
+Define
+\begin{equation}\label{eq:H}
+ J_m[\rho]_{v,w}=
+ \begin{cases}
+   \rho_{v,w} & w\in \mathcal N_v,\\
+   0          & w\notin \mathcal N_v ,
+ \end{cases}
+ \qquad
+ H_{m,\rho}=\begin{pmatrix}J_m\\ J_m[\rho]\end{pmatrix}.
+\end{equation}
+\end{construction}
+
+The size and error bounds depend only on the supports of the rows
+and the independence of small sets of columns.
+
+\begin{lemma}\label{lem:rowtest}
+For all sufficiently large dyadic \(m\), the challenge has length
+\(O(m^{5/8})\) and the product \(H_{m,\rho}z\) costs \(O(m)\) gates.
+For every fixed \(0\ne z\in\F^m\),
+\begin{equation}\label{eq:rowerror}
+         \Pr_\rho[H_{m,\rho}z=0]\le (3/4)^{\Delta_m}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+By \eqref{eq:dim} and Cauchy--Schwarz,
+\begin{align*}
+ \sum_v |\mathcal N_v|&=\sum_w\wt((J_m)_{*,w})\le d_*m,\\
+ |\rho|=2\sum_v u_v
+ &\le 2R_m+2\sqrt{R_m\sum_v |\mathcal N_v|}
+ \le 2m^{1/4}+2\sqrt{d_*}\,m^{5/8}.
+\end{align*}
+Each incidence takes a constant number of gates for its weight,
+product and addition.
+
+Write \(S=\supp z\). If \(|S|\le\Delta_m\), then \(J_mz\ne0\).
+Otherwise let \(V=\{v:\mathcal N_v\cap S\ne\varnothing\}\). By
+Lemma~\ref{lem:syndrome},
+\[
+           |V|\ge\rank (J_m)_{*,S}\ge\Delta_m .
+\]
+For \(v\in V\), put \(z_w\) in the corresponding cell of the square
+and fill the empty cells with zero. The resulting matrix \(Z_v\)
+has rank \(r_v\ge1\). Hence
+\begin{align*}
+ (J_m[\rho]z)_v
+     &=x_v\trans Z_v y_v,\\
+ \Pr[Z_v y_v=0]&=2^{-r_v},\\
+ \Pr[x_v\trans Z_v y_v=0]
+     &=2^{-r_v}+\tfrac12(1-2^{-r_v})
+       =\tfrac12(1+2^{-r_v})\le\tfrac34 .
+\end{align*}
+The pairs \((x_v,y_v)\) are independent across rows. Thus
+\[
+ \Pr[H_{m,\rho}z=0]
+ \le\prod_{v\in V}\Pr[x_v\trans Z_v y_v=0]
+ \le(3/4)^{|V|}\le(3/4)^{\Delta_m}.\qedhere
+\]
+\end{proof}
+
+\subsection{A representation by a short vector and points}
+
+We now work at the dyadic length \(M\) of a padded circuit. We shall
+need a list of points arranged so that a party can expand a whole
+block at the cost of its length. Choose a rational \(g\) and integers
+\(L,B,G,K\) by
+\begin{equation}\label{eq:blocks}
+\begin{gathered}
+ 0<g<\min\{1/6,1-\alpha,\beta\alpha^{r_*-1}\},\\
+ L=2^{\lfloor(g/4)\log M\rfloor},\quad
+ B=L^2,\quad G=L^4,\quad K=(\log M)^2 .
+\end{gathered}
+\end{equation}
+A wire may be used many times. We want a separate copy of its noise
+bit at every use, with bounded work at each copy.
+
+\begin{definition}\label{def:copies}
+Let \(\omega_0\ge\cdots\ge\omega_{M-1}\ge1\) be public integers
+with \(\sum_w\omega_w\le3M\). Give wire \(w\) exactly \(\omega_w\)
+occurrences, indexed by
+\[
+ \Omega=\{(w,p):w\in[M],\ p\in[\omega_w]\}.
+\]
+The copy map \(P_\omega\) assigns the same bit to every occurrence
+of a given wire. Thus
+\begin{equation}\label{eq:copy}
+ P_\omega:\F^M\to\F^\Omega,\qquad (P_\omega x)_{w,p}=x_w .
+\end{equation}
+We call \((w,0)\) the principal occurrence of \(w\).
+\end{definition}
+
+A block has \(B\) slots. Each slot is assigned to an occurrence or
+to \(\bot\). A point in a block specifies one slot and a bit.
+
+\begin{lemma}\label{lem:mask}
+Under Assumption~\ref{ass:sparse}, for every \(\omega\) as in
+Definition~\ref{def:copies} there are a matrix \(D\in\F^{M\times n}\),
+maps \(\phi_b:[B]\to\Omega\cup\{\bot\}\) for \(b\in[T]\), and a
+randomized circuit sampling
+\[
+ \theta=(s,(u_b,a_b)_{b\in[T]}),\qquad
+ s\in\F^n,\quad (u_b,a_b)\in[B]\times\F .
+\]
+All are uniformly constructible. Their parameters satisfy
+\begin{equation}\label{eq:mask}
+ \begin{gathered}
+ n=O(M^{1/3}),\qquad T=O(M/B),\\
+ \max_{w\in[M]}\wt(D_{w,*})=O(1),\qquad
+ \max_{\nu\in\Omega}\sum_{b\in[T]}|\phi_b^{-1}(\nu)|=O(1).
+ \end{gathered}
+\end{equation}
+The following equality holds for a unique \(E=E(\theta)\in\F^M\)
+on every tape, and the resulting mask \(R(\theta)\) is pseudorandom.
+\begin{equation}\label{eq:occurrence}
+ P_\omega E(\theta)=\sum_{b\in[T]}a_b\unit_{\phi_b(u_b)},\qquad
+ R(\theta)=Ds+E(\theta)\ \capprox\ U_M .
+\end{equation}
+The sampler uses \(\tilO(M/B)\) gates and random bits. Expansion of
+\(\theta\) costs \(O(M)\) gates.
+\end{lemma}
+
+We record how we will charge operations on lists. For \(p\) records
+of \(O(\log M)\) bits, \(p=M^{O(1)}\), Batcher's bitonic sorting
+network~\cite{Batcher} has cost
+\begin{equation}\label{eq:sort}
+ O(p\log M)\sum_{j=1}^{\lceil\log p\rceil}j
+     =\tilO(p)
+\end{equation}
+after padding to a power of two. To answer a batch of queries we sort
+entries and requests together by key, placing the entry first on a
+tie. A scan copies the last matching value, with zero for a missing
+entry. A second sort restores the request order. For repeated entries
+we can instead form the running XOR for each key, with an end marker
+for every requested sum. These are fixed Boolean circuits. We include
+the size of the table as well as the number of requests in \(p\).
+
+\begin{proof}[Proof of Lemma~\ref{lem:mask}]
+For every dyadic length \(m\) we use the public bound
+\[
+       t_m=mp_m\le m^{1-\beta}\le
+       \bar t_m:=2^{\lceil(1-\beta)\log m\rceil}<2m^{1-\beta}.
+\]
+If \(2\bar t_{m_i}>m_i\) for any \(i<r_*\), return a zero mask
+with \(n=T=1\), \(D=0\), \(\phi_0\equiv\bot\). By \eqref{eq:dim}
+this affects only finitely many lengths.
+
+\step{1}{Iteration}
+Use \eqref{eq:iter} with \(m=M\). Let \(s_*\getsr\F^{m_{r_*}}\),
+and let \(e_i\) be independent noises at lengths \(m_i\).
+Define \(Y_{r_*}=s_*\) and \(Y_i=A_{m_i}Y_{i+1}+e_i\). Then
+\begin{equation}\label{eq:expanded}
+ \begin{aligned}
+  Y_0
+   &= A_M(A_{m_1}Y_2+e_1)+e_0\\
+   &= D_{r_*}s_*+\sum_{i=0}^{r_*-1}D_i e_i .
+ \end{aligned}
+\end{equation}
+For \(i=r_*-1,\ldots,0\), independence of \(e_i\) gives
+\[
+ Y_{i+1}\capprox U_{m_{i+1}}
+ \ \Longrightarrow\
+ Y_i\capprox A_{m_i}U_{m_{i+1}}+e_i
+          \capprox U_{m_i}.
+\]
+Here \(M=m_i^{O(1)}\) by \eqref{eq:dim}. The \(r_*\) hybrids
+give \(Y_0\capprox U_M\).
+
+\step{2}{Sampling the supports}
+At level \(i\), let \(m=m_i\) and \(s_0=2\bar t_m\).
+We represent the support by a list of \(s_0\) positions with a
+validity bit per entry. Appendix~\ref{app:sample} constructs this
+list in \(\tilO(\bar t_m)\) gates and random bits for each of the
+four noise laws. Its statistical error is at most
+\begin{equation}\label{eq:sampling-loss}
+ \varepsilon_m
+ = (4s_0/m)^{s_0}+(\mathrm e/4)^{\bar t_m}+s_0\,2^{-K}.
+\end{equation}
+In particular the list length depends on the public upper bound,
+even when \(mp_m\) is small. The lists use independent random tapes.
+\step{3}{Columns of large weight}
+For \(i<r_*\), count the occurrences of \((e_i)_j\) after copying
+by \(P_\omega\). Over the integers we have
+\begin{equation}\label{eq:mass}
+ \begin{aligned}
+ f_{ij}&=\wt\big(P_\omega(D_i)_{*,j}\big)
+          =\sum_{w\in[M]}\omega_w(D_i)_{w,j},\\
+ \sum_{i,j}f_{ij}
+ &=\sum_w\omega_w\sum_{i<r_*}\wt((D_i)_{w,*})
+ \le3M\sum_{i<r_*}d^i=O(M).
+ \end{aligned}
+\end{equation}
+Set \(I=\{(i,j):f_{ij}>M^{2/3}\}\). We append these noise bits to
+the seed and their columns to the linear map, in the same order.
+With the indices of \(I\) in lexicographic order, put
+\begin{align*}
+ s&=(s_*,((e_i)_j)_{(i,j)\in I}),\\
+ D&=\big[D_{r_*}\mid ((D_i)_{*,j})_{(i,j)\in I}\big].
+\end{align*}
+By \eqref{eq:dim} and \eqref{eq:mass},
+\begin{align*}
+ |I|M^{2/3}&\le\sum_{(i,j)\in I} f_{ij}
+                \le\sum_{i,j} f_{ij}=O(M),\\
+ n&=m_{r_*}+|I|\\
+  &\le M^{1/4}+M^{-2/3}\sum_{i,j}f_{ij}
+     =O(M^{1/3}),\\
+ \wt(D_{w,*})
+   &\le\sum_{i=0}^{r_*}\wt((D_i)_{w,*})
+    \le\sum_{i=0}^{r_*}d^i=O(1).
+\end{align*}
+Here and below concatenation in vector notation denotes a column.
+The appended bits are taken from the sampled lists. In particular,
+they retain their dependence on the other noise bits.
+
+\step{4}{Grouping the remaining columns}
+At each level discard zero columns and sort the remaining columns
+outside \(I\) by decreasing \(f_{ij}\), breaking ties by increasing
+\(j\). Partition this order into groups of \(G\) columns, padding the
+last group with zeros. Within one level, let \(F_{i,a}\) be the
+largest weight in group
+\(a\), numbering the groups from zero. For \(a>0\),
+\[
+ GF_{i,a}\le\sum_{j\text{ in group }a-1} f_{ij}.
+\]
+Consequently, at this level,
+\begin{equation}\label{eq:fanout}
+ \sum_a GF_{i,a}
+ \le GM^{2/3}+\sum_j f_{ij}
+ =O(M^{g+2/3}+M)=O(M).
+\end{equation}
+This is the bound needed to repeat a whole group \(F_{i,a}\) times.
+
+A column is active when its noise bit equals one. By \eqref{eq:marginal}
+the probability of more than \(K\) active columns in any specified
+group at level \(i\) is at most
+\begin{equation}\label{eq:group}
+ \binom{G}{K} p_{m_i}^{K}
+ \le (Gm_i^{-\beta})^K
+ \le M^{-\chi K},\qquad
+ \chi=\tfrac12(\beta\alpha^{r_*-1}-g)>0
+\end{equation}
+for all large \(M\), by \eqref{eq:dim} and \eqref{eq:blocks}.
+
+\step{5}{One point per block}
+Column \(j\) of \(J_G\) specifies the possible buckets for index
+\(j\in[G]\) in every group. Write
+\[
+ \Gamma(j)=\{v\in[R_G]:(J_G)_{v,j}=1\}.
+\]
+Assume the group has at most \(K\) active indices. For large \(M\)
+we have \(K\le\Delta_G\). For every subset \(S\) of these indices,
+Lemma~\ref{lem:syndrome} gives
+\[
+ |S|=\rank (J_G)_{*,S}
+   \le\left|\bigcup_{j\in S}\Gamma(j)\right|.
+\]
+Hall's theorem~\cite{Hall} therefore gives a matching of the active
+indices to distinct buckets.
+
+In bucket \(v\) list all \(j\) with \(v\in\Gamma(j)\), in increasing
+order. Split the list into blocks of \(B\) slots, padding its last block.
+The number of blocks before repetition is
+\begin{equation}\label{eq:buckets}
+ \sum_{v\in[R_G]}\left\lceil
+   \frac{|\{j:v\in\Gamma(j)\}|}{B}\right\rceil
+ \le R_G+\frac{d_*G}{B}
+ \le G^{1/4}+d_*G^{1/2}=O(G/B).
+\end{equation}
+A matching selects at most one slot in the whole list of a bucket.
+If block \(b\) contains that slot, set \(u_b\) to its number in
+the block and \(a_b=1\). Otherwise set \((u_b,a_b)=(0,0)\).
+
+\step{6}{Restoring all occurrences}
+Repeat the blocks of group \(a\), with the same points, \(F_{i,a}\) times.
+Suppose a slot lists column \((i,j)\), with
+\[
+ \supp\big(P_\omega(D_i)_{*,j}\big)
+       =\{\nu_1,\ldots,\nu_{f_{ij}}\}
+\]
+in lexicographic order. In repetition \(p=1,\ldots,F_{i,a}\), the map
+of that slot is \(\nu_p\) for \(p\le f_{ij}\) and \(\bot\) otherwise.
+All padding maps to \(\bot\). In Figure~\ref{fig:slots} the first
+column has four occurrences. The second is supported on \(v,w\)
+with \(\omega_v=2\) and \(\omega_w=1\). Its four slots give
+\[
+ \unit_{(v,0)}+\unit_{(v,1)}+\unit_{(w,0)}+\unit_\bot
+       =P_\omega(\unit_v+\unit_w).
+\]
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=8.3mm,y=9mm,
+  vertex/.style={circle,draw=black!65,minimum size=5.4mm,inner sep=1pt},
+  match/.style={->,draw=linkblue,very thick},
+  chosen/.style={draw=linkblue,fill=linkblue!9,text=linkblue,thick},
+  tag/.style={draw=black!45,minimum width=8.3mm,minimum height=6.4mm,inner sep=.45pt,font=\footnotesize},
+  cell/.style={draw=black!50,minimum width=5.81mm,minimum height=6.4mm,inner sep=1pt},
+  font=\small]
+\node at (0,1.95) {Indices};
+\node at (2.5,1.95) {Buckets};
+\node at (5.35,1.95) {Slots};
+\node at (10.2,1.95) {Four repetitions};
+\node[vertex] (a) at (0,1.15) {\(j'\)};
+\node[vertex] (b) at (0,0) {\(j\)};
+\node[vertex] (c) at (2.5,1.15) {\(c_0\)};
+\node[vertex] (d) at (2.5,0) {\(c_1\)};
+\draw[dashed,black!60] (b) -- (c);
+\draw[match] (a) -- (c);
+\draw[match] (b) -- (d);
+\foreach \y in {0,1.15}{
+  \draw[->] (2.86,\y) -- (3.75,\y);
+  \draw[->] (6.95,\y) -- (7.94,\y);
+}
+\node[cell,chosen] at (4.30,1.15) {\(j'\)};
+\node[cell] at (5.00,1.15) {\(j\)};
+\node[cell] at (5.70,1.15) {\(\cdot\)};
+\node[cell] at (6.40,1.15) {\(\cdot\)};
+\node[cell] at (4.30,0) {\(\cdot\)};
+\node[cell,chosen] at (5.00,0) {\(j\)};
+\node[cell] at (5.70,0) {\(\cdot\)};
+\node[cell] at (6.40,0) {\(\cdot\)};
+\foreach \p in {1,2,3,4}{
+  \node[tag] at ({7.7+\p},1.15) {\(\nu'_{\p}\)};
+}
+\node[tag] at (8.7,0) {\((v,0)\)};
+\node[tag] at (9.7,0) {\((v,1)\)};
+\node[tag] at (10.7,0) {\((w,0)\)};
+\node[tag] at (11.7,0) {\(\bot\)};
+\end{tikzpicture}
+\caption{The matched slots and their four repetitions.}
+\label{fig:slots}
+\end{figure}
+
+In general, setting
+\(E=\sum_{(i,j)\notin I}(e_i)_j(D_i)_{*,j}\), we obtain
+\begin{equation}\label{eq:events}
+ \sum_b a_b\unit_{\phi_b(u_b)}
+  =\sum_{(i,j)\notin I}(e_i)_j P_\omega(D_i)_{*,j}
+  =P_\omega E .
+\end{equation}
+The principal occurrences determine \(E\) uniquely. By
+\eqref{eq:fanout} and \eqref{eq:buckets}, summing over the constant
+number of levels gives
+\begin{align*}
+ T&\le O(1)\sum_{i,a} F_{i,a} G/B=O(M/B),\\
+ \sum_b|\phi_b^{-1}((w,p))|
+     &\le d_*\sum_{i<r_*}\wt((D_i)_{w,*})=O(1)
+                 \qquad ((w,p)\in\Omega).
+\end{align*}
+The last inequality counts even the unused choices of bucket.
+
+\step{7}{Cost of the sampler}
+At level zero, \(D_0=I_M\) and the \(f_{0j}=\omega_j\) are already
+sorted. The heavy columns form a prefix of public length \(h_0\).
+For \(j\ge h_0\),
+\[
+  (\text{group},\text{offset})=
+   \big(\lfloor(j-h_0)/G\rfloor,\ (j-h_0)\bmod G\big).
+\]
+This avoids an \(M\)-entry table. For \(i>0\) a public table of
+\(m_i\le M^\alpha\) entries maps each index to a zero-column flag,
+an appended coordinate, or a group and offset.
+
+Sort the active columns by level and group, numbering each run from
+zero. A rank of at least \(K\) signals overflow. Sort against all
+destination records to fill the group lists, including unused ranks,
+and likewise fill the appended coordinates. One table of \(O(G)\)
+entries gives each index its at most \(d_*\) candidate buckets and
+the corresponding blocks and slots. Use the batched lookup
+of~\eqref{eq:sort}.
+Each matching now has at most \(K\) left vertices and \(d_*K\)
+incident edges. Successive augmenting paths suffice. For each new
+vertex, mark reachable vertices for at most \((1+d_*)K\) passes,
+keep the first predecessor of each, and reverse a path to a free
+bucket. Using a fixed order and padding the passes costs
+\(\poly(K,\log M)\) gates per group. Sort the matches by level,
+group and block. Fill empty blocks with zero points and copy the
+results to the repetitions by fixed connections.
+
+If the draws fail, a group overflows or a matching fails, set
+\(s_*\) and all \(e_i\) to zero and return the zero description.
+Thus~\eqref{eq:events} holds on every tape. Couple the sampled
+lists to the ideal supports as in Step~2.
+For all sufficiently large \(M\), there are at most \(r_*M\)
+groups and every group of load at most \(K\) admits a matching.
+By~\eqref{eq:group} and~\eqref{eq:sampling-loss},
+\[
+ \operatorname{SD}(R(\theta),Y_0)
+ \le r_*M^{1-\chi K}+\sum_{i<r_*}\varepsilon_{m_i}
+ =M^{-\omega(1)} .
+\]
+Together with Step~1 this gives \(R(\theta)\capprox U_M\).
+
+Let \(S_{\rm samp}\) count the gates and coins of the sampler,
+including the work on empty groups. Then
+\begin{align*}
+ S_{\rm samp}
+ &\le\tilO\left(\sum_{i<r_*}\bar t_{m_i}+M^\alpha+G+M/G+T\right)\\
+ &\le\tilO\left(M^{1-\beta}+M^\alpha+G+M/G+M/B\right)\\
+ &=\tilO(M/B).
+\end{align*}
+In the last line \(B=\Theta(M^{g/2})\), \(G=B^2\) and
+\(g<\min\{1/6,1-\alpha,\beta\}\) by~\eqref{eq:blocks}.
+For expansion let \(u_{b,i}\) be the successive bits of \(u_b\).
+In each block start with \(v_\varnothing=a_b\). At a binary prefix
+\(\sigma\) of length \(i\) use
+\[
+      v_{\sigma 0}=v_\sigma(1+u_{b,i}),\qquad
+      v_{\sigma 1}=v_\sigma u_{b,i}.
+\]
+The \(B\) leaves are \(a_b\ind_{\{u_b=j\}}\) for \(j\in[B]\).
+There are \(B-1\) branch nodes. XORing the leaves at the principal
+occurrences and adding \(Ds\) costs \(O(TB+M)=O(M)\) in total.
+\end{proof}
+
+\subsection{Expansion from a uniform seed}\label{sec:prg}
+
+For dyadic \(k\), apply Lemma~\ref{lem:mask} with \(M=2k\) and
+\(\omega_w=1\). Sampling uses \(\tilO((2k)^{1-g/2})=o(k)\) bits.
+Sample from a prefix of the uniform seed and expand to obtain
+\[
+       \prg_{k,2k}:\F^k\longrightarrow\F^{2k},
+ \qquad \prg_{k,2k}(U_k)\capprox U_{2k},
+ \qquad \cost(\prg_{k,2k})=O(k).
+\]
+Output zero if the tape does not fit. For dyadic \(v\ge k\)
+polynomial in \(k\), iterate doubling in a binary tree. From the root
+down, replace the \(v/k-1\) outputs by independent uniform pairs
+of \(k\)-bit strings. Each replaced seed is fresh and hidden. Thus
+\begin{equation}\label{eq:prg}
+ \prg_{k,v}(U_k)\capprox U_v,\qquad
+ \cost(\prg_{k,v})=O\big(k(v/k-1)+v\big)=O(v).
+\end{equation}
+For general input lengths \(k'\), use the first
+\(2^{\lfloor\log k'\rfloor}\) seed bits. Round the output length
+up to a power of two and take the requested prefix.
+
+\clearpage
+
+\section{Secure operations on short descriptions}\label{sec:tools}
+
+The description in Lemma~\ref{lem:mask} is short enough to generate
+inside an ordinary secure computation. Expanding either party's entire
+mask there would cost too much. We describe the private computation
+we use, then give two operations that keep the linear work local.
+
+\subsection{Private state in the plain model}\label{sec:small}
+
+Let \(k\) be a dyadic security parameter, polynomially related to \(M\),
+with \(k\le L\). Section~\ref{sec:cost} fixes its exponent.
+We use the computational quantum stand-alone model of Hallgren,
+Smith and Song~\cite[Definitions~3.1 and~3.3]{HSS}. The ideal functionality
+\(\cF_C\) takes one classical input per party and evaluates the
+public circuit \(C\) with the prescribed output recipients. A corrupt party may substitute
+its input, abort before evaluation, or receive its output and then
+prevent delivery to the honest party. A missing message is treated as
+an abort. For every quantum polynomial-time real adversary \(\cA\)
+there must be a quantum polynomial-time simulator \(\mathcal S\)
+such that
+\begin{equation}\label{eq:ideal}
+   \Real_{\Pi_C,\cA}\ \capprox\ \Ideal_{\cF_C,\mathcal S}
+\end{equation}
+on the joint honest output, adversary output and reference register.
+All communication with the classical parties is measured in the
+computational basis.
+
+\stanza{Elementary secure calls}
+We use the stand-alone realization and modular composition theorems
+of Hallgren, Smith and Song~\cite[Theorems~4.15 and~3.4, Corollary~3.5]{HSS}.
+A quantum-secure classical pseudorandom generator and a dense,
+quantum-secure IND-CPA public-key encryption scheme suffice for
+their classical plain-model realization of each well-formed
+polynomial-time two-party functionality. We use this result only
+for a fixed finite set of elementary calls. Their inputs and outputs
+are classical and have fixed lengths for a given \(k\).
+The calls run sequentially, with at most one active at a time.
+
+Equation~\eqref{eq:prg} gives the generator. We specify the
+assumption for the encryption scheme next.
+For decisional LWE in dimension \(k\), fix the modulus and sample count
+\[
+        q=2^{\lceil6\log(k+1)\rceil},\qquad
+        \ell_0=(k+1)\log q+2k .
+\]
+Choose \(A\getsr\Z_q^{\ell_0\times k}\), \(s\getsr\Z_q^k\)
+and the integer errors \(e_i\) independently, with
+\[
+  \Pr[e_i=x]=\frac{\exp(-\pi x^2/k^2)}
+                     {\sum_{t\in\Z}\exp(-\pi t^2/k^2)}
+  \qquad(x\in\Z).
+\]
+With \(P'\) uniform in \(\Z_q^{\ell_0\times(k+1)}\), assume
+\begin{equation}\label{eq:lwe}
+                     P=[A\mid As+e]\ \capprox\ P' .
+\end{equation}
+Appendix~\ref{app:enc} verifies correctness, density and
+encryption security for these parameters. The advantage in
+\eqref{eq:lwe} is measured in \(k\), with the same advice convention
+as in~\eqref{eq:ass}.
+\stanza{The private computation}
+Let \(\cFaux\) be a stateful ideal functionality specified by a
+Boolean circuit with a fixed public schedule.
+It receives bits privately, samples coins, stores intermediate values
+and delivers specified bits to specified parties. It may compare two
+submitted arrays and abort on inequality. The comparison reveals only
+its decision. The parties may exchange public protocol messages between calls.
+Either party can stop the computation, including during output delivery. For a string of private outputs the computation
+delivers successive bits in a fixed order. A party that stops early
+may retain the prefix already received. Until an abort, the sequence of operations and the
+length of each message are independent of all private data.
+
+\begin{lemma}\label{lem:state}
+If the gates, input bits, output bits, stored copies and random bits
+of \(\cFaux\) total \(S=\poly(k)\), then \(\cFaux\) has a classical
+plain-model realization with abort against one static malicious
+quantum party. Its cost is \(O((S+1)k^a)\), with \(a\) independent
+of the polynomial relating \(S\) to \(k\).
+\end{lemma}
+
+\begin{proof}
+We first describe a protocol using elementary ideal calls.
+We prove its storage guarantee in that model, then bound the
+cost and loss of replacing the elementary calls by real protocols.
+
+\step{1}{Encoding a stored bit}
+We use an algebraic manipulation detection code~\cite{AMD}.
+For a bit \(b\), the call samples
+
+\[
+ \begin{aligned}
+  X&\getsr\{x\in\F^k:x_0=b\},& Z&=(X,XX\trans),\\
+  Z^0&\getsr\F^{k+k^2},& Z^1&=Z+Z^0 .
+ \end{aligned}
+\]
+
+Party \(P\) receives \(Z^P\). To read the bit, a later call
+takes one share from each party. It reconstructs \((X,Y)\) privately,
+requires \(Y=XX\trans\), and uses \(X_0\). Invalid shares cause abort.
+
+\step{2}{Interfaces and delivery}
+Each call takes a single input string from each party and produces
+one output string for each. An unused field is empty. The public
+schedule specifies the type, the source wires and the recipients.
+\begin{itemize}
+\item An input call encodes the designated party's input bit.
+A random-bit call encodes a newly sampled fair bit.
+\item A gate call reads at most two pairs of shares, checks each,
+applies its fixed Boolean gate and returns fresh shares of the result.
+\item An output call reads a pair of shares and gives the logical
+bit to the designated recipient. A public comparison computes one
+decision bit by gates and delivers it in two separate output calls.
+\end{itemize}
+The circuit of a call depends only on its type, the inputs and
+fresh coins. It receives no corruption flag. The ideal delivery
+rule permits the corrupt party to receive its output first and then
+stop delivery to the honest party. The next call starts only after
+the preceding one has finished. After an interruption, all delivered
+prefixes are retained and no later call is made.
+
+\step{3}{Integrity up to the first change}
+
+For each new encoding the corrupt share is uniform and independent
+of \(X\). Unchanged reads reveal only prescribed logical outputs
+or fresh shares. Hence until the first change, even conditional on
+the logical bit \(b\), the adversary's state is independent of the
+remaining \(k-1\) bits of \(X\). For the first nonzero change
+\((u,V)\), acceptance requires
+\begin{align*}
+ XX\trans+V&=(X+u)(X+u)\trans,\\
+ V&=Xu\trans+uX\trans+uu\trans .
+\end{align*}
+If \(u=0\) this requires \(V=0\). Otherwise choose \(i\) with \(u_i=1\).
+For every \(j\),
+\[
+    V_{ij}=X_i u_j+X_j+u_j
+    \quad\Longrightarrow\quad X_j=V_{ij}+(1+X_i)u_j .
+\]
+Thus one bit, \(X_i\), determines every entry, and
+\[
+ \Pr[\text{accept the first change}\mid b,u,V]
+       \le \frac{2}{|\{X:X_0=b\}|}=2^{2-k}.
+\]
+For simultaneous changes we take the first input in the public order.
+
+\step{4}{Simulating the stored shares}
+The simulator supplies and records uniform shares, relays the
+logical inputs and outputs and stops at the first change. It can
+simulate a prefix of the calls in the same way. Malformed inputs
+and failed checks cause immediate abort. A union bound for the
+storage error gives \(O(S)2^{2-k}\).
+
+\step{5}{Realizing the calls}
+We apply sequential composition to the elementary calls inside the
+whole scheduled execution. The intervening public messages are part
+of the surrounding protocol. This first replaces the real calls by
+ideal calls, leaving the shares and the intervening messages in place.
+Step~4 then replaces the stored shares by the state of \(\cFaux\).
+
+Let \(J=O(S+1)\) be the number of calls. Fix a call type. The
+adversary for one such call takes the call number and incoming
+adversary state, runs the adversary for that call and returns its
+whole state. Its stand-alone simulator works for every incoming
+state, with the rest of the computation as reference. Use one
+simulator per type. In the experiment \(\mathsf E_j\) replace the
+first \(j\) calls, counting calls after termination as empty.
+For any output test
+\(\mathcal Z\),
+\begin{align*}
+ &\big|\Pr[\mathcal Z(\mathsf E_0)=1]-\Pr[\mathcal Z(\mathsf E_J)=1]\big|\\
+ &\quad\le \sum_{j=1}^J\big|\Pr[\mathcal Z(\mathsf E_{j-1})=1]
+                      -\Pr[\mathcal Z(\mathsf E_j)=1]\big|\\
+ &\quad\le J\max_t\epsilon_t(k).
+\end{align*}
+Here \(\epsilon_t(k)\) bounds the single-call advantage for type \(t\).
+Indeed, the two adjacent experiments have the same incoming state
+and their common continuation is a polynomial-time output test.
+The index of a largest summand may be included in the advice.
+There are finitely many types, so this bound is negligible.
+The simulations run successively on the current state.
+
+\step{6}{Cost}
+Compile each fixed call protocol, including the handling of shares,
+to an interactive circuit with a polynomial time bound, padding
+unused steps. Let \(a\) be the largest degree of these finitely many
+cost polynomials. It is independent of \(S\). Hence
+\[
+ \sum_{j=1}^J\cost(\Pi_{\mathrm{type}(j)})
+ \le J\max_t\cost(\Pi_t)=O((S+1)k^a).\qedhere
+\]
+\end{proof}
+
+\subsection{Reading a public table at a private position}\label{sec:read}
+
+Consider a block of \(B=L^2\) slots. The position \(u=iL+j\)
+is already stored in \(\cFaux\) and is known to party \(P\).
+The other party \(Q=1-P\) must learn neither \(i\) nor \(j\).
+The desired record stays inside \(\cFaux\). We distinguish two kinds
+of public table. A fixed table depends only on \(C,M\) and the
+compiler. A live table also depends on the public messages exchanged
+so far.
+
+\begin{lemma}\label{lem:read}
+Consider fixed records of \(O(\log M)\) bits or live records of
+\(O(1)\) bits. A private read costs \(O(B)\) local gates.
+Its private computation has size \(\tilO(L^{5/4})\), and the public
+challenge costs \(\tilO(L^{5/8})\) random and communicated bits.
+A false answer by \(P\) is accepted with probability at most
+\((3/4)^{\Delta_L}\) for all sufficiently large \(M\). If \(P\) is
+honest, any abort caused by the other party can be determined from
+public data and that party's actions.
+\end{lemma}
+
+\begin{proof}
+Pad the record width to the next power of two \(q_0\), put \(h_0=Lq_0\),
+and write the table as \(V\in\F^{h_0\times L}\). The \(j\)-th
+record of column \(i\) is the record in slot \(iL+j\).
+We first bind the owner to a column. The cost of checking that column
+will depend on whether the table is fixed or live.
+
+\step{1}{Binding the answer}
+Party \(P\) privately submits \(c\in\F^{h_0}\) to \(\cFaux\), which
+stores it before \(Q\) sends a fresh public challenge \(\sigma\)
+from Construction~\ref{con:rowtest} at length \(h_0\).
+Both parties submit to \(\cFaux\) their copies of
+\[
+                 \big(\sigma,\ W=H_{h_0,\sigma}V\big).
+\]
+The computation compares the copies in full, aborts on disagreement,
+and then checks
+\begin{equation}\label{eq:read}
+           H_{h_0,\sigma}c=W_{*,i}.
+\end{equation}
+On success \(\cFaux\) keeps the \(j\)-th record of \(c\).
+For an honest \(Q\), the error \(z=c+V_{*,i}\) is fixed before the
+challenge. Thus
+\begin{align*}
+ \Pr[z\ne0\text{ and the read succeeds}]
+ &\le\Pr[z\ne0,\ H_{h_0,\sigma}z=0]\\
+ &\le (3/4)^{\Delta_{h_0}}
+\end{align*}
+by Lemma~\ref{lem:rowtest}. For an honest \(P\), equation
+\eqref{eq:read} holds for every challenge once the public copies agree.
+In particular, a false entry of \(W\) in an unselected column
+causes abort independently of \(i\).
+
+\step{2}{The private cost}
+One-hot selection of column \(i\), the two sparse matrix products
+on \(c\), and selection of record \(j\) have total cost
+\begin{equation}\label{eq:readsize}
+ O(LR_{h_0}+h_0)=O\big(L(Lq_0)^{1/4}+Lq_0\big)
+                   =\tilO(L^{5/4}).
+\end{equation}
+This includes the copies and the \(O(h_0^{5/8})\) challenge bits.
+For live records \(q_0=O(1)\). Each column of \(J_{h_0}\)
+has at most \(d_*\) ones. Thus selecting \(c\) locally by multiplexers
+and computing the two products in \eqref{eq:H} for all \(L\) table
+columns takes \(O(Lh_0)=O(B)\) gates.
+
+\step{3}{The fixed table}
+Here \(Lh_0\) may have an extra logarithm. We use the following
+elementary circuit for any fixed \(p\times t\) binary matrix.
+Set \(u_0=\max\{1,\lfloor(\log L)/2\rfloor\}\). Divide the input
+into groups of \(u_0\) bits, and compute all their subset sums by
+successively adjoining one bit. Each output is the XOR of one fixed
+sum per group. The cost, including copies, is
+\begin{equation}\label{eq:four}
+             O\big(\lceil t/u_0\rceil(2^{u_0}+p)\big).
+\end{equation}
+Apply \eqref{eq:four} to \(c=V\unit_i\) after computing the one-hot
+vector in \(O(L)\) gates. Since \(q_0=O(\log M)=O(\log L)\),
+\[
+ O\big(L+\lceil L/u_0\rceil(2^{u_0}+h_0)\big)
+            =O(L^2).
+\]
+The upper half \(J_{h_0}V\) of \(W\) is constant. For row \(v\) of
+the lower half let \(S_v=\supp((J_{h_0})_{v,*})\). We have
+\begin{align*}
+ \big(J_{h_0}[\sigma]V\big)_{v,*}\trans
+     &= (V_{S_v,*})\trans(\sigma_{v,w})_{w\in S_v},\\
+ \sum_v |S_v|&\le d_* h_0 .
+\end{align*}
+Forming the \(\sigma_{v,w}\) costs \(O(h_0)\) gates. Applying
+\eqref{eq:four} with \(p=L\) on each nonempty \(S_v\) costs
+\begin{align*}
+ O\left(\sum_v L\left\lceil |S_v|/u_0\right\rceil\right)
+ &\le O\big(L(h_0/u_0+R_{h_0})\big)\\
+ &=O(L^2).
+\end{align*}
+The selected subset sums are fixed wires. The only variable data
+in these products are \(\unit_i\) and the bits \(\sigma_{v,w}\).
+\end{proof}
+
+\subsection{Additive shares of a point}\label{sec:points}
+
+The private read takes a record into \(\cFaux\). In the reverse direction
+we use a distributed point function~\cite{GI} to expand shares of
+a bit at one private position. We use the known-index construction
+of Boyle et al.\
+\cite[Section~3.1, Figure~1]{BCG}. We specify its interface since
+the owner of the index will matter in the simulation.
+
+\begin{construction}\label{con:point}
+Given \(u=iL+j\) known to \(\cFaux\) and \(P\), and a payload
+\(a\in\F\) known to \(\cFaux\), sample independent
+\(K_0,\ldots,K_{L-1}\getsr\F^k\). Put
+\[
+           V_l=\prg_{k,L}(K_l),\qquad W=V_i+a\unit_j .
+\]
+The computation evaluates only \(V_i\). It gives \(Q\) all the keys
+\(K_l\), and gives \(P\) the keys other than \(K_i\), with a zero
+placeholder at \(i\), and \(W\). The parties expand their rows by
+\[
+ Y^Q_{l,*}=V_l\trans,\qquad
+ Y^P_{l,*}=
+ \begin{cases}
+ V_l\trans&l\ne i,\\
+ W\trans&l=i .
+ \end{cases}
+\]
+\end{construction}
+
+Reading the matrices in row order gives the point identity
+\begin{equation}\label{eq:point}
+             (Y^0+Y^1)_{l,p}
+                  =a\ind_{\{l=i\}}\ind_{\{p=j\}} .
+\end{equation}
+The private cost is \(O(Lk+L)\) for the keys, the one selected
+expansion and \(W\). Local expansion costs \(O(L^2)\) by
+\eqref{eq:prg}. The key of \(Q\) is uniform and independent of
+\((u,a)\). Given \(u\), the key of \(P\) is simulatable by replacing
+\(W\) by \(U_L\), since
+\[
+ ( (K_l)_{l\ne i},\prg_{k,L}(K_i)+a\unit_j )
+ \ \capprox\
+ ( (K_l)_{l\ne i},U_L ).
+\]
+This holds with side information about \(u,a\) independent of the
+fresh keys. We use a new set of keys even when \(a=0\).
+
+\clearpage
+
+\section{A protocol for an arbitrary circuit}\label{sec:protocol}
+
+Use one mask per party at each ordinary gate and one mask in total
+at each input. Prepare separate descriptions for wires opened to
+different sets of recipients.
+
+\subsection{Wires, masks and records}\label{sec:records}
+
+Repeated outputs for one recipient are copied locally. An input
+owner retains its own requested input for delivery on acceptance.
+For each input requested by the other party append one terminal copy
+gate. The number of wires is then
+\begin{equation}\label{eq:uses}
+   W=n_{\rm in}+n_{\rm g}+n_{\rm dir}
+   \le n_{\rm in}+n_{\rm g}+n_{\rm out}=N .
+\end{equation}
+After this change, only gates have outputs to be opened.
+
+Pad the \(W\) wires to a dyadic \(M\ge N\) with unused wires.
+Count every input slot of every gate, including the new copy gates.
+Since a gate has at most two inputs,
+\begin{align*}
+ \omega_w&=1+\#\{\text{gate-input occurrences of }w\},\\
+ \sum_{w\in[M]}\omega_w&\le M+2W\le3M .
+\end{align*}
+Order the mask coordinates by decreasing \(\omega_w\), breaking
+ties by the original labels. Evaluate all inputs first and then
+all gates in topological order. The connections between these two
+orderings are fixed.
+
+At wire \(w\), let \(S_w\) be the set of senders and \(\mathcal O_w\)
+the set of recipients of its clear value. The class of the wire is
+\(\gamma(w)=(S_w,\mathcal O_w)\). Thus
+\begin{equation}\label{eq:class}
+ \begin{array}{c|cc}
+        w & S_w & \mathcal O_w\\ \hline
+   \text{input of }P &\{P\}&\varnothing\\
+   \text{terminal copy of an input of }P &\{P\}&\{1-P\}\\
+   \text{original gate}&\{0,1\}&\text{as specified by }C\\
+   \text{unused}&\varnothing&\varnothing
+ \end{array}
+\end{equation}
+Write \(\Gamma\) for this constant set of possible classes and
+\((S_\gamma,\mathcal O_\gamma)\) for the two entries of a class.
+
+Use the principal occurrence \((w,0)\) for the equation at \(w\).
+Number the input occurrences of \(w\) at later gates from \(1\) to
+\(\omega_w-1\). Even when a gate uses \(w\) twice, its two inputs
+have different occurrence numbers.
+For a gate \(z\) on \(x,y\), write
+\begin{equation}\label{eq:truth}
+   g_z(X,Y)=a_z+b_zX+c_zY+d_zXY .
+\end{equation}
+Indeed, writing \(g_{ij}=g_z(i,j)\), the four coefficients are
+\[
+ \begin{aligned}
+  a_z&=g_{00},& b_z&=g_{10}+g_{00},\\
+  c_z&=g_{01}+g_{00},& d_z&=g_{00}+g_{01}+g_{10}+g_{11}.
+ \end{aligned}
+\]
+We extend a unary or constant gate to ignore its missing inputs.
+An absent input has value, mask and public bit zero.
+
+\stanza{Independent descriptions for the classes}
+Let \(D^\circ,\phi_b^\circ\) be the matrix and slot maps of
+Lemma~\ref{lem:mask} for all \(M\) wires. For each \((P,\gamma)\)
+with \(P\in S_\gamma\), the computation \(\cFaux\) samples an independent
+description
+\[
+ \theta^{P,\gamma}
+   =\big(s^{P,\gamma},(u_b^{P,\gamma},a_b^{P,\gamma})_b\big)
+\]
+from that lemma. For \(P\notin S_\gamma\) use the all-zero
+description. The computation retains all descriptions
+and gives \(\theta^P=(\theta^{P,\gamma})_\gamma\) to \(P\).
+The mask at a wire is
+\[
+       r_w^P=R(\theta^{P,\gamma(w)})_w,\qquad
+       P\notin S_w\ \Longrightarrow\ r_w^P=0 .
+\]
+
+To express the masks as in \eqref{eq:occurrence}, let
+\[
+ \Lambda_\gamma=\diag((\ind_{\{\gamma(w)=\gamma\}})_{w\in[M]}).
+\]
+Concatenate the columns in class order and index the blocks
+by \((\gamma,b)\). Thus
+\begin{equation}\label{eq:restrict}
+ \begin{gathered}
+ D=[\,\Lambda_\gamma D^\circ\,]_{\gamma\in\Gamma},
+     \qquad s^P=(s^{P,\gamma})_{\gamma\in\Gamma},\\
+ \phi_{(\gamma,b)}(u)
+    =\begin{cases}
+       (w,p)&\phi_b^\circ(u)=(w,p),\ \gamma(w)=\gamma,\\
+       \bot&\text{otherwise}.
+     \end{cases}
+ \end{gathered}
+\end{equation}
+Let \(n,T\) now count the columns and blocks after concatenation.
+Each row and each occurrence uses one class only. Hence the bounds
+in \eqref{eq:mask} are unchanged up to constant factors. Abbreviating
+a block label again by \(b\), we have
+\begin{equation}\label{eq:local}
+ \begin{aligned}
+  \ell^P&=Ds^P,&
+  P_\omega E^P&=\sum_b a_b^P\unit_{\phi_b(u_b^P)},&
+  r^P&=\ell^P+E^P,\\
+  \ell&=\ell^0+\ell^1,& E&=E^0+E^1,& r&=r^0+r^1 .
+ \end{aligned}
+\end{equation}
+Each party expands its own \(r^P\) locally. We call \((P,b)\) an
+event, with occurrence \(\phi_b(u_b^P)\) and weight \(a_b^P\).
+We include events of weight zero.
+
+\stanza{Records}
+The compiler puts a fixed record in each slot.
+\begin{itemize}
+\item At \((w,0)\) store \(w\), a gate flag and
+\(\supp((J_M)_{*,w})\).
+\item At an input occurrence of a gate \(z\) store its side, \(z\),
+the coefficients in \eqref{eq:truth}, the companion wire \(v\), and
+the supports of \(D_{v,*}\) and \((J_M)_{*,z}\).
+\end{itemize}
+A missing companion has a null label, empty support and zero
+values. Unused entries and \(\bot\) have null flags. Each record
+has \(O(\log M)\) bits by~\eqref{eq:dim} and~\eqref{eq:mask}.
+Lemma~\ref{lem:read} places the selected records in \(\cFaux\).
+
+For a batch of companion wires \(v\), the computation uses
+\eqref{eq:sort} to evaluate
+\begin{equation}\label{eq:join}
+ \ell_v^P=\sum_{j\in\supp(D_{v,*})}s_j^P,\qquad
+ E_v^P=\sum_{b:\,\phi_b(u_b^P)=(v,0)}a_b^P .
+\end{equation}
+The second sum uses only principal occurrences. By
+\eqref{eq:copy} and \eqref{eq:local}, every other occurrence
+of \(v\) gives the same bit separately. There are \(O(T)\) requests, with total
+cost \(\tilO(n+T)\).
+
+\subsection{Preprocessing products of masks}\label{sec:products}
+
+For each \(z\) with \(d_z=1\) form two ordered occurrences
+\((x,y)\) and \((y,x)\), retaining their distinct labels.
+We seek local bits \(p_z^P\) satisfying
+\begin{equation}\label{eq:cross}
+                 p_z^0+p_z^1=r_x^0r_y^1+r_y^0r_x^1 .
+\end{equation}
+For all other gates put \(p_z^0=p_z^1=0\).
+One ordered occurrence \((i,j)\) calls for shares of \(r_i^0r_j^1\).
+We use the expansion
+\begin{equation}\label{eq:ordered}
+\begin{aligned}
+ r_i^0r_j^1
+  &=(\ell_i^0+E_i^0)(\ell_j^1+E_j^1)\\
+  &=\ell_i^0\ell_j^1+E_i^0(\ell_j^1+E_j^1)+E_j^1\ell_i^0\\
+  &=D_{i,*}\,s^0(s^1)\trans D_{j,*}\trans
+       +E_i^0r_j^1+E_j^1\ell_i^0 .
+\end{aligned}
+\end{equation}
+The two point terms deliberately use different factors. Only the
+first contains \(E_i^0E_j^1\).
+
+\stanza{The outer product}
+The computation gives the parties \(U^0,U^1\), respectively, where
+\[
+ U^0\getsr\F^{n\times n},\qquad U^1=U^0+s^0(s^1)\trans .
+\]
+Each party computes
+\[
+   D_{i,*}U^P D_{j,*}\trans
+   =\sum_{a\in\supp D_{i,*}}\sum_{b\in\supp D_{j,*}}U^P_{a,b}
+\]
+using a constant number of entries.
+
+\stanza{The two point terms}
+Fix a gate \(z\) with \(d_z=1\). Write \(\nu_i,\nu_j\) for the input
+occurrences in the order \((i,j)\). At each of the two inputs there
+is one ordered pair in which it comes first and one in which it comes
+second. For every event \((P,b)\) use Construction~\ref{con:point}
+with owner \(P\) and position \(u_b^P\). For \((i,j)\) the two
+applicable rules are
+\begin{equation}\label{eq:payload}
+ \begin{array}{ccl}
+  \text{owner}&\text{selected occurrence}&\text{payload}\\
+  \hline
+  0&\phi_b(u_b^0)=\nu_i&a_b^0r_j^1\\
+  1&\phi_b(u_b^1)=\nu_j&a_b^1\ell_i^0 .
+ \end{array}
+\end{equation}
+Use zero for a principal occurrence, an unused slot or a gate with
+\(d_z=0\). The fixed record gives the companion and \eqref{eq:join}
+supplies its factor. There is one key pair per event.
+
+After expansion, fixed wires take the bit of each slot to the ordered
+pair specified by the slot and owner. For example, at the left input
+of \(z\) the slot of owner \(0\) goes to \((x,y)\), and that of
+owner \(1\) to \((y,x)\). Each pair receives \(O(1)\) bits by
+\eqref{eq:mask}.
+
+Write \(V_{ij}^P\) for the XOR of these bits at the given occurrence,
+suppressing its label. By \eqref{eq:local}, \eqref{eq:point} and \eqref{eq:payload},
+\begin{align*}
+  V_{ij}^0+V_{ij}^1
+   &=\sum_{b:\,\phi_b(u_b^0)=\nu_i}a_b^0r_j^1
+       +\sum_{b:\,\phi_b(u_b^1)=\nu_j}a_b^1\ell_i^0\\
+   &=E_i^0r_j^1+E_j^1\ell_i^0 .
+\end{align*}
+By \eqref{eq:ordered}, with \(q_{ij}^P=D_{i,*}U^P D_{j,*}\trans+V_{ij}^P\),
+\begin{align*}
+ q_{ij}^0+q_{ij}^1&=r_i^0r_j^1,\\
+ p_z^P&=q_{xy}^P+q_{yx}^P,\\
+ p_z^0+p_z^1&=r_x^0r_y^1+r_y^0r_x^1 ,
+\end{align*}
+as required. Both ordered occurrences are present even for \(x=y\).
+Up to this point the parties have used only the public circuit and
+private coins.
+
+\subsection{What one party's preprocessing reveals}\label{sec:key}
+
+Let \(\eta_P\) denote the independent uniform tapes for party
+\(P\)'s descriptions. The full preprocessing gives \(P\)
+\begin{equation}\label{eq:key}
+ \kappa_P=\big(\theta^P,U^P,\text{all point keys delivered to }P\big).
+\end{equation}
+These data determine \(r^P,q_{ij}^P,p_z^P\). Fix \(Q=1-P\).
+We analyze the joint law when \(P\) learns some of \(Q\)'s
+descriptions. For a public \(V\subseteq\{\gamma:Q\in S_\gamma\}\), put
+\begin{equation}\label{eq:hidden}
+ \Theta_Q(V)=(\theta^{Q,\gamma})_{\gamma\in V},\qquad
+ H_Q(V)=\{w:Q\in S_w,\ \gamma(w)\notin V\}.
+\end{equation}
+The following lemma permits a uniform replacement on \(H_Q(V)\)
+even when all of \(\Theta_Q(V)\) is given out.
+
+\begin{lemma}\label{lem:key}
+Under Assumption~\ref{ass:sparse} there is a randomized algorithm
+\(\mathsf{SimKey}_P\) such that
+\begin{equation}\label{eq:tape}
+  (\eta_0,\eta_1,\kappa_P)
+     \capprox(\eta_0,\eta_1,\mathsf{SimKey}_P(\eta_P)).
+\end{equation}
+For \(H=H_Q(V)\) and an independent uniform vector \(U_H\in\F^H\),
+\begin{equation}\label{eq:joint}
+ (\kappa_P,\Theta_Q(V),r^Q|_H)
+   \ \capprox\ (\kappa_P,\Theta_Q(V),U_H).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Conditional on all the descriptions, either outer-product share is
+uniform. For a point owned by \(Q\), party \(P\) receives only
+independent uniform seeds. For a point owned by \(P\), replace its
+special row \(W\) by a uniform row, keeping the other seeds and the
+placeholder. Denote the resulting key by \(\widetilde\kappa_P\).
+
+For one replacement, sample the descriptions and compute the
+position \(iL+j\) and payload \(a\). On a challenge string \(Y\)
+the reduction forms
+\[
+    W=Y+a\unit_j,\qquad
+    Y\sim\prg_{k,L}(U_k)\quad\text{or}\quad Y\sim U_L .
+\]
+The missing seed is used nowhere else in the exposed data.
+The reduction knows both vectors of tapes, and all other calls use
+fresh coins. Thus \eqref{eq:prg} permits \(O(T)\) replacements with
+both vectors of tapes exposed.
+
+To generate \(\widetilde\kappa_P\), the algorithm
+\(\mathsf{SimKey}_P\) computes \(\theta^P\) from \(\eta_P\) and uses
+independent coins for the share and the point keys, placing the
+placeholders at the prescribed rows. This proves \eqref{eq:tape}.
+Consequently,
+\begin{align*}
+ (\kappa_P,\Theta_Q(V),r^Q|_H)
+ &\capprox(\widetilde\kappa_P,\Theta_Q(V),r^Q|_H)\\
+ &\capprox(\widetilde\kappa_P,\Theta_Q(V),U_H)\\
+ &\capprox(\kappa_P,\Theta_Q(V),U_H).
+\end{align*}
+For the middle step, the tapes for \(Q\)'s active classes outside
+\(V\) are independent of \((\widetilde\kappa_P,\Theta_Q(V))\).
+Apply Lemma~\ref{lem:mask} to each of these classes and retain the
+coordinates selected in \eqref{eq:restrict}. For the last step,
+discard the last component of the first comparison and append \(U_H\).
+\end{proof}
+
+\subsection{Evaluation and release}\label{sec:evaluation}
+
+Figure~\ref{fig:protocol} summarizes the protocol. At wire \(w\)
+each \(P\in S_w\) sends one bit \(m_w^P\), with party \(0\) first
+if both send. For \(P\notin S_w\), set \(m_w^P=0\). Failure to send a prescribed message causes abort. We distinguish the prescription
+\(\widehat m_w^P\) from the message \(m_w^P\) used to compute the
+public values.
+
+\stanza{Inputs}
+At an input \(w\) of party \(P\), with other party \(Q\), set
+\begin{equation}\label{eq:input}
+   \widehat m_w^P=v_w+r_w^P,\qquad
+   \widehat m_w^Q=0,\qquad t_w=m_w^P .
+\end{equation}
+Every bit \(m_w^P\) specifies one input, namely \(m_w^P+r_w^P\).
+
+\stanza{Gates}
+For a gate \(z\), define two public coefficients
+\[
+                 B_z=b_z+d_zt_y,\qquad C_z=c_z+d_zt_x .
+\]
+The message and the public value are
+\begin{equation}\label{eq:gate}
+\begin{aligned}
+ \widehat m_z^P
+    &= r_z^P+B_zr_x^P+C_zr_y^P+d_z(r_x^Pr_y^P+p_z^P),\\
+ t_z&=g_z(t_x,t_y)+m_z^0+m_z^1 .
+\end{aligned}
+\end{equation}
+At a terminal copy of \(P\)'s input the other party's contribution
+is \(r_z^Q+r_x^Q=0\), as required by~\eqref{eq:class}.
+At any gate, sum the prescriptions and use~\eqref{eq:cross} to get
+\begin{align}
+ \widehat m_z^0+\widehat m_z^1
+ &=r_z+B_zr_x+C_zr_y
+     +d_z\big(r_x^0r_y^0+r_x^1r_y^1+p_z^0+p_z^1\big)\notag\\
+ &=r_z+B_zr_x+C_zr_y+d_zr_xr_y\notag\\
+ &=r_z+g_z(t_x+r_x,t_y+r_y)+g_z(t_x,t_y).
+ \label{eq:sum}
+\end{align}
+When the prescriptions hold, induction on the wires yields
+\begin{align*}
+ t_w+r_w&=v_w &&\text{at an input},\\
+ t_z+r_z&=g_z(t_x+r_x,t_y+r_y)
+         =g_z(v_x,v_y)=v_z &&\text{at a gate}.
+\end{align*}
+
+\stanza{Opening the outputs}
+After the gate messages, \(\cFaux\) verifies the transcript as in
+Section~\ref{sec:verify}. On rejection the parties abort.
+On acceptance, for \(P=0,1\) and \(Q=1-P\), the computation delivers
+to \(P\) the descriptions
+\begin{equation}\label{eq:release}
+  L_P=\Theta_Q(V_P),\qquad
+  V_P=\{\gamma\in\Gamma: Q\in S_\gamma,\ P\in\mathcal O_\gamma\}.
+\end{equation}
+By \eqref{eq:class}, every gate \(z\) with \(P\in\mathcal O_z\)
+has \(Q\in S_z\). Party \(P\) expands \(L_P\) and computes
+\[
+   t_z+r_z^P+R(\theta^{Q,\gamma(z)})_z
+      =t_z+r_z^P+r_z^Q=v_z .
+\]
+The stored descriptions cost \(O(n+T\log B)\) bits in total,
+even if every gate is an output. The functionality delivers them
+in a fixed order, then sends a completion bit to each party.
+An honest party releases its entire output only on receiving that
+bit. A prior interruption causes abort, even after partial delivery.
+
+\clearpage
+
+\section{Checking the transcript}\label{sec:verify}
+
+We test all gate equations before the release in~\eqref{eq:release}.
+The check discloses no coordinate of the linear image of the
+discrepancies.
+
+\subsection{Residuals and challenges}\label{sec:test}
+
+An input message fixes the input of its sender. Set \(f_w=0\)
+on all inputs and unused wires. At a gate \(z\) on \(x,y\), use
+the actual transcript to define
+\begin{equation}\label{eq:residual}
+ \begin{aligned}
+ f_z
+ &=t_z+r_z+g_z(t_x+r_x,t_y+r_y)\\
+ &=m_z^0+m_z^1+r_z+B_zr_x+C_zr_y+d_zr_xr_y .
+ \end{aligned}
+\end{equation}
+The second line follows by substituting~\eqref{eq:gate} for \(t_z\)
+and expanding~\eqref{eq:truth}.
+When evaluation ends, each party in turn sends a fresh challenge
+drawn as in Construction~\ref{con:rowtest} at length \(M\).
+For each of the two challenges \(\rho\), the required test is
+\begin{equation}\label{eq:target}
+                  H=H_{M,\rho},\qquad Hf=0 .
+\end{equation}
+Both challenges concern the same transcript. The sole verification
+output is the conjunction of the two decisions. A failed private
+read or disagreement on a public array causes immediate abort.
+
+\subsection{Collecting coefficients before private evaluation}\label{sec:coeff}
+
+Fix one challenge. To isolate the part with few unknowns substitute
+\(\ell^P\) for \(r^P\) in \eqref{eq:residual},
+leaving the messages fixed. Denote the resulting vector by \(f^0\).
+Write \(s=(s^0,s^1)\) and use the ordered list of monomials
+\[
+ \mu(s)=\big(1,(s_i)_{i\in[2n]},(s_i s_j)_{i,j\in[2n]}\big)\trans,
+       \qquad p=1+2n+4n^2 .
+\]
+Here the list inside the parentheses is a row. For every wire \(v\)
+put \(I_v=\supp[D_{v,*}\mid D_{v,*}]\), with \(I_v=\varnothing\)
+for a missing predecessor. At gate \(z\),
+\begin{equation}\label{eq:poly}
+ \begin{aligned}
+ f_z^0
+ &=m_z^0+m_z^1+\ell_z+B_z\ell_x+C_z\ell_y+d_z\ell_x\ell_y\\
+ &=m_z^0+m_z^1+\sum_{i\in I_z}s_i
+   +\sum_{i\in I_x}B_zs_i+\sum_{j\in I_y}C_zs_j
+   +\sum_{(i,j)\in I_x\times I_y}d_zs_is_j .
+ \end{aligned}
+\end{equation}
+The remaining rows are zero. By \eqref{eq:poly}, \(f^0=F\mu(s)\),
+where each row of \(F\) has a constant number of possible terms.
+In particular, the labels \((i,j)\) are
+fixed even if a coefficient turns out to be zero.
+
+Each party constructs the array \(A=HF\) locally. For \(v\in[R_M]\)
+and a monomial label \(j\),
+\begin{equation}\label{eq:collect}
+ \begin{aligned}
+ A_{v,j}&=\sum_{w:\,(J_M)_{v,w}=1}F_{w,j},\\
+ A_{R_M+v,j}&=\sum_{w:\,(J_M)_{v,w}=1}\rho_{v,w} F_{w,j}.
+ \end{aligned}
+\end{equation}
+Only possible terms need a wire to the corresponding XOR tree. The
+number of inputs to all these trees is bounded by
+\[
+ 2\sum_{w\in[M]}\wt((J_M)_{*,w})\,
+       \#\{\text{possible terms at }w\}=O(M).
+\]
+The computation \(\cFaux\) compares the two submitted arrays in full
+and evaluates \(A\mu(s)\) on the stored \(s\). The array size,
+including empty entries, is
+\begin{equation}\label{eq:array}
+         2R_Mp=O\big(M^{1/4}(1+M^{1/3}+M^{2/3})\big)
+              =O(M^{11/12}).
+\end{equation}
+Computing each term and summing by rows costs \(O(R_Mp)\) gates.
+
+\subsection{Adding the contributions of the points}\label{sec:correction}
+
+It remains to compute \(H(f+f^0)\) inside \(\cFaux\). At a gate,
+\begin{equation}\label{eq:corr}
+ \begin{aligned}
+ f_z+f_z^0
+ &=E_z+B_zE_x+C_zE_y
+     +d_z\big((\ell_x+E_x)(\ell_y+E_y)+\ell_x\ell_y\big)\\
+ &=E_z+B_zE_x+C_zE_y
+     +d_z\big(E_x\ell_y+\ell_x E_y+E_xE_y\big)\\
+ &=E_z+E_x\big(b_z+d_z(t_y+\ell_y+E_y)\big)
+        +E_y\big(c_z+d_z(t_x+\ell_x)\big).
+ \end{aligned}
+\end{equation}
+By~\eqref{eq:local}, event weights at each occurrence of \(w\)
+sum to \(E_w\). Table~\ref{tab:correction} splits~\eqref{eq:corr}
+among these events. Here \(\rho[z]\) lists \(\rho_{v,z}\) for
+\(v\in\supp((J_M)_{*,z})\) in increasing row order, padded with
+zeros to length \(d_*\).
+
+\begin{table}[htbp]
+\centering
+\caption{Contribution of an event to the equation at \(z\).}
+\label{tab:correction}
+\small\setlength{\tabcolsep}{4.8pt}
+\renewcommand{\arraystretch}{1.17}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Occurrence & Live record & Contribution to \(f_z+f_z^0\)\\
+\midrule
+Principal occurrence of \(z\) & \((\rho[z],0)\) & \(a_b^P\)\\
+Left input \(x\) & \((\rho[z],t_y)\) & \(a_b^P\big(b_z+d_z(t_y+\ell_y+E_y)\big)\)\\
+Right input \(y\) & \((\rho[z],t_x)\) & \(a_b^P\big(c_z+d_z(t_x+\ell_x)\big)\)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For example, if \(x=y\) and \(g_z(X,Y)=XY\), the two input
+contributions sum to
+\[
+       E_x(t_x+\ell_x+E_x)+E_x(t_x+\ell_x)=E_x^2=E_x .
+\]
+
+Write \(c_{e,z}\) for the contribution of event \(e=(P,b)\) in
+Table~\ref{tab:correction}, or zero if none applies. With \(h_z=H_{*,z}\),
+\begin{equation}\label{eq:accum}
+ \begin{aligned}
+ Hf&=Hf^0+H(f+f^0)\\
+   &=A\mu(s)+\sum_{e,z}c_{e,z}h_z .
+ \end{aligned}
+\end{equation}
+The fixed records give \(\supp((J_M)_{*,z})\). For each challenge,
+fixed wiring supplies the \(d_*+1\) bits per slot in
+Table~\ref{tab:correction}, with zeros elsewhere. Read the stored
+positions by Lemma~\ref{lem:read} with fresh challenges.
+Use~\eqref{eq:join} for companion values and~\eqref{eq:sort}
+to group terms by row. Add the sums to \(A\mu(s)\) and test for
+zero. Beyond the reads and~\eqref{eq:array}, this costs
+\(\tilO(T+n+R_M)\) private gates.
+
+\begin{figure}[htbp]
+\centering
+\setlength{\fboxsep}{8pt}
+\fbox{\begin{minipage}{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}
+\small
+\centering
+\textbf{Protocol \(\Pi_C\) in the \(\cFaux\)-hybrid model}\par
+\raggedright
+\stanza{Inputs}
+Party \(P\) holds its input bits \(v_w\). Both know \(C,1^\lambda\),
+the classes~\eqref{eq:class} and the parameters~\eqref{eq:params}.
+
+\stanza{1. Preprocessing}
+Invoke \(\cFaux\) as in Sections~\ref{sec:records}
+and~\ref{sec:products}, including the fixed reads. Each \(P\)
+derives \(r^P,(p_z^P)_z\) locally from \(\kappa_P\).
+The functionality retains the mask descriptions and selected records.
+
+\stanza{2. Evaluation}
+At an input \(w\) its owner \(P\) sends \(t_w=v_w+r_w^P\).
+Process the gates in topological order. At \(z\), the parties
+\(P\in S_z\) send \(m_z^P\) in increasing order of \(P\).
+For \(P\notin S_z\), set \(m_z^P=0\). Failure to send a prescribed message causes abort. Compute
+\[
+ \begin{aligned}
+ m_z^P&=r_z^P+B_zr_x^P+C_zr_y^P+d_z(r_x^Pr_y^P+p_z^P),\\
+ t_z&=g_z(t_x,t_y)+m_z^0+m_z^1 .
+ \end{aligned}
+\]
+
+\stanza{3. Verification}
+Party \(0\) sends \(\rho_0\), then party \(1\) sends \(\rho_1\),
+both sampled independently by Construction~\ref{con:rowtest}.
+For \(i=0,1\) the parties form \(A_i\) by \eqref{eq:collect}
+and invoke the reads of the live tables.
+After comparing the two copies of each array, \(\cFaux\) returns
+the single bit
+\[
+ \bigwedge_{i=0}^1
+   \ind\left\{A_i\mu(s)+\sum_{e,z}c_{e,z}(H_{M,\rho_i})_{*,z}=0\right\}.
+\]
+
+\stanza{4. Output}
+On acceptance \(\cFaux\) delivers \(L_P\) from \eqref{eq:release}
+to each \(P\), then the completion bits. On completion \(P\) outputs
+\(t_z+r_z^P+r_z^{1-P}\) for \(P\in\mathcal O_z\) and its own requested
+inputs. Rejection, a failed comparison or an interruption before
+completion gives \(\bot\).
+\end{minipage}}
+\caption{Evaluation and verification of \(C\).}
+\label{fig:protocol}
+\end{figure}
+
+\clearpage
+
+\subsection{Statistical soundness of the check}\label{sec:sound}
+
+Both the columns in the private reads and the transcript in
+\eqref{eq:residual} are fixed before their respective honest
+challenges. We can therefore apply Lemma~\ref{lem:rowtest} at
+both lengths.
+
+\begin{lemma}\label{lem:test}
+In the \(\cFaux\)-hybrid, even an unbounded party has probability at most
+\begin{equation}\label{eq:testerr}
+      O(T)(3/4)^{\Delta_L}+(3/4)^{\Delta_M}
+\end{equation}
+of obtaining acceptance with \(f\ne0\), for all sufficiently
+large \(M\).
+\end{lemma}
+
+\begin{proof}
+Write \(B_i\) for the event that read \(i\) accepts an incorrect
+column. For an honest owner \(B_i\) is impossible. Otherwise, the
+challenge is fresh given the history through the submission of
+the column. For the \(O(T)\) reads, Lemma~\ref{lem:read} gives
+\[
+             \Pr\left[\bigcup_i B_i\right]
+       \le \sum_i\Pr[B_i]\le O(T)(3/4)^{\Delta_L}.
+\]
+On agreement each public array equals the honest copy. Thus, outside
+\(\bigcup_i B_i\), acceptance implies \(H_{M,\rho}f=0\) for the
+honest challenge \(\rho\), by \eqref{eq:accum}. Let \(\mathcal T\)
+specify the private descriptions and the classical history just
+before this challenge, and put \(f=0\) if the stage is never reached.
+The vector \(f\) is fixed given \(\mathcal T\). Hence
+\begin{align*}
+ \Pr[\text{accept},\ f\ne0]
+ &\le\sum_i\Pr[B_i]+\Pr[f\ne0,\ H_{M,\rho}f=0]\\
+ &=\sum_i\Pr[B_i]+\mathbb E_{\mathcal T}\left[
+      \ind_{\{f\ne0\}}\Pr_\rho[H_{M,\rho}f=0\mid\mathcal T]\right]\\
+ &\le O(T)(3/4)^{\Delta_L}+(3/4)^{\Delta_M}
+\end{align*}
+by \eqref{eq:rowerror}. The estimate includes the possibility of
+stopping after seeing the challenge.
+\end{proof}
+
+\clearpage
+
+\section{Security against a malicious quantum party}\label{sec:sim}
+
+Fix the corrupt party \(P\) and put \(Q=1-P\). By \eqref{eq:release},
+\(L_P\) determines \(r_z^Q\) at every gate \(z\) opened to \(P\).
+The earlier messages must agree with these bits. We first express
+the decision to open in terms of \(\kappa_P\) and the transcript.
+We can then compare the two experiments separately on executions
+that reach release and on those that stop earlier.
+
+\begin{lemma}\label{lem:sim}
+In the \(\cFaux\)-hybrid the protocol realizes \(\cF_C\) with abort
+in the sense of \eqref{eq:ideal}.
+\end{lemma}
+
+\begin{proof}
+We make two changes to the verification, give the simulator and
+compare its distribution with the modified execution.
+
+\step{1}{Private reads and public submissions}
+Keep the data \(\kappa_P\) in \eqref{eq:key} as issued by
+\(\cFaux\), irrespective of how \(P\) uses them. At a read owned by \(P\), the prescribed column
+is determined by \(\theta^P\) and a public table. Reject a wrong
+column at the check in \eqref{eq:read}, retaining the original
+challenge and order of messages. By Lemma~\ref{lem:read} the change
+has negligible probability. At a read owned by \(Q\), comparison of
+the public arrays is independent of the selected position and the
+test in \eqref{eq:read} holds on agreement.
+
+The comparisons in \eqref{eq:collect} also use only public data
+and the submitted arrays. Thus we can simulate all comparisons from
+the transcript, \(\theta^P\) and \(P\)'s submissions. Until release,
+the only private outputs to \(P\) apart from decisions are components
+of \(\kappa_P\). We can sample the complete preprocessing in advance
+and deliver only the prefix reached.
+
+\step{2}{The exact decision}
+Replace the conjunction in \eqref{eq:target} by \(f=0\), retaining
+all challenges, comparisons and other aborts. In view of Step~1,
+the two decisions agree for \(f=0\). For \(f\ne0\) a change
+requires acceptance in the original protocol. Its probability
+is bounded by \eqref{eq:testerr}.
+
+Evaluate \(\widehat m_z^P\) from the data \emph{issued} to \(P\)
+and the actual preceding messages, even if they are wrong. By
+\eqref{eq:sum} and \eqref{eq:residual},
+\begin{equation}\label{eq:cancel}
+ \begin{aligned}
+ f_z
+ &=m_z^P+m_z^Q+\widehat m_z^P+\widehat m_z^Q\\
+ &=m_z^P+\widehat m_z^P+
+       \underbrace{m_z^Q+\widehat m_z^Q}_{0}\\
+ &=m_z^P+\widehat m_z^P .
+ \end{aligned}
+\end{equation}
+This applies also to a silent party, for which both bits are zero.
+No induction hypothesis on previous gates is used. Hence
+\[
+ f=0\quad\Longleftrightarrow\quad
+      m_z^P=\widehat m_z^P\ \text{at every gate }z .
+\]
+Write \(\mathsf R\) for the experiment after Steps~1 and~2.
+
+\step{3}{The simulator}
+Sample \((\kappa_P,L_P)\) from the actual joint marginal. Deliver
+the preprocessing data and simulate each public exchange and private
+comparison as in Step~1. An interruption before the end of the input
+phase causes abort. For an input of \(Q\) send a fresh fair bit.
+After all input messages, submit the input
+\begin{equation}\label{eq:extract}
+                   v_w^*=m_w^P+r_w^P\qquad(w\text{ an input of }P)
+\end{equation}
+to \(\cF_C\). Obtain \(y_P\), withholding delivery to \(Q\).
+For each \(z\) with \(P\in\mathcal O_z\) denote its clear output by
+\(y_z\). It is a bit of \(y_P\), even when \(z\) is an internal gate.
+
+The simulator sends the honest gate messages according to
+\begin{equation}\label{eq:programgate}
+ m_z^Q=
+ \begin{cases}
+  0\ \text{(no message)}
+      & Q\notin S_z,\\
+  U_1
+      & Q\in S_z,\ P\notin\mathcal O_z,\\
+  y_z+r_z^P+r_z^Q+g_z(t_x,t_y)+\widehat m_z^P
+      & P\in\mathcal O_z .
+ \end{cases}
+\end{equation}
+Each \(U_1\) is fresh. In the last case \(L_P\) determines \(r_z^Q\)
+by \eqref{eq:release}. The bit \(\widehat m_z^P\) is available before
+\(P\) sends, so either order within the gate is permissible.
+
+The simulator uses \eqref{eq:cancel} for the exact decision. On
+acceptance it delivers \(L_P\) through the simulated output calls.
+It permits delivery by \(\cF_C\) precisely when \(Q\) would receive
+the completion bit. It reproduces every interruption, including one
+during delivery of \(L_P\). Denote this experiment by \(\mathsf I\).
+
+\step{4}{Comparison up to release}
+Let \(A=1\) mean that the protocol reaches the release stage after
+the successful exact check. An interruption during release still
+has \(A=1\). For a quantum output test \(\mathcal Z\), including its
+reference register, put
+\[
+  p_b(\mathsf E)=\Pr_{\mathsf E}[A=b,\ \mathcal Z=1],
+       \qquad b\in\bits .
+\]
+Then
+\begin{equation}\label{eq:split}
+ \big|\Pr_{\mathsf R}[\mathcal Z=1]-\Pr_{\mathsf I}[\mathcal Z=1]\big|
+ \le\sum_{b\in\bits}|p_b(\mathsf R)-p_b(\mathsf I)|.
+\end{equation}
+These are joint probabilities, so the bound is valid even if
+release occurs with negligible probability.
+
+In a comparison experiment \(\mathsf R_*\), compute \(y_P\) from
+\eqref{eq:extract} and the true honest input. Starting from
+\(\mathsf R\), replace the honest messages at all gates with
+\(P\in\mathcal O_z\) by the last line of \eqref{eq:programgate}.
+In both experiments use the same test on the gate messages. Given
+the transcript \(\pi\), its value is
+\begin{equation}\label{eq:passrule}
+  \mathsf{Pass}(\kappa_P,\pi)
+   =\prod_{z\ {\rm gate}}\big(1+m_z^P+\widehat m_z^P\big).
+\end{equation}
+The value one means success. The prescriptions are computed from the
+issued data on the actual prefixes of \(\pi\). All other comparisons
+and interruptions retain their original order.
+Until the first incorrect gate message, the values at the predecessors
+are correct for these inputs by \eqref{eq:input} and \eqref{eq:sum}.
+Consequently, at such a gate,
+\begin{align*}
+  m_z^Q=\widehat m_z^Q
+   &=r_z+g_z(t_x+r_x,t_y+r_y)+g_z(t_x,t_y)+\widehat m_z^P\\
+   &=r_z^P+r_z^Q+y_z+g_z(t_x,t_y)+\widehat m_z^P .
+\end{align*}
+This equality still holds at the first incorrect gate, because
+it uses the prescription for \(P\), independently of the actual
+message at \(z\). The factor for that gate is zero
+in both experiments, so neither can have \(A=1\). All paths reaching release therefore
+coincide, including their quantum states and their subsequent output
+calls. In particular,
+\begin{equation}\label{eq:exactpass}
+                       p_1(\mathsf R)=p_1(\mathsf R_*) .
+\end{equation}
+
+\step{5}{Executions reaching release}
+We now eliminate the honest point keys. Whether or not earlier
+gates are correct, \eqref{eq:cross} and \eqref{eq:gate} give the
+following form of each unchanged honest gate message.
+\begin{equation}\label{eq:honest}
+ \begin{aligned}
+ m_z^Q={}&r_z^Q+B_zr_x^Q+C_zr_y^Q\\
+    &+d_z\big(r_x^Qr_y^Q+p_z^P+r_x^Pr_y^Q+r_y^Pr_x^Q\big).
+ \end{aligned}
+\end{equation}
+The term \(p_z^P\) is obtained from \(\kappa_P\). For \(d_z=0\)
+the whole product term vanishes. On paths reaching release,
+wire induction gives the correct honest output for the extracted
+input whenever delivery completes. We can therefore compute
+\(p_1(\mathsf R_*)\) by the following rules.
+\begin{enumerate}
+\item Use~\eqref{eq:programgate} at gates opened to \(P\) and
+\eqref{eq:honest} at the other gates. Simulate the public comparisons
+of Step~1 from the transcript and the submissions.
+\item At the gate check use \(\mathsf{Pass}(\kappa_P,\pi)\) from~\eqref{eq:passrule}.
+Return zero for the test if the execution stops before release.
+\item Once release begins, deliver the prescribed prefix of \(L_P\).
+Use the clear circuit output for \(Q\) if its completion bit is
+delivered and \(\bot\) otherwise. Apply the output test \(\mathcal Z\).
+\end{enumerate}
+These rules also define the experiment for masks that are
+inconsistent with the original preprocessing keys.
+In particular the experiment keeps~\eqref{eq:passrule} fixed when
+we replace masks below.
+Put \(H=H_Q(V_P)\) as in \eqref{eq:hidden}. By Steps~1 and~2 and
+\eqref{eq:honest}, the only preprocessing data needed to evaluate
+\(p_1(\mathsf R_*)\) are
+\[
+             (\kappa_P,L_P,r^Q|_H).
+\]
+In particular the coordinates with \(Q\notin S_w\) are known zeros,
+and those with \(P\in\mathcal O_w\) are determined by \(L_P\).
+Write \(\mathsf R_H\) for \(\mathsf R_*\) after the replacement
+\[
+        (\kappa_P,L_P,r^Q|_H)
+           \quad\longmapsto\quad (\kappa_P,L_P,U_H).
+\]
+By Lemma~\ref{lem:key} with \(V=V_P\), there exists a
+negligible \(\epsilon_1\) such that
+\[
+         |p_1(\mathsf R_*)-p_1(\mathsf R_H)|\le\epsilon_1 .
+\]
+In \(\mathsf R_H\) let \(\mathcal V_{<w}\) contain the
+inputs, \(\kappa_P,L_P\), all earlier masks and the public history
+just before \(Q\)'s message at \(w\in H\). Include the adversary
+and reference registers, as well as \(P\)'s current message if
+already sent.
+Equations~\eqref{eq:input} and~\eqref{eq:honest} have the form
+\begin{align}
+ m_w^Q&=r_w^Q+\psi_w,\notag\\
+ (r_w^Q,\mathcal V_{<w},\psi_w)
+     &\equiv (U_1,\mathcal V_{<w},\psi_w),\notag\\
+ (m_w^Q,\mathcal V_{<w})
+     &\equiv (U_1,\mathcal V_{<w}).\label{eq:triangular}
+\end{align}
+Indeed \(\psi_w\) uses only the input, earlier masks, the issued
+corrupt data and the public prefix. For a gate, the predecessor
+indices precede \(w\) in evaluation order. Hence the messages on
+\(H\) can be sampled successively as fair bits. All other honest
+messages already follow \eqref{eq:programgate}. The decision in
+\eqref{eq:cancel} and the string \(L_P\) use no hidden masks.
+Consequently,
+\begin{align*}
+ p_1(\mathsf R_H)&=p_1(\mathsf I),\\
+ |p_1(\mathsf R)-p_1(\mathsf I)|
+    &=|p_1(\mathsf R_*)-p_1(\mathsf R_H)|
+      \le\epsilon_1 ,
+\end{align*}
+where we used \eqref{eq:exactpass}.
+
+\step{6}{Executions stopping before release}
+For \(p_0\) the test returns zero as soon as release begins, before
+any description is delivered. Keep the comparison rules of Step~1 and
+the gate predicate~\eqref{eq:passrule} throughout. In \(\mathsf R\)
+use~\eqref{eq:honest} at every gate. In \(\mathsf I\) the last line
+of~\eqref{eq:programgate} uses \(L_P\) only through the bits \(r_z^Q\).
+Thus for \emph{each} experiment we can use \eqref{eq:joint} with
+\(V=\varnothing\), replacing all active coordinates of \(r^Q\).
+For \(H'=H_Q(\varnothing)\), the two replacements are
+\[
+ (\kappa_P,r^Q|_{H'})\quad\longmapsto\quad(\kappa_P,U_{H'}).
+\]
+Here \(\mathcal V_{<w}\) omits \(L_P\) in both experiments, since
+the test stops before its delivery. In the first experiment
+\eqref{eq:triangular} now applies to all active wires of \(Q\).
+In the second, the only messages still to consider are those
+formed with \(y_z\). For each of these,
+\[
+    m_z^Q=r_z^Q+
+      \underbrace{y_z+r_z^P+g_z(t_x,t_y)+\widehat m_z^P}_{\psi_z}.
+\]
+Since the inputs have already been fixed, \(\psi_z\) is independent
+of the fresh \(r_z^Q\). Hence \eqref{eq:triangular} applies here too.
+Thus in both modified experiments each message of \(Q\) during
+evaluation is a fresh fair bit given the past. The comparisons
+also agree. On \(A=0\) the honest output in both is the abort
+symbol. Denote the resulting common contribution by \(p_0^*\).
+With the respective losses in \eqref{eq:joint} we get
+\begin{align*}
+ |p_0(\mathsf R)-p_0(\mathsf I)|
+ &\le |p_0(\mathsf R)-p_0^*|+|p_0^*-p_0(\mathsf I)|\\
+ &\le \epsilon_{0,\rm R}+\epsilon_{0,\rm I}.
+\end{align*}
+Substituting in \eqref{eq:split} gives
+\[
+ \big|\Pr_{\mathsf R}[\mathcal Z=1]-\Pr_{\mathsf I}[\mathcal Z=1]\big|
+ \le \epsilon_1+\epsilon_{0,\rm R}+\epsilon_{0,\rm I}.
+\]
+All three losses are negligible by Lemma~\ref{lem:key}.
+
+The statistical changes in Steps~1 and~2 can be coupled up to the
+first erroneous acceptance. On common classical histories the
+adversary applies the same quantum operations. Thus the trace
+distance is bounded by the probability of divergence. The
+computational reductions retain the reference register throughout.
+This proves \eqref{eq:ideal} in the \(\cFaux\)-hybrid.
+\end{proof}
+
+\section{Total bit cost and security loss}\label{sec:cost}
+
+The operations on the public transcript have linear local cost. It
+remains to verify that the private calls, including protection of the
+state between calls, fit within the same bound. We choose the
+security parameter of the calls only after counting their inputs.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+We count the private operations, choose the parameters, then
+bound the distinguishing advantage and the compilation time.
+
+\step{1}{Private and local operations}
+Table~\ref{tab:cost} lists the costs before applying
+Lemma~\ref{lem:state}. The number of descriptions is at most
+\(2|\Gamma|\), with \(\Gamma\) as in \eqref{eq:class}. We include
+the costs of both ordered products at every nonlinear gate and both
+challenges in \eqref{eq:target}.
+
+\begin{table}[htbp]
+\centering
+\caption{Costs for a padded circuit of length \(M\).}
+\label{tab:cost}
+\small\setlength{\tabcolsep}{4.8pt}
+\renewcommand{\arraystretch}{1.17}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Operation & Cost in \(\cFaux\) & Local cost\\
+\midrule
+Sample and expand the masks & \(\tilO(M/B)\) & \(O(M)\)\\
+Share and use the outer product & \(O(n^2)\) & \(O(M)\)\\
+Read fixed and live records & \(\tilO(TL^{5/4})\) & \(O(TB)\)\\
+Compute companion values and sums & \(\tilO(n+T+R_M)\) & \(O(M)\)\\
+Share and expand the points & \(O(TL(k+1))\) & \(O(TB)\)\\
+Exchange the wire messages & \(0\) & \(O(W)\)\\
+Deliver and expand the output masks & \(O(n+T\log B)\) & \(O(M)\)\\
+Compute weights and collect coefficients & \(O(R_Mp)\) & \(O(M)\)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+By \eqref{eq:mask}, \eqref{eq:readsize} and \eqref{eq:array},
+using \(B=L^2\),
+\begin{align*}
+ n^2&=O(M^{2/3}),& R_Mp&=O(M^{11/12}),\\
+ TL^{5/4}&=O(M L^{5/4-2})=O(M/L^{3/4}),&
+ TLk&=O(Mk/L).
+\end{align*}
+Summing the private costs gives
+\begin{align}
+ S&=\tilO\big(M/B+n^2+TL^{5/4}+n+T+R_M+TLk+R_Mp\big)\notag\\
+  &=\tilO\big(M^{11/12}+M/L^{3/4}+Mk/L\big).
+  \label{eq:Scost}
+\end{align}
+The read challenges have \(h_0=O(L\log M)\). Lemma~\ref{lem:rowtest}
+bounds the random and communicated bits used by all public challenges,
+including those in \eqref{eq:target}, by
+\[
+ O\big(T(L\log M)^{5/8}+M^{5/8}\big)
+      \le\tilO(M/L^{11/8}+M^{5/8}).
+\]
+All private coins in preprocessing are included in \(S\).
+
+\step{2}{Choosing the security parameter}
+Let \(\mathcal B\) be the total cost of realizing \(\cFaux\) and
+exchanging these challenges, including their random bits. By
+Lemma~\ref{lem:state} and \eqref{eq:Scost}, using
+\(Mk/L\le (M/L^{3/4})k\), we obtain for a fixed integer \(a'\ge1\)
+\begin{equation}\label{eq:overhead}
+ \begin{aligned}
+ \mathcal B
+ &\le O\big((M^{11/12}+M/L^{3/4})(k+\log M)^{a'}\big)\\
+ &\le O\big(M^{1-\gamma_0}(k+\log M)^{a'}\big).
+ \end{aligned}
+\end{equation}
+Indeed \(L=\Theta(M^{g/4})\) and hence
+\[
+ \frac{M}{L^{3/4}}=\Theta(M^{1-3g/16}),\qquad
+ \gamma_0=\min\{1/12,3g/16\}.
+\]
+We fix \(a'\) before choosing \(k\). Take an integer
+\(h>2a'/\gamma_0\). With \(X\) as in Theorem~\ref{thm:main}, set
+\begin{equation}\label{eq:params}
+ \begin{aligned}
+ X&=\max\{N,(2\lambda)^h\},& M&=2^{\lceil\log X\rceil},\\
+ k&=2^{\lfloor(\log M)/h\rfloor},& \tau&=\gamma_0/2 .
+ \end{aligned}
+\end{equation}
+First, \(X\ge2\) and \(1/h<g/4\), so
+\begin{align*}
+ W&\le N\le X\le M<2X,\\
+ \lambda&\le M^{1/h}/2\le k\le L,\\
+ k^h&\le M<(2k)^h .
+\end{align*}
+In particular \(S=\poly(k)\) and \(\log M=O(k)\), as required
+for the private calls. Substitution in~\eqref{eq:overhead} gives
+\begin{align*}
+ \mathcal B
+   &\le O(M^{1-\gamma_0}k^{a'})\\
+   &\le O(M^{1-\gamma_0+a'/h})\\
+   &\le O(M^{1-\gamma_0/2})=O(M^{1-\tau}).
+\end{align*}
+
+\step{3}{Counting bits}
+Each sender at \(w\) transmits one bit. The classes
+in~\eqref{eq:class} therefore give
+\[
+  \sum_{w\in[M]}|S_w|=n_{\rm in}+2n_{\rm g}+n_{\rm dir}.
+\]
+Unused wires have no senders. All randomness and every bit
+transmitted outside evaluation are charged to \(\mathcal B\). Thus
+\begin{align*}
+ \randbits(\Pi_C)&\le\mathcal B=O(X^{1-\tau}),\\
+ \comm(\Pi_C)&\le \sum_{w\in[M]} |S_w|+\mathcal B\\
+   &\le n_{\rm in}+2n_{\rm g}+n_{\rm dir}+O(X^{1-\tau}).
+\end{align*}
+Adding the linear local cost gives
+\begin{align*}
+ \cost(\Pi_C)&\le O(M)+\mathcal B\\
+   &\le O(X)\le O(N)+O((2\lambda)^h)\\
+   &\le cN+c(1+\lambda)^h
+\end{align*}
+for a constant \(c\). All copies of a computed bit can be charged
+to the gates or output ports that use it. In Lemma~\ref{lem:read},
+the subset choices for a fixed table are compiled connections.
+This avoids copying \(B\log M\) bits during execution.
+
+For perspective, the choice of parameters in this proof gives
+\[
+ 0<g<1/6
+ \quad\Longrightarrow\quad
+ \gamma_0=3g/16<1/32
+ \quad\Longrightarrow\quad
+ h>64a'\ge64 .
+\]
+Thus even for \(a'=1\) the sufficient choice has \(h\ge65\).
+The threshold in Corollary~\ref{cor:linear} is asymptotic.
+The argument gives no lower bound on the padding needed by other
+parameter choices or protocols.
+
+\step{4}{Simulation error}
+Let \(\epsilon_{\mathrm{calls}}\) denote the
+distinguishing loss in replacing the ordinary protocols by their
+ideal calls, and set
+\(\epsilon_{\mathrm{key}}=\epsilon_1+\epsilon_{0,\rm R}+\epsilon_{0,\rm I}\)
+as in Lemma~\ref{lem:sim}. For a fixed adversary \(\cA\) and
+output test \(\mathcal Z\), Lemmas~\ref{lem:state}, \ref{lem:test}
+and~\ref{lem:sim} give
+\begin{equation}\label{eq:adv}
+ \begin{aligned}
+  \operatorname{Adv}_{\cA,\mathcal Z}
+    &\le \epsilon_{\mathrm{calls}}+\epsilon_{\mathrm{key}}\\
+    &\quad{}+O\left(S2^{2-k}+T(3/4)^{\Delta_L}
+                         +(3/4)^{\Delta_M}\right).
+ \end{aligned}
+\end{equation}
+For the statistical terms, \eqref{eq:blocks} and
+\eqref{eq:params} give
+\begin{align*}
+ k&=\Theta(M^{1/h}),&
+ S2^{2-k}&\le M^{O(1)}2^{-\Omega(M^{1/h})},\\
+ \Delta_L&=\Theta(M^{g\delta/4}),&
+ T(3/4)^{\Delta_L}&\le M^{O(1)}2^{-\Omega(M^{g\delta/4})},\\
+ \Delta_M&=\Theta(M^\delta),&
+ (3/4)^{\Delta_M}&=2^{-\Omega(M^\delta)}.
+\end{align*}
+The call loss is negligible by sequential composition.
+Lemma~\ref{lem:key} bounds the key loss, including the sampling
+error of Lemma~\ref{lem:mask}. To compare parameters, note that
+\[
+   \tfrac12(N+\lambda)\le M=O((N+\lambda)^h).
+\]
+All the smaller generator lengths in the proof are fixed positive
+powers of \(M\) up to constant factors. Thus the reductions and the
+number of calls are polynomial in their respective security parameters.
+At each length the public instance and the initial reference state
+can be included in the advice, independently of the fresh sample.
+This applies in particular to any sequence of instances maximizing
+the advantage. Hence \eqref{eq:adv} is negligible in \(N+\lambda\).
+
+\step{5}{Uniformity}
+Fix the deterministic algorithm in Assumption~\ref{ass:sparse}.
+The compiler calls it at each required dyadic length and forms
+the products in~\eqref{eq:iter}. It orders incidence lists, computes
+the thresholds of Appendix~\ref{app:sample} and connects the sorting,
+selection and XOR circuits. Each length is polynomial in \(N+\lambda\),
+and the number of lengths and calls is polynomial as well.
+The entire description is thus produced in deterministic time
+\(\poly(N+\lambda)\). All sampling and all input-independent
+interaction occur in the charged execution. This proves
+Theorem~\ref{thm:main}.
+\end{proof}
+
+It remains open whether quantum-secure LWE alone suffices for
+the bound in~\eqref{eq:bound}.
+
+\clearpage
+\appendix
+
+\section{Sampling the noise supports}\label{app:sample}
+
+We prove the sampling bound used in Step~2 of
+Lemma~\ref{lem:mask}. Fix a level \(i\) with \(m=m_i\) and
+\(s_0=2\bar t_m\le m\). Every list is padded to capacity \(s_0\).
+An entry consists of a position and a validity bit. All unused
+entries have validity bit zero.
+
+\stanza{Block laws}
+For each of the \(t_m=m/b_m\) blocks choose an independent offset
+using \(\log b_m\) fair bits. This is exact because \(b_m\) divides
+the dyadic integer \(m\). The validity bit is one in the first law
+and an independent fair bit in the second. In both cases
+\(t_m\le\bar t_m\).
+
+\stanza{Uniform subsets}
+For the other two laws we draw \(2s_0\)
+independent positions in \([m]\) and retain the first \(s_0\) distinct
+positions in order of appearance. Two sorts, first by position and
+draw number, then by retention flag and draw number, suffice.
+At a draw before completion the probability of a repeat is at most
+\(s_0/m\). Hence
+\[
+ \Pr[\text{fewer than }s_0\text{ distinct positions}]
+ \le \binom{2s_0}{s_0}(s_0/m)^{s_0}
+ \le (4s_0/m)^{s_0}.
+\]
+Conditional on success, the ordered list is uniform by permutation
+symmetry. We use its first \(t_m\) entries for fixed weight.
+
+If the draws fail to give \(s_0\) distinct positions, the circuit
+sets the failure bit used in Step~7 of Lemma~\ref{lem:mask}.
+
+\stanza{Independent errors}
+For independent errors take an independent
+\(Z\sim\operatorname{Bin}(m,p_m)\). Conditional on \(Z\), the support
+is a uniform \(Z\)-subset. We use the first \(\min(Z,s_0)\) positions.
+The truncation error satisfies
+\begin{align*}
+ \Pr[Z>s_0]
+ &\le 2^{-2\bar t_m}\mathbb E[2^Z]\\
+ &=2^{-2\bar t_m}(1+p_m)^m\\
+ &\le 2^{-2\bar t_m}\exp(mp_m)
+ \le(\mathrm e/4)^{\bar t_m}.
+\end{align*}
+
+\stanza{Implementing the binomial draw}
+Write \(p_m=u/v\) in lowest terms. For \(j<s_0\), the compiler forms
+\[
+ F_j=\frac{1}{v^m}\sum_{l=0}^{j}\binom ml u^l(v-u)^{m-l},
+ \qquad
+ \widehat F_j=2^{-K}\lfloor 2^K F_j\rfloor .
+\]
+Set \(F_{s_0}=\widehat F_{s_0}=1\) and
+\(F_{-1}=\widehat F_{-1}=0\). The denominator has polynomial bit
+length. For \(U\getsr\{0,\ldots,2^K-1\}\) put
+\[
+    \widehat Z=\min\{j: U<2^K\widehat F_j\}.
+\]
+All threshold comparisons and the selection cost \(O(s_0 K)\) gates.
+With \(d_j=\widehat F_j-F_j\), the rounding error is
+\begin{align*}
+ \operatorname{SD}(\widehat Z,\min(Z,s_0))
+   &=\tfrac12\sum_{j=0}^{s_0}|d_j-d_{j-1}|\\
+   &\le\sum_{j=0}^{s_0-1}|d_j|\le s_0 2^{-K}.
+\end{align*}
+
+\stanza{Total error and size}
+Adding the bounds for a failed draw, truncation and rounding gives
+\(\varepsilon_m\) in~\eqref{eq:sampling-loss}. Each term is negligible
+in \(M\), since \(\bar t_m=\Theta(m^{1-\beta})\),
+\(m=M^{\Omega(1)}\) and \(K=(\log M)^2\).
+Sorting \(2s_0\) records costs \(\tilO(\bar t_m)\) by~\eqref{eq:sort}.
+The draws, comparisons and flags use \(O(s_0(\log m+K))\) additional
+gates and random bits. The threshold table is computed deterministically
+at compile time and is included in the comparison circuits.
+
+\section{Dense encryption from LWE}\label{app:enc}
+
+We verify the encryption hypothesis used for the elementary calls
+in Section~\ref{sec:small}. Take \(q,\ell_0,A,s,e\) as
+in~\eqref{eq:lwe} and use Regev's subset-sum construction~\cite[Section~5]{Regev}.
+
+\stanza{Sampling the public key}
+Truncating the errors at \(k^2\) and approximating
+the remaining probabilities by dyadic rationals gives polynomial-size
+sampling circuits. Indeed
+\[
+ \Pr[|e_i|>k^2]\le2\sum_{x>k^2}\exp(-\pi x)=O(\exp(-\pi k^2)).
+\]
+The compiler can approximate the \(2k^2+1\) cumulative probabilities
+to error \(2^{-k^2}\) in polynomial time. Rounding to monotone
+thresholds of \(k^2\) bits costs \(O(k^2 2^{-k^2})\) in statistical
+distance per sample.
+
+\stanza{Correctness}
+For public key \(P\), encrypt a bit \(b\) using a fresh binary
+vector \(v\). With the truncated errors, we have
+\begin{align*}
+ v&\getsr\bits^{\ell_0},&
+ (u,w)&=v\trans P+(0,bq/2),\\
+ w-us&=v\trans e+bq/2\pmod q,&
+ |v\trans e|&\le\ell_0 k^2<q/4
+\end{align*}
+for all sufficiently large \(k\), since
+\(\ell_0 k^2=O(k^3\log k)\) and \(q\ge(k+1)^6\).
+Nearest-center decryption is therefore correct.
+Density follows from~\eqref{eq:lwe} and the sampling bound.
+Since \(q\) is a power of two, the binary representation of
+\(P'\) is uniform.
+
+\stanza{A uniform public key}
+For a fixed \(P'\), let \(p_z=\Pr_v[v\trans P'=z]\) and
+\(D_q=q^{k+1}\). If \(v\ne v'\) are binary, one entry of
+\(v-v'\) is a unit modulo \(q\), whence
+\(\Pr_{P'}[(v-v')\trans P'=0]=1/D_q\). For independent uniform
+\(v,v'\) we obtain
+\begin{align*}
+ \mathbb E_{P'}\sum_z p_z^2
+   &=2^{-\ell_0}+(1-2^{-\ell_0})/D_q,\\
+ \mathbb E_{P'}\sum_z(p_z-1/D_q)^2
+   &=2^{-\ell_0}(1-1/D_q).
+\end{align*}
+For a uniform row \(U\in\Z_q^{k+1}\), Cauchy--Schwarz gives
+\[
+ \operatorname{SD}\big((P',v\trans P'),(P',U)\big)
+ \le \tfrac12\sqrt{D_q2^{-\ell_0}}=2^{-k-1}.
+\]
+
+\stanza{Encryption security}
+By~\eqref{eq:lwe} and the sampling bound, replacing the public key
+\(P\) by \(P'\) has negligible distinguishing cost.
+The last display bounds the joint distance averaged over \(P'\).
+For each fixed key, the adversary's state before encryption is
+independent of the fresh \(v\) conditional on that key. Appending this
+state preserves the bound. Replacing \(v\trans P'\) by \(U\) therefore
+costs at most \(2^{-k-1}\). Adding \((0,bq/2)\) to \(U\) preserves
+uniformity for either message bit \(b\). For a polynomial number of
+bits, replace the encryptions one at a time with independent fresh
+coins. This gives the required quantum-secure IND-CPA encryption.
+
+\section*{Declaration of generative AI use}
+\addcontentsline{toc}{section}{Declaration of generative AI use}
+\label{sec:disclosure}
+
+Most of the mathematical arguments in this paper are due to the
+author. ChatGPT (OpenAI) supplied the arguments for two proof
+steps with little input from the author.
+
+The author also used ChatGPT to study related papers and check
+the proofs for gaps. These checks included the bound on the total
+number of slots for circuits with unrestricted fan-out
+(Lemma~\ref{lem:mask}, Steps~4 and~6) and the separate simulation
+arguments for executions that reach output release and those that
+stop earlier (Lemma~\ref{lem:sim}, Steps~4--6).
+
+During these discussions, ChatGPT suggested simpler derivations
+and possible extensions. The author evaluated these suggestions
+and incorporated selected ideas in their own words.
+ChatGPT also assisted with revising the exposition and proofreading.
+The author reviewed and edited the manuscript and takes full
+responsibility for its contents.
+
+\clearpage
+\phantomsection
+\addcontentsline{toc}{section}{References}
+\markboth{References}{References}
+\begingroup
+\small
+\begin{thebibliography}{LWYY25}
+\setlength{\itemsep}{.74\baselineskip}
+\interlinepenalty=10000
+\raggedright
+
+\bibitem[ABCM25]{ABCM}
+Benny Applebaum, Dung Bui, Geoffroy Couteau, and Nikolas Melissaris.
+\paper{https://doi.org/10.4230/LIPIcs.APPROX/RANDOM.2025.63}{Structured-seed
+local pseudorandom generators and their applications}.
+In \emph{APPROX/RANDOM 2025}, LIPIcs 353, 63:1--63:26.
+Schloss Dagstuhl, 2025.
+
+\bibitem[AK23]{AK}
+Benny Applebaum and Niv Konstantini.
+\paper{https://doi.org/10.1007/978-3-031-30617-4_7}{Actively secure
+arithmetic computation and VOLE with constant computational overhead}.
+In \emph{EUROCRYPT 2023}, LNCS 14005, 190--219. Springer, 2023.
+Numbering follows the
+\paper{https://eprint.iacr.org/2023/270}{full version}.
+
+\bibitem[Bat68]{Batcher}
+Kenneth E. Batcher.
+\paper{https://doi.org/10.1145/1468075.1468121}{Sorting networks and
+their applications}.
+In \emph{AFIPS Spring Joint Computer Conference}, 307--314. 1968.
+
+\bibitem[Bea91]{Beaver}
+Donald Beaver.
+\paper{https://doi.org/10.1007/3-540-46766-1_34}{Efficient multiparty
+protocols using circuit randomization}.
+In \emph{CRYPTO '91}, LNCS 576, 420--432. Springer, 1992.
+
+\bibitem[BCG\textsuperscript{+}23]{BCG}
+Elette Boyle, Geoffroy Couteau, Niv Gilboa, Yuval Ishai, Lisa Kohl,
+Nicolas Resch, and Peter Scholl.
+\paper{https://doi.org/10.1007/978-3-031-30545-0_10}{Oblivious transfer
+with constant computational overhead}.
+In \emph{EUROCRYPT 2023}, LNCS 14004, 271--302. Springer, 2023.
+Numbering follows the
+\paper{https://ir.cwi.nl/pub/33193/33193.pdf}{full version}.
+
+\bibitem[BGH\textsuperscript{+}26]{PIR}
+Elette Boyle, Niv Gilboa, Matan Hamilis, Yuval Ishai, and Ariel Nof.
+\paper{https://doi.org/10.1007/978-3-032-35418-1_15}{Dishonest-majority
+secure computation via PIR-authenticated multiplication triples}.
+In \emph{CRYPTO 2026}, LNCS 16807, 462--494. Springer, 2026.
+Numbering follows the
+\paper{https://eprint.iacr.org/2026/257}{full version}.
+
+\bibitem[CDF\textsuperscript{+}08]{AMD}
+Ronald Cramer, Yevgeniy Dodis, Serge Fehr, Carles Padr\'o, and Daniel Wichs.
+\paper{https://doi.org/10.1007/978-3-540-78967-3_27}{Detection of
+algebraic manipulation with applications to robust secret sharing and
+fuzzy extractors}.
+In \emph{EUROCRYPT 2008}, LNCS 4965, 471--488. Springer, 2008.
+
+\bibitem[dCH\textsuperscript{+}22]{AQO}
+Leo de Castro, Carmit Hazay, Yuval Ishai, Vinod Vaikuntanathan, and
+Muthu Venkitasubramaniam.
+\paper{https://doi.org/10.1007/978-3-031-06944-4_11}{Asymptotically
+quasi-optimal cryptography}.
+In \emph{EUROCRYPT 2022}, LNCS 13275, 303--334. Springer, 2022.
+
+\bibitem[GIW16]{GIW}
+Daniel Genkin, Yuval Ishai, and Mor Weiss.
+\paper{https://doi.org/10.1007/978-3-662-53641-4_14}{Binary AMD circuits
+from secure multiparty computation}.
+In \emph{TCC 2016-B}, LNCS 9985, 336--366. Springer, 2016.
+
+\bibitem[GI14]{GI}
+Niv Gilboa and Yuval Ishai.
+\paper{https://doi.org/10.1007/978-3-642-55220-5_35}{Distributed point
+functions and their applications}.
+In \emph{EUROCRYPT 2014}, LNCS 8441, 640--658. Springer, 2014.
+
+\bibitem[Hal35]{Hall}
+Philip Hall.
+\paper{https://doi.org/10.1112/jlms/s1-10.37.26}{On representatives of subsets}.
+\emph{Journal of the London Mathematical Society}, 10(1):26--30, 1935.
+
+\bibitem[HSS11]{HSS}
+Sean Hallgren, Adam Smith, and Fang Song.
+\paper{https://doi.org/10.1007/978-3-642-22792-9_23}{Classical
+cryptographic protocols in a quantum world}.
+In \emph{CRYPTO 2011}, LNCS 6841, 411--428. Springer, 2011.
+Numbering follows the
+\paper{https://arxiv.org/pdf/1507.01625}{full version}, 2015.
+
+\bibitem[IKOS08]{IKOS}
+Yuval Ishai, Eyal Kushilevitz, Rafail Ostrovsky, and Amit Sahai.
+\paper{https://doi.org/10.1145/1374376.1374438}{Cryptography
+with constant computational overhead}.
+In \emph{STOC 2008}, 433--442. ACM, 2008.
+
+\bibitem[LLL26]{LLL}
+Hanjun Li, Huijia Lin, and George Lu.
+\paper{https://eprint.iacr.org/2026/3052}{One-bit-per-gate
+distributed garbling and constant-round malicious MPC}.
+Cryptology ePrint Archive, Paper 2026/3052, 2026.
+
+\bibitem[LWYY25]{BitGC}
+Hanlin Liu, Xiao Wang, Kang Yang, and Yu Yu.
+\paper{https://doi.org/10.1007/978-3-032-01884-7_21}{Authenticated
+BitGC for actively secure rate-one 2PC}.
+In \emph{CRYPTO 2025}, LNCS 16003, 652--687. Springer, 2025.
+\paper{https://eprint.iacr.org/2025/232}{Full version}.
+
+\bibitem[LCCR26]{LCCR}
+Tianpei Lu, Xinle Cao, Cong Wang, and Kui Ren.
+\paper{https://eprint.iacr.org/2026/3367}{Sub-one-bit distributed
+garbling against a dishonest majority}.
+Cryptology ePrint Archive, Paper 2026/3367, 2026.
+
+\bibitem[Reg09]{Regev}
+Oded Regev.
+\paper{https://courant.nyu.edu/~regev/papers/qcrypto.pdf}{On lattices,
+learning with errors, random linear codes, and cryptography}.
+\emph{Journal of the ACM}, 56(6), Article~34, 2009.
+
+\end{thebibliography}
+\endgroup
+\end{document}
+

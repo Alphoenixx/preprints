@@ -1,0 +1,1169 @@
+
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=26mm,top=24mm,bottom=25mm,footskip=12mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[expansion=false]{microtype}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={The Ballantine--Merca congruence for 3-regular partitions},
+ pdfsubject={Prime classification and natural density}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\F}{\mathbb F}
+\newcommand{\B}{\mathcal B}
+\newcommand{\OO}{\mathcal O}
+\newcommand{\ttt}{\mathfrak t}
+\newcommand{\Gal}{\operatorname{Gal}}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\leg}[2]{\left(\frac{#1}{#2}\right)}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{https://doi.org/#1}}}
+\setlength{\parindent}{1.35em}
+\setlength{\emergencystretch}{1em}
+\widowpenalty=8000
+\clubpenalty=8000
+\raggedbottom
+
+\renewcommand{\labelitemi}{\(\bullet\)}
+\setlength{\abovedisplayskip}{7pt plus 2pt minus 3pt}
+\setlength{\belowdisplayskip}{7pt plus 2pt minus 3pt}
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries The Ballantine--Merca congruence\\[3pt]
+for \(3\)-regular partitions\par}
+\vspace{12pt}
+{\large (author: see paper.pdf)\textsuperscript{a}\par}
+\vspace{5pt}
+{\small\itshape
+\textsuperscript{a}Department of Computer Science and Engineering,\\
+Government College of Engineering and Ceramic Technology,\\
+Kolkata, West Bengal, India\par}
+\end{center}
+
+\begin{abstract}
+Let \(b_3(n)\) count partitions of \(n\) with no part divisible by \(3\).
+Ballantine and Merca conjectured that infinitely many primes \(p>3\)
+satisfy \(4\mid b_3(2n)\) whenever \(p\) divides \(24n+1\) exactly once.
+We classify all such primes and prove that their natural density is
+\(7/24\). The same primes give divisibility at every odd valuation.
+At primes inert in \(\Q(\sqrt{-6})\) the criterion is a root of a
+fixed sextic modulo \(p\). At split primes it is a congruence involving
+a quadratic representation of \(p\) and the Frobenius trace of
+\(y^2=x^3-6x+8\). In particular the classes \(5\) and \(7\) modulo
+\(24\) contain no such primes. An explicit map of a modular curve
+to the elliptic curve gives the coefficient identity used in the proof.
+\end{abstract}
+
+\noindent{\small\textbf{Keywords.} Regular partitions, congruences, elliptic curves,
+quadratic forms, prime density\par
+\noindent\textbf{2020 Mathematics Subject Classification.} Primary 11P83.
+Secondary 11F03, 11G05, 11R45.\par}
+
+\section{Introduction}
+
+Let \(b_3(n)\) count the partitions of \(n\) into parts prime to three.
+Call a prime \(p>3\) \emph{admissible} if, for all \(n\geq0\),
+\begin{equation}\label{adm}
+        \ord_p(24n+1)=1\quad\Longrightarrow\quad4\mid b_3(2n).
+\end{equation}
+Ballantine and Merca \cite[Theorem 4 and pp.~1579, 1582]{BM} proved
+\eqref{adm} for nine primes and conjectured that infinitely many
+primes are admissible. Their progressions run through the lifts of
+\(-1/24\bmod p\) except for \((p^2-1)/24\bmod p^2\), the unique lift
+on which \(p^2\mid24n+1\). They also reported no examples in the
+classes \(5,7\bmod24\).
+
+The parity problem already distinguishes two types of primes.
+Keith and Zanello \cite{KZ} treated primes inert in
+\(K=\Q(\sqrt{-6})\). Yao \cite{Yao} obtained further parity
+congruences, and Ballantine, Merca and Radu \cite{BMR} used primitive
+representations by \(x^2+216y^2\) to obtain a family at split primes.
+We determine exactly when divisibility by four holds.
+
+Write
+\[
+ E\colon y^2=x^3-6x+8,\qquad
+ a_p=p+1-\#E(\F_p),\qquad e(x)=2-\leg6x\quad ((x,6)=1).
+\]
+We count the point at infinity, use Kronecker symbols, and denote
+the indicator of \(S\) by \([S]\). Residues in the next theorem are
+taken modulo \(24\) unless otherwise specified.
+
+\begin{theorem}\label{main}
+A prime \(p>3\) is admissible if and only if its residue class
+appears in the table and the condition in its row holds.
+\[
+\renewcommand{\arraystretch}{1.35}
+\begin{array}{c|c|l}
+ p\bmod24&\text{representation}&\text{condition}\\ \hline
+ 13,17,19,23&\text{---}&16X^6-12X^4-1\ \text{has a root in }\F_p\\
+ 1&p=A^2+6B^2&3\mid B,\quad a_p\equiv-2(-1)^{B/2}e(A)\pmod8\\
+ 11&p=2A^2+3B^2&3\mid B,\quad a_p\equiv4[4\mid A]\pmod8
+\end{array}
+\]
+In the first row the root condition is equivalent to \(4\mid a_p\).
+In the other rows the representation with \(A,B>0\) exists and is unique.
+No prime \(p\equiv5,7\pmod{24}\) is admissible.
+For every admissible prime the conclusion of \eqref{adm} holds
+whenever \(\ord_p(24n+1)\) is odd.
+\end{theorem}
+
+\begin{theorem}\label{density}
+The admissible primes have natural density \(7/24\) among all primes.
+The three rows of Theorem~\ref{main} contribute \(1/4\),
+\(1/48\) and \(1/48\), respectively.
+\end{theorem}
+
+For infinitude alone one can apply Serre's Hecke annihilation
+theorem \cite[Exercise~(6.4), p.~250]{Serre} to \(qF(q^{24})\), where \(F\) is
+the product modulo four in \cite[Section 2.2]{BM}. For the converse
+we express twice the partition number modulo eight as the sum of
+an elliptic curve coefficient and a weighted count for \(x^2+24y^2\).
+This count vanishes at odd inert valuations. At split primes we
+evaluate it by composing quadratic representations.
+
+\section{The coefficient identity}\label{sec:series}
+
+Put \(C(N)=b_3((N-1)/12)\) for \(N>0,\ N\equiv1\pmod{24}\).
+
+For integers \(m>0\) prime to \(6\), extend \(a_p\) multiplicatively
+by \(a_1=1\) and
+\begin{equation}\label{rec}
+        a_{pm}+p a_{m/p}=a_p a_m.
+\end{equation}
+Throughout, \(a_x,C(x),D_x\) are zero for nonintegral indices \(x\).
+Put \(\chi(x)=(\frac{12}{x})\), which is even and vanishes when
+\((x,6)>1\). For \(x\) prime to \(6\) and \(y\in\Z\), let
+\begin{equation}\label{weight}
+ w(x,y)=e(x)\bigl\{(-1)^y(2+[3\nmid y])
+          +4[4\mid y,\ 3\nmid y]+2\chi(x)\chi(y)\bigr\}.
+\end{equation}
+This weight is even in each variable, with periods \(24\) and \(12\),
+respectively. On units modulo \(24\) we have
+\(e(xz)\equiv e(x)e(z)\pmod8\) and \(e(x)\equiv(\frac6x)\pmod4\).
+For \(N\equiv1\pmod{24}\), \(N>0\), set
+\begin{equation}\label{defD}
+    D_N=\frac14\sum_{\substack{x,y\in\Z\\x^2+24y^2=N}}w(x,y).
+\end{equation}
+An orbit with \(x,y>0\) contributes \(w(x,y)\). An orbit with
+\(x>0,\ y=0\) contributes \(e(x)\), since \(w(x,0)=2e(x)\).
+In particular \(D_N\) is an integer.
+
+\begin{proposition}\label{decomp}
+For \(N\equiv1\pmod{24}\), \(N>0\),
+\[
+ 2C(N)\equiv a_N+D_N\pmod8,\qquad C(N)\equiv a_N\pmod2 .
+\]
+Consequently \(D_N\equiv a_N\pmod4\).
+\end{proposition}
+
+\subsection{Extracting the elliptic curve coefficients}
+
+Use the formal products and series
+\[
+ f(Q)=\prod_{m\geq1}(1-Q^m),\qquad f_j=f(Q^j),\qquad
+ T_j=\frac{f_j^2}{f_{2j}}=\sum_{i\in\Z}(-1)^iQ^{ji^2}.
+\]
+The last equality is Jacobi's triple product. Set \(U=T_1\),
+\(R=T_2\), \(V=T_3\). All power series congruences are coefficientwise.
+
+\begin{lemma}\label{series}
+The coefficients defined by \eqref{rec} satisfy
+\begin{equation}\label{G}
+ G=\sum_{n\geq0}a_{24n+1}Q^n
+   =f(-Q)\,\frac{3T_9-U}{2}\,\frac{3V^2-U^2}{2}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+We construct a rational map \(X_0(6912)\longrightarrow E\).
+The Hecke action on its differential gives the recurrence
+\eqref{rec}, and we extract the terms of degree \(1\bmod24\).
+All expansions below are formal at the cusp at infinity.
+
+\smallskip\noindent\textit{A coordinate at level twelve.}
+For a variable \(Q\) put \(\eta_j=Q^{j/24}f_j\).
+We use the eta-quotient criterion \cite[Theorems 1.64 and 1.65]{Ono}.
+For \(\prod_{j\mid M}\eta_j^{r_j}\) of integral weight
+\(k=\frac12\sum r_j\), the conditions
+\[
+ \sum_{j\mid M}jr_j\equiv\sum_{j\mid M}(M/j)r_j\equiv0\pmod{24},\qquad
+ (-1)^k\prod j^{r_j}\in(\Q^\times)^2
+\]
+give trivial character on \(\Gamma_0(M)\).
+The order at a cusp of denominator \(l\mid M\) is
+\begin{equation}\label{cusp}
+ \nu_l=\frac{M}{24l\gcd(l,M/l)}
+            \sum_{j\mid M}\frac{\gcd(l,j)^2}{j}r_j .
+\end{equation}
+The quotients have no zeros or poles away from the cusps.
+Those of weight zero are rational functions over \(\Q\) by the
+\(q\)-expansion principle \cite{DS}.
+
+At level \(12\) there is a single cusp \(P_l\) for each denominator
+\(l\mid12\), with \(P_{12}=\infty\). In the order \(1,2,3,4,6,12\)
+the matrix sending \(r\) to \(24\nu\) in \eqref{cusp} is
+\[
+ \begin{pmatrix}
+ 12&6&4&3&2&1\\3&6&1&3&2&1\\4&2&12&1&6&3\\
+ 3&6&1&12&2&4\\1&2&3&1&6&3\\1&2&3&4&6&12
+ \end{pmatrix}.
+\]
+Define \(t,a,b,c,d\) by the exponent rows below. Multiplication by
+this matrix gives the last column, which records orders of the
+forms. The first five rows have weight zero and the last has weight
+two. Each satisfies the two congruences and the square condition.
+\[
+\begin{array}{c|rrrrrr|l}
+ &1&2&3&4&6&12&\sum_l\nu_l P_l\\ \hline
+ t&-3&2&1&-1&-2&3&P_{12}-P_1\\
+ a&-2&-1&-2&1&7&-3&P_6-P_1\\
+ b&-3&0&1&3&0&-1&P_4-P_1\\
+ c&-4&2&4&0&-2&0&P_3-P_1\\
+ d&-6&9&2&-3&-3&1&P_2-P_1\\
+ U^4&8&-4&0&0&0&0&3P_1+P_3
+\end{array}
+\]
+Since \(t\) has a single simple pole, it is a coordinate on
+\(X_0(12)\). Thus \(a,b,c,d\) are linear in \(t\).
+Their constant terms are one, \(t=Q+\cdots\), and the coefficient
+of \(Q\) in each of the four products is \(-r_1\). Hence
+\begin{equation}\label{units}
+ a=1+2t,\quad b=1+3t,\quad c=1+4t=(V/U)^2,\quad d=1+6t .
+\end{equation}
+The weight-two form \(abdU^4\) has simple zeros at \(P_2,P_3,P_4,P_6\).
+Passing to its differential subtracts one at each cusp. Thus
+\(abdU^4\,\dd Q/Q\) and \(\dd t/t\) both have divisor
+\(-P_1-P_{12}\). Their leading terms agree, so
+\begin{equation}\label{dt}
+                 \frac{\dd t}{t}=abdU^4\frac{\dd Q}{Q}.
+\end{equation}
+
+\smallskip\noindent\textit{A point on \(E\).}
+Set \(Q=q^{24}\), pulling the level-twelve functions back to
+\(X_0(6912)\) by the degeneracy map. Put
+\[
+ Y=q^3\frac{f_1^7 f_4^5}{f_2^{12}},\qquad
+ Z=q^8\left(\frac{f_3}{f_1}\right)^4 .
+\]
+With eta indices \(24,48,72,96\) in the variable \(q\) their
+exponent rows are \((7,-12,0,5)\) and \((-4,0,4,0)\).
+The pairs of eta sums are \((72,648)\) and \((192,-768)\),
+and the square products are \(1/4\) and \(81\). Thus \(Y,Z\) are
+rational functions over \(\Q\) on the same curve. Adding the
+exponent rows of the preceding table gives
+\begin{equation}\label{radicals}
+ Y^8=\frac{tb^3c^3}{a^4d^{12}},\qquad Z^3=\frac{tac^4}{bd}.
+\end{equation}
+The following substitutions produce the three intersections of a
+line with \(E\) by varying the cube root \(Z\). Write
+\[
+ u=\frac{Y^2ad^3}{bc},\quad g=\frac{Yad^2}{bc},\quad
+ \sigma=\frac{1-12t^2}{bc},\quad m=\frac{cu}{Z},\quad n=-\frac{3uZ}{c}.
+\]
+Let \(H=1+u^4,\ \delta=1-u^4,\ I=H^2+2u^4\).
+Equations \eqref{units} and \eqref{radicals} give
+\begin{equation}\label{card}
+\begin{aligned}
+ u^4&=\frac{t}{bc},& H&=\frac{ad}{bc},&
+ g^2&=uH,& \sigma^2&=H^2-16u^4,\\
+ mn&=-3u^2,& m^3&=\frac{d}{ac^2u},&
+ n^3&=-\frac{27ac^2u^7}{d},&
+ 4\frac{\dd u}{u}&=\sigma\frac{\dd t}{t}.
+\end{aligned}
+\end{equation}
+Multiplication by \(uH(bc)^3\) sends \(m^3,n^3\) to
+\((bd)^2,-27(tac)^2\), respectively. Expanding \eqref{units} gives
+\[
+ \begin{aligned}
+ (bd)^2-27(tac)^2&=(1-12t^2)((ad)^2+2tbc),\\
+ (bd)^2+27(tac)^2&=(bc-t)^3 .
+ \end{aligned}
+\]
+Since \(I(bc)^2=(ad)^2+2tbc\) and \(\delta bc=bc-t\), we obtain
+\begin{equation}\label{cubes}
+             m^3+n^3=\frac{\sigma I}{uH},\qquad
+             m^3-n^3=\frac{\delta^3}{uH}.
+\end{equation}
+Define
+\[
+ \begin{gathered}
+ F=(1+u)(1+u^2),\qquad D=u^2(1-u)^2,\qquad
+ k=3g/F,\qquad l=-\frac{F^2+6D}{gF},\\
+ h_0=k^2/3,\qquad \rho=\sigma/F^2,\qquad
+ P_0(X)=X^3-6X+8-(kX+l)^2 .
+ \end{gathered}
+\]
+Translation by \(h_0\) removes the quadratic term. Since
+\((1-u)F=\delta\) and \(kl=-3-18D/F^2\), the linear coefficient is
+\[
+ -6-2kl-3h_0^2=\frac{9u^2}{F^4}(4\delta^2-3H^2)=9u^2\rho^2 .
+\]
+For the constant coefficient use \(F^2-8uH+12D=(1-u)^6\) to obtain
+\begin{align*}
+ uHF^6 P_0(h_0)
+ &=8uHF^6-F^4(F^2+6D)^2+108u^2H^2DF^2-54u^4H^4\\
+ &=-\delta^6-36u^4\delta^4+108u^4H^2\delta^2-54u^4H^4\\
+ &=-(H^2-16u^4)^2(H^2+2u^4)=-\sigma^4 I .
+\end{align*}
+It follows that
+\[
+ P_0(h_0+\rho w)=\rho^3\bigl(w^3-3mnw-m^3-n^3\bigr).
+\]
+Taking \(w=m+n\) gives a rational point
+\begin{equation}\label{map}
+        x=h_0+\rho(m+n),\qquad y=kx+l
+\end{equation}
+on \(E\) over \(\Q(X_0(6912))\). It defines a morphism
+\(\pi:X_0(6912)\to E\), since the source is a smooth curve and the
+target is projective. Its leading terms are \(x\sim q^{-2}\),
+\(y\sim-q^{-3}\), so \(\pi(\infty)=O\).
+
+\smallskip\noindent\textit{The Hecke recurrence.}
+Write \(\pi^*(\dd x/(2y))=\sum_{j\geq1}A_jq^j\,\dd q/q\).
+The leading terms give \(A_1=1\). To see why \(A_j\) satisfies
+\eqref{rec}, consider the induced map
+\(\phi:J_0(6912)\to E\) over \(\Q\). At every \(p>3\) both abelian varieties
+have good reduction, since \(6912=2^8 3^3\) and
+\(\Delta_E=-2^9 3^3\). For the Hecke operator \(\mathcal T_p\),
+the Eichler--Shimura relation \cite[Chapters 7 and 8]{DS} gives
+\(\overline{\mathcal T_p}=\Phi_J+V_J\), with Frobenius \(\Phi\) and
+Verschiebung \(V\). Both commute with homomorphisms over \(\F_p\).
+Since \(\Phi_E^2-[a_p]\Phi_E+[p]=0\) \cite[Chapter V]{Sil} and
+\(\Phi_EV_E=[p]\), we have
+\[
+ \bar\phi\,\overline{\mathcal T_p}=(\Phi_E+V_E)\bar\phi=[a_p]\bar\phi.
+\]
+Reduction on homomorphisms is injective here. Indeed, for a prime
+\(\ell\ne p\) it identifies the geometric \(\ell^j\)-torsion of the
+two fibers for every \(j\). A homomorphism reducing to zero therefore
+kills all \(\ell\)-power torsion, which is Zariski dense.
+Thus \(\phi\mathcal T_p=[a_p]\phi\). Pullback of the invariant differential
+and the weight-two Hecke formula give
+\[
+        A_{pj}+pA_{j/p}=a_p A_j,\qquad
+        A_j=a_j\quad((j,6)=1),
+\]
+where the second assertion follows by induction from \(A_1=1\).
+Here \(A_{j/p}=0\) if \(p\nmid j\).
+
+\smallskip\noindent\textit{Extracting the terms of degree \(1\bmod24\).}
+Differentiate with respect to \(u\), using \(2gg'=1+5u^4\).
+Put \(L_0=(1-u)(1-u^2)\) and
+\(B_0=(1+5u^4)F-2uHF'\). Write \(R_0=u(1-u)^2/H\),
+so \(l=-3/k-2kR_0\). The quotient rule gives
+\begin{align*}
+ k'&=\frac{3B_0}{2gF^2},\qquad
+ R_0'=\frac{(1-u)((1-3u)H-4u^4(1-u))}{H^2},\\
+ l'+h_0k'&=(3/k^2-2R_0+h_0)k'-2kR_0'\\
+ &=\frac{\rho^2(L_0\delta^3-B_0I)}{4u^3gH}.
+\end{align*}
+For the last equality, multiply by \(4u^3gHF^4\). Using
+\(g^2=uH\) and \((1-u)F=\delta\), the two terms on the preceding
+line give the polynomial identity
+\begin{align*}
+ &2u^2B_0(F^4-6DF^2+9u^2H^2)
+ -24u^4F^2\delta\bigl((1-3u)H-4u^4(1-u)\bigr)\\
+ &\hspace{30mm}=(H^2-16u^4)(L_0\delta^3-B_0I),
+\end{align*}
+by expansion with \(B_0=(1-u)(1-3u^2-8u^3-3u^4+u^6)\).
+At the root in \eqref{map}, writing \(P_0'\) for the derivative in
+\(X\), implicit differentiation gives
+\[
+ \frac{\dd x}{2y}=\frac{xk'+l'}{P_0'(x)}\,\dd u,\qquad
+ \frac{P_0'(x)}{3\rho^2}=m^2+mn+n^2=:S .
+\]
+To divide by \(S\), use
+\[
+ S(m-n)=m^3-n^3,\qquad
+ S(m+n)=m^3+n^3-6u^2(m+n).
+\]
+Substitution of \eqref{card} and \eqref{cubes} now gives
+\begin{equation}\label{pull}
+ \frac{\dd x}{2y}
+ =\frac{g}{48u^2H}
+ \bigl((L_0\sigma-B_0)m-(L_0\sigma+B_0)n\bigr)
+ \frac{\dd t}{t}.
+\end{equation}
+The series \(u,gm/u^2,gn/u^2\) belong respectively to
+\(q^6\Q[[Q]],q^{-11}\Q[[Q]],q^5\Q[[Q]]\).
+Thus the \(n\)-term contributes nothing to degree \(1\bmod24\).
+In the \(m\)-term we need the powers of \(u\) congruent to two
+modulo four in \(L_0\sigma-B_0\). Their sum is
+\[
+          u^2(3-u^4-\sigma)=2u^2Hc/a .
+\]
+Since \(\dd Q/Q=24\,\dd q/q\), equations
+\eqref{pull} and \eqref{dt} give
+\[
+  G=\frac{gmc}{qa}\,abdU^4
+    =\frac{Y^3}{qZ}\frac{a^2d^6}{b}U^4 .
+\]
+Using the eta rows once more,
+\[
+ \frac{Y^3}{qZ}\frac{a^2d^5}{b}U^4
+   =\frac{f_1^2f_2^3 f_3}{f_4f_6}
+   =f(-Q)\frac{f_2^2 f_3}{f_1 f_6}\,U^2 .
+\]
+Jacobi's triple product at a primitive cube root \(\zeta\) gives
+\begin{equation}\label{cube}
+ \frac{f_2^2 f_3}{f_1 f_6}
+ =\sum_{i\in\Z}(-\zeta)^i Q^{i^2}
+ =\frac{3T_9-U}{2}.
+\end{equation}
+Finally \(U^2d=(3V^2-U^2)/2\) by \eqref{units}, proving \eqref{G}.
+\end{proof}
+
+\subsection{Comparison modulo eight}
+
+\begin{proof}[Proof of Proposition~\ref{decomp}]
+Keep \(t,a,b,c,d\) as in \eqref{units} and set
+\[
+ h=\frac{T_9-U}{2},\qquad s=\frac hU,\qquad
+ \B=\frac{f_1^3}{f_3},\qquad
+ \Xi=Q\left(\frac{f_3}{f_1}\right)^{12}=\frac{tac^4}{bd}.
+\]
+The last equality is \eqref{radicals}. We have \(s,t\in Q\Z[[Q]]\)
+and \(U(1+3s)=(3T_9-U)/2\). Equation \eqref{cube} implies
+\(\B=(U^3/V)(1+3s)\).
+For a primitive cube root \(\zeta\), separating squares modulo three
+gives \(T_1(\zeta^iQ)=T_9-2\zeta^i h\).
+Multiplication for \(i=0,1,2\) and
+\(\prod_i f(\zeta^iQ)=f_3^4/f_9\) give
+\[
+ T_9(T_9^3-8h^3)=V^4,\qquad
+ (1+2s)\bigl((1+2s)^3-8s^3\bigr)=(1+4t)^2 .
+\]
+Consequently
+\begin{equation}\label{st}
+ t+2t^2=s+3s^2+3s^3,\qquad bd=(1+3s)^3 .
+\end{equation}
+Since \(f(-Q)=f_1R/U\), Lemma~\ref{series} gives
+\(G=f_1(1+3s)RU^2d\).
+
+Let \(P=\sum_{n\geq0}b_3(2n)Q^n\). By the triple product,
+\[
+ \frac{f_3}{f_1}
+   =\frac{f_4f_6}{f_2^2 f_{12}}\sum_{j\in\Z}Q^{3j^2-2j}.
+\]
+Keeping even \(j\), halving the exponents and applying the triple
+product again gives, as in \cite[Eq.~(2)]{BM},
+\begin{equation}\label{even}
+ \begin{aligned}
+ P&=\frac{f_2 f_3}{f_1^2 f_6}\sum_{j\in\Z}Q^{6j^2-2j}
+   =\frac{f_2 f_3 f_8 f_{12}^2}{f_1^2 f_4 f_6 f_{24}}\\
+  &= f_1(1+3s)\frac{T_{12}}{RT_4},
+ \end{aligned}
+\end{equation}
+where the last step uses \eqref{cube}. This proves \(P\equiv G\pmod2\).
+
+For the \(x\)-coordinate set
+\[
+ F_\psi=\sum_{\substack{x>0\\(x,6)=1}}\psi(x)Q^{(x^2-1)/24},
+ \qquad \lambda(x)=\leg6x .
+\]
+Writing \(x=|6j-1|\) in Euler's pentagonal number theorem and its
+unsigned triple product counterpart gives
+\(F_\chi=f_1\) and \(F_1=f_1V/U\). Also \(F_\lambda=f(-Q)=f_1R/U\),
+since \((\frac2x)=(-1)^{(x^2-1)/24}\) and
+\(\lambda(x)=(\frac2x)\chi(x)\). We obtain
+\begin{equation}\label{weights}
+ \begin{aligned}
+ U F_e&=f_1(2V-R),\\
+ F_{e\chi}&\equiv f_1+3F_1+F_\lambda
+             \equiv UVF_e\pmod4 .
+ \end{aligned}
+\end{equation}
+Indeed, \(e\chi\equiv\chi+3+\lambda\pmod4\) on the units. For the
+second congruence one can multiply by \(U/f_1\) and use \(V^2\equiv1\)
+and \((U-1)(V-1)\equiv(U-1)(R-1)\equiv(V-1)(R-1)\equiv0\pmod4\).
+
+We next simplify the quotient by \(UF_e\). Write
+\(u=\sum_{j\geq1}Q^{j^2}\), \(v=u(Q^3)\), and \(\tau=u+v\).
+Since \(T_j\equiv1+2u(Q^j)\pmod4\), squaring modulo eight gives
+\(t\equiv\tau+\tau^2\pmod2\). Also
+\[
+ \frac R{2V-R}\equiv1+4(u^2+v)\pmod8,\qquad
+ \tau+\tau^4\equiv t+t^2\pmod2 .
+\]
+Using \eqref{even}, the congruence \(R^2T_4^2\equiv1\pmod4\)
+and then \eqref{st}, we obtain
+\begin{equation}\label{lhs}
+ \begin{aligned}
+ \frac{2P-G}{f_1(2V-R)}
+ &\equiv(1+3s)\frac R{2V-R}(2T_4T_{12}-U^2d)\\
+ &\equiv(1+3s)\{1-6t+4(\tau+\tau^4)\}\\
+ &\equiv(1+3s)/a\\
+ &\equiv1+s+4s^2-2s^4\pmod8 .
+ \end{aligned}
+\end{equation}
+In the second line we used \(U^2\equiv1+4(u+u^2)\) and
+\(2T_4T_{12}\equiv2+4\tau^4\pmod8\).
+In the last two lines \(a^{-1}\equiv1-2(t+2t^2)\pmod8\).
+
+To recover the \(y\)-coordinate, put \(J=Qf_{24}\). The triple
+product gives
+\begin{equation}\label{h}
+ h=\sum_{i\in\Z}(-1)^iQ^{(3i+1)^2}
+    =\frac{Qf_9^3 V}{f_3 T_9^2},\qquad
+ \frac{VJ}{h}=\frac{f_{24}f_3T_9^2}{f_9^3}
+       \equiv T_{12}\B(Q^3)^3\pmod4 .
+\end{equation}
+The last congruence follows from \(T_j^2\equiv1\pmod4\) and
+\(f_3^8/f_{12}^2=T_3^4T_6^2\).
+
+To evaluate the last product, use \eqref{st} to write
+\[
+ \B^3(1+27\Xi)
+ =\left(\frac{U^3}{V}\right)^3(bd+27tac^4)
+ \equiv UV\pmod4 .
+\]
+Indeed \(bd=1+9t+18t^2\), \(c\equiv1\pmod4\) and
+\(27ta\equiv-t-2t^2\pmod4\). Also
+\[
+ \B(Q^3)^3\Xi(Q^3)=Q^3\frac{f_9^9}{f_3^3}
+                   =\left(\frac{hT_9^2}{V}\right)^3 .
+\]
+Replacing \(Q\) by \(Q^3\) in the congruence and subtracting gives
+\[
+ \B(Q^3)^3\equiv VT_9-27\left(\frac{hT_9^2}{V}\right)^3
+             \equiv V(T_9+h^3)\pmod4 .
+\]
+
+By Jacobi's identity for \(f_{24}^3\),
+\(J^3\equiv\sum_{j\geq0}Q^{3(2j+1)^2}\pmod2\). Thus
+\(VT_{12}\equiv1+2J^3\pmod4\), since the terms indexed by even
+positive integers in \(V\) cancel those in \(T_{12}\) modulo four.
+Together with \eqref{h} this gives
+\begin{align*}
+ VJ&\equiv VT_{12}h(T_9+h^3)\\
+    &\equiv s+2s^2+s^4+2J^4\\
+    &\equiv s+2s^2-s^4+2s^{16}\pmod4 .
+\end{align*}
+Here \(T_9=U(1+2s)\), \(U^2\equiv1\pmod4\), and reducing the first
+line modulo two gives \(J\equiv s+s^4\pmod2\).
+
+It follows that \(1+s+4s^2-2s^4\equiv1-s+4s^{16}+2VJ\pmod8\).
+Since \(s^{16}\equiv h(Q^{16})\pmod2\), equations \eqref{weights}
+and \eqref{lhs} now give
+\begin{equation}\label{DS}
+  2P-G\equiv F_e\bigl(U-h+4h(Q^{16})\bigr)+2F_{e\chi}J\pmod8 .
+\end{equation}
+For \(y>0\) the coefficient of \(Q^{y^2}\) in \(U-h\) is
+\((-1)^y(2+[3\nmid y])\). The term \(4h(Q^{16})\) contributes
+\(4[4\mid y,\ 3\nmid y]\) modulo eight, and
+\(J=QF_\chi(Q^{24})=\sum_{y>0}\chi(y)Q^{y^2}\).
+The constant term of \(U-h+4h(Q^{16})\) is one. Consequently the
+coefficient on the right of \eqref{DS} is exactly \(D_{24n+1}\)
+modulo eight. This proves the proposition.
+\end{proof}
+
+\section{Inert primes}\label{sec:inert}
+
+Quadratic reciprocity gives \((\frac{-6}p)=-1\) precisely when
+\(p\equiv13,17,19,23\pmod{24}\). At such a prime the quadratic form
+in \eqref{defD} cannot represent an integer of odd \(p\)-adic
+valuation. The same character controls the \(2\)-torsion of \(E\).
+
+\begin{lemma}\label{sextic}
+If \((\frac{-6}p)=-1\), then \(a_p\) is even, and \(4\mid a_p\)
+if and only if \(16X^6-12X^4-1\) has a root in \(\F_p\).
+\end{lemma}
+
+\begin{proof}
+The discriminant of \(f_E(X)=X^3-6X+8\) is \(-6\cdot12^2\).
+Frobenius acts on the three roots as a transposition. Denote the
+unique rational root by \(z\) and write
+\[
+ f_E(z+u)=u(u^2+3zu+k),\qquad k=3z^2-6 .
+\]
+The quadratic factor is irreducible. For \(u\ne0\), the substitution
+\(u\mapsto k/u\) multiplies \(f_E(z+u)\) by \((k/u^2)^2\). Each
+nonfixed pair accounts for zero or four points. If \(k\) is a square,
+the two fixed arguments contribute two points in total, since the
+product of their values is \(k^2(9z^2-4k)\), a nonsquare.
+Counting also \((z,0)\) and the point at infinity gives
+\[
+                a_p\equiv p+\leg{k}{p}\pmod4 .
+\]
+As \((\frac{24}p)=-(\frac{-1}p)\), this is zero modulo four precisely
+when \(k=24r^2\) for some \(r\in\F_p\). The equations
+\(z^2=2+8r^2\) and \(f_E(z)=0\) are equivalent to
+\[
+        z(1-2r^2)=2,\qquad (2+8r^2)(1-2r^2)^2=4 .
+\]
+The second equation is \(16r^6-12r^4-1=0\) after simplification,
+and forces \(1-2r^2\ne0\), so it also recovers \(z\).
+\end{proof}
+
+We will use only the parity of \(a_5,a_7,a_{11}\). For
+\(r=5,7,11\), the positive solutions of \(x^2+24y^2=r^2\) with
+\(y>0\) are respectively \((1,1),(5,1),(5,2)\).
+Indeed \(y\leq2\), so substitution suffices. In each case
+\eqref{weight} is odd at the positive solution and the axis
+contributes the odd integer \(e(r)\). Hence \(D_{r^2}\) is even and
+\begin{equation}\label{small}
+          a_r^2=a_{r^2}+r\equiv D_{r^2}+r\equiv1\pmod2 .
+\end{equation}
+
+\begin{proof}[Proof of Theorem~\ref{main} for inert primes]
+Suppose \(N=24n+1=p^{2j+1}m\), \(p\nmid m\). If
+\(N=x^2+24y^2\), then \(p\mid x,y\), since \(-24\) is a nonsquare.
+Repeated division by \(p^2\) contradicts the odd valuation, so
+\(D_N=0\). As \(p^2\equiv1\pmod{24}\), we have
+\(m\equiv p\pmod{24}\). Thus \((\frac{-6}{m})=-1\) and an inert
+prime \(\ell\) divides \(m\) to odd order.
+By \eqref{rec}, \(a_{\ell^{2i+1}}\) is a multiple of \(a_\ell\).
+Lemma~\ref{sextic} gives \(2\mid a_m\), and if \(4\mid a_p\) then
+\[
+       2C(N)\equiv a_{p^{2j+1}}a_m\equiv0\pmod8 .
+\]
+This proves divisibility at every odd valuation.
+
+Conversely, take \(\ell\in\{13,17\}\) different from \(p\).
+For \(\ell=13\) the root \(z=-1\) gives \(k=-3\equiv6^2\).
+For \(\ell=17\) the root \(z=3\) gives \(k=21\equiv2^2\).
+The point count in Lemma~\ref{sextic} therefore gives
+\(a_\ell\equiv2\pmod4\) in both cases.
+Choose \(r\in\{1,5,7,11\}\) congruent to \(p\ell\) modulo \(24\),
+which is possible since \((\frac{-6}{p\ell})=1\).
+Then \(m=\ell r\equiv p\pmod{24}\), \(p\nmid m\), and
+\(a_m=a_\ell a_r\equiv2\pmod4\) by \eqref{small}.
+If \(p\) is admissible, \(0\equiv2C(pm)\equiv a_pa_m\pmod8\),
+so \(4\mid a_p\), as required.
+\end{proof}
+
+The inert criterion alone settles infinitude. For any finite list
+of primes let \(r\) be \(24\) times their product.
+Then \(M=16r^6-12r^4-1>0\) is coprime to the list and
+\(M\equiv-1\pmod{24}\). Since \((\frac{-6}{M})=-1\), an inert
+prime divides \(M\), giving an admissible prime outside the list.
+
+\section{Split primes}\label{sec:split}
+
+We use a composition formula that retains the contribution of the
+weighted form even when \(p^2\) divides the represented integer.
+
+\subsection{Representations and composition}
+
+\begin{lemma}\label{forms}
+Suppose \((\frac{-6}p)=1\). Put \(k=1\) for \(p\equiv1,7\pmod{24}\)
+and \(k=2\) for \(p\equiv5,11\pmod{24}\). There is exactly one pair
+\(A,B>0\) with
+\begin{equation}\label{pform}
+             p=kA^2+(6/k)B^2 .
+\end{equation}
+The parities of \(A,B\) in the four cases are
+\[
+\begin{array}{c|cccc}
+p\bmod24&1&5&7&11\\ \hline
+ A&\text{odd}&\text{odd}&\text{odd}&\text{even}\\
+ B&\text{even}&\text{odd}&\text{odd}&\text{odd}
+\end{array}
+\]
+\end{lemma}
+
+\begin{proof}
+Choose \(t^2\equiv-6\pmod p\). The positive integral form with
+coefficients \([p,2t,(t^2+6)/p]\) has discriminant \(-24\) and
+represents \(p\). Choose a primitive vector of least positive value
+as the first basis vector, complete it to an integral basis and add
+a multiple of the first vector to the second. The resulting form
+\([a,b,c]\) has \(|b|\leq a\leq c\), so \(3a^2\leq24\).
+The only possibilities are \([1,0,6]\) and \([2,0,3]\).
+Reduction modulo three determines \(k\), and reduction modulo eight
+gives the stated parities. Both coordinates must be nonzero.
+
+For any second positive representation \(A',B'\), one has
+\(A/B\equiv\pm A'/B'\pmod p\). The identity
+\[
+    p^2-6(AB'+A'B)^2=\bigl(kAA'-(6/k)BB'\bigr)^2
+\]
+gives \(0<AB'+A'B<p\). Hence \(AB'-A'B=0\), and equality of
+the represented numbers forces \(A=A'\), \(B=B'\).
+\end{proof}
+
+For \(m>0\), \(m\equiv p\pmod{24}\), let \(\mathcal R_k(m)\) consist
+of the pairs \(u>0,\ v\geq0\) with \(m=ku^2+(6/k)v^2\).
+Their parities are those of \(A,B\) in Lemma~\ref{forms}, and
+\(3\nmid Au\). For each such pair put
+\begin{equation}\label{xy}
+     x_\pm=kAu\mp(6/k)Bv,\qquad y_\pm=(Av\pm Bu)/2 .
+\end{equation}
+
+\begin{lemma}\label{composition}
+With a prime on the sum indicating half weight at \(v=0\), we have
+\begin{equation}\label{pair}
+ D_{pm}+e(p)D_{m/p}
+   \equiv\sum_{(u,v)\in\mathcal R_k(m)}{}'
+       \bigl(w(x_+,y_+)+w(x_-,y_-)\bigr)\pmod8 .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Use signed variables first. The maps from \((u,v)\) to \((x,2y)\)
+have matrices
+\[
+       \begin{pmatrix} kA&\mp(6/k)B\\ \pm B&A\end{pmatrix}.
+\]
+Each has determinant \(p\). Direct expansion gives
+\(x_\pm^2+24y_\pm^2=p(ku^2+(6/k)v^2)=pm\). The parity conditions ensure integrality of
+\(y_\pm\). Each image lattice has index \(p\) and is the inverse
+image of a line modulo \(p\). Its line is spanned by
+\((kA,\pm B)\), and these are the two distinct lines on which
+\(x^2+6(2y)^2\) vanishes modulo \(p\).
+
+Every representation of \(pm\) therefore occurs once, except that
+\(p\mid x,y\) gives a representation in both images. This overlap
+is precisely the set obtained by scaling representations of \(m/p\)
+by \(p\), empty when \(p\nmid m\). The weight under scaling satisfies
+\(w(px,py)\equiv e(p)w(x,y)\pmod8\), since \(\chi(p)^2=1\).
+For \(y=0\) the orbit contribution satisfies the same rule by
+\(e(px)\equiv e(p)e(x)\). Finally, changing a sign of \(u\) or \(v\)
+preserves the sum of the two weights. Grouping the signed sums into
+orbits and dividing by four gives the factor \(1/2\) when \(v=0\).
+This grouping precedes reduction modulo eight.
+\end{proof}
+
+\begin{lemma}\label{parity}
+For split \(p\) we have \(2\mid a_p\) if and only if \(3\mid B\).
+When these conditions hold, \(a_p\equiv p+1\pmod4\).
+\end{lemma}
+
+\begin{proof}
+For \(p\equiv1\pmod{24}\), the unique orbit in \(D_p\) is
+\((A,B/2)\), whose weight is odd exactly when \(3\nmid B\).
+Apply Proposition~\ref{decomp}. For the other classes write
+\(r=5,7,11\) for the representative of \(p\bmod24\). The respective
+representations of \(r\) are \((1,1),(1,1),(2,1)\), and
+\(a_r\) is odd by \eqref{small}. This handles \(p=r\).
+For \(p\ne r\), apply \eqref{pair} with \(m=r\).
+Since \(w(x,y)\equiv[3\nmid y]\pmod2\), the right side is odd
+exactly when just one of \(A+Bu,A-Bu\) is nonzero modulo three.
+As \(3\nmid Au\), this is equivalent to \(3\nmid B\).
+The left side is congruent to \(a_p a_r\) modulo two, proving the
+equivalence.
+
+The square discriminant modulo \(p\) makes Frobenius on the roots of
+\(f_E\) either the identity or a three-cycle. An even trace implies
+even group order, hence a rational point of order two and a fixed root.
+All three roots are then rational, so \(4\mid\#E(\F_p)\).
+\end{proof}
+
+If \(a_p\) is odd then \(p\) fails \eqref{adm}. Indeed, for the
+classes \(1,5,7,11\), respectively, take \(m=1,7\cdot11,5\cdot11,5\cdot7\).
+Then \(m\equiv p\pmod{24}\), \(p\nmid m\), and \eqref{small} gives
+\(C(pm)\equiv a_pa_m\equiv1\pmod2\).
+For the rest of the proof we may therefore assume \(3\mid B\).
+
+\subsection{Primes congruent to one}\label{sec:one}
+
+Write \(B=6b\), \(v=2y\) and \(\epsilon=(-1)^b e(A)\).
+Here \(A,u\) are odd. From \eqref{xy},
+\[
+       x_\pm\equiv Au\pmod{24},\qquad y_\pm=Ay\pm3bu .
+\]
+We claim that
+\begin{equation}\label{one}
+               D_{pm}+D_{m/p}\equiv2\epsilon D_m\pmod8 .
+\end{equation}
+Indeed, in the sum of the two weights, the term
+\((-1)^{y_\pm}(2+[3\nmid y_\pm])\) acquires exactly the factor
+\((-1)^b\) relative to \(y\). The common exterior factor is
+\(e(A)e(u)\) modulo eight. For \(3\mid y\) the remaining terms
+vanish. For \(3\nmid y\), the remaining terms of \(2\epsilon w(u,y)\)
+contribute four modulo eight if \(y\) is odd and zero otherwise.
+We check the same for the pair in \eqref{pair}.
+
+If \(b\) is even, the two \(y_\pm\) agree modulo \(12\). The terms
+with coefficient four sum to zero modulo eight, and the two character
+terms contribute four exactly when \(y\) is odd. If \(b\) is odd
+and \(y\) even, both \(y_\pm\) are odd, agree modulo three and are
+opposite modulo four. Their characters cancel. If \(b,y\) are odd,
+both \(y_\pm\) are even and exactly one is divisible by four.
+This proves the required identity for \(v>0\). At \(v=0\) the half
+sum is \(w(Au,3bu)=2(-1)^b e(Au)\), congruent to
+\(2\epsilon e(u)\). As \(e(p)=1\), Lemma~\ref{composition}
+proves \eqref{one}.
+
+Taking \(m=1\) gives \(2C(p)\equiv a_p+2\epsilon\pmod8\).
+Conversely, if \(a_p\equiv-2\epsilon\pmod8\), then
+\eqref{rec}, \eqref{one} and \(p\equiv1\pmod8\) give
+\[
+  2C(pm)+2C(m/p)\equiv2\epsilon(D_m-a_m)\equiv0\pmod8
+\]
+by Proposition~\ref{decomp}. For \(p\nmid m\) this gives the desired
+vanishing, and dividing the index by \(p^2\) repeatedly proves it
+at every odd valuation. Since \((-1)^b=(-1)^{B/2}\), this is the
+criterion in Theorem~\ref{main}.
+
+\subsection{Primes congruent to eleven}\label{sec:eleven}
+
+Write \(A=2a\), \(u=2c\), so \(B,v\) are odd and \(3\nmid ac\).
+Now \(x_\pm=8ac\mp3Bv\), \(y_\pm=av\pm Bc\).
+We first prove the local identity
+\begin{equation}\label{eleven}
+ w(x_+,y_+)+w(x_-,y_-)\equiv4[2\mid a][3\nmid v]\pmod8 .
+\end{equation}
+Indeed, \(x_\pm\) agree modulo three and are opposite modulo eight.
+Thus \(\chi(x_+)=-\chi(x_-)\) and \((\frac{2}{x_+})=(\frac{2}{x_-})\).
+The two values of \(e(x_\pm)\) are \(1,3\) in some order.
+
+For \(3\mid v\), both \(y_\pm\) are multiples of three and have the
+same parity, so the sum vanishes modulo eight. Otherwise both are
+units modulo three, and the first terms in \eqref{weight} contribute
+four modulo eight. The other two terms give the following contributions.
+\begin{itemize}
+\item If \(a,c\) are both even, the two \(y_\pm\) are even and agree
+modulo four. The additional contribution is zero.
+\item If \(a,c\) are both odd, exactly one of the two even integers
+\(y_\pm\) is divisible by four. The contribution is four.
+\item If \(a\) is odd and \(c\) even, the two odd integers \(y_\pm\)
+agree modulo \(12\). The opposite \(x\)-characters and the factors
+\(1,3\) give a contribution of \(\pm2(1-3)\equiv4\pmod8\).
+\item If \(a\) is even and \(c\) odd, the two odd integers \(y_\pm\)
+agree modulo three and are opposite modulo four. Both characters
+change sign, so the contribution is \(\pm2(1+3)\equiv0\pmod8\).
+\end{itemize}
+This proves \eqref{eleven}.
+
+To evaluate the parity of the resulting count, apply \eqref{pair}
+at the auxiliary prime \(11=2\cdot2^2+3\). For each
+\((u,v)=(2c,v)\in\mathcal R_2(m)\), the two new \(y\)-coordinates
+are \(v\pm c\). As \(3\nmid c\), the sum of their weights modulo
+two is \([3\nmid v]\). Hence
+\begin{equation}\label{count}
+  \sum_{(u,v)\in\mathcal R_2(m)}[3\nmid v]
+     \equiv D_{11m}+3D_{m/11}
+     \equiv a_{11}a_m\equiv a_m\pmod2 .
+\end{equation}
+The overlap term allows \(11\mid m\). Equations \eqref{pair},
+\eqref{eleven} and \eqref{count}, with \(p\equiv3\pmod8\) and
+\(e(p)=3\), give
+\begin{equation}\label{relation11}
+  2C(pm)+6C(m/p)\equiv\bigl(a_p+4[4\mid A]\bigr)a_m\pmod8 .
+\end{equation}
+Taking \(m=11\) is legitimate since \(3\mid B\) excludes \(p=11\).
+As \(a_{11}\) is odd, admissibility forces
+\(a_p\equiv4[4\mid A]\pmod8\).
+Conversely, under that condition \eqref{relation11} gives
+\(C(pm)\equiv-3C(m/p)\pmod4\). Iteration proves divisibility
+by four at every odd valuation.
+
+\subsection{Excluding the classes five and seven}
+
+Suppose that \(p\) is admissible in one of these classes.
+Then \(A,B\) are odd, \(3\mid B\), and \(p\ne5,7\) by
+\eqref{small}. Denote the sum of the two weights in \eqref{pair}
+by \(W(u,v)\). We use
+\[
+ W(5u,5v)\equiv e(5)W(u,v)=W(u,v)\pmod8 .
+\]
+For \(u,v\) odd the two integers \(y_\pm\) have opposite parity
+because \(y_++y_-=Av\). When \(3\mid v\) both are multiples of three
+and
+\begin{equation}\label{threev}
+              W(u,v)=\pm2\bigl(e(x_+)-e(x_-)\bigr).
+\end{equation}
+
+\smallskip\noindent\textit{The class \(5\).}
+Here \(k=2\), so \(x_\pm=2Au\mp3Bv\). They agree modulo three,
+are opposite modulo four, and have sum \(4\bmod8\).
+Thus \(\chi(x_+)=-\chi(x_-)\) and
+\((\frac2{x_+})=-(\frac2{x_-})\). It follows that
+\(e(x_+)=e(x_-)\), so \eqref{threev} vanishes.
+The possibilities for \(v\) in \(2u^2+3v^2=125\) are \(1,3,5\),
+giving \(u^2=61,49,25\), respectively. Hence
+\[
+ D_{125p}\equiv W(7,3)+W(5,5)\equiv W(1,1)\equiv D_{5p}\pmod8 .
+\]
+On the other hand, \eqref{rec} and the oddness of \(a_5\) give
+\(a_{125}=a_5(a_5^2-10)\equiv-a_5\pmod8\).
+Since \(a_p\equiv2\pmod4\) by Lemma~\ref{parity},
+\[
+ 2C(125p)-2C(5p)\equiv-2a_pa_5\equiv4\pmod8 .
+\]
+This contradicts \eqref{adm} at the two indices.
+
+\smallskip\noindent\textit{The class \(7\).}
+Here \(k=1\), so \(x_\pm=Au\mp6Bv\) agree modulo \(12\) and
+differ by \(4\bmod8\). Hence \(\{e(x_+),e(x_-)\}=\{1,3\}\)
+and \eqref{threev} is four modulo eight.
+We also have \(W(13,1)\equiv W(1,1)\pmod8\).
+Indeed replacing \(u=1\) by \(13\) adds \(12A\) to each \(x\)
+and \(\pm6B\) to the corresponding \(y\). Thus the two \(e\)-values
+are interchanged, \(\chi(x)\) is unchanged, and neither \(y\)
+is a multiple of three. In \eqref{weight} the first terms sum to
+\(\pm3(1-3)\), so reversing their sign changes the sum by four
+modulo eight. The even \(y\) switches divisibility by four, giving
+another change of four. For the odd \(y\), both \(\chi(y)\) and
+\(e(x)\bmod4\) change sign, leaving the last term unchanged.
+
+For \(u^2+6v^2=175\), the possibilities \(v=1,3,5\) give
+\(u^2=169,121,25\). Thus
+\[
+ D_{175p}\equiv W(13,1)+W(11,3)+W(5,5)
+           \equiv 2D_{7p}+4\pmod8 .
+\]
+Now \(4\mid a_p\) by Lemma~\ref{parity}, so
+\(D_{7p}\equiv a_7a_p\equiv0\pmod4\).
+Also \(a_{175}=a_7(a_5^2-5)\) is even. Consequently
+\[
+         2C(175p)\equiv a_{175}a_p+D_{175p}\equiv4\pmod8 ,
+\]
+again contradicting \eqref{adm}. This proves Theorem~\ref{main}.
+
+\section{Density}\label{sec:density}
+
+We prove Theorem~\ref{density} by counting the elements of finite
+Galois groups that satisfy the criteria in Theorem~\ref{main}.
+We take arithmetic Frobenius throughout. All fields used below are
+unramified outside two and three.
+
+\subsection{The inert primes}
+
+Set \(F(X)=X^6-3X^4-4\), so \(F(2r)=4(16r^6-12r^4-1)\).
+The cubic \(g(T)=T^3-3T^2-4\) has no rational root and its
+discriminant is \(-864\). Its splitting field has group \(S_3\)
+and quadratic subfield \(K=\Q(\sqrt{-6})\).
+Choose square roots of the three roots of \(g\) with product \(2\).
+The Galois group of \(F\) maps onto \(S_3\), and the kernel lies in
+the group of four even sign changes of these square roots.
+
+To see that the kernel is nontrivial, reduce modulo \(13\). We have
+\[
+ g(T)\equiv(T-6)(T^2+3T+5)\pmod{13}.
+\]
+The discriminant of the quadratic is \(2\bmod13\), and both \(2\)
+and \(6\) are nonsquares. Frobenius exchanges two pairs of square
+roots and changes the sign on the remaining pair. Since the product
+of the signs is \(1\), the signs on the two exchanged pairs have
+product \(-1\). Squaring Frobenius thus gives a nonidentity even
+sign change. Its conjugates give all three such changes, so the
+group has order \(24\).
+
+Inert primes correspond to transpositions in the quotient. Of the
+four lifts of each transposition, two fix the roots in the remaining
+pair and two exchange them. Thus the proportion of group elements
+giving the inert case of Theorem~\ref{main} is
+\begin{equation}\label{inertfraction}
+                   \frac{3\cdot2}{24}=\frac14 .
+\end{equation}
+
+\subsection{The split primes}\label{sec:splitdensity}
+
+Write \(\omega=\sqrt{-6}\), \(\OO_K=\Z[\omega]\), and let
+\(\zeta_{24}\) be a primitive \(24\)th root of unity.
+The splitting field \(\Q(E[2])\) of \(f_E(X)=X^3-6X+8\)
+has group \(S_3\), since the cubic has no rational root and its
+discriminant is \(-864\). Its maximal abelian subfield is \(K\),
+which lies in \(\Q(\zeta_{24})\). Thus
+\[
+        L_2=\Q(E[2],\zeta_{24}),\qquad [L_2:\Q]=6\cdot8/2=24 .
+\]
+For \(r=1,11\), the conditions \(p\equiv r\pmod{24}\) and
+\(3\mid B\) specify a single element \(\tau_r\in\Gal(L_2/\Q)\).
+Indeed, by Lemma~\ref{parity} the second condition is equivalent
+at split primes to trivial action on \(E[2]\). The action on the
+root of unity is \(\zeta_{24}\mapsto\zeta_{24}^r\).
+These actions agree on \(K\) and define a central element.
+
+Let \(K_{24}\) be the ray class field of \(K\) of modulus
+\(24\OO_K\), and put
+\[
+           L=K_{24}\,\Q(E[4],\zeta_{24}),\qquad
+           \mathcal G=\Gal(L/\Q).
+\]
+The ray class field is Galois over \(\Q\) because conjugation
+preserves the modulus. Let \(\mathcal F_r\) be the fiber of
+\(\mathcal G\to\Gal(L_2/\Q)\) over \(\tau_r\).
+Each fiber lies in \(\Gal(L/K)\) and has size \(|\mathcal G|/24\).
+We describe two residues modulo eight attached to each element in
+the fiber and count when they agree.
+
+\smallskip\noindent\textit{The trace.}
+For \(\gamma\in\mathcal F_r\), set
+\[
+ t_r(\gamma)=r+1-4[\gamma\text{ fixes no point of exact order four in }E[4]]
+                 \pmod8 .
+\]
+For a Frobenius element at \(p\) this is \(a_p\bmod8\).
+Indeed, reduction identifies the prime-to-\(p\) torsion and its
+Frobenius action \cite[Chapter VII]{Sil}. Here \(E[2]\) is rational
+over \(\F_p\). If there is no point of order four, the Sylow
+\(2\)-subgroup of \(E(\F_p)\) is \(E[2]\). Otherwise adjoining such
+a point to \(E[2]\) gives a subgroup of order eight. Thus
+\(\#E(\F_p)\) is respectively four or zero modulo eight.
+
+\smallskip\noindent\textit{The representation.}
+By Artin reciprocity \cite{Neukirch}, choose an integral ideal
+\(\mathfrak a\) prime to \(24\) whose ray class gives
+\(\gamma|_{K_{24}}\). Its norm satisfies
+\begin{equation}\label{norm}
+                         \mathrm N\mathfrak a\equiv r\pmod{24}.
+\end{equation}
+Indeed the action of an ideal on \(\zeta_{24}\) raises it to the
+power \(\mathrm N\mathfrak a\). This action is trivial on principal
+ideals with generator congruent to one modulo \(24\OO_K\), so
+\(K(\zeta_{24})\subseteq K_{24}\) and \eqref{norm} follows.
+
+For a basis \(\alpha,\beta\) of \(\mathfrak a\) over \(\Z\) the form
+\[
+             \frac{\mathrm N(x\alpha+y\beta)}{\mathrm N\mathfrak a}
+\]
+is integral, since the principal ideal of each nonzero numerator
+element lies in \(\mathfrak a\). It has discriminant \(-24\), since
+the change of basis has determinant of absolute value
+\(\mathrm N\mathfrak a\). The reduction in Lemma~\ref{forms} shows
+that the form represents \(1\) or \(2\). Hence \(\mathfrak a\)
+or \(\mathfrak a\ttt\) is principal, where \(\ttt=(2,\omega)\)
+is the unique ideal of norm two. Reduction of the norm modulo three
+determines which one. We obtain
+\begin{equation}\label{ideals}
+ \begin{array}{c|c|c}
+ r&\text{principal ideal}&\mathrm N\mathfrak a\\ \hline
+ 1&\mathfrak a=(A+B\omega)& A^2+6B^2\\
+ 11&\mathfrak a\ttt=(2A+B\omega)& 2A^2+3B^2 .
+ \end{array}
+\end{equation}
+For \(r=1\), \(A\) is odd and \(B\) even. For \(r=11\), \(A\)
+is even and \(B\) odd.
+
+If two ideals represent the same ray class, their ratio is
+\((\xi)\) with \(\xi\equiv1\) locally modulo \(24\OO_K\). In the
+second row of \eqref{ideals} the factor \(\ttt\) cancels in the
+ratio. Since the units are \(\pm1\), the two generators in the
+same row agree up to sign modulo \(24\OO_K\). This determines \(B\)
+modulo \(24\), and \(A\) modulo \(24\) in the first row or modulo
+\(12\) in the second, up to a common sign. The residues
+\[
+       s_1(\gamma)=-2(-1)^{B/2}e(A),\qquad
+       s_{11}(\gamma)=4[4\mid A]\pmod8
+\]
+are therefore well defined. They are unchanged by conjugation, which
+on ray classes either acts trivially or replaces the ideal by its
+conjugate and changes the sign of \(B\). For Frobenius at a split
+rational prime we may take \(\mathfrak a\) to be the prime above it.
+Thus Theorem~\ref{main} selects exactly the elements of
+\(\mathcal F_r\) with \(s_r(\gamma)=t_r(\gamma)\pmod8\).
+
+\smallskip\noindent\textit{Counting the two possibilities.}
+We exhibit a permutation of each fiber that fixes \(t_r\) and
+interchanges the two values of \(s_r\). Put
+\[
+                P=2473=23^2+6\cdot18^2\equiv1\pmod{24}.
+\]
+A prime divisor of \(P\) below \(50\) would be split, since
+\(\gcd(23,18)=1\) and \(P\) is prime to six. The possibilities
+\(5,7,11,29,31\) give respective remainders \(3,2,9,8,24\).
+Thus \(P\) is prime. In \(\F_P\) we have
+\[
+ \begin{gathered}
+ f_E(X)=(X-520)(X-548)(X-1405),\\
+ 548-520=422^2,\qquad1405-520=370^2,\qquad1405-548=454^2 .
+ \end{gathered}
+\]
+Since \(-1\) is a square, every ordered difference of roots is a
+square. For distinct roots \(e_i,e_j,e_k\), take \(u^2=e_i-e_j\),
+\(v^2=e_i-e_k\). The line \(y=(u+v)(x-e_i)\) meets the curve where
+\[
+   z(z+u^2)(z+v^2)-(u+v)^2z^2=z(z-uv)^2=0,\qquad z=x-e_i.
+\]
+The tangent point doubles to \((e_i,0)\). Translation by the rational
+\(2\)-torsion gives all four halves of each such point, so all of
+\(E[4]\) is rational over \(\F_P\).
+
+Let \(\sigma\) be a Frobenius element at \((23+18\omega)\) in
+\(L/K\). It fixes \(E[4]\) and \(\zeta_{24}\). Left multiplication
+by \(\sigma\) permutes each \(\mathcal F_r\) and preserves \(t_r\).
+On ray classes it multiplies \(\mathfrak a\) by \((23+18\omega)\).
+Multiplication of the generators in \eqref{ideals} gives
+\[
+ \begin{array}{c|cc}
+ r&A'&B'\\ \hline
+ 1 &23A-108B&18A+23B\\
+ 11&23A-54B&36A+23B
+ \end{array}
+\]
+In the first row \(A'\equiv-A\pmod{24}\), so \(e(A')=e(A)\),
+whereas \(B'/2\equiv B/2+1\pmod2\). In the second row
+\(A'\equiv A+2\pmod4\). Thus \(s_r\) switches between \(2,6\)
+for \(r=1\) and between \(0,4\) for \(r=11\). In each fiber
+\(t_r\) takes values in the same two-element set. Exactly half
+of each fiber therefore satisfies the required equality.
+
+Both tests are invariant under conjugation. By the Chebotarev
+density theorem \cite[Theorem~3.2]{SerreNx}, the proportions just calculated
+are the natural densities of the corresponding sets of primes.
+The cases are disjoint, so \eqref{inertfraction} gives the total
+\[
+                \frac14+\frac{1}{2\cdot24}+\frac{1}{2\cdot24}
+                    =\frac7{24} .
+\]
+This proves Theorem~\ref{density}.
+
+\section*{Declaration of generative AI and AI-assisted technologies in
+the manuscript preparation process}
+
+The author used ChatGPT (OpenAI) to examine the proofs and literature,
+explore extensions and revise the text. Exploratory calculations in an earlier draft used code
+generated by ChatGPT. The proofs here are independent of those calculations.
+The author personally verified the revised proofs and references,
+reviewed and edited the text, and takes full responsibility for the
+final manuscript.
+
+\begin{thebibliography}{99}
+\raggedright
+\bibitem{BM}
+C. Ballantine, M. Merca, Congruences modulo \(4\) for the number of
+\(3\)-regular partitions, C. R. Math. Acad. Sci. Paris 361 (2023)
+1577--1583. \doi{10.5802/crmath.512}.
+
+\bibitem{BMR}
+C. Ballantine, M. Merca, C.-S. Radu, Parity of \(3\)-regular partition
+numbers and Diophantine equations, Rev. R. Acad. Cienc. Exactas
+F\'is. Nat. Ser. A Mat. RACSAM 119 (2025) 105.
+\doi{10.1007/s13398-025-01754-9}.
+
+\bibitem{DS}
+F. Diamond, J. Shurman, A First Course in Modular Forms,
+Graduate Texts in Mathematics, vol. 228, Springer, New York, 2005.
+\doi{10.1007/978-0-387-27226-9}.
+
+\bibitem{KZ}
+W.J. Keith, F. Zanello, Parity of the coefficients of certain
+eta-quotients, J. Number Theory 235 (2022) 275--304.
+\doi{10.1016/j.jnt.2021.06.034}.
+
+\bibitem{Neukirch}
+J. Neukirch, Algebraic Number Theory, Grundlehren der Mathematischen
+Wissenschaften, vol. 322, Springer, Berlin, 1999. \doi{10.1007/978-3-662-03983-0}.
+
+\bibitem{Ono}
+K. Ono, The Web of Modularity: Arithmetic of the Coefficients of
+Modular Forms and \(q\)-series, CBMS Regional Conference Series in
+Mathematics, vol. 102, American Mathematical Society, Providence, RI, 2004.
+\doi{10.1090/cbms/102}.
+
+\bibitem{Serre}
+J.-P. Serre, Divisibilit\'e de certaines fonctions arithm\'etiques,
+Enseign. Math. (2) 22 (1976) 227--260. \doi{10.5169/seals-48187}.
+
+\bibitem{SerreNx}
+J.-P. Serre, Lectures on \(N_X(p)\), Chapman \& Hall/CRC Research
+Notes in Mathematics, vol. 11, CRC Press, Boca Raton, FL, 2012.
+
+\bibitem{Sil}
+J.H. Silverman, The Arithmetic of Elliptic Curves, second ed.,
+Graduate Texts in Mathematics, vol. 106, Springer, Dordrecht, 2009.
+\doi{10.1007/978-0-387-09494-6}.
+
+\bibitem{Yao}
+O.X.M. Yao, New parity results for \(3\)-regular partitions,
+Quaest. Math. 46 (2023) 465--471.
+\doi{10.2989/16073606.2022.2033872}.
+\end{thebibliography}
+\end{document}
