@@ -1,0 +1,2053 @@
+
+\documentclass[11pt,a4paper,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[left=40mm,right=40mm,top=37mm,bottom=37mm,headsep=8mm,headheight=14pt]{geometry}
+\usepackage{microtype}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage{needspace}
+\usepackage[hidelinks,bookmarksnumbered,pdfencoding=auto]{hyperref}
+\hypersetup{pdftitle={Communication, entanglement, and delay for bipartite unitaries},
+  pdfsubject={Quantum information theory}}
+\setlength{\emergencystretch}{1.7em}
+\setlength{\parindent}{1.35em}
+\raggedbottom
+\allowdisplaybreaks[1]
+\widowpenalty=10000
+\clubpenalty=10000
+\displaywidowpenalty=10000
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\newcommand{\C}{\mathbb C}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\ot}{\otimes}
+\newcommand{\id}{\mathbf 1}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\ket}[1]{\lvert #1\rangle}
+\newcommand{\bra}[1]{\langle #1\rvert}
+\newcommand{\ip}[2]{\langle #1\mid #2\rangle}
+\newcommand{\dy}[2]{\ket{#1}\!\bra{#2}}
+\newcommand{\prj}[1]{\dy{#1}{#1}}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\floor}[1]{\lfloor #1\rfloor}
+\newcommand{\ceil}[1]{\lceil #1\rceil}
+\newcommand{\U}{\mathcal U}
+\newcommand{\cC}{\mathcal C_E}
+\newcommand{\cW}{\mathcal W}
+\newcommand{\ra}{{\rightarrow}}
+\newcommand{\la}{{\leftarrow}}
+\newcommand{\both}{{\Sigma}}
+\newcommand{\CR}{C^E_{\ra}}
+\newcommand{\CL}{C^E_{\la}}
+\newcommand{\CS}{C^E_{\both}}
+\newcommand{\CD}{C^E_{\nu}}
+\newcommand{\ea}{E_{\rm cap}}
+\newcommand{\htg}{\widehat Z}
+\newcommand{\htw}{\widehat W}
+\newcommand{\te}{\widetilde}
+\DeclareMathOperator{\Tr}{Tr}
+\DeclareMathOperator{\rk}{rank}
+\DeclareMathOperator{\Rea}{Re}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\supp}{supp}
+\newcommand{\paper}[2]{\href{https://doi.org/#1}{\emph{#2}}}
+\newcommand{\step}[1]{\par\smallskip\noindent\textit{#1.}\enspace}
+\newcommand{\cR}{\mathcal R}
+\makeatletter
+\renewcommand{\l@subsection}{\@tocline{2}{0pt}{2.6pc}{5pc}{}}
+\makeatother
+
+\title[Communication, entanglement, and delay]{Communication, entanglement, and delay\\
+for bipartite unitaries}
+\author{(author: see paper.pdf)}
+\address{Department of Computer Science and Engineering, Government College of Engineering and Ceramic Technology, Kolkata, India}
+\date{}
+\subjclass[2020]{Primary 81P45, 94A24}
+\keywords{Bipartite unitary, two-way communication, entanglement capacity,
+decoding delay}
+\begin{document}
+
+\begin{abstract}
+A bipartite unitary gate can carry messages between two parties, and
+it can create entanglement between them. Harrow and Leung found a
+reflection that exchanges a product vector with a maximally entangled
+vector of Schmidt rank $D$. It creates $\log_2 D$ ebits in one use, but
+its entanglement-assisted classical sum capacity grows at most doubly
+logarithmically in $D$. We show that this sum capacity is at most
+$4\log_2 3$ bits per use for every $D$, which answers a question they
+left open. For bipartite unitaries with smaller local dimension $d$,
+we show that the supremum of the ratio of entanglement capacity to
+assisted sum capacity is $\Theta(\log d)$. We also characterize the
+two-way rate region by one use of the gate with stationary finite
+memories of unrestricted size, and we estimate how much information
+is available after a given delay. For the controlled phase of angle
+$\pi/n$, the optimal mutual information per fresh symbol with decoding
+delay $r$ is $\Theta(\min\{(r+1)/n^2,1/n\})$.
+\end{abstract}
+\maketitle
+
+\setcounter{tocdepth}{2}
+\tableofcontents
+\clearpage
+
+\section{Introduction}
+
+A unitary gate that couples a system held by Alice to a system held by
+Bob can serve them in two ways. It can carry classical messages from
+one to the other, and it can create entanglement between them. A gate
+that does one of these things at a positive rate also does the
+other~\cite{BHLS}, and one might expect a gate that is good at one of
+them to be good at both. Harrow and Leung~\cite{HL} found a simple gate
+for which this is not so.
+
+Let $D\ge2$ and put
+\[
+ \ket{\Phi_D}=D^{-1/2}\sum_{j=1}^D\ket{jj},\qquad
+ \ket{\phi_D}=\frac{\ket{00}-\ket{\Phi_D}}{\sqrt2}.
+\]
+The reflection $H_D=\id-2\prj{\phi_D}$ on
+$\C^{D+1}\ot\C^{D+1}$ interchanges $\ket{00}$ and
+$\ket{\Phi_D}$ and fixes every vector orthogonal to both. Applied once
+to the product vector $\ket{00}$, it creates $\log D$ ebits. On the
+other hand, $H_D$ differs from the identity only in the direction of
+$\ket{\phi_D}$, so it is hard to see how it could carry much
+information. How many classical bits can Alice and Bob exchange with
+this gate if they already share as much entanglement as they like?
+
+The problem of communicating in both directions at once goes back to
+Shannon's two-way channel~\cite{Shannon}, in which each user may choose
+the next input in the light of earlier outputs. When the channel is a
+quantum interaction, the two users can also keep the outputs coherent.
+Beckman, Gottesman, Nielsen and Preskill~\cite{BGNP} showed that a
+bipartite unitary which cannot signal in one direction is a product.
+Bennett, Harrow, Leung and Smolin~\cite{BHLS} gave formulas, each
+involving a single use of the gate, for the rate at which it generates
+entanglement and for its assisted rate of communication in a specified
+direction. Less is known about the two directions together. Childs,
+Leung and Lo~\cite{CLL} obtained inner and outer bounds on the
+simultaneous rates, and Berry~\cite{Berry} gave lower bounds using
+entanglement generated on particular inputs.
+
+Different capacities of the same gate can be far apart. Harrow and
+Shor~\cite{HS} exhibited gates with widely different forward and
+backward capacities, and Harrow and Leung~\cite{HL} used $H_D$ to
+separate communication from entanglement generation. For $D=2^m-1$ they
+bounded the assisted sum capacity of $H_D$ by $16\log m+100$, although
+the gate creates nearly $m$ ebits. They left open whether a constant
+would suffice. They also noted that a quantitative lower bound on
+communication in terms of entanglement generation was missing, even in
+fixed dimensions. We settle both points here.
+
+\subsection{Model and results}
+Write $A=\C^a$, $B=\C^b$ and $d=\min(a,b)\ge2$. A protocol uses a
+unitary $U$ on $A\ot B$ a prescribed number $T$ of times. Before,
+between and after these calls Alice and Bob may perform arbitrary local
+operations. Their memories are finite, but we put no bound on the
+dimensions. The state they share at the start is arbitrary and
+independent of the messages. After that, only the calls to $U$ can
+carry information between the laboratories.
+
+The two messages are independent and uniform, of size $M_\ra$ from
+Alice to Bob and of size $M_\la$ from Bob to Alice. The rates are
+$T^{-1}\log M_\ra$ and $T^{-1}\log M_\la$. Let $\cC(U)$ be the closed
+downward hull in $\R_+^2$ of the limiting rate pairs as $T\to\infty$
+and the probability of either error tends to zero. The two directional
+capacities and the sum capacity are
+\[
+ \CD(U)=\sup_{R\in\cC(U)} R_\nu\quad(\nu=\ra,\la),\qquad
+ \CS(U)=\sup_{R\in\cC(U)}(R_\ra+R_\la).
+\]
+
+We write $\log=\log_2$, $\ln=\log_e$ and $[k]=\{1,\ldots,k\}$. The norm
+$\norm{\cdot}$ is the operator norm on matrices and the Euclidean norm
+on vectors, and $\U(A)$ is the unitary group on $A$. Identity factors
+on spectator systems are understood. We use $\asymp$ for two-sided
+bounds by positive absolute constants, and a subscript indicates
+allowed dependence.
+
+For a unit vector $\psi$ on $AA'BB'$, where $A'$ and $B'$ are finite
+ancillas, let $E(\psi)$ be the entropy of its squared Schmidt
+coefficients across $AA'|BB'$. By~\cite{BHLS} the entanglement capacity
+of $U$ is
+\[
+ \ea(U)=\sup_{\psi,A',B'}\{E(U\psi)-E(\psi)\}.
+\]
+
+\begin{theorem}\label{th:main}
+For every $D\ge2$,
+\begin{equation}\label{eq:HL}
+  1\le \min\{\CR(H_D),\CL(H_D)\},\qquad
+  \CS(H_D)\le4\log 3 .
+\end{equation}
+For fixed $d\ge2$, taking the supremum over all nonproduct
+unitaries with $\min(a,b)=d$ gives
+\begin{equation}\label{eq:ratio}
+ \sup_U\frac{\ea(U)}{\CS(U)}\asymp\log d .
+\end{equation}
+The same order holds with either directional capacity in the
+denominator.
+\end{theorem}
+
+Thus the two rates of $H_D$ add up to at most $4\log3<6.34$ bits per
+call, while the number of ebits created by one call grows without bound
+as $D$ increases. Read from the other side, \eqref{eq:ratio} is a lower
+bound on communication. The assisted sum capacity of any gate is at
+least of order $\ea(U)/\log d$.
+
+Two properties of a gate enter the proof. The first is the rank of
+$U-L$, where $L$ is a product unitary. When this rank is small, only a
+limited number of messages can be distinguished, even if the singular
+vectors of $U-L$ are highly entangled. For $H_D$ we take $L=\id$, and the rank is
+one. The argument goes as follows. Suppose that a call to the gate is
+replaced by a rank-one operator $\dy uv$ on $A\ot B$. If Alice and Bob
+already share a copy of $\ket u$, each of them can swap the incoming
+system with their half of $\ket u$. This produces the output $\ket u$ by
+local operations, and all that is left is to contract the two old
+systems with $\bra v$. The contraction is not local. But the old
+systems are never used again, so it can be postponed until Bob has made
+his decision, and by then it cannot help him.
+
+The second property is the distance from $U$ to the product unitaries,
+\begin{equation}\label{eq:dist}
+ \delta(U)=\min_{V\in\U(A),\,W\in\U(B)}
+             \norm{U-V\ot W}.
+\end{equation}
+If $\delta=\delta(U)>0$, then $O(1/\delta)$ calls suffice to send a
+binary signal of constant strength in either direction, and so both
+directional capacities are at least of order $\delta$. On the other
+hand, a single call creates at most of order $\delta\log d$ ebits.
+Dividing the second bound by the first gives the upper bound
+in~\eqref{eq:ratio}, and the gates $H_D$ show that its order cannot be
+improved.
+
+The bound of order $\delta\log d$ can also be derived from the small
+incremental entangling theorem of Van Acoleyen, Mari\"en and
+Verstraete~\cite{VAMV}, by following a Hamiltonian evolution from $L$
+to $U$. We give a proof with finite matrices in
+Section~\ref{sec:entropy}. On the side of communication, Barsse,
+Perinotti, Tosini and Vaglini~\cite{BPTV} proved that a unitary channel
+has small causal influence if and only if it allows only small
+signalling. We compare the commutator behind the binary signal directly
+with~\eqref{eq:dist}, with constants that do not depend on the
+dimensions, and we specify the input and the measurement.
+
+The other results concern time. If $\delta$ is small, then Bob extracts
+very little information from a single call, even compared with the rate
+per call of a long code. The effects of several calls can be made to
+add up coherently, and this changes how the information grows. In fixed
+dimensions we show that the most classical information available after
+$T$ calls is of order
+\[
+ \min\{T^2\delta^2,T\delta\},
+\]
+which is quadratic in $T$ up to about $1/\delta$ calls and linear from
+then on. Theorem~\ref{th:time} also gives the sharp dependence on the
+rank of the perturbation $U-L$.
+
+Suppose now that a fresh symbol arrives before every call. How long
+must Bob wait to obtain a fixed fraction of the unrestricted rate as
+mutual information per symbol? To make this question precise, we
+express the whole rate region $\cC(U)$ by one use of the gate in the
+presence of stationary memories. Salek and Smith~\cite{SS} recently
+used delayed transmission and stationary auxiliary variables to
+describe the capacity region of the classical broadcast channel. In our
+problem both laboratories transmit, receive and retain quantum systems,
+and the stationarity condition is imposed on their joint density
+matrix. Theorem~\ref{th:station} gives the region, and
+Theorem~\ref{th:delay} shows that the delay needed is of order
+$1/\delta$ in fixed dimensions. For the controlled phase of angle
+$\pi/n$ the distance $\delta$ is of order $1/n$. There a queue that
+stores every symbol needs $2^{\Omega(n)}$ states to reach $1/(2n)$ bits
+per symbol, while a sender who may choose which symbols to retain can
+do so with $2n$ states (Corollary~\ref{cor:phase} and
+Theorem~\ref{th:index}).
+
+Section~\ref{sec:rank} contains the upper bound on communication.
+Sections~\ref{sec:binary} and~\ref{sec:entropy} treat the binary signal
+and the generation of entanglement, and complete the proof of
+Theorem~\ref{th:main}. Section~\ref{sec:time} deals with a finite
+number of calls and Section~\ref{sec:stationary} with the stationary
+formula for $\cC(U)$. The last two sections are about the delay and the
+number of classical index states.
+
+\section{A bound on the probability of decoding}\label{sec:rank}
+
+In this section we bound the probability that Bob decodes Alice's
+message correctly. The two parties play symmetric roles, so the same
+bounds hold for messages from Bob to Alice.
+
+Fix Bob's input $y$ and let $x$ vary over Alice's inputs. We keep the
+joint state pure throughout. For this we purify the initial state, keep
+the local environments, and replace each intermediate measurement by an
+isometry that saves its outcome, with later operations controlled by
+the saved records. For fixed $x,y$, the final vector then has the form
+\begin{equation}\label{eq:circuit}
+ \Psi_x=K_T^x U K_{T-1}^x U\cdots U K_0^x\psi,\qquad
+ K_j^x=A_j^x\ot B_j^y ,
+\end{equation}
+where $\psi$ is the initial vector and $A_j^x,B_j^y$ are local
+isometries. Bob's operations depend on his records, but the maps
+$B_j^y$ acting on those records are the same for every $x$. Write
+$(M_z)_z$ for his final measurement, with $M_z\ge0$ and
+$\sum_zM_z=\id$, and put $D_z=\id\ot\sqrt{M_z}$. Then he observes $z$
+with probability $\norm{D_z\Psi_x}^2$.
+
+\subsection{One rank-one factor}
+We first look at what happens when a call to $U$ is replaced by a
+rank-one operator $\dy uv$, where $u,v\in A\ot B$ are unit vectors.
+Give the two laboratories extra registers $\te A,\te B$ isomorphic to
+$A,B$, and let $S=S_{A\te A}\ot S_{B\te B}$ be the product of the two
+local swaps. For an arbitrary spectator $R$ and a vector $\xi$ on
+$A\ot B\ot R$, write $\xi=\sum_{i,j}\ket{ij}\xi_{ij}$. Then
+\begin{align}
+ (\id\ot\bra v)S(\xi\ot\ket u)
+   &=\sum_{i,j}(\id\ot\bra v)S\big(\ket{ij}\ot\ket u\big)\,\xi_{ij}
+      \notag\\
+   &=\sum_{i,j}(\id\ot\bra v)\big(\ket u\ot\ket{ij}\big)\,\xi_{ij}
+      \notag\\
+   &=\sum_{i,j}\ket u\,\ip{v}{ij}\,\xi_{ij}\notag\\
+   &=(\dy uv\ot\id_R)\xi .\label{eq:swap}
+\end{align}
+The bra acts on $\te A\te B$. After the swaps these two registers hold
+the old inputs, and nothing else is done to them. We may therefore
+leave them untouched until the end of the circuit and contract with
+$\bra v$ only then, as in Figure~\ref{fig:swap}.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,>=Latex,font=\small,
+ wire/.style={line width=.55pt},gate/.style={draw,fill=white,minimum height=6mm,
+ minimum width=10mm,inner sep=1pt}]
+ \foreach \yy/\name in {1.45/A,0.65/\widetilde A,-0.65/\widetilde B,-1.45/B}{
+  \node[anchor=east] at (0,\yy) {$\name$}; }
+ \draw[gray,densely dashed] (-.48,0)--(10.40,0);
+ \node[anchor=west,font=\footnotesize] at (8.98,1.03) {Alice};
+ \node[anchor=west,font=\footnotesize] at (8.98,-1.03) {Bob};
+ \foreach \s in {1,-1}{
+  \draw[wire] (0,1.45*\s)--(2.05,1.45*\s)--(3.25,.65*\s)--(8.0,.65*\s);
+  \draw[wire,preaction={draw=white,line width=3pt}] (1.25,.65*\s)--(2.05,.65*\s)--(3.25,1.45*\s)--(8.85,1.45*\s);
+  \node[gate] at (5.5,1.45*\s) {$\cdots$};
+ }
+ \draw[wire,rounded corners=3pt] (1.25,.65)--(.85,.65)--(.85,-.65)--(1.25,-.65);
+ \node[fill=white,inner sep=2pt] at (.85,0) {$\ket u$};
+ \draw[wire,rounded corners=3pt] (8,.65)--(8.4,.65)--(8.4,-.65)--(8,-.65);
+ \node[fill=white,inner sep=2pt] at (8.4,0) {$\bra v$};
+ \node[fill=white,font=\footnotesize,inner sep=2pt] at (5.35,0) {unused registers};
+\end{tikzpicture}
+\caption{The two swaps in~\eqref{eq:swap}. The old inputs travel
+on the inner wires and are contracted with $\bra v$ at the end. This is
+an identity between vectors, and the parties never have to perform a
+joint test.}
+\label{fig:swap}
+\end{figure}
+
+\begin{lemma}\label{lem:word}
+Replace each call in~\eqref{eq:circuit}, in the same way for every $x$,
+by a product of two local contractions or by a fixed dyad $\dy uv$ of
+unit vectors. Call the resulting vector $\xi_x$. There are numbers
+$b_z\ge0$, independent of $x$, with
+\begin{equation}\label{eq:env}
+ \norm{D_z\xi_x}\le b_z,\qquad \sum_z b_z^2\le1 .
+\end{equation}
+\end{lemma}
+\begin{proof}
+Use a separate pair of registers for every dyad. Let $\eta$ be the
+tensor product of all the kets supplied in~\eqref{eq:swap}, and let
+$\bra\beta$ be the product of the bras left until the end. What remains
+of the circuit is a product $F_x\ot G$ of contractions, and only
+Alice's factor $F_x$ depends on $x$. The bra $\bra\beta$ commutes with
+$D_z$ because the two act on disjoint registers. Hence
+\begin{align*}
+ \norm{D_z\xi_x}
+ &=\norm{D_z(\id\ot\bra\beta)(F_x\ot G)(\psi\ot\eta)}\\
+ &=\norm{(\id\ot\bra\beta)(F_x\ot\sqrt{M_z}G)(\psi\ot\eta)}\\
+ &\le\norm{(F_x\ot\sqrt{M_z}G)(\psi\ot\eta)}\\
+ &\le\norm{(\id\ot\sqrt{M_z}G)(\psi\ot\eta)}=:b_z .
+\end{align*}
+The last expression no longer contains $x$, and
+\begin{align*}
+ \sum_z b_z^2
+ &=\sum_z\langle\psi\ot\eta|\,\id\ot G^*M_zG\,|\psi\ot\eta\rangle\\
+ &=\langle\psi\ot\eta|\,\id\ot G^*G\,|\psi\ot\eta\rangle
+ \le1 .
+\end{align*}
+None of these vectors has been normalized, so there is no conditioning
+on the outcome $\beta$.
+\end{proof}
+
+\subsection{Expansion about a local gate}
+Take $U=L+K$, with $L$ a product unitary. For $K\ne0$ put
+\begin{equation}\label{eq:rho}
+ \epsilon=\norm K,\qquad
+ \rho=\min\{d^2,\norm K_1/\epsilon\},\qquad
+ \norm K_1=\Tr\sqrt{K^*K}.
+\end{equation}
+Since $\norm K\le\norm K_1\le(\rk K)\norm K$, we have
+$1\le\rho\le\rk K$. Here $\rk K$ is the ordinary matrix rank of $K$.
+
+Now multiply out the product in~\eqref{eq:circuit}. For
+$S\subseteq[T]$, let $\Psi_{S,x}$ denote the term with $K$ at the calls
+in $S$ and $L$ elsewhere. If $k=|S|$, then
+\begin{align}
+ \Psi_x&=\sum_{S\subseteq[T]}\Psi_{S,x},&
+ \norm{\Psi_{S,x}}&\le\epsilon^k,\label{eq:subset}\\
+ \norm{D_z\Psi_{S,x}}&\le b_{S,z},&
+ \sum_z b_{S,z}^2&\le(\epsilon\rho)^{2k},\label{eq:word}
+\end{align}
+where the numbers $b_{S,z}\ge0$ do not depend on $x$. The first line
+holds because all factors other than $K$ are isometries. For the second
+line we use two expansions of a single $K$,
+\begin{align*}
+ K&=\sum_j s_j\dy{u_j}{v_j},
+ &\quad \sum_j s_j&=\norm K_1,\\
+ K&=\sum_{i,j=1}^{d}\dy ij\ot K_{ij},
+ &\quad \norm{K_{ij}}&\le\epsilon .
+\end{align*}
+The first is the singular value decomposition. In the second the matrix
+units act on the smaller space, with factors reversed if necessary, and
+we normalize each nonzero block by its norm. The coefficients add up to
+$\norm K_1$ in the first expansion and to at most $d^2\epsilon$ in the
+second. We take the one with the smaller sum and write
+\[
+ K=\sum_j c_j V_j,\qquad
+ \sum_j|c_j|\le\min\{\norm K_1,d^2\epsilon\}=\epsilon\rho ,
+\]
+where each $V_j$ is a dyad of unit vectors or a product of two local
+contractions.
+
+Insert this expansion at every call in $S$. A word $w=(j_t)_{t\in S}$
+records which term is chosen at each of these calls, and its
+coefficient is $c_w=\prod_{t\in S} c_{j_t}$. Let $b_{w,z}$ be the
+numbers that Lemma~\ref{lem:word} provides for the circuit with the
+corresponding operators $V_{j_t}$. Then
+\begin{align*}
+ \norm{D_z\Psi_{S,x}}&\le\sum_w |c_w|\,b_{w,z}=:b_{S,z},\\
+ \norm{b_S}_2&\le\sum_w|c_w|\,\norm{b_w}_2
+ \le\sum_w|c_w|
+ =\Big(\sum_j |c_j|\Big)^k\le(\epsilon\rho)^k ,
+\end{align*}
+which is~\eqref{eq:word}.
+
+\begin{theorem}\label{th:success}
+For a uniform message of size $M$ in either direction, every
+$T$-call protocol satisfies, for $0<\theta\le1$,
+\begin{equation}\label{eq:success}
+ \Pr\{\text{correct decision}\}
+       \le M^{-\theta}(1+\epsilon\rho^\theta)^{2T}.
+\end{equation}
+In particular,
+\begin{equation}\label{eq:cr}
+ \CD(U)\le\frac{2}{\theta}\log(1+\epsilon\rho^\theta).
+\end{equation}
+\end{theorem}
+\begin{proof}
+Group the outcomes by Bob's decision, so that $D_x$ belongs to the
+decision $x$. For fixed $y$ define
+\[
+ a_S^2=\frac1M\sum_{x=1}^M\norm{D_x\Psi_{S,x}}^2.
+\]
+We bound $a_S$ in two ways. The first bound uses the norm of the
+vector. The second uses that the numbers $b_{S,z}$ are the same for all
+$x$, which gains a factor $1/M$. By~\eqref{eq:subset}
+and~\eqref{eq:word},
+\begin{align*}
+ a_S^2 &\le \frac1M\sum_{x=1}^M\norm{\Psi_{S,x}}^2
+         \le\epsilon^{2k},\\
+ a_S^2 &\le \frac1M\sum_{x=1}^M b_{S,x}^2
+         \le\frac{(\epsilon\rho)^{2k}}M .
+\end{align*}
+Combining the two with weights $1-\theta$ and $\theta$ gives
+\begin{align*}
+ a_S=a_S^{1-\theta}a_S^{\theta}
+ &\le(\epsilon^k)^{1-\theta}
+        \Big(\frac{(\epsilon\rho)^k}{\sqrt M}\Big)^\theta\\
+ &=M^{-\theta/2}(\epsilon\rho^\theta)^k .
+\end{align*}
+Finally, take the norm in the direct sum over $x$ and use the triangle
+inequality,
+\begin{align*}
+ \sqrt{\Pr\{\widehat X=X\mid Y=y\}}
+ &=\Big(\frac1M\sum_x\norm{D_x\Psi_x}^2\Big)^{1/2}\\
+ &=\Big(\frac1M\sum_x
+       \Big\|\sum_S D_x\Psi_{S,x}\Big\|^2\Big)^{1/2}\\
+ &\le\sum_S a_S\\
+ &\le M^{-\theta/2}\sum_{k=0}^T\binom Tk(\epsilon\rho^\theta)^k\\
+ &=M^{-\theta/2}(1+\epsilon\rho^\theta)^T .
+\end{align*}
+Squaring and averaging over $y$ gives~\eqref{eq:success}, and
+interchanging the parties gives the reverse bound. For messages of
+size $M=2^{TR}$ the right side of~\eqref{eq:success} is
+\[
+ \big(2^{-\theta R}(1+\epsilon\rho^\theta)^2\big)^T .
+\]
+It decays exponentially in $T$ as soon as
+$R>\frac2\theta\log(1+\epsilon\rho^\theta)$, and~\eqref{eq:cr} follows.
+\end{proof}
+
+\begin{proof}[Proof of \eqref{eq:HL}]
+With $L=\id$ we have $K=H_D-\id=-2\prj{\phi_D}$, hence
+\[
+ \epsilon=2,\qquad \norm K_1=2,\qquad \rho=1 .
+\]
+Theorem~\ref{th:success} with $\theta=1$ gives
+\[
+ \Pr\{\widehat X=X\}\le M^{-1}(1+2)^{2T}=9^T/M .
+\]
+Each directional capacity is therefore at most $\log 9=2\log3$, and
+\[
+ \CS(H_D)\le\CR(H_D)+\CL(H_D)\le4\log3 .
+\]
+
+For the lower bound, Alice sends one bit by choosing $\ket0$ or
+$\ket1$, while Bob supplies $\ket0$. The outputs are
+\[
+ H_D\ket{00}=\ket{\Phi_D}=D^{-1/2}\sum_{j=1}^D\ket{jj},\qquad
+ H_D\ket{10}=\ket{10}.
+\]
+Bob tests for $\ket0$. He never finds it in the first case and always
+finds it in the second, so he learns the bit without error.
+Interchanging the parties gives the reverse signal.
+\end{proof}
+
+The factor $9^T$ has a simple origin. For $H_D$ the expansion has one
+term for each $S\subseteq[T]$, and this term has weight $2^{|S|}$. By
+Lemma~\ref{lem:word} it contributes to each of Bob's outcomes an amount
+that does not depend on the message. The weights add up to $3^T$, and
+squaring gives $9^T$.
+
+We record two special cases of~\eqref{eq:cr}. For $\theta=1$, since
+$\epsilon\rho\le\norm K_1$,
+\[
+ \CD(U)\le2\log(1+\epsilon\rho)\le2\log(1+\norm K_1).
+\]
+For $\theta=1/\log(2\rho)$ we have
+$\rho^\theta=2^{\log\rho/\log(2\rho)}\le2$. Since $\ln(1+t)\le t$,
+\[
+ \CD(U)\le2\log(2\rho)\log(1+2\epsilon)
+        \le\frac{4\epsilon}{\ln2}\log(2\rho).
+\]
+Together,
+\begin{equation}\label{eq:linear}
+ \CD(U)\le
+ \min\left\{2\log(1+\norm K_1),
+             \frac{4\epsilon}{\ln 2}\log(2\rho)\right\}.
+\end{equation}
+If $K=0$, then $U$ is a product and cannot signal.
+
+\section{Producing a binary signal}\label{sec:binary}
+
+We now turn to lower bounds on communication. Suppose that Alice
+applies a unitary $X$ to her input or leaves it alone, and that Bob
+measures his output after the gate $V$. He can tell the two cases apart
+only if $X$ fails to commute with $V^*YV$ for some operator $Y$ on $B$.
+This leads us to the quantity
+\begin{equation}\label{eq:comm}
+ s(V)=\max_{X\in\U(A),\,Y\in\U(B)}
+        \norm{[X\ot\id,V^*(\id\ot Y)V]} .
+\end{equation}
+We suppress local identity factors in this section. If $s(V)=0$, then
+Alice cannot signal to Bob, and $V$ is a product by~\cite{BGNP}. The
+following lemma is a quantitative form of this statement, with
+constants that do not depend on the dimensions. Because $s(V)$ is
+defined with the operator norm, the input for the binary signal can be
+chosen after the two local unitaries have been fixed.
+
+\begin{lemma}\label{lem:dist}
+For every bipartite unitary $V$,
+\[
+ \delta(V)/8\le s(V)\le4\delta(V).
+\]
+\end{lemma}
+\begin{proof}
+We begin with the upper bound. For a product unitary $L$ the operator
+$L^*YL$ acts on $B$ alone, so $[X,L^*YL]=0$. Consequently
+\begin{align*}
+ \norm{[X,V^*YV]}
+ &=\norm{[X,V^*YV-L^*YL]}\\
+ &\le2\norm{V^*YV-L^*YL}\\
+ &=2\norm{V^*Y(V-L)+(V-L)^*YL}\\
+ &\le4\norm{V-L},
+\end{align*}
+and minimizing over $L$ gives $s(V)\le4\delta(V)$.
+
+For the lower bound put $s=s(V)$. If $s\ge1/4$ then
+$\delta(V)\le2\le8s$. Assume $s<1/4$. We have to find a product unitary
+close to $V$. Averaging over Alice's unitaries will show that $V^*YV$
+is close to an operator on $B$ for every $Y$. Averaging over Bob's
+unitaries then gives a projection of product form, from which we read
+off the two factors.
+
+\step{Averaging over Alice}
+Let $\mathcal E_A$ be the average of conjugation by the $a^2$
+shift and phase matrices $X_{pq}$,
+\[
+ X_{pq}\ket j=e^{2\pi\ii qj/a}\ket{j+p\bmod a},
+ \quad 0\le p,q,j<a.
+\]
+Averaging first in $q$ removes the off-diagonal blocks, and averaging
+in $p$ makes the diagonal blocks equal. Thus
+\[
+ \mathcal E_A(M)=a^{-2}\sum_{p,q}X_{pq}^*M X_{pq}
+      =\id_A\ot\Tr_A(M)/a .
+\]
+Put $B_Y=\Tr_A(V^*YV)/a$. Taking $M=V^*YV$ and using
+$\norm{M-X^*MX}=\norm{[X,M]}$ for unitary $X$, we get
+\begin{align}
+ \norm{V^*YV-\id_A\ot B_Y}
+ &\le a^{-2}\sum_{p,q}\norm{V^*YV-X_{pq}^*V^*YVX_{pq}}\notag\\
+ &=a^{-2}\sum_{p,q}\norm{[X_{pq},V^*YV]}\le s .\label{eq:EA}
+\end{align}
+
+The operators $B_Y$ all come from a single isometry, which does not
+depend on $Y$. Let $A_0$ be a copy of $A$ and
+$\Omega=a^{-1/2}\sum_j\ket{jj}$ on $A_0A$. Define
+\[
+ J:B\longrightarrow A_0AB,\qquad
+ Jv=(\id_{A_0}\ot V)(\Omega\ot v),\qquad P=JJ^* .
+\]
+Then $J^*J=\id$ and
+\[
+ J^*YJ=\frac1a\sum_j(\bra j\ot\id_B)V^*YV(\ket j\ot\id_B)=B_Y .
+\]
+Now~\eqref{eq:EA} gives
+\begin{align*}
+ \norm{YJ-JB_Y}
+ &=\norm{(\id_{A_0}\ot YV)(\ket\Omega\ot\id_B)
+        -(\id_{A_0}\ot V)(\ket\Omega\ot B_Y)}\\
+ &=\norm{(\id_{A_0}\ot(V^*YV-\id_A\ot B_Y))
+                   (\ket\Omega\ot\id_B)}\le s .
+\end{align*}
+Since $P=JJ^*$ and $(\id-P)J=0$, it follows that
+\begin{align*}
+ (\id-P)YP&=(\id-P)YJJ^*=(\id-P)(YJ-JB_Y)J^*,\\
+ \norm{(\id-P)YP}&\le s,\qquad
+ \norm{PY(\id-P)}=\norm{(\id-P)Y^*P}\le s .
+\end{align*}
+The commutator is the difference of these two blocks,
+\[
+ [Y,P]=(\id-P)YP-PY(\id-P).
+\]
+They have orthogonal domains and orthogonal ranges, so
+$\norm{[Y,P]}\le s$.
+
+\step{Averaging over Bob}
+The same finite average on $B$ gives
+\[
+ Q=\mathcal E_B(P)=R\ot\id_B,\qquad
+ R=\Tr_B(P)/b,\qquad \norm{P-Q}\le s.
+\]
+The projection $P$ has rank $b$. For unit vectors $\xi$ in its range
+and $\xi'$ in its kernel,
+\begin{align*}
+ \langle\xi|Q|\xi\rangle&\ge\langle\xi|P|\xi\rangle-s=1-s,\\
+ \langle\xi'|Q|\xi'\rangle&\le\langle\xi'|P|\xi'\rangle+s=s .
+\end{align*}
+By the min--max principle the first $b$ eigenvalues of $Q$ lie
+in $[1-s,1]$ and the others in $[0,s]$. Each eigenvalue of $R$
+occurs $b$ times in $Q$, so exactly one eigenvalue of $R$ lies in
+$[1-s,1]$ and the others lie in $[0,s]$. For a top unit eigenvector $v$
+of $R$ we therefore have
+\[
+ P_0=\prj v\ot\id_B,\quad
+ \norm{P_0-Q}\le s,\quad \norm{P_0-P}\le2s .
+\]
+
+\step{Recovering the factors}
+Put $J=\ket v\ot W+J_\perp$, where $J_\perp=(\id-P_0)J$.
+Since $PJ=J$ and $J^*J=\id$,
+\begin{align*}
+ \norm{J_\perp}&=\norm{(P-P_0)J}\le2s,\\
+ W^*W&=J^*J-J_\perp^*J_\perp=\id-J_\perp^*J_\perp .
+\end{align*}
+The singular values of $W$ thus lie in $[\sqrt{1-4s^2},1]$, and for the
+unitary polar factor $W_0$ of $W$
+\[
+ \norm{W-W_0}\le1-\sqrt{1-4s^2}\le4s^2 .
+\]
+The cross terms in $J^*YJ$ vanish since $Y$ commutes with $P_0$. Hence
+\begin{align*}
+ B_Y=J^*YJ&=W^*YW+J_\perp^*YJ_\perp,\\
+ \norm{B_Y-W_0^*YW_0}
+ &\le\norm{W^*YW-W_0^*YW_0}+\norm{J_\perp}^2\\
+ &\le 2\norm{W-W_0}+\norm{J_\perp}^2\\
+ &\le12s^2.
+\end{align*}
+Set $V_0=V(\id\ot W_0^*)$. By~\eqref{eq:EA},
+\begin{align*}
+ \norm{[Y,V_0]}&=\norm{V_0^*YV_0-Y}\\
+ &=\norm{V^*YV-\id_A\ot W_0^*YW_0}\\
+ &\le\norm{V^*YV-\id_A\ot B_Y}+\norm{B_Y-W_0^*YW_0}\\
+ &\le s+12s^2=:\eta .
+\end{align*}
+This holds for every $Y\in\U(B)$. Another average on $B$ therefore
+gives $\norm{V_0-Z\ot\id_B}\le\eta$ with $Z=\Tr_B(V_0)/b$. Since $V_0$
+is unitary, every singular value of $Z$ lies within $\eta$ of $1$.
+Replacing the singular values by $1$ produces a unitary $Z_0$ with
+$\norm{Z-Z_0}\le\eta$, and hence
+\begin{align*}
+ \delta(V)&\le\norm{V-Z_0\ot W_0}\\
+ &=\norm{V_0-Z_0\ot\id_B}\\
+ &\le\norm{V_0-Z\ot\id_B}+\norm{Z-Z_0}\\
+ &\le2\eta=2s+24s^2\le8s ,
+\end{align*}
+where the last step uses $s<1/4$.
+\end{proof}
+
+When $\delta(U)$ is small, one call gives only a weak signal. We
+therefore use the gate $m$ times in a row. The next lemma shows that
+the commutators of the separate calls add up as long as $m\delta(U)$
+stays below a constant.
+
+\begin{lemma}\label{lem:bit}
+Let $\delta=\delta(U)>0$. For every integer $m$ satisfying
+$1\le m\le1+1/(64\delta)$, a fair bit $B_0$ can be sent in
+either direction in $m$ calls with a binary observation $Z$ such
+that
+\begin{equation}\label{eq:signal}
+ I(B_0;Z)\ge c_0 m^2\delta^2,\qquad c_0=2^{-14}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Choose a closest product $L$ and put $V=L^*U$. Each use of $V$
+costs one call, $\norm{V-\id}=\delta$, and $\delta(V)=\delta$.
+Choose $X,Y$ attaining~\eqref{eq:comm} for $V$. Write
+$D=V^*YV-Y$.
+
+\step{Adding up the calls}
+We need three estimates,
+\begin{align*}
+ \norm D&=\norm{[Y,V-\id]}\le2\delta,\\
+ \norm{V^j-\id}&=\Big\|\sum_{i=0}^{j-1}V^i(V-\id)\Big\|\le j\delta,\\
+ \norm{V^{*j}DV^j-D}&=\norm{[D,V^j-\id]}
+     \le2j\delta\norm D\le4j\delta^2.
+\end{align*}
+Conjugation by $V^m$ can be written as a telescoping sum,
+\begin{align*}
+ V^{*m}YV^m-Y
+ &=\sum_{j=0}^{m-1}\big(V^{*(j+1)}YV^{j+1}-V^{*j}YV^j\big)\\
+ &=\sum_{j=0}^{m-1} V^{*j}DV^j .
+\end{align*}
+Since $[X,Y]=0$, this gives
+\begin{align*}
+ [X,V^{*m}YV^m]
+ &=\sum_{j=0}^{m-1}[X,V^{*j}DV^j]\\
+ &=m[X,D]+\sum_{j=0}^{m-1}[X,V^{*j}DV^j-D].
+\end{align*}
+Here $[X,D]=[X,V^*YV]$ has norm $s(V)$, and $s(V)\ge\delta/8$ by
+Lemma~\ref{lem:dist}. Therefore
+\begin{align}
+ \norm{[X,V^{*m}YV^m]}
+ &\ge m s(V)-8\delta^2\sum_{j=0}^{m-1}j\notag\\
+ &\ge m\delta\big(\tfrac18-4(m-1)\delta\big)
+ \ge m\delta/16 ,\label{eq:amplify}
+\end{align}
+where the last step uses $(m-1)\delta\le1/64$.
+
+\step{Input and measurement}
+Write $Y=Y_1+\ii Y_2$ with $Y_1,Y_2$ Hermitian contractions.
+For some $H\in\{Y_1,Y_2\}$ the Hermitian matrix
+\[
+ D_H=X^*V^{*m}HV^m X-V^{*m}HV^m=X^*[V^{*m}HV^m,X]
+\]
+has norm at least $m\delta/32$, by~\eqref{eq:amplify}. The parties
+share a unit eigenvector $\xi$ for an eigenvalue of largest modulus,
+and Alice applies $X^{B_0}$. After $m$ calls to $V$, Bob uses the
+effect $(\id+H)/2$. For $p_j=\Pr\{Z=1\mid B_0=j\}$ this gives
+\begin{align*}
+ p_j&=\langle\xi|(X^j)^*V^{*m}\,\tfrac12(\id+H)\,V^mX^j|\xi\rangle,\\
+ |p_1-p_0|&=\tfrac12|\langle\xi|D_H|\xi\rangle|
+        =\tfrac12\norm{D_H}\ge m\delta/64 .
+\end{align*}
+
+\step{From the probability gap to information}
+Let $P_j=(p_j,1-p_j)$ and $Q=(P_0+P_1)/2$. For a binary law $P$
+with $\supp P\subseteq\supp Q$, the inequality
+$-\ln t\ge1-t$ with $t=\sqrt{Q(a)/P(a)}$ gives
+\begin{align*}
+ \sum_{a:P(a)>0}P(a)\ln\frac{P(a)}{Q(a)}
+ &=-2\sum_{a:P(a)>0}P(a)\ln\sqrt{\frac{Q(a)}{P(a)}}\\
+ &\ge 2\sum_a\big(P(a)-\sqrt{P(a)Q(a)}\big)\\
+ &=\norm{\sqrt P-\sqrt Q}^2 .
+\end{align*}
+By Cauchy--Schwarz,
+\[
+ \norm{P-Q}_1\le\norm{\sqrt P-\sqrt Q}\,\norm{\sqrt P+\sqrt Q}
+ \le2\norm{\sqrt P-\sqrt Q}.
+\]
+Since $\norm{P_j-Q}_1=|p_1-p_0|$, averaging over $j$ yields
+\begin{align*}
+ I(B_0;Z)
+ &=\frac1{2\ln2}\sum_{j=0,1}\sum_{a:P_j(a)>0}
+      P_j(a)\ln\frac{P_j(a)}{Q(a)}\\
+ &\ge\frac1{8\ln2}\sum_{j=0,1}\norm{P_j-Q}_1^2\\
+ &=\frac{(p_1-p_0)^2}{4\ln2}\ge c_0m^2\delta^2 .
+\end{align*}
+The same proof with the laboratories exchanged gives the other
+direction.
+\end{proof}
+
+\begin{corollary}\label{cor:dir}
+For $\nu=\ra,\la$,
+\begin{equation}\label{eq:dir}
+ 2^{-20}\delta(U)\le\CD(U)
+      \le \frac{4}{\ln2}\,\delta(U)\log(2d^2).
+\end{equation}
+\end{corollary}
+\begin{proof}
+For $\delta=\delta(U)>0$ take $m_0=1+\floor{1/(64\delta)}$, so that
+$m_0\ge1/(64\delta)$. Independent repetitions of Lemma~\ref{lem:bit}
+with $m=m_0$ give a classical binary channel, so the coding theorem
+gives
+\[
+ \CD(U)\ge m_0^{-1}I(B_0;Z)\ge c_0m_0\delta^2
+          \ge c_0\delta/64=2^{-20}\delta .
+\]
+For the upper bound take $L$ to be a closest product
+in~\eqref{eq:linear}. Then $\epsilon=\delta$ and $\rho\le d^2$. For
+$\delta=0$ all three quantities vanish.
+\end{proof}
+
+\section{The cost of generating entanglement}\label{sec:entropy}
+
+It remains to bound the entanglement that one call can create. The
+entropies before and after the call belong to two different Schmidt
+bases. We compare them through the matrix of transition amplitudes
+between the two bases. Its row and column sums can be estimated from
+the dimensions of the gate alone, so the ancillas do not enter.
+
+\begin{proposition}\label{prop:ent}
+For every unit vector $\psi$ and all finite ancillary spaces,
+\begin{equation}\label{eq:ent}
+ |E(U\psi)-E(\psi)|\le 32\,\delta(U)\log d .
+\end{equation}
+\end{proposition}
+\begin{proof}
+As before, $V=L^*U=\id+K$ with $\norm K=\delta(U)=\delta$.
+Local unitaries preserve the Schmidt coefficients, so
+$E(U\psi)=E(V\psi)$. Write
+\[
+ \psi=\sum_i\sqrt{p_i}\,e_i,\qquad V\psi=\sum_j\sqrt{q_j}\,f_j,
+\]
+where $e_i=a_i\ot b_i$ and $f_j=c_j\ot d_j$ are Schmidt product
+vectors and only positive coefficients are retained. Set
+\[
+ M_{ji}=\ip{f_j}{e_i},\qquad N_{ji}=\langle f_j|K|e_i\rangle,
+ \qquad C=M+N ,
+\]
+so that $C_{ji}=\langle f_j|V|e_i\rangle$. The matrices with columns
+$e_i$ and $f_j$, respectively, are isometries. Thus $\norm N\le\delta$.
+
+\step{A formula for the change of entropy}
+The matrix $C$ takes one vector of Schmidt coefficients to the other,
+\begin{align*}
+ \sum_iC_{ji}\sqrt{p_i}&=\ip{f_j}{V\psi}=\sqrt{q_j},\\
+ \sum_j\overline{C_{ji}}\sqrt{q_j}
+   &=\ip{Ve_i}{V\psi}=\ip{e_i}{\psi}=\sqrt{p_i}.
+\end{align*}
+Multiply the first identity by $\sqrt{q_j}\log q_j$ and the second by
+$\sqrt{p_i}\log p_i$, sum, and take real parts. This gives
+\begin{align*}
+ \sum_jq_j\log q_j
+   &=\Rea\sum_{j,i}\sqrt{p_iq_j}\,C_{ji}\log q_j,\\
+ \sum_ip_i\log p_i
+   &=\Rea\sum_{j,i}\sqrt{p_iq_j}\,C_{ji}\log p_i .
+\end{align*}
+Subtracting, we obtain
+\begin{align}
+ E(V\psi)-E(\psi)
+ &=\sum_i p_i\log p_i-\sum_j q_j\log q_j\notag\\
+ &=\Rea\sum_{j,i}\sqrt{p_iq_j}\,C_{ji}\log(p_i/q_j).
+ \label{eq:flow}
+\end{align}
+Since $C=M+N$, the right side is the sum of an $M$ term and an $N$
+term. We estimate them separately.
+
+\step{The identity term}
+By Cauchy--Schwarz and orthonormality,
+\begin{align*}
+ \sum_j|M_{ji}|
+ &=\sum_j|\ip{c_j}{a_i}\ip{d_j}{b_i}|\\
+ &\le\Big(\sum_j|\ip{c_j}{a_i}|^2\Big)^{1/2}
+      \Big(\sum_j|\ip{d_j}{b_i}|^2\Big)^{1/2}\le1 ,
+\end{align*}
+and in the same way $\sum_i|M_{ji}|\le1$. It follows that
+\begin{align*}
+ \sum_{j,i}|M_{ji}|(\sqrt{p_i}-\sqrt{q_j})^2
+ &=\sum_{j,i}|M_{ji}|(p_i+q_j)-2\sum_{j,i}|M_{ji}|\sqrt{p_iq_j}\\
+ &\le2-2\Rea\ip{V\psi}{\psi}\\
+ &=\norm{V\psi-\psi}^2\le\delta^2 .
+\end{align*}
+If $p\ge q$, then $\ln x\le x-1$ with $x=\sqrt{p/q}$ gives
+\[
+ \sqrt{pq}\ln(p/q)=2\sqrt{pq}\ln\sqrt{p/q}
+ \le2\sqrt p(\sqrt p-\sqrt q).
+\]
+Interchanging $p,q$ covers the other case, so that always
+\[
+ \sqrt{pq}\,|\log(p/q)|
+ \le\frac{2}{\ln2}\sqrt{p+q}\,|\sqrt p-\sqrt q|.
+\]
+A second Cauchy--Schwarz inequality now bounds the $M$ term
+in~\eqref{eq:flow},
+\begin{align*}
+ &\sum_{j,i}|M_{ji}|\sqrt{p_iq_j}\,|\log(p_i/q_j)|\\
+ &\qquad\le\frac2{\ln2}
+   \Big(\sum_{j,i}|M_{ji}|(p_i+q_j)\Big)^{1/2}
+   \Big(\sum_{j,i}|M_{ji}|(\sqrt{p_i}-\sqrt{q_j})^2\Big)^{1/2}\\
+ &\qquad\le 2\sqrt2\,\delta/\ln2\le5\delta .
+\end{align*}
+
+\step{Two bounds on the perturbation}
+In addition to $\norm N\le\delta$, we have
+\begin{equation}\label{eq:rows}
+ \sum_j|N_{ji}|\le d\delta,\qquad
+ \sum_i|N_{ji}|\le d\delta .
+\end{equation}
+Indeed, expanding $K$ in matrix units on the smaller factor
+shows that $Ke_i$ is a sum of at most $d^2$ product vectors.
+Its Schmidt expansion $Ke_i=\sum_{\ell=1}^s
+\lambda_\ell u_\ell\ot v_\ell$ therefore has $s\le d^2$ terms, and
+\begin{align*}
+ \sum_j|N_{ji}|
+ &\le\sum_\ell\lambda_\ell
+     \sum_j|\ip{c_j}{u_\ell}\ip{d_j}{v_\ell}|\\
+ &\le\sum_\ell\lambda_\ell
+ \le\sqrt{s}\,\Big(\sum_\ell\lambda_\ell^2\Big)^{1/2}\\
+ &=\sqrt{s}\,\norm{Ke_i}\le d\delta .
+\end{align*}
+The other inequality follows in the same way, with $K^*f_j$ in place of
+$Ke_i$.
+
+Neither bound is enough by itself. The norm bound cannot absorb the
+logarithm in~\eqref{eq:flow}, which is unbounded, and the row and
+column bounds lose a factor $d$. We use the first where $p_i$ and $q_j$
+are of comparable size and the second where they are not.
+
+\step{Coefficients of comparable size}
+Put $R=d^2$, $L_0=\log R$. As in~\cite{VAMV}, we group the coefficients
+geometrically. The rows and columns are sorted as in
+Figure~\ref{fig:blockspectrum}, using the intervals
+\[
+ (R^{-k-1},R^{-k}]\qquad(k=0,1,\ldots).
+\]
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=.48cm,y=.48cm,font=\footnotesize]
+ \foreach \i in {0,...,5}{
+   \foreach \j in {0,...,5}{
+    \pgfmathtruncatemacro{\distbin}{abs(\i-\j)}
+    \ifnum\distbin<2
+      \fill[black!18] (\i,-\j) rectangle ++(1,-1);
+    \fi}
+   \node at (\i+.5,.47) {\i};
+   \node at (-.48,-\i-.5) {\i};}
+ \draw[step=1,black!60,line width=.3pt] (0,-6) grid (6,0);
+ \node at (3,1.35) {column group $k$};
+ \node[rotate=90] at (-1.3,-3) {row group $l$};
+ \node at (4.5,-1.5) {$q_j\gg p_i$};
+ \node at (1.5,-4.5) {$p_i\gg q_j$};
+ \node[anchor=west] at (7.6,-.8) {$|l-k|\le1$};
+ \node[anchor=west] at (7.6,-1.95) {$\norm{N_{lk}}\le\delta$};
+ \draw[black!55] (7.9,-2.95)--(18.8,-2.95);
+ \node[anchor=west] at (7.6,-4) {$|l-k|\ge2$};
+ \node[anchor=west] at (7.6,-5.2)
+ {$\displaystyle\frac{\max(p_i,q_j)}{\min(p_i,q_j)}\ge d^2$};
+\end{tikzpicture}
+\caption{The first six groups in the matrix $N$. On the three
+shaded diagonals $p_i$ and $q_j$ are comparable, and we use the norm of
+each block, which retains the complex phases. Off the band the ratio of
+the probabilities compensates for the factor $d$ in~\eqref{eq:rows}.}
+\label{fig:blockspectrum}
+\end{figure}
+
+\noindent Write $x_k,y_l$ for $\sqrt p,\sqrt q$ restricted to groups $k,l$,
+and $N_{lk}$ for the corresponding block. Empty blocks contribute
+zero. If $|l-k|\le1$, put $c=(k+1)L_0$. In this block
+\[
+ |\log p_i+c|\le L_0,\qquad |\log q_j+c|\le2L_0 .
+\]
+Denote the diagonal matrices of the shifted logarithms
+$\log p_i+c$ and $\log q_j+c$ by $P_k,Q_l$, respectively.
+The shift $c$ cancels in the difference
+$\log(p_i/q_j)=(\log p_i+c)-(\log q_j+c)$. Before taking the real part
+the block therefore contributes
+\[
+ y_l^*N_{lk}P_kx_k-(Q_ly_l)^*N_{lk}x_k ,
+\]
+and the modulus of this expression is at most
+\[
+ \norm{N_{lk}}\big(\norm{P_k}+\norm{Q_l}\big)\norm{x_k}\norm{y_l}
+ \le3L_0\delta\norm{x_k}\norm{y_l}.
+\]
+For each $h=-1,0,1$,
+\[
+ \sum_k\norm{x_k}\norm{y_{k+h}}
+ \le\Big(\sum_k\norm{x_k}^2\Big)^{1/2}
+      \Big(\sum_l\norm{y_l}^2\Big)^{1/2}=1 .
+\]
+The three diagonals therefore contribute at most
+$3\cdot 3L_0\delta=18\delta\log d$.
+
+\step{The remaining coefficients}
+If $|l-k|\ge2$, put $t=\sqrt{\max(p_i,q_j)/\min(p_i,q_j)}$.
+At least one whole interval lies between $p_i$ and $q_j$, so
+$t\ge\sqrt R=d$. Writing $t=du$ with $u\ge1$ gives
+\[
+ \frac{2\log t}{t}
+ \le\frac{2}{du}\left(\log d+\frac{u-1}{\ln2}\right)
+ \le\frac{4\log d}{d}.
+\]
+The identity
+\[
+ \sqrt{p_iq_j}\,|\log(p_i/q_j)|
+    =\max(p_i,q_j)\,\frac{2\log t}{t}
+\]
+and~\eqref{eq:rows} now bound the remaining contribution by
+\begin{align*}
+ \frac{4\log d}{d}\sum_{i,j}|N_{ji}|(p_i+q_j)
+ &\le\frac{4\log d}{d}\cdot d\delta
+     \Big(\sum_ip_i+\sum_jq_j\Big)\\
+ &=8\delta\log d .
+\end{align*}
+Adding the three estimates gives
+\[
+ 5\delta+18\delta\log d+8\delta\log d\le32\delta\log d .\qedhere
+\]
+\end{proof}
+
+\begin{proof}[Completion of the proof of Theorem~\ref{th:main}]
+For $\delta=\delta(U)>0$, Proposition~\ref{prop:ent} and
+Corollary~\ref{cor:dir} give
+\begin{align*}
+ \frac{\ea(U)}{\CS(U)}
+ &\le\frac{\ea(U)}{\min\{\CR(U),\CL(U)\}}\\
+ &\le\frac{32\,\delta\log d}{2^{-20}\delta}
+ =2^{25}\log d .
+\end{align*}
+For the reverse inequality take $d\ge3$ and $D=d-1$, so that $H_D$ acts
+on $\C^d\ot\C^d$. Then
+\[
+ \frac{\ea(H_D)}{\CS(H_D)}
+ \ge\frac{E(H_D\ket{00})}{4\log3}
+ =\frac{\log(d-1)}{4\log3}.
+\]
+For $d=2$ a controlled sign creates
+one ebit from $\ket{+}\ket{+}$, where
+$\ket{+}=(\ket0+\ket1)/\sqrt2$. Its sum capacity is bounded
+by~\eqref{eq:linear}. The directional capacities are at most $\CS(U)$,
+so the same order holds with either of them in the denominator.
+\end{proof}
+
+\Needspace{11\baselineskip}
+\section{Information in a finite number of calls}\label{sec:time}
+
+We now fix the number $T$ of calls. Let $A_T^\ra(U)$ be the supremum of
+$I(X;Z\mid Y)$ over $T$-call experiments of the following kind. The
+classical inputs $X$ of Alice and $Y$ of Bob are independent and may
+have any finite laws, and at the end Bob produces a finite classical
+record $Z$. The reverse quantity $A_T^\la(U)$ is defined by
+interchanging the parties. Since the output is measured at the end of
+the experiment, the score is classical mutual information. Put
+\[
+ f(t)=\min\{t^2,t\},\qquad t\ge0 .
+\]
+
+\begin{theorem}\label{th:time}
+There are absolute constants $c,C>0$ such that, for each
+direction $\nu$ and every $U=L+K$ with $L$ a product unitary
+and $K\ne0$, the parameters of~\eqref{eq:rho} satisfy
+\begin{equation}\label{eq:time}
+ c f(T\delta(U))\le A_T^\nu(U)
+        \le C\log(2\rho)\,f(T\epsilon).
+\end{equation}
+The upper bound has optimal order jointly in $T$, the size of
+the perturbation, and its rank. More precisely, for each integer
+$p\ge1$ and $0<\epsilon\le1$ there is a gate with
+$\norm{U-\id}=\epsilon$ and $\rk(U-\id)=\rho=p$ for which
+$A_T^\nu(U)\ge c\log(2p)f(T\epsilon)$ in either direction and for
+every $T$.
+\end{theorem}
+
+If $L$ is a closest product, then $\epsilon=\delta(U)$ and
+$\rho\le d^2$. In fixed dimensions both sides of~\eqref{eq:time} are
+then of order $f(T\delta(U))$.
+
+\subsection{The upper bound}
+The proof is modelled on that of Theorem~\ref{th:success}. Again we
+interpolate between two norms, one of which gains from the fact that
+$b_{S,z}$ does not depend on $x$. This time the norms carry a weight
+that is adapted to the mutual information.
+
+Fix $Y=y$, write $\pi_x=\Pr\{X=x\}$, and omit inputs of zero
+probability. With the notation of~\eqref{eq:circuit}, set
+\[
+ p_x(z)=\norm{D_z\Psi_x}^2,\qquad
+ \bar p_z=\sum_x\pi_xp_x(z),\qquad R_{xz}=p_x(z)/\bar p_z.
+\]
+We also omit outcomes with $\bar p_z=0$. For a real array $u$ define
+\[
+ \norm{u}_\theta^2=\sum_{x,z}\pi_x R_{xz}^{\theta}u_{xz}^2,
+       \qquad 0\le\theta\le1,
+\]
+where the weight at $\theta=0$ is $1$. The triangle inequality
+holds even when some weights vanish.
+
+\step{One set of calls}
+For $u_{S,xz}=\norm{D_z\Psi_{S,x}}$ and $k=|S|$, the
+bounds~\eqref{eq:subset} and~\eqref{eq:word} give
+\begin{align*}
+ \norm{u_S}_0^2
+ &\le\sum_x\pi_x\norm{\Psi_{S,x}}^2\le\epsilon^{2k},\\
+ \norm{u_S}_1^2
+ &\le\sum_z b_{S,z}^2\sum_x\pi_xR_{xz}
+       =\sum_zb_{S,z}^2\le(\epsilon\rho)^{2k}.
+\end{align*}
+For $0<\theta<1$, H\"older's inequality yields
+\begin{align*}
+ \norm{u_S}_\theta^2
+ &=\sum_{x,z}(\pi_xu_{S,xz}^2)^{1-\theta}
+             (\pi_xR_{xz}u_{S,xz}^2)^\theta\\
+ &\le\Big(\sum_{x,z}\pi_xu_{S,xz}^2\Big)^{1-\theta}
+     \Big(\sum_{x,z}\pi_xR_{xz}u_{S,xz}^2\Big)^{\theta} ,
+\end{align*}
+and therefore
+\begin{equation}\label{eq:weighted}
+ \norm{u_S}_\theta\le\norm{u_S}_0^{1-\theta}
+                    \norm{u_S}_1^\theta\le(\epsilon\rho^\theta)^k .
+\end{equation}
+At the endpoints use the preceding two estimates directly.
+
+\step{All sets of calls}
+For the empty set, all gates are local. Hence
+$u_{\varnothing,xz}=b_z$ is independent of $x$. Put
+$u_{xz}=\sqrt{p_x(z)}$ and $v_{xz}=\sqrt{\bar p_z}$. Since
+$D_z\Psi_x=\sum_SD_z\Psi_{S,x}$, the two triangle inequalities for
+vectors give
+\[
+ u_{xz}\le\sum_S u_{S,xz},\qquad
+ |u_{xz}-b_z|\le\sum_{S\ne\varnothing}u_{S,xz}.
+\]
+Summing~\eqref{eq:weighted} over $S$, we get
+\begin{align}
+ \norm{u}_\theta
+ &\le\sum_{k=0}^T\binom Tk(\epsilon\rho^\theta)^k
+   =(1+\epsilon\rho^\theta)^T,\notag\\
+ \norm{u-b}_\theta
+ &\le\sum_{k=1}^T\binom Tk(\epsilon\rho^\theta)^k
+   =(1+\epsilon\rho^\theta)^T-1.
+ \label{eq:two}
+\end{align}
+
+\step{An estimate valid for all $T$}
+Take $\theta=1/\log(2\rho)$, so that $\rho^\theta\le2$, and put
+$t=T\epsilon$. Jensen's inequality under the joint law gives
+\begin{align}
+ I(X;Z\mid Y=y)
+ &=\theta^{-1}\sum_{x,z}\pi_xp_x(z)\log R_{xz}^\theta\notag\\
+ &\le\theta^{-1}\log\sum_{x,z}\pi_xp_x(z)R_{xz}^\theta\notag\\
+ &=\theta^{-1}\log\norm{u}_\theta^2\notag\\
+ &\le2\theta^{-1}T\log(1+2\epsilon)
+ \le 4t/(\theta\ln2). \label{eq:long}
+\end{align}
+
+\step{The quadratic estimate}
+For small $t$ we need a bound of second order. Suppose $t\le1/4$. For
+$w=\epsilon\rho^\theta$ we have $Tw\le2t$ and
+\[
+ (1+w)^T-1
+ \le\sum_{k=1}^T(Tw)^k
+ \le\frac{2t}{1-2t}\le4t,
+\]
+so $\norm{u-b}_\theta\le4t$ by~\eqref{eq:two}. The same bound holds at
+exponent $0$. Next we replace $b$ by $v$. The reverse triangle
+inequality in the $x$ coordinate gives
+\[
+ |\sqrt{\bar p_z}-b_z|^2
+ \le\sum_x\pi_x|\sqrt{p_x(z)}-b_z|^2 .
+\]
+By the weighted arithmetic--geometric mean inequality,
+$R^\theta\le1-\theta+\theta R$, so $\sum_x\pi_xR_{xz}^\theta\le1$.
+Consequently
+\begin{align*}
+ \norm{v-b}_\theta&\le\norm{v-b}_0\le\norm{u-b}_0\le4t,\\
+ \norm{u-v}_\theta&\le\norm{u-b}_\theta+\norm{v-b}_\theta\le8t,\\
+ \norm{u-v}_0&\le\norm{u-b}_0+\norm{v-b}_0\le8t.
+\end{align*}
+It remains to express the information through $u-v$.
+For $s\ge0$ put $g(s)=s\ln s-s+1$, with $g(0)=1$.
+The elementary inequality $\ln x\le x-1$ gives
+\begin{align*}
+ 0\le s\le4:\quad
+ g(s)&\le(s-1)^2\le9(\sqrt s-1)^2,\\
+ s>4:\quad
+ g(s)&\le s\ln s\le\theta^{-1}s^{1+\theta}
+       \le4\theta^{-1}s^\theta(\sqrt s-1)^2 .
+\end{align*}
+Since $\sum_{x,z}\pi_x\bar p_z(R_{xz}-1)=0$ and
+$\bar p_z(\sqrt{R_{xz}}-1)^2=(u_{xz}-v_{xz})^2$, we obtain
+\begin{align*}
+ (\ln2)I(X;Z\mid Y=y)
+ &=\sum_{x,z}\pi_x\bar p_zR_{xz}\ln R_{xz}\\
+ &=\sum_{x,z}\pi_x\bar p_z g(R_{xz})\\
+ &\le9\norm{u-v}_0^2+4\theta^{-1}\norm{u-v}_\theta^2\\
+ &\le 9(8t)^2+4\theta^{-1}(8t)^2
+ \le832\,t^2/\theta .
+\end{align*}
+For $t>1/4$ we have $t\le4f(t)$, and~\eqref{eq:long} applies. In both
+cases
+\[
+ I(X;Z\mid Y=y)\le\frac{832}{\ln2}\,\log(2\rho)\,f(T\epsilon),
+\]
+and averaging over $y$ proves the upper bound.
+
+\subsection{Lower bounds}
+Let $\delta=\delta(U)>0$ and $m_0=1+\floor{1/(64\delta)}$. We spend
+$m=\min\{T,m_0\}$ calls on each of $\floor{T/m}$ independent bits and
+ignore the calls that are left over. Then $\floor{T/m}\ge T/(2m)$ and
+$m\ge\min\{T,1/(64\delta)\}$, so Lemma~\ref{lem:bit} gives
+\begin{align}
+ A_T^\nu(U)
+ &\ge\floor{T/m}c_0 m^2\delta^2\notag\\
+ &\ge\tfrac12 c_0 Tm\delta^2\notag\\
+ &\ge(c_0/128) f(T\delta). \label{eq:lowerT}
+\end{align}
+
+For sharpness at rank $p$, take local dimension $p+1$.
+Choose $|\zeta|=1$ with $|\zeta-1|=\epsilon$, and put
+\[
+ w_j=\frac{\ket{j0}-\ket{0j}}{\sqrt2},\qquad
+ P=\sum_{j=1}^p\prj{w_j},\qquad U=\id+(\zeta-1)P.
+\]
+Since $P$ is an orthogonal projection of rank $p$, the matrix $U$ is
+unitary, $\norm{U-\id}=\epsilon$ and $\norm{U-\id}_1=p\epsilon$, so
+that $\rho=p$. Its powers are $U^m=\id+(\zeta^m-1)P$, and hence
+\begin{align*}
+ U^m\ket{j0}
+  &=\ket{j0}+(\zeta^m-1)\frac{\ket{j0}-\ket{0j}}2\\
+  &=\tfrac{1+\zeta^m}{2}\ket{j0}
+      +\tfrac{1-\zeta^m}{2}\ket{0j}.
+\end{align*}
+Set $m=\min\{T,1+\floor{1/\epsilon}\}$. Then $(m-1)\epsilon\le1$ and
+\begin{align*}
+ |\zeta^m-1|
+  &=\epsilon\Big|\sum_{l=0}^{m-1}\zeta^l\Big|\\
+  &\ge\epsilon\Big(m-\sum_{l=0}^{m-1}|\zeta^l-1|\Big)\\
+  &\ge\epsilon\Big(m-\sum_{l=0}^{m-1}l\epsilon\Big)
+   \ge m\epsilon/2 .
+\end{align*}
+If Alice puts in $\ket j$ and Bob $\ket0$, then after $m$ calls Bob
+reads $j$ with probability
+$\beta=|1-\zeta^m|^2/4\ge m^2\epsilon^2/16$ and otherwise
+sees $0$. For a uniform $j\in[p]$, $p\ge2$, this is an erasure
+channel with information $\beta\log p\ge\frac\beta2\log(2p)$. For $p=1$
+Alice uses $\ket0,\ket1$ equiprobably. The outcome $1$ certifies the
+input and occurs with probability $\beta/2$, so the information is at
+least $\beta/2$. In both cases,
+\begin{align*}
+ A_T^\nu(U)
+ &\ge\floor{T/m}\,\frac{\beta}{2}\log(2p)\\
+ &\ge\frac{T}{2m}\cdot\frac{m^2\epsilon^2}{32}\log(2p)\\
+ &\ge\frac1{64}\log(2p)\,f(T\epsilon),
+\end{align*}
+where the last step uses $m\ge\min\{T,1/\epsilon\}$.
+Symmetry gives the reverse experiment. This proves
+Theorem~\ref{th:time}. \hfill$\square$
+
+\section{A stationary formula for the two-way region}\label{sec:stationary}
+
+Consider two independent streams of fresh symbols, one in each
+laboratory. A receiver may learn a symbol over several calls and record
+the answer at a later call. If we want to describe this experiment by a
+single use of the gate, we must say which symbol is being reported at
+that call and which state is carried over to the next one.
+
+\subsection{One step}
+Fix
+\[
+ h=1+2\ceil{\log d},\qquad q=2^h,\qquad
+ \mathcal O=[q]\cup\{\bot\}.
+\]
+Symbols are taken from $[q]$, and $\bot$ stands for an erasure.
+Choose positive integers $k,l$ and a state
+\begin{equation}\label{eq:omega}
+ \Omega=\frac1{kl}\sum_{i=1}^k\sum_{j=1}^l
+ \prj{i,j}^{IJ}\ot\omega_{ij}^{MN},
+\end{equation}
+where each $\omega_{ij}$ is a density matrix. Alice holds $I,M$ and Bob
+holds $J,N$. The classical indices $I,J$ keep track of symbols that
+have arrived but have not yet been reported, and $M,N$ are quantum
+memories.
+
+A step begins with the arrival of fresh independent uniform symbols
+$X,Y\in[q]$, independent also of $\Omega$. Local permutations
+give
+\begin{equation}\label{eq:pi}
+ (I',Z)=\pi(I,X),\qquad (J',W)=\sigma(J,Y)
+\end{equation}
+on $[k]\times[q]$ and $[l]\times[q]$, respectively. Here $I',J'$ are
+the new indices, and $Z,W$ are the symbols that leave the indices at
+this step. Bob is to report on $Z$ and Alice on $W$.
+
+Next, a fresh shared state is supplied on $E_AE_B$. Conditional on
+$i,x$ and $j,y$, respectively, the local channels have the types
+\[
+\begin{array}{rcl@{\qquad}rcl}
+ ME_A&\longrightarrow&A L_A,&
+ A L_A&\longrightarrow&M\,\htw,\\
+ NE_B&\longrightarrow&B L_B,&
+ B L_B&\longrightarrow&N\,\htg .
+\end{array}
+\]
+We apply the first column of channels, then $U$ on $AB$, then the
+second column. The registers $L_A,L_B$ stay in the laboratories during
+the call, and a local copy of a control can be carried through in them.
+The reports $\htg,\htw$ are classical. At the end of the step only
+$I'M,J'N$ persist. The choice is \emph{stationary} if, after
+averaging and discarding the reports,
+\begin{equation}\label{eq:balance}
+ \Omega'_{I'J'MN}=\Omega_{IJMN}.
+\end{equation}
+Here we identify the old and new index registers. We refer to this
+condition as \emph{balance}. Equality is required for the joint state,
+including all correlations between the laboratories. The scores of a
+stationary choice are
+\[
+ j_\ra=I(Z;\htg),\qquad j_\la=I(W;\htw).
+\]
+
+An important special case is a queue of length $r$. For $r>0$
+the index is a string in $[q]^r$, and the permutation is
+\begin{equation}\label{eq:shift}
+ ((x_1,\ldots,x_r),x)\longmapsto ((x_2,\ldots,x_r,x),x_1).
+\end{equation}
+The fresh symbol enters the queue at one end while the oldest symbol
+leaves it at the other. A symbol that arrives before call $i$ is
+therefore reported at call $i+r$. For $r=0$ the index is trivial and $Z=X$.
+The same convention applies to Bob. With two queues of length $r$, let
+$\cW_r(U)$ denote the stationary choices with both reports in
+$\mathcal O$. Write $\cW_{\rm perm}(U)$ for arbitrary finite
+indices and permutations with the same report alphabets.
+
+\begin{theorem}\label{th:station}
+Let $\cR(w)=[0,j_\ra(w)]\times[0,j_\la(w)]$. Then
+\begin{equation}\label{eq:region}
+ \cC(U)=
+ \overline{\bigcup_{r\ge0}\ \bigcup_{w\in\cW_r(U)}\cR(w)}
+ =\overline{\bigcup_{w\in\cW_{\rm perm}(U)}\cR(w)} .
+\end{equation}
+Allowing arbitrary finite classical reports leaves both
+equalities unchanged.
+\end{theorem}
+
+Only one gate occurs in~\eqref{eq:balance}, but the formula puts no a
+priori bound on the memory dimension. The memory may, for example,
+contain the state of an unfinished block code. This is how the second
+half of the proof works.
+
+\subsection{From a stationary state to a code}
+We first check that every finite experiment gives a point of $\cC(U)$.
+Consider an $s$-call experiment with independent classical inputs $P,Q$
+of Alice and Bob and final records $B_*,A_*$ at Bob and Alice. We claim
+that
+\begin{equation}\label{eq:class}
+ s^{-1}\big(I(P;B_*),I(Q;A_*)\big)\in\cC(U).
+\end{equation}
+Indeed, independent repetitions of the experiment form a classical
+two-way channel. Shannon's product-input inner bound~\cite{Shannon}
+gives the conditional mutual informations $I(P;B_*\mid Q)$ and
+$I(Q;A_*\mid P)$. By independence of $P$ and $Q$,
+\begin{align*}
+ I(P;B_*\mid Q)&=I(P;B_*,Q)\\
+ &=I(P;B_*)+I(P;Q\mid B_*)\\
+ &\ge I(P;B_*),
+\end{align*}
+and exchanging the parties gives the other inequality.
+
+Now run a stationary choice for $T$ calls starting in $\Omega$. By
+balance the memory has law $\Omega$ before every call, so every call
+has the same scores $j_\ra,j_\la$. Let $I_t$ be Alice's index after $t$
+calls. The permutation in~\eqref{eq:pi} can be inverted one call at a
+time, which gives the bijection
+\[
+ (I_0,X^T)\longleftrightarrow(I_T,Z^T).
+\]
+The left side is uniform, and hence so is the right side. In particular
+$Z^T$ is uniform on $[q]^T$, even though the reports can
+be dependent. By the chain rule,
+\begin{align}
+ I(X^T;\htg^T)
+ &=I(I_0,X^T;\htg^T)-I(I_0;\htg^T\mid X^T)\notag\\
+ &\ge I(I_0,X^T;\htg^T)-H(I_0)\notag\\
+ &\ge I(Z^T;\htg^T)-\log k\notag\\
+ &\ge\sum_{t=1}^T\big[H(Z_t)-H(Z_t\mid\htg_t)\big]-\log k\notag\\
+ &=Tj_\ra-\log k . \label{eq:charge}
+\end{align}
+In the reverse direction, $I(Y^T;\htw^T)\ge Tj_\la-\log l$.
+The initial correlations with the indices are therefore charged only
+once, however large $T$ is. Apply~\eqref{eq:class} to this entire
+experiment, with $s=T$. It shows that
+\[
+ \big(\max\{j_\ra-T^{-1}\log k,0\},\,
+      \max\{j_\la-T^{-1}\log l,0\}\big)\in\cC(U).
+\]
+Letting $T\to\infty$ gives $\cR(w)\subseteq\cC(U)$, and this holds for
+arbitrary finite reports and permutations.
+
+\subsection{From a code to a stationary state}
+Conversely, fix an $n$-call code with error probability $\eta$ and
+message sizes $M_\nu$. We turn it into a stationary choice whose scores
+are close to its rates.
+
+\step{The size of the alphabet}
+We first explain the choice of $q$. Teleport the smaller input to the
+other party, apply $U$ there, and teleport the smaller output
+back~\cite{Teleport}. Each direction then uses one classical message
+with $d^2$ possible values per call.
+
+Suppose that Bob guesses a uniform message $x$ from a quantum register
+with states $\rho_x$, and let $G(\rho)$ be his optimal success
+probability. On receiving a classical symbol $c$ from Alice he has
+subnormalized states $\rho_{xc}$ with $\sum_c\rho_{xc}=\rho_x$ by no
+signalling. In particular $\rho_{xc}\le\rho_x$. If $M$ is the number of
+possible messages, then for any family of measurements $(M_{x|c})_x$
+\begin{align*}
+ \frac1M\sum_{x,c}\Tr(M_{x|c}\rho_{xc})
+ &\le\sum_c\frac1M\sum_x\Tr(M_{x|c}\rho_x)\\
+ &\le d^2 G(\rho).
+\end{align*}
+Thus one symbol from Alice improves the optimal guess by a factor of at
+most $d^2$. A local operation, including sending a symbol back, cannot
+improve it. Starting at $1/M_\nu$, we obtain
+\[
+ 1-\eta\le d^{2n}/M_\nu,\qquad
+ \log M_\nu\le 2n\log d-\log(1-\eta).
+\]
+Put $s_\nu=\floor{(\log M_\nu)/h}$. Since $h\ge1+2\log d$, we have
+\[
+ s_\nu\le\frac{2n\log d-\log(1-\eta)}{1+2\log d}\le n
+\]
+as soon as $-\log(1-\eta)\le n$, and this holds eventually along a
+reliable sequence.
+
+We now restrict the code to $q^{s_\nu}$ messages in each direction. For
+independent uniform subsets the expected restricted error is the old
+error, so some pair of subsets has error at most $\eta$. We relabel the
+selected messages as $s_\nu$-symbol strings and map invalid decisions to
+a fixed string.
+
+\step{Running the code with a delay}
+We use queues of length $2n$ and a common clock of period $n$.
+Let $B_b$ denote the pair of fresh strings of length $n$ in
+block $b$. During this block the laboratories do three things.
+They collect $B_b$, run the code on the selected prefixes of
+$B_{b-1}$, and report the saved decisions for $B_{b-2}$.
+At phase $t$ they perform step $t$ of the code and release the
+$t$th decision symbol, or $\bot$ if $t>s_\nu$.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=2.42cm,y=.70cm,>=Latex,font=\small]
+ \foreach \j/\txt in {0/{b-2},1/{b-1},2/{b},3/{b+1}}{
+    \node at (\j+.5,3.62) {$\txt$};
+    \draw[gray!75,densely dotted] (\j,-.05)--(\j,3.26); }
+ \draw[gray!75,densely dotted] (4,-.05)--(4,3.26);
+ \node[anchor=east] at (-.07,3.62) {block};
+ \foreach \j/\name in {2/collect,1/code,0/report}{
+  \node[anchor=east] at (-.07,\j+.5) {\name}; }
+ \foreach \j in {0,...,3}{
+   \pgfmathtruncatemacro{\ct}{\j-2}
+   \foreach \k in {0,1,2}{
+     \pgfmathtruncatemacro{\off}{\ct+\k-2}
+     \ifnum\off=-2
+      \draw[fill=black!10,line width=.65pt] (\j+.03,\k+.08) rectangle (\j+.97,\k+.92);
+     \else
+      \draw[draw=black!45,line width=.35pt] (\j+.03,\k+.08) rectangle (\j+.97,\k+.92);
+     \fi
+     \node at (\j+.5,\k+.5) {$B_{b\ifnum\off<0 \off\else\ifnum\off>0 +\off\fi\fi}$};}}
+ \draw[-{Latex[length=1.7mm]},shorten <=1pt,shorten >=1pt] (.77,2.29)--(1.22,1.71);
+ \draw[-{Latex[length=1.7mm]},shorten <=1pt,shorten >=1pt] (1.77,1.29)--(2.22,.71);
+\end{tikzpicture}
+\caption{The shaded string $B_{b-2}$ is collected, encoded and reported
+in three consecutive blocks. Only the middle row uses the gate.
+The report on each symbol is delayed by exactly $2n$ calls.}
+\label{fig:blocks}
+\end{figure}
+
+Let $x^{(b)}_1,\ldots,x^{(b)}_n$ be Alice's symbols in block $b$. At the
+start of phase $t$ of this block her queue is
+\[
+ \big(x^{(b-2)}_t,\ldots,x^{(b-2)}_n,\;
+      x^{(b-1)}_1,\ldots,x^{(b-1)}_n,\;
+      x^{(b)}_1,\ldots,x^{(b)}_{t-1}\big),
+\]
+of length $(n-t+1)+n+(t-1)=2n$. It contains all her symbols from block
+$b-1$, which are the ones the code needs. The symbol that leaves it is
+$x^{(b-2)}_t$, and this is the one reported in phase $t$. The same holds
+for Bob.
+
+\step{Balance}
+Take three independent input blocks $B_{b-2},B_{b-1},B_b$. At the
+start of phase $t$, form the queues from the last $2n$ symbols
+preceding that phase. Generate the saved decisions by a complete run on
+$B_{b-2}$ and the current code state by $t-1$ steps on $B_{b-1}$, with
+independent resources. Future symbols of $B_b$ have not been used.
+Denote this joint memory state, including the clock, by $\Omega_t$. At
+phase $n$ replace the saved decisions with the new ones and reset the
+code. With $\mathcal T$ the averaged one-step channel,
+\begin{align*}
+ \mathcal T(\Omega_t)&=\Omega_{t+1}\quad(1\le t\le n),\qquad
+ \Omega_{n+1}=\Omega_1,\\
+ \mathcal T\left(\frac1n\sum_{t=1}^n\Omega_t\right)
+     &=\frac1n\sum_{t=1}^n\Omega_{t+1}
+      =\frac1n\sum_{t=1}^n\Omega_t .
+\end{align*}
+The average over the phases is therefore stationary. The queues are
+independent uniform strings in every phase, and conditioning the other
+registers on them gives~\eqref{eq:omega}.
+
+\step{The scores}
+In either direction let $p$ be the nonerasure probability and
+$e$ the probability of a wrong nonerasure. Revealing the indicator
+of this last event gives, for the forward direction,
+\[
+ H(Z\mid\htg)\le h_2(e)+(1-p)h+eh,
+ \qquad h_2(e)=-e\log e-(1-e)\log(1-e).
+\]
+Here $0\log0=0$. Since $H(Z)=h$, $p=s_\nu/n$ and $e\le\eta$, for
+$\eta\le1/2$ both directions satisfy
+\begin{align*}
+ j_\nu
+ &\ge h-\big(h_2(e)+(1-p)h+eh\big)\\
+ &=ph-h_2(e)-eh\\
+ &\ge\frac{hs_\nu}{n}-h_2(\eta)-h\eta\\
+ &\ge\frac{\log M_\nu}{n}-\frac hn-h_2(\eta)-h\eta .
+\end{align*}
+Along a reliable sequence $n\to\infty$ and $\eta\to0$, so the scores
+come arbitrarily close to the limiting rates. Together with the first
+half of the proof this gives
+\[
+ \cC(U)\subseteq
+ \overline{\bigcup_{r\ge0}\ \bigcup_{w\in\cW_r(U)}\cR(w)}
+ \subseteq\overline{\bigcup_{w\in\cW_{\rm perm}(U)}\cR(w)}
+ \subseteq\cC(U),
+\]
+which proves Theorem~\ref{th:station}. \hfill$\square$
+
+\Needspace{13\baselineskip}
+\section{Information available by a deadline}\label{sec:deadline}
+
+We can now make the question about delay precise. For a fixed $r$, a
+streaming protocol receives independent uniform $X_i,Y_i\in[q]$
+immediately before call $i$. Future symbols are unavailable. By the end
+of call $i+r$ Bob and Alice must have produced finite classical records
+$Z_i^*,W_i^*$ for $X_i,Y_i$, respectively. A record produced early can
+be stored until it is due. For $0\le\lambda\le1$ set
+\[
+ B_{N,r}(\lambda)=\sup\frac1N\sum_{i=1}^N
+ \big\{\lambda I(X_i;Z_i^*)+(1-\lambda)I(Y_i;W_i^*)\big\},
+\]
+where the protocols use $N+r$ calls. Define
+\[
+ J_r(\lambda)=\sup_w\{\lambda j_\ra(w)+(1-\lambda)j_\la(w)\},
+\]
+where $w$ ranges over the stationary choices with two queues of length
+$r$ and arbitrary finite reports. We suppress the dependence on $U$.
+Both quantities allow errors and erasures. The first refers to finite
+experiments and the second to stationary choices, and they agree in the
+limit of many symbols.
+
+\begin{proposition}\label{prop:window}
+For every $N\ge1$,
+\begin{equation}\label{eq:window}
+ \frac N{N+r} B_{N,r}(\lambda)\le J_r(\lambda)
+                 \le B_{N,r}(\lambda).
+\end{equation}
+Consequently $J_r(\lambda)=\lim_{N\to\infty}B_{N,r}(\lambda)$.
+Moreover, for the support of the capacity region,
+\begin{equation}\label{eq:support}
+ F_U(\lambda):=\sup_{R\in\cC(U)}
+  \{\lambda R_\ra+(1-\lambda)R_\la\}=\sup_{r\ge0}J_r(\lambda).
+\end{equation}
+\end{proposition}
+\begin{proof}
+Start the queues of a stationary choice $w$ in their stationary state
+and run it for $N+r$ calls. At call $i+r$ the targets are $X_i,Y_i$, so
+the reports $\htg_{i+r},\htw_{i+r}$ can serve as the records
+$Z_i^*,W_i^*$. By balance the score is the same for all $i$, and
+\begin{align*}
+ \lambda j_\ra(w)+(1-\lambda)j_\la(w)
+ &=\frac1N\sum_{i=1}^N\big\{\lambda I(X_i;\htg_{i+r})
+     +(1-\lambda)I(Y_i;\htw_{i+r})\big\}\\
+ &\le B_{N,r}(\lambda).
+\end{align*}
+This is the upper bound in~\eqref{eq:window}.
+
+Conversely, repeat any finite experiment in independent periods
+of $N+r$ calls. Use the first $N$ arrivals in a period as inputs
+and the last $r$ as padding, and keep the queues running across the
+reset. Mix the $N+r$ clock phases uniformly as in
+Figure~\ref{fig:blocks}, using an independent preceding period
+for the initial queue, and include the phase $L$ in each report.
+For the first $r$ phases report an erasure, since their targets
+are padding. At phase $i+r$ the target is $X_i$, and the report is the
+decision $Z_i^*$. The target is uniform in every phase and hence
+independent of $L$, so
+\begin{align*}
+ I(Z;L,\htg)&=I(Z;L)+I(Z;\htg\mid L)\\
+      &=I(Z;\htg\mid L)
+      =\frac1{N+r}\sum_{i=1}^N I(X_i;Z_i^*).
+\end{align*}
+Together with the reverse identity this proves the lower bound. Since
+$0\le B_{N,r}(\lambda)\le h$, the two bounds imply the limit.
+Equation~\eqref{eq:support} follows from Theorem~\ref{th:station}.
+\end{proof}
+
+\Needspace{13\baselineskip}
+The next theorem shows that, in fixed dimensions, a fixed fraction of
+the best rate is reached once $r+1$ is of order $1/\delta(U)$, and that
+a delay of this order is necessary.
+
+\begin{theorem}\label{th:delay}
+Put $b=r+1$ and $\delta=\delta(U)$. For all $\lambda$,
+\begin{equation}\label{eq:delay}
+ c\min\{b\delta^2,\delta\}\le J_r(\lambda)
+ \le C\log(2d)\min\{b\delta^2,\delta\}
+\end{equation}
+with absolute constants. Both inequalities hold also for
+reports in $\mathcal O$. In particular, in fixed local dimensions
+and for $\delta>0$,
+\begin{equation}\label{eq:fraction}
+ \frac{J_r(\lambda)}{F_U(\lambda)}
+       \asymp_d\min\{(r+1)\delta,1\}.
+\end{equation}
+\end{theorem}
+\begin{proof}
+\step{The upper bound}
+We group the input indices into consecutive blocks $S$ of $b$
+symbols. The last record for such a block is due within
+$b+r=2b-1$ calls of its start, counting the first call. The state at
+its start is independent of $X_S,Y_S$. A finite experiment given these
+blocks can reveal their symbols on schedule and sample any
+additional arrivals locally. Thus
+\begin{align*}
+ \sum_{i\in S}I(X_i;Z_i^*)
+ &=\sum_{i\in S}\big[H(X_i)-H(X_i\mid Z_i^*)\big]\\
+ &\le H(X_S)-H(X_S\mid Z_S^*)\\
+ &=I(X_S;Z_S^*)\\
+ &\le I(X_S;Z_S^*\mid Y_S)
+ \le A_{2b-1}^\ra(U).
+\end{align*}
+The first two inequalities both use the independence of the symbols. The
+time windows of consecutive blocks overlap, but each
+input score occurs in just one sum. Use $N$ a multiple of $b$ in
+\eqref{eq:window} and apply Theorem~\ref{th:time} with $L$ a closest
+product, so that $\epsilon=\delta$ and $\rho\le d^2$. This gives
+\begin{align*}
+ J_r(\lambda)\le B_{N,r}(\lambda)
+ &\le\frac1b\max_\nu A_{2b-1}^\nu(U)\\
+ &\le\frac{C\log(2d^2)}b f((2b-1)\delta)\\
+ &\le C\log(2d^2)\min\{4b\delta^2,2\delta\},
+\end{align*}
+which is the stated upper estimate.
+
+\step{The lower bound}
+For $\delta>0$ put $m=\min\{b,1+\floor{1/(64\delta)}\}$. One of the two
+directions has weight at least $1/2$. In that direction we use
+Lemma~\ref{lem:bit} to send the first bit of the first arrival in each
+period of $m$ calls. Since $m\le b=r+1$, the binary decision is ready by
+the deadline, and the receiver holds it until then. At all other
+deadlines the report is $\bot$. For balance we start from a uniform
+common phase and the corresponding joint law of the queue, the partial
+experiment and the pending decisions. Only the last $r+2m$ arrivals and
+their period resources are needed to form this law.
+
+One report in $m$ is a decision and the others are erasures. Which of
+the two occurs can be read from the report and is independent of the
+target, so the score in the chosen direction is at least
+$m^{-1}c_0m^2\delta^2$. Hence
+\begin{align*}
+ J_r(\lambda)
+ &\ge\frac{c_0m^2\delta^2}{2m}
+  =\frac{c_0m\delta^2}{2}\\
+ &\ge\frac{c_0}{128}\min\{b\delta^2,\delta\}.
+\end{align*}
+The reports take just three values, so the bound also holds for reports
+in $\mathcal O$. A product gate gives zero.
+
+\step{The ratio}
+By~\eqref{eq:support} and~\eqref{eq:delay},
+\[
+ F_U(\lambda)=\sup_{r\ge0}J_r(\lambda)
+ \asymp_d\sup_{b\ge1}\min\{b\delta^2,\delta\}=\delta .
+\]
+Dividing~\eqref{eq:delay} by this gives~\eqref{eq:fraction}.
+\end{proof}
+
+As an example we take the controlled phase gates, for which $\delta(U)$
+can be estimated directly.
+
+\begin{corollary}\label{cor:phase}
+For $n\ge1$ and $U_n=\diag(1,1,1,e^{\ii\pi/n})$,
+\[
+ J_r(\lambda)\asymp\min\{(r+1)/n^2,1/n\}.
+\]
+The least $r+1$ permitting a forward score of at least $1/(2n)$
+has order $n$. In particular the necessary queue alphabet has
+size $2^{\Omega(n)}$.
+\end{corollary}
+\begin{proof}
+We show that $\delta(U_n)$ is of order $1/n$. Put
+$\zeta=e^{\ii\pi/n}$. The points $1,\zeta,\ldots,\zeta^n$
+run along the upper semicircle. The real coordinates decrease
+from $1$ to $-1$, and the imaginary coordinates rise from $0$
+to at most $1$ and return to $0$. Thus
+\begin{align*}
+ 2&=|\zeta^n-1|\le\sum_{j=0}^{n-1}|\zeta^{j+1}-\zeta^j|
+     =n|\zeta-1|,\\
+ n|\zeta-1|&\le\sum_{j=0}^{n-1}
+ \big(|\Rea(\zeta^{j+1}-\zeta^j)|+
+       |\operatorname{Im}(\zeta^{j+1}-\zeta^j)|\big)\le4 .
+\end{align*}
+For $X,Y$ the two local bit flips, $U_n^*YU_n$ flips Bob's
+qubit with a phase conditioned on Alice's bit, and
+\begin{align*}
+ XU_n^*YU_n\ket{00}&=X\ket{01}=\ket{11},\\
+ U_n^*YU_nX\ket{00}&=U_n^*\ket{11}=\overline\zeta\ket{11},\\
+ [X,U_n^*YU_n]\ket{00}&=(1-\overline\zeta)\ket{11}.
+\end{align*}
+Hence $s(U_n)\ge|\zeta-1|$. By Lemma~\ref{lem:dist} and since
+$\norm{U_n-\id}=|\zeta-1|$,
+\[
+ \frac1{2n}\le\frac{|\zeta-1|}4\le\delta(U_n)\le|\zeta-1|\le\frac4n .
+\]
+Now apply Theorem~\ref{th:delay}. Its upper bound shows that a forward
+score of $1/(2n)$ requires $r+1$ to be at least of order $n$, and the
+queue alphabet has size $q^r$.
+
+For sufficiency at the specified threshold, $U_n^n$ is controlled
+sign. With inputs $\ket j\ket{+}$, $j=0,1$, Bob receives the
+orthogonal vectors $(\ket0+(-1)^j\ket1)/\sqrt2$. One such bit
+every $n$ calls gives $J_{n-1}(1)\ge1/n$.
+\end{proof}
+
+\Needspace{13\baselineskip}
+\section{The number of classical index states}\label{sec:memory}
+
+The queue in Corollary~\ref{cor:phase} stores every arrival.
+A general permutation can retain just the bit that is being
+sent. The next result separates these two uses of memory.
+
+\begin{theorem}\label{th:index}
+For an arbitrary stationary choice~\eqref{eq:pi} with $k$ forward
+index states and finite reports,
+\begin{equation}\label{eq:index}
+ j_\ra\le \frac{9}{\ln2}\,q^2 k^4\delta(U)^2 .
+\end{equation}
+There is no restriction on the reverse index or on either
+quantum memory. For $U_n$ and the fixed symbol alphabet above, the least $k_n$ giving
+$j_\ra\ge1/(2n)$ satisfies
+\[
+ c_q n^{1/4}\le k_n\le 2n .
+\]
+\end{theorem}
+
+To prove~\eqref{eq:index} we follow the dependence of later targets on
+the initial index. The following estimate controls the total of this
+dependence. It holds even for periodic or reducible transition
+matrices.
+
+\begin{lemma}\label{lem:perm}
+Let $(I',Z)=\pi(I,X)$ for independent uniform $I\in[k]$ and
+$X\in[q]$. Write
+\[
+ P_{ij}=\Pr\{I'=j\mid I=i\},\qquad
+ g_z(i)=\Pr\{Z=z\mid I=i\}-1/q .
+\]
+For every $s\ge1$,
+\begin{equation}\label{eq:sumg}
+ \sum_{t=0}^{s-1}\norm{P^t g_z}_\infty
+       \le k(k-1),\qquad
+ P^s g_z\longrightarrow0 .
+\end{equation}
+\end{lemma}
+\begin{proof}
+Fix $z$ and put $g=g_z$. Since $\pi$ is a bijection, the pair $(I',Z)$
+is uniform on the product set, and $P$ is doubly stochastic.
+
+\step{A quantity that decreases}
+For a probability row $w$, put $v=wP$ and
+\[
+ V(w)=\sum_{i,h}|w_i-w_h| .
+\]
+Averaging the two coordinates separately gives
+$v_j-v_l=\sum_{i,h}P_{ij}P_{hl}(w_i-w_h)$ and
+\begin{align}
+ V(w)-V(v)
+ &=\sum_{j,l}\left(\sum_{i,h}P_{ij}P_{hl}|w_i-w_h|
+                       -|v_j-v_l|\right)\notag\\
+ &\ge\sum_j\sum_{i,h}P_{ij}P_{hj}|w_i-w_h|\notag\\
+ &\ge\sum_{j,i}P_{ij}|w_i-v_j| .\label{eq:variation}
+\end{align}
+Each parenthesis is nonnegative by the triangle inequality, so
+we kept just $j=l$. The last step averages in $h$,
+\[
+ \sum_hP_{hj}|w_i-w_h|\ge\Big|w_i-\sum_hP_{hj}w_h\Big|=|w_i-v_j| .
+\]
+
+\step{Comparison with $wg$}
+For each $j$ the pair $(I',Z)=(j,z)$ has exactly one preimage.
+Therefore $a_{ij}=\Pr\{I'=j,Z=z\mid I=i\}$ satisfies
+\[
+ 0\le a_{ij}\le P_{ij},\quad \sum_i a_{ij}=1/q,\quad
+ \sum_i P_{ij}(w_i-v_j)=0 .
+\]
+Since $g(i)=\sum_ja_{ij}-1/q$ and $\sum_iw_i=\sum_jv_j=1$, it follows
+that
+\begin{align*}
+ wg&=\sum_{i,j}a_{ij}w_i-\frac1q\sum_jv_j\\
+   &=\sum_{i,j}a_{ij}(w_i-v_j)\\
+   &=\sum_{i,j}(a_{ij}-P_{ij}/2)(w_i-v_j).
+\end{align*}
+Here $|a_{ij}-P_{ij}/2|\le P_{ij}/2$. Together
+with~\eqref{eq:variation} this gives
+\[
+ 2|wg|\le\sum_{i,j}P_{ij}|w_i-v_j|\le V(w)-V(wP).
+\]
+
+\step{Summation}
+Take $w=e_i^{\mathsf T}P^t$ and sum in $t$. The right side telescopes,
+and since $V(e_i^{\mathsf T})=2(k-1)$,
+\begin{align*}
+ \sum_{t=0}^{s-1}|(P^tg)_i|
+ &\le\tfrac12V(e_i^{\mathsf T})=k-1,\\
+ \sum_{t=0}^{s-1}\norm{P^tg}_\infty
+ &\le\sum_i\sum_{t=0}^{s-1}|(P^tg)_i|\le k(k-1).
+\end{align*}
+The bound does not depend on $s$, so the nonnegative summands must tend
+to zero.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:index}]
+For a real function $f$ on an alphabet $\mathcal I$ and a
+joint law $p$ on $\mathcal I\times\mathcal Y$ set
+\[
+ L_f(p)^2=\sum_{y:p_y>0}
+       \frac{(\sum_i f(i)p_{iy})^2}{p_y},\qquad
+ p_y=\sum_i p_{iy}.
+\]
+Equivalently, $L_f(p)^2=\E[\E[f(I)\mid Y]^2]$ for
+$(I,Y)$ of law $p$. This measures how much $Y$ reveals about $f(I)$. We
+first check that it changes little when one gate is changed, including
+outcomes of small probability.
+
+\step{Changing one gate}
+Write $D_f=\diag(f)$. For $u\ne0$ set
+$F(u)=u^{\mathsf T}D_fu/\norm u$ and put $F(0)=0$.
+If $\norm u\ge\norm v>0$, then
+\begin{align*}
+ |F(u)-F(v)|
+ &\le\frac{|u^{\mathsf T}D_fu-v^{\mathsf T}D_fv|}{\norm u}
+     +|v^{\mathsf T}D_fv|\Big(\frac1{\norm v}-\frac1{\norm u}\Big)\\
+ &\le\frac{\norm f_\infty(\norm u+\norm v)}{\norm u}\norm{u-v}
+     +\norm f_\infty\norm v^2
+       \frac{\norm u-\norm v}{\norm u\norm v}\\
+ &\le3\norm f_\infty\norm{u-v}.
+\end{align*}
+The case $v=0$ is immediate. Symmetry covers $\norm u<\norm v$.
+Use $u_i=\sqrt{p_{iy}}$ and $v_i=\sqrt{\te p_{iy}}$ for each
+$y$. Taking the norm over $y$ yields
+\begin{equation}\label{eq:L}
+ |L_f(p)-L_f(\te p)|\le3\norm f_\infty
+                \norm{\sqrt p-\sqrt{\te p}}_2.
+\end{equation}
+If the two laws differ only by replacing $U$ with its closest
+product $L$, purify the common input and keep all environments.
+For the final vectors $\xi,\te\xi$ and orthogonal outcome
+projections $\Pi_{iy}$ we have $p_{iy}=\norm{\Pi_{iy}\xi}^2$ and
+$\te p_{iy}=\norm{\Pi_{iy}\te\xi}^2$, so
+\begin{align*}
+ \sum_{i,y}(\sqrt{p_{iy}}-\sqrt{\te p_{iy}})^2
+ &\le\sum_{i,y}\norm{\Pi_{iy}(\xi-\te\xi)}^2\\
+ &=\norm{\xi-\te\xi}^2\le\delta(U)^2.
+\end{align*}
+Replacing one gate thus changes $L_f$ by at most
+$3\delta(U)\norm f_\infty$.
+
+\step{Iterating from the stationary memory}
+Put $\delta=\delta(U)$. Let $\alpha(f)$ be the supremum of $L_f$ for the joint law of
+$I$ and any measurement on Bob's initial registers $JN$.
+In particular $\alpha(f)\le\norm f_\infty$.
+Now measure Bob's new memory after one step, with outcome $Y_*$. With
+$U$ the supremum for $I'$ is again $\alpha(f)$ by balance. With $L$,
+Bob's experiment is a measurement on his old memory with local
+ancillas. Given $I$, its outcome $Y_*$ is then independent of $X$, and
+averaging first over $X$ and then given $Y_*$ we find
+\begin{align*}
+ \E_L[f(I')\mid I,Y_*]&=(Pf)(I),\\
+ \E_L[f(I')\mid Y_*]&=\E_L[(Pf)(I)\mid Y_*].
+\end{align*}
+So under $L$ the value of $L_f$ for $(I',Y_*)$ is the value of $L_{Pf}$
+for $(I,Y_*)$, and this is at most $\alpha(Pf)$. Changing back from $L$
+to $U$ costs at most $3\delta\norm f_\infty$. Taking the supremum over
+the measurements, we obtain
+\[
+ \alpha(f)\le\alpha(Pf)+3\delta\norm f_\infty .
+\]
+The same comparison applies to the report $\htg$.
+For $f_z(a)=\mathbf 1_{\{a=z\}}-1/q$ we have
+$\E_L[f_z(Z)\mid I,\htg]=g_z(I)$. Thus, for the actual law $p$
+of $(Z,\htg)$,
+\begin{align*}
+ L_{f_z}(p)
+ &\le3\delta+\alpha(g_z)\\
+ &\le3\delta+3\delta\norm{g_z}_\infty+\alpha(Pg_z)\\
+ &\le\cdots\\
+ &\le3\delta\left(1+\sum_{t=0}^{s-1}\norm{P^t g_z}_\infty\right)
+                       +\norm{P^s g_z}_\infty\\
+ &\le3\delta k^2+\norm{P^s g_z}_\infty .
+\end{align*}
+The last line uses Lemma~\ref{lem:perm} and $1+k(k-1)\le k^2$. Letting
+$s$ grow, we get $L_{f_z}(p)\le3\delta k^2$.
+
+\step{From $L_f$ to the score}
+Since $Z$ is uniform, $\ln x\le x-1$ now gives
+\begin{align*}
+ (\ln2)I(Z;\htg)
+ &=\sum_{z,y:p_{zy}>0}p_{zy}\ln\frac{q\,p_{zy}}{p_y}\\
+ &\le\sum_{z,y:p_y>0}p_{zy}\Big(\frac{q\,p_{zy}}{p_y}-1\Big)\\
+ &=q\sum_{z,y:p_y>0}\frac{(p_{zy}-p_y/q)^2}{p_y}\\
+ &=q\sum_z L_{f_z}(p)^2\le 9q^2\delta^2 k^4,
+\end{align*}
+which is~\eqref{eq:index}.
+For $U_n$, a score of at least $1/(2n)$ and $\delta\le4/n$ give
+\[
+ \frac1{2n}\le j_\ra\le\frac{144q^2 k^4}{n^2\ln2}
+ \quad\Longrightarrow\quad
+ k\ge\left(\frac{n\ln2}{288q^2}\right)^{1/4}.
+\]
+
+\Needspace{9\baselineskip}
+\step{A clock and one bit}
+It remains to construct a stationary choice with $2n$ index states.
+Write the index as $(t,b)\in\mathbb Z_n\times\{0,1\}$
+and the fresh symbol as $(x,u)\in\{0,1\}\times[q/2]$.
+Advance the clock modulo $n$ and set
+\[
+ \big((t,b),(x,u)\big)\longmapsto
+ \begin{cases}
+ ((t+1,x),(b,u)),& t=0,\\
+ ((t+1,b),(x,u)),& t\ne0 .
+ \end{cases}
+\]
+This is a permutation, since the clock determines which transposition
+to undo. At phase $0$ the fresh bit $x$ takes the place of the stored
+bit $b$. Bob reports $b$, and the parties begin the $n$-call
+controlled-sign protocol on $x$. In all other phases the fresh symbol
+passes straight through and Bob reports $\bot$.
+Initialize with a shared uniform phase, a fair stored bit and
+the corresponding partial protocol. This law is stationary.
+At phase $0$ the saved decision is $b$. Since the report reveals
+the phase flag, which is independent of the target, we have
+\[
+ I(Z;\htg)=\Pr\{t=0\}\,H(b)=1/n,\qquad k=2n .\qedhere
+\]
+\end{proof}
+
+The bounds on $k_n$ concern only the classical index in
+\eqref{eq:pi}. We do not know whether a sublinear number of index
+states suffices in this model.
+
+\Needspace{6\baselineskip}
+\section*{Use of generative AI}
+
+Most of the arguments in this paper are the author's own. The author
+used ChatGPT (OpenAI) to verify the arguments and check the proofs. In
+these conversations ChatGPT also suggested some simpler ideas,
+improvements and possible extensions, which the author incorporated in
+their own words. In two steps ChatGPT supplied the argument without much
+input from the author. The first is the proof of the lower bound
+$\delta(V)/8\le s(V)$ in Lemma~\ref{lem:dist}. The second is the estimate
+of the perturbation term in the proof of Proposition~\ref{prop:ent},
+where the coefficients of the matrix $N$ are divided into those of
+comparable size and the rest. ChatGPT was also used to study and
+understand related papers, to edit the exposition, and for proofreading.
+The author edited the manuscript as required and takes full
+responsibility for its content.
+
+\Needspace{8\baselineskip}
+\begin{thebibliography}{99}
+
+\bibitem{BPTV}
+K.~Barsse, P.~Perinotti, A.~Tosini and L.~Vaglini,
+\paper{10.1103/PhysRevResearch.6.043305}{Causal influence versus signaling
+for interacting quantum channels},
+Phys. Rev. Research \textbf{6} (2024), 043305.
+
+\bibitem{BGNP}
+D.~Beckman, D.~Gottesman, M.~A.~Nielsen and J.~Preskill,
+\paper{10.1103/PhysRevA.64.052309}{Causal and localizable quantum operations},
+Phys. Rev. A \textbf{64} (2001), 052309.
+
+\bibitem{Teleport}
+C.~H.~Bennett, G.~Brassard, C.~Cr\'epeau, R.~Jozsa,
+A.~Peres and W.~K.~Wootters,
+\paper{10.1103/PhysRevLett.70.1895}{Teleporting an unknown quantum state
+via dual classical and Einstein--Podolsky--Rosen channels},
+Phys. Rev. Lett. \textbf{70} (1993), 1895--1899.
+
+\bibitem{BHLS}
+C.~H.~Bennett, A.~W.~Harrow, D.~W.~Leung and J.~A.~Smolin,
+\paper{10.1109/TIT.2003.814935}{On the capacities of bipartite
+Hamiltonians and unitary gates},
+IEEE Trans. Inform. Theory \textbf{49} (2003), 1895--1911.
+
+\bibitem{Berry}
+D.~W.~Berry,
+\paper{10.1103/PhysRevA.76.062302}{Lower bounds for communication
+capacities of two-qudit unitary operations},
+Phys. Rev. A \textbf{76} (2007), 062302.
+
+\bibitem{CLL}
+A.~M.~Childs, D.~W.~Leung and H.-K.~Lo,
+\paper{10.1142/S0219749906001621}{Two-way quantum communication channels},
+Int. J. Quantum Inf. \textbf{4} (2006), 63--83.
+
+\bibitem{HL}
+A.~W.~Harrow and D.~W.~Leung,
+\paper{10.1109/TIT.2011.2158468}{A communication-efficient nonlocal
+measurement with application to communication complexity and bipartite
+gate capacities},
+IEEE Trans. Inform. Theory \textbf{57} (2011), 5504--5508.
+
+\bibitem{HS}
+A.~W.~Harrow and P.~W.~Shor,
+\paper{10.1109/TIT.2009.2034899}{Time reversal and exchange symmetries
+of unitary gate capacities},
+IEEE Trans. Inform. Theory \textbf{56} (2010), 462--475.
+
+\bibitem{SS}
+F.~Salek and G.~Smith,
+\href{https://arxiv.org/abs/2612.20853}{\emph{A single-letter
+characterization of the broadcast channel capacity region}},
+preprint, arXiv:2612.20853 (2026).
+
+\bibitem{Shannon}
+C.~E.~Shannon, \emph{Two-way communication channels},
+in \emph{Proceedings of the Fourth Berkeley Symposium on Mathematical
+Statistics and Probability}, Vol.~I, University of California Press,
+Berkeley, 1961, 611--644.
+
+\bibitem{VAMV}
+K.~Van Acoleyen, M.~Mari\"en and F.~Verstraete,
+\paper{10.1103/PhysRevLett.111.170501}{Entanglement rates and area laws},
+Phys. Rev. Lett. \textbf{111} (2013), 170501.
+
+\end{thebibliography}
+\end{document}

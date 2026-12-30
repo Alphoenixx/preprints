@@ -1,0 +1,2213 @@
+
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[inner=39mm,outer=39mm,top=35mm,bottom=35mm,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{microtype}
+\usepackage{xcolor,tikz}
+\definecolor{linkblue}{HTML}{174F74}
+\definecolor{joint}{HTML}{176774}
+\definecolor{local}{HTML}{435B79}
+\usepackage[colorlinks=true,allcolors=linkblue,bookmarksnumbered=true,
+  pdftitle={Uncomputable Capacities of Bipartite Unitaries}]{hyperref}
+
+\hypersetup{linktoc=all,bookmarksdepth=2}
+\setcounter{tocdepth}{1}
+\makeatletter
+\renewcommand*\l@section{\addvspace{.28em}\@dottedtocline{1}{0em}{2em}}
+\makeatother
+\pagestyle{myheadings}
+\markright{\small\hfill\textit{Uncomputable Capacities of Bipartite Unitaries}\hfill}
+\raggedbottom
+\emergencystretch=1em
+\allowdisplaybreaks[1]
+\numberwithin{equation}{section}
+\newtheorem{main}{Theorem}
+\renewcommand{\themain}{\Alph{main}}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\newtheorem{corollary}[lemma]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+\newtheorem{construction}[lemma]{Construction}
+
+\newcommand{\ket}[1]{\lvert #1\rangle}
+\newcommand{\bra}[1]{\langle #1\rvert}
+\newcommand{\ip}[2]{\langle #1\mid #2\rangle}
+\newcommand{\op}[1]{\ket{#1}\!\bra{#1}}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\id}{\mathbf 1}
+\newcommand{\tr}{\operatorname{Tr}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\C}{\mathbb C}
+\newcommand{\A}{\mathsf A}
+\newcommand{\B}{\mathsf B}
+\newcommand{\E}{\mathcal E}
+\newcommand{\capregion}{\mathcal C_E}
+\newcommand{\CS}{C_\Sigma^E}
+\newcommand{\dx}{\mathcal D}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\unif}[1]{\pi_{#1}}
+\newcommand{\hatt}[1]{\widehat{#1}}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\dd}{D_{\rm rel}}
+\newcommand{\TV}{\mathsf T}
+\newcommand{\hal}{M\!\downarrow}
+\newcommand{\nha}{M\!\uparrow}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\doi}[2]{\href{https://doi.org/#1}{#2}}
+\newcommand{\Hh}{\mathsf H}
+
+\title{\bfseries Uncomputable Capacities\\ of Bipartite Unitaries}
+\author{(author: see paper.pdf)\\[3pt]
+ \small Department of Computer Science and Engineering\\
+ \small Government College of Engineering and Ceramic Technology, Kolkata, India}
+\date{}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+We study the supremum of the increase in pure-state entanglement
+under one use of a bipartite unitary with arbitrary finite local
+ancillas. We prove that no algorithm approximates this gain within
+one ebit on all diagonal unitaries with eigenvalues in $\{1,-1\}$.
+From a Turing machine we construct a gate and an integer $K$.
+If the machine halts, one use implements $K$ controlled-$Z$ gates
+exactly and returns a finite catalyst. Otherwise the gain is at most
+$K-4$ ebits. In the first case one use sends $K$ bits each way
+with zero error. In the second, each adaptive rate is at most $K-4$
+bits per use, even with unlimited prior entanglement. We also rule
+out computable bounds on either ancillary dimension and on initial
+entanglement for one-ebit accuracy.
+\end{abstract}
+
+\pdfbookmark[1]{Contents}{frontcontents}
+\tableofcontents
+
+\section{Introduction and main results}\label{sec:intro}
+
+A controlled-$Z$ gate can create one ebit. With a shared ebit it can
+also send one bit in each direction at once
+\cite{EJPP,CLP}. How much of either resource can one obtain from a
+given finite table of signs?
+
+Let $T$ be a unitary on $\C^{d_A}\otimes\C^{d_B}$. For a unit vector
+$\psi$ on the two inputs and local ancillas $A',B'$, let $E(\psi)$ be
+the entropy in bits of either laboratory. The assisted entangling
+power \cite{LHL,BHLS,CY} is the supremum
+\begin{equation}\label{eq:gain}
+ \E(T)=\sup_{A',B',\psi}\Delta_T(\psi),
+ \qquad \Delta_T(\psi)=E((T\otimes\id)\psi)-E(\psi).
+\end{equation}
+The supremum runs over all finite ancillary dimensions. A \emph{diagonal
+sign gate} has diagonal entries in $\{1,-1\}$ in the product basis and
+all other entries zero. Our comparison gate is
+\begin{equation}\label{eq:C}
+ C_s\ket{x}\ket{y}=(-1)^{x\cdot y}\ket{x}\ket{y},
+ \qquad x,y\in\F^s.
+\end{equation}
+Thus $C_s$ consists of $s$ parallel controlled-$Z$ gates. An exact
+catalytic implementation uses local unitaries before and after one
+call, returning the same finite pure auxiliary state, in product with
+the output, for every data input \cite{VC}.
+
+Write $\hal$ or $\nha$ according as a Turing machine $M$ halts or
+runs forever on the empty input. We compare exact implementation
+with a bound valid for every input in \eqref{eq:gain}.
+
+\begin{main}\label{th:A}
+Given a Turing machine $M$ and an integer $c\ge4$, one can compute
+a diagonal sign gate $V$ of equal power-of-two local dimensions and
+an integer $K>c$ such that
+\begin{align*}
+ \hal &\ \Longrightarrow\ V\text{ implements } C_K
+                        \text{ exactly and catalytically},\\
+ \nha &\ \Longrightarrow\ \E(V)\le K-c.
+\end{align*}
+In both cases $\E(V)\le K+1/(2c)$.
+\end{main}
+
+The product of two uniform superpositions acquires $K$ ebits under
+$C_K$. In the halting case the catalyst contributes equally to the
+input and output entropies. In particular, $c=4$ separates a gain of
+at least $K$ from a gain of at most $K-4$.
+
+\begin{main}\label{th:B}
+No algorithm approximates $\E(T)$ to within one ebit on all diagonal
+sign gates of equal power-of-two local dimensions.
+\end{main}
+
+We next allow repeated calls, arbitrary local operations and unlimited
+prior entanglement. There is no other communication. Let $\capregion(T)$
+be the closed region of simultaneous classical rates with vanishing
+error, allowing adaptive protocols. Put
+\begin{equation}\label{eq:F}
+ \begin{aligned}
+ F_T(\lambda)&=\max_{(R,S)\in\capregion(T)}
+                   \{\lambda R+(1-\lambda)S\},\\
+ \CS(T)&=\max_{(R,S)\in\capregion(T)}(R+S)=2F_T(1/2).
+ \end{aligned}
+\end{equation}
+Here $R$ is the rate from Alice to Bob and $S$ the reverse rate.
+The reduction bounds the two rates separately.
+
+\begin{main}\label{th:C}
+For the map of Theorem~\ref{th:A},
+\begin{equation*}
+ \begin{aligned}
+ \hal &\ \Longrightarrow\ [0,K]^2\subseteq\capregion(V)
+                        \subseteq[0,K+1/c]^2,\\
+ \nha &\ \Longrightarrow\ \capregion(V)\subseteq[0,K-c]^2 .
+ \end{aligned}
+\end{equation*}
+In the first case a single call sends $K$ bits each way with zero
+error. In particular, simultaneously for every real
+$\lambda\in[0,1]$,
+\begin{align*}
+ \hal &\ \Longrightarrow\ F_V(\lambda)\ge K,\\
+ \nha &\ \Longrightarrow\ F_V(\lambda)\le K-c .
+\end{align*}
+\end{main}
+
+For $c=4$ the sum rate satisfies
+\[
+ \hal\ \Longrightarrow\ \CS(V)\ge2K,\qquad
+ \nha\ \Longrightarrow\ \CS(V)\le2K-8 .
+\]
+Thus even one bit of additive accuracy is impossible uniformly for
+the sum or for any fixed weight, including the two endpoints.
+
+\paragraph{Background.}
+In 2000 Eisert, Jacobs, Papadopoulos and Plenio determined the local
+resources needed to implement a remote controlled-\textsc{not}
+\cite[Theorem~1]{EJPP}. In 2001 Collins, Linden and Popescu used the
+same gate for simultaneous communication in opposite directions
+\cite[Sec.~IV]{CLP}. In 2002 Vidal and Cirac showed that entanglement
+returned at the end of a protocol can aid the simulation of a
+nonlocal operation \cite{VC}.
+
+In 2003 Leifer, Henderson and Linden studied the advantage of
+starting with entanglement \cite[Eq.~(1)]{LHL}. Bennett, Harrow, Leung
+and Smolin identified the asymptotic entanglement capacity with a
+one-use optimization and asked how large the ancillas must be
+\cite[Theorem~1S and Sec.~8.1]{BHLS}. That same year Berry and
+Sanders bounded the two-way sum rate by the entanglement gains of
+the gate and its inverse \cite[Eq.~(33)]{BS}.
+
+In 2005 Harrow and Leung proved that classical communication in
+both directions can be made coherent at the same rates
+\cite[Theorem~1]{HL}. In 2010 Harrow and Shor related reversal of the
+interaction to interchange of the two rates
+\cite[Corollary~2]{HS}. In particular, a self-adjoint gate has equal
+entanglement-assisted directional capacities. Even for a symmetric
+region, an upper bound on the sum need not give a sharp bound on
+either coordinate.
+
+In 2016 Chen and Yu asked whether the two ancillary dimensions can
+be bounded by the respective input dimensions
+\cite[Sec.~VI.A, Eqs.~(41)--(42)]{CY}. Their Proposition~19(ii)
+characterizes the controlled gates that attain the logarithm of the
+number of control terms. In general, even allowing one ebit of
+error, every computable dimension bound fails. The same holds for
+the entropy of the input.
+
+\begin{main}\label{th:D}
+For every total computable $f\colon\N\to\N$, there are arbitrarily
+large powers of two $d$ and diagonal sign gates $V$ of local dimension
+$d$ such that
+\[
+ \Delta_V(\psi)\ge\E(V)-1
+ \quad\Longrightarrow\quad
+ \min\{\dim A',\dim B',E(\psi)\}>f(d).
+\]
+One can take $V$ from the halting case of Theorem~\ref{th:A} and
+replace the hypothesis by $\Delta_V(\psi)\ge K-1$.
+\end{main}
+
+Nonlocal games also enter the study of irreversible channels.
+In 2020 Leditzky, Alhejji, Levin and Smith used them to prove
+undecidability of membership in a one-shot rate region for
+multiple-access channels \cite[Proposition~8]{LALS}. That year
+Ji, Natarajan, Vidick, Wright and Yuen announced
+$\mathrm{MIP}^{*}=\mathrm{RE}$ \cite{JNVWY}, the source of the game
+used here. In 2026 Bhattacharyya, Mehta and Zhao proved
+undecidability for a restricted one-shot zero-error capacity of
+classical--quantum channels \cite[Theorem~1.2]{BMZ}. Xiao's 2026
+preprint establishes uncomputability of the unassisted quantum
+capacity of a memoryless channel \cite[Theorem~1]{Xiao}.
+For reversible interactions we can determine the complexity of
+strict comparison with a rational threshold.
+
+For a real-valued function $G$ of gates, its strict lower cut is
+$\{(T,q):q\in\Q,\ G(T)>q\}$. A set is $\Sigma^0_1$-complete if it
+is computably enumerable and every computably enumerable set reduces
+to it by a computable many-one reduction.
+
+\begin{main}\label{th:E}
+Fix a computable real $\lambda\in[0,1]$. On gates with algebraic
+entries the strict lower cuts of $\E$, $\CS$ and
+$T\mapsto F_T(\lambda)$ are $\Sigma^0_1$-complete. Each remains
+complete on
+diagonal sign gates of equal power-of-two local dimensions.
+\end{main}
+
+\paragraph{Idea of the proof.}
+We put two phases on the diagonal. The first acts on the questions
+of a nonlocal game. The second acts on a longer pair of strings only
+when the answers win. A perfect strategy supplies the answers
+coherently. The difficulty in the converse is that the gate input can
+contain both questions and answers, correlated in any way.
+
+A small loss probability alone therefore says little about the game.
+If the first phase creates nearly as many ebits as it has control qubits,
+each question retains nearly its full entropy given the opposite
+laboratory. For communication in one direction we obtain this bound
+for one question, but only half as much for the other. We shorten
+the questions by a family of linear maps. Pairwise independence
+gives an average trace-distance bound strong enough to recover a
+strategy for the original game.
+
+For the second phase we dephase the long register before comparing
+entropies. The remaining error depends only on the short registers.
+Increasing the length of the second phase then excludes inputs with
+appreciable loss.
+
+\paragraph{Organization.}
+Section~\ref{sec:model} fixes the operational model.
+Sections~\ref{sec:gate}--\ref{sec:exact} construct the gate and its
+catalytic implementation. The estimates in
+Sections~\ref{sec:extract} and~\ref{sec:entropy} yield the gap in
+Section~\ref{sec:gap}. Section~\ref{sec:adaptive} passes to adaptive
+rates. Sections~\ref{sec:compute}--\ref{sec:consequences} treat
+ancillary resources, computability and exact one-use tasks.
+
+\paragraph{Conventions and notation.}
+Logarithms are to base two unless written $\ln$. We use $H$ for Shannon
+entropy, $S$ for von Neumann entropy and $h_2$ for binary entropy.
+We write $\psi_D$ for the marginal of $\op{\psi}$ on $D$ and
+$\unif D=\id_D/\dim D$. Products of register names denote joint
+systems. We omit identities on unused registers and local
+reorderings of tensor factors. Numbered citations to articles with
+a linked preprint refer to the numbering in that version.
+
+\section{Quantum interactions and operational capacities}\label{sec:model}
+
+We express entanglement gain as a difference of conditional
+entropies and specify the resources in each task. Let $A_0,B_0$ be the registers on which $T$ acts and put
+$\A=A_0A'$, $\B=B_0B'$. For $\phi=T\psi$,
+\begin{align}
+ \Delta_T(\psi)
+  &=S(\phi_{\A})-S(\psi_{\A})\notag\\
+  &=S(A_0\mid A')_\phi-S(A_0\mid A')_\psi,
+       \label{eq:conditional}
+\end{align}
+since $\phi_{A'}=\psi_{A'}$. The bounds
+$-\log d_A\le S(A_0\mid A')\le\log d_A$, their analogues on Bob's
+side and a product input give
+\begin{equation}\label{eq:finite}
+ 0\le\E(T)\le 2\log\min(d_A,d_B).
+\end{equation}
+We will use \eqref{eq:conditional} again when truncating the
+ancillas. To obtain a lower bound on $\E(T)$ from an implementation
+of \eqref{eq:C}, we specify which registers must be returned.
+
+\begin{definition}\label{def:cat}
+An exact catalytic implementation of $C_s$ by $T$ consists of a finite
+pure state $\eta$ on local auxiliary registers and products of local
+unitaries $W_1,W_2$ satisfying
+\begin{equation}\label{eq:catalysis}
+ W_2(T\otimes\id)W_1(\ket{\alpha}\ket{\eta})
+       =(C_s\ket{\alpha})\ket{\eta}
+ \qquad\text{for every }\alpha.
+\end{equation}
+Local blank registers are included in $\eta$. The local spaces admit
+the indicated data and gate factorizations.
+\end{definition}
+
+Let $\Hh_s$ be the $s$-qubit Hadamard transform and
+$\ket{+_s}=2^{-s/2}\sum_z\ket z$. Then
+\begin{align*}
+ C_s\ket{+_s}\ket{+_s}
+   &=2^{-s}\sum_{x,y}(-1)^{x\cdot y}\ket{x}\ket{y}\\
+   &=2^{-s/2}\sum_x\ket{x}\Hh_s\ket{x},\\
+ \Delta_T\bigl(W_1(\ket{+_s}\ket{+_s}\ket{\eta})\bigr)
+   &=s+E(\eta)-E(\eta)=s.
+\end{align*}
+Consequently \eqref{eq:catalysis} implies $\E(T)\ge s$.
+
+For communication we allow arbitrary local channels and local
+memories between calls. Each laboratory retains its own message.
+
+\begin{definition}\label{def:cap}
+An $N$-call protocol uses independent uniform messages $P,Q$ of sizes
+$m_N,n_N$, respectively, and a prior shared state independent of
+$(P,Q)$. The only interaction is $N$ uses of $T$. Bob estimates $P$
+and Alice estimates $Q$. A pair $(R,S)\ge0$ is achievable if
+\begin{align*}
+ e_N&=\Pr\{(\hatt P,\hatt Q)\ne(P,Q)\}\longrightarrow0,\\
+ \liminf_{N\to\infty}N^{-1}\log m_N&\ge R,\qquad
+ \liminf_{N\to\infty}N^{-1}\log n_N\ge S .
+\end{align*}
+The closure of these pairs is $\capregion(T)$.
+\end{definition}
+
+The prior and memories may have arbitrary finite dimensions depending
+on the protocol. This gives the same rates if one allows normal states
+on infinite-dimensional tensor-product laboratories. Indeed, purify
+the prior on one side and dilate the local channels to isometries,
+retaining their environments. Truncating the initial Schmidt expansion
+at rank $D$ changes the final outcome law in total variation by at most
+\[
+                \left(\sum_{i>D}s_i\right)^{1/2},
+\]
+where $s_i$ are the squared Schmidt coefficients. For a fixed block,
+a local isometry maps a finite span to a finite span. Expanding a gate
+in a finite sum of product operators preserves finiteness of both
+local spans. Taking their spans over all message pairs at each stage
+gives a finite realization of the truncated protocol.
+
+By \eqref{eq:finite} and Lemma~\ref{lem:sum}, $\capregion(T)$ is compact.
+Time sharing gives convexity. Thus the maxima in \eqref{eq:F} exist.
+
+\section{From nonlocal games to diagonal sign gates}\label{sec:gate}
+
+To obtain an exact identity in \eqref{eq:catalysis}, we need a game
+that admits a finite perfect strategy in the halting case.
+Theorem~12.6 of Ji, Natarajan, Vidick, Wright and Yuen
+\cite{JNVWY} gives an effective map from $M$ to a two-player game
+$G$ with finite classical questions and answers such that
+\begin{equation}\label{eq:mip}
+ \begin{aligned}
+ \hal &\ \Longrightarrow\ \text{some finite strategy wins with certainty},\\
+ \nha &\ \Longrightarrow\ \omega^*(G)\le\tfrac12.
+ \end{aligned}
+\end{equation}
+Here $\omega^*(G)$ is the supremum of the winning probability over
+finite-dimensional tensor-product strategies. A strategy uses a
+shared unit vector $\eta$ and local positive operators with
+\[
+ \sum_u M_u^x=\id,\qquad \sum_v N_v^y=\id,\qquad
+ \Pr(u,v\mid x,y)=\bra{\eta}M_u^x\otimes N_v^y\ket{\eta}.
+\]
+The question distribution $\mu$ and its support are computable by
+enumerating the random strings of the bounded verifier
+\cite[Definitions~5.1--5.3 and~5.33]{JNVWY}.
+
+\paragraph{A game with independent questions.}
+To put \eqref{eq:mip} in a form suited to a phase gate, embed both question sets in $\F^q$ and both answer sets in $\F^b$
+with $q,b\ge1$. Map each extra answer to a fixed valid answer.
+The new game $G_0$ uses independent uniform questions, the old
+predicate on $\supp\mu$ and automatic acceptance elsewhere. Put
+$\gamma=2^{-2q-1}$. For the conditional losses $p_{xy}$ we have
+\begin{align}
+ \hal &\ \Longrightarrow\ \exists\text{ finite strategy with }
+             p_{xy}=0\quad\text{for every }x,y,\notag\\
+ \nha &\ \Longrightarrow\
+  2^{-2q}\sum_{x,y}p_{xy}
+    \ge 2^{-2q}\sum_{x,y}\mu(x,y)p_{xy}
+    \ge\gamma \quad\text{for every strategy}.
+ \label{eq:game}
+\end{align}
+The first line uses zero loss on every pair of positive probability.
+For the second, restrict to the original questions and merge the
+padded answer outcomes.
+
+We amplify the loss in \eqref{eq:game}. In the game $\Gamma$ the
+referee samples $n$ independent question pairs from $G_0$ and
+requires a win on every coordinate. Each player sees its full
+question string before answering. Set
+\begin{equation}\label{eq:repeat}
+ s_*=\left\lceil\frac{128}{\gamma}\right\rceil,\qquad
+ n=\left\lceil\frac{128\{s_*(q+b)+8\}}{\gamma}\right\rceil,
+ \qquad m=nq .
+\end{equation}
+We will use
+\begin{equation}\label{eq:stronggame}
+ \begin{aligned}
+ \hal &\ \Longrightarrow\ \Gamma\text{ has a finite perfect strategy},\\
+ \nha &\ \Longrightarrow\ \omega^*(\Gamma)\le 2^{-8}.
+ \end{aligned}
+\end{equation}
+The first line follows by taking tensor products. The second is a
+case of parallel repetition for games with independent questions
+\cite{JPY,CS}. Lemma~\ref{lem:repeat} below gives a direct proof
+with the constants in \eqref{eq:repeat}.
+
+\paragraph{Several questions from one string.}
+The gate will test $\Gamma$ on several pairs of $m$-bit questions.
+For the prescribed integer $c\ge4$ put
+\begin{equation}\label{eq:lengths}
+ \ell=2^{16}(m+c+3),\qquad k=m+\ell,\qquad
+ \mathbb L=\mathbb F_{2^\ell}.
+\end{equation}
+Identify $\F^k$ with $\F^m\times\mathbb L$ and let
+$\operatorname{pr}_m\colon\mathbb L\to\F^m$ project onto the first $m$ binary
+coordinates in a fixed basis. For each $\alpha\in\mathbb L$ define
+\begin{equation}\label{eq:maps}
+                H_\alpha(z,r)=z+\operatorname{pr}_m(\alpha r).
+\end{equation}
+All maps are computable, for example by using the first monic
+irreducible binary polynomial of degree $\ell$ in lexicographic order.
+
+If $Z=(z,r)$ is uniform, $H_\alpha(Z)$ is uniform independently
+of $r$. For $\alpha\ne\alpha'$,
+\[
+ H_\alpha(Z)+H_{\alpha'}(Z)=\operatorname{pr}_m((\alpha+\alpha')r)
+\]
+is uniform and independent of $H_\alpha(Z)$, since multiplication
+by $\alpha+\alpha'$ is a bijection. Thus
+$H_\alpha(Z),H_{\alpha'}(Z)$ are independent uniform strings.
+We shall use this pairwise independence in Lemma~\ref{lem:average}.
+
+Let $w_\Gamma$ denote the predicate of $\Gamma$. For answer arrays
+$u=(u_\alpha)_\alpha$, $v=(v_\alpha)_\alpha$, each of length
+$a=2^\ell nb$ bits, define
+\begin{equation}\label{eq:w}
+ w(x,y,u,v)=\prod_{\alpha\in\mathbb L}
+       w_\Gamma(H_\alpha x,H_\alpha y,u_\alpha,v_\alpha).
+\end{equation}
+In the halting case use a separate copy of the perfect strategy for
+each $\alpha$. The product strategy wins every factor, and hence
+\eqref{eq:w}, with certainty for each fixed pair $x,y$.
+
+\paragraph{The interaction.}
+The first phase acts on $x,y$. The predicate \eqref{eq:w} controls
+the second phase.
+
+\begin{construction}\label{con:gate}
+Alice holds $X,A,I$ and Bob holds $Y,B,J$, of lengths $k,a,t$ qubits
+on each side. For $t\ge1$ put $h=k+a$, $K=k+t$. Let $W$ act on
+$I,J$ as $C_t$ if $w=1$ and as the identity if $w=0$, controlled
+by $X,Y,A,B$. With $C_k$ on $X,Y$, set $V=WC_k$. Explicitly,
+\begin{equation}\label{eq:gate}
+ V\ket{x,u,i}\ket{y,v,j}
+  =(-1)^{x\cdot y+w(x,y,u,v)\,i\cdot j}
+       \ket{x,u,i}\ket{y,v,j}.
+\end{equation}
+\end{construction}
+
+Thus $V^\dagger=V$ and the local dimension is $2^{h+t}$. Let
+$\Pi_{\rm loss}$ project onto the strings with $w=0$. For any
+input state $\rho$ including ancillary systems, put
+\begin{equation}\label{eq:p}
+             p(\rho)=\tr(\Pi_{\rm loss}\rho).
+\end{equation}
+Both phases preserve $p$. The questions in \eqref{eq:p} have the
+distribution present in $\rho$, which can be arbitrary.
+
+\section{Exact catalytic implementation}\label{sec:exact}
+
+In Construction~\ref{con:gate} the phase is constant over the
+winning answer branches at fixed $x,y,i,j$. We use this fact to
+erase the answers coherently.
+
+\begin{proposition}\label{prop:exact}
+If $\hal$, one use of $V$ implements $C_K$ exactly and catalytically.
+\end{proposition}
+
+\begin{proof}
+Let $\eta$ on $S_A S_B$ and the measurements $M^x,N^y$ realize the
+perfect strategy for \eqref{eq:w}. Choose unitaries $P_x$ on $AS_A$ and $Q_y$ on $BS_B$ extending
+\begin{align*}
+ P_x\ket0_A\ket{\alpha}
+   &=\sum_u\ket u_A\sqrt{M_u^x}\ket{\alpha},\\
+ Q_y\ket0_B\ket{\zeta}
+   &=\sum_v\ket v_B\sqrt{N_v^y}\ket{\zeta}.
+\end{align*}
+These maps on the blank subspaces are isometries since
+$\sum_u M_u^x=\id_{S_A}$ and $\sum_v N_v^y=\id_{S_B}$.
+Write
+\begin{align*}
+ P&=\sum_x\op{x}_X\otimes P_x,\qquad
+ Q=\sum_y\op{y}_Y\otimes Q_y,\\
+ R&=P\otimes Q,\qquad
+ \ket{\theta}=\ket0_A\ket0_B\ket{\eta},\\
+ \ket{\eta_{uv}^{xy}}
+   &=(\sqrt{M_u^x}\otimes\sqrt{N_v^y})\ket{\eta}.
+\end{align*}
+Perfect play gives, for every $x,y$,
+\begin{equation}\label{eq:vanish}
+ \sum_{u,v:\,w(x,y,u,v)=0}\norm{\eta_{uv}^{xy}}^2=0
+ \quad\Longrightarrow\quad
+ \eta_{uv}^{xy}=0\quad\text{whenever }w(x,y,u,v)=0.
+\end{equation}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=.52cm,font=\small,
+  loc/.style={draw=local,fill=local!8,line width=.65pt},
+  nonloc/.style={draw=joint,fill=joint!11,line width=.9pt}]
+ \foreach \y/\name in {7/S_A,6/{\ket0_A},5/X,4/I,3/J,2/Y,1/{\ket0_B},0/S_B}{
+   \draw[black!80] (0,\y) node[left] {$\name$} -- (9.3,\y);
+ }
+ \foreach \y/\name in {7/S_A,6/{\ket0_A},5/X,4/I,3/J,2/Y,1/{\ket0_B},0/S_B}{
+   \node[right] at (9.3,\y) {$\name$};
+ }
+ \draw[densely dashed,black!45] (-.65,3.5)--(9.95,3.5);
+ \foreach \x/\p/\q in {1.05/P/Q,6.85/{P^\dagger}/{Q^\dagger}}{
+   \draw[loc] (\x,4.66) rectangle ++(1.4,2.68)
+        node[pos=.5] {$\p$};
+   \draw[loc] (\x,-.34) rectangle ++(1.4,2.68)
+        node[pos=.5] {$\q$};
+ }
+ \draw[nonloc] (3.72,.6) rectangle (5.58,6.4)
+              node[pos=.5] {\large $V$};
+ \node[above] at (3.07,6) {$u$};
+ \node[above] at (3.07,1) {$v$};
+ \node[above] at (6.23,6) {$u$};
+ \node[above] at (6.23,1) {$v$};
+\end{tikzpicture}
+\caption{The circuit for $R^\dagger V R$. The shared registers
+$S_A,S_B$ bypass $V$ and return jointly to $\eta$.}
+\label{fig:circuit}
+\end{figure}
+
+For $z=(x,i,y,j)$, put $\epsilon_z=(-1)^{x\cdot y+i\cdot j}$.
+Reading Figure~\ref{fig:circuit} from left to right gives
+\begin{align*}
+ R\ket z\ket{\theta}
+   &=\sum_{u,v}\ket z\ket{u,v}\ket{\eta_{uv}^{xy}},\\
+ VR\ket z\ket{\theta}
+   &=\sum_{u,v}(-1)^{x\cdot y+w(x,y,u,v)i\cdot j}
+                    \ket z\ket{u,v}\ket{\eta_{uv}^{xy}}\\
+   &=\epsilon_z R\ket z\ket{\theta}
+                 \qquad\text{by \eqref{eq:vanish}},\\
+ R^\dagger VR\ket z\ket{\theta}
+   &=\epsilon_z\ket z\ket{\theta}.
+\end{align*}
+For arbitrary reference vectors $r_z$ this yields
+\[
+ \sum_z(R^\dagger VR\ket z\ket{\theta})\ket{r_z}
+     =\sum_z(C_K\ket z)\ket{\theta}\ket{r_z}.
+ \qedhere
+\]
+\end{proof}
+
+We shall use the following form of the two-way protocol of
+Collins, Linden and Popescu \cite[Sec.~IV]{CLP}. To exchange
+$m,n\in\F^s$, Alice and Bob share a further $s$ ebits in
+$\ket{\Phi_s}=2^{-s/2}\sum_z\ket z\ket z$. Define
+\[
+ X_m\ket z=\ket{z+m},\qquad Z_n\ket z=(-1)^{n\cdot z}\ket z.
+\]
+By $\Hh_s Z_z\Hh_s=X_z$ and \eqref{eq:C},
+\[
+ (\id\otimes\Hh_s) C_s(\id\otimes\Hh_s)
+     =\sum_z\op z\otimes X_z.
+\]
+Hence
+\begin{align}
+ \left(\sum_z\op z\otimes X_z\right)
+       (X_m\otimes Z_n)\ket{\Phi_s}
+    &=2^{-s/2}\sum_z(-1)^{n\cdot z}\ket{z+m}\ket m\notag\\
+    &=(-1)^{m\cdot n}\Hh_s\ket n\ket m .
+ \label{eq:exchange}
+\end{align}
+Alice applies $\Hh_s$ and both parties read their registers. The
+$s$ ebits in $\Phi_s$ are consumed. At $s=K$ the state $\theta$
+in Proposition~\ref{prop:exact} is returned.
+
+\section[Extracting a nonlocal strategy from an arbitrary input]%
+{Extracting a nonlocal strategy\\from an arbitrary input}\label{sec:extract}
+
+An input supported on one winning quadruple has $p=0$. The players
+may nevertheless be unable to answer independent questions.
+We give two estimates for replacing stored questions by independent
+ones. The second estimate will allow the two parties to have
+different amounts of information.
+
+\subsection{Replacing the stored questions}\label{sec:replace}
+
+Consider a game $G$ on independent uniform $s$-bit questions.
+A shared pure state $\psi$ contains local question labels $X,Y$
+and answer registers $A,B$. A label may be a function of a longer
+basis string. Let $p_G$ be the loss on reading these four labels.
+For the spectral projectors of the two question labels set
+\[
+ D_X=\sum_x\ket x_{\hatt X}\otimes\Pi_x^X,\qquad
+ D_Y=\sum_y\ket y_{\hatt Y}\otimes\Pi_y^Y .
+\]
+Let $\Pi_u^A,\Pi_v^B$ be the answer projectors. They commute
+with the question projectors. Write
+$\rho_{\hatt X\B}=(D_X\psi)_{\hatt X\B}$ and
+$\rho_{\hatt Y\A}=(D_Y\psi)_{\hatt Y\A}$. For $X$ put
+\begin{align}
+ \delta_X
+ &=s-S(\hatt X\mid\B)_\rho
+   =\dd(\rho_{\hatt X\B}\Vert\unif{\hatt X}\otimes\rho_\B),\notag\\
+ f_X&=f(\rho_{\hatt X\B},\unif{\hatt X}\otimes\rho_\B),\qquad
+ f(\rho,\sigma)=\norm{\sqrt\rho\sqrt\sigma}_1 .
+ \label{eq:deficit}
+\end{align}
+Here $\dd$ is relative entropy in bits and $f$ is root fidelity.
+We use \eqref{eq:deficit} with the parties interchanged to define
+$\delta_Y,f_Y$.
+
+We use local changes of purification as in the study of parallel
+repetition \cite[Lemmas~3.1 and~3.2]{CS}. The second estimate retains
+the overlap on one side.
+
+\begin{lemma}\label{lem:extract}
+For every such state,
+\begin{align}
+ \sqrt{1-\omega^*(G)}
+    &\le \sqrt{p_G}+\sqrt{\delta_X}+\sqrt{\delta_Y},
+            \label{eq:extraction}\\
+ f_X&\le \sqrt{p_G}+\sqrt{\omega^*(G)}+\sqrt{2(1-f_Y)}.
+            \label{eq:overlap}
+\end{align}
+Equation~\eqref{eq:overlap} also holds with $X,Y$ interchanged.
+\end{lemma}
+
+\begin{proof}
+Let $D=2^s$ and, on branches of positive probability, write
+\[
+ p_x=\norm{\Pi_x^X\psi}^2,\qquad
+ \ket{\psi_x}=p_x^{-1/2}\Pi_x^X\ket\psi,\qquad
+ \rho_x=(\psi_x)_\B .
+\]
+Thus $\rho_{\hatt X\B}=\sum_x p_x\op x\otimes\rho_x$ and
+$\rho_\B=\sum_xp_x\rho_x$.
+
+\paragraph{Step 1. The individual replacements.}
+The vectors $\psi_x,\psi$ purify $\rho_x,\rho_\B$ on the same space.
+By Uhlmann's theorem \cite[Theorem~3.22]{Watrous}, there are unitaries $L_x$
+on $\A$ with phases chosen so that
+\[
+              \bra{\psi_x}L_x\ket\psi=f(\rho_x,\rho_\B).
+\]
+Choose any $L_x$ at $p_x=0$. For
+$G_X=D^{-1/2}\sum_x\ket x_{\hatt X}\otimes L_x$, we obtain
+\begin{equation}\label{eq:localoverlap}
+ \ip{D_X\psi}{G_X\psi}
+  =\sum_x\sqrt{p_x/D}\,f(\rho_x,\rho_\B)=f_X .
+\end{equation}
+For eigenpairs $(r_i,e_i)$ and $(s_j,g_j)$ of $\rho$ and $\sigma$,
+set $a_{ij}=r_i|\ip{e_i}{g_j}|^2$. At finite relative entropy,
+Jensen's inequality gives
+\begin{align*}
+ \log f(\rho,\sigma)
+ &\ge\log\tr(\sqrt\rho\sqrt\sigma)
+     =\log\sum_{a_{ij}>0}a_{ij}\sqrt{s_j/r_i}\\
+ &\ge\tfrac12\sum_{a_{ij}>0}a_{ij}\log(s_j/r_i)
+     =-\tfrac12\dd(\rho\Vert\sigma).
+\end{align*}
+Hence
+\begin{equation}\label{eq:local}
+ \norm{(G_X-D_X)\psi}^2=2(1-f_X)
+ \le 2(1-2^{-\delta_X/2})\le\delta_X .
+\end{equation}
+Likewise Bob has $G_Y=D^{-1/2}\sum_y\ket y_{\hatt Y}\otimes K_y$
+with $\norm{(G_Y-D_Y)\psi}^2=2(1-f_Y)\le\delta_Y$.
+
+\paragraph{Step 2. The joint test.}
+Set $\nu=D_XD_Y\psi$, $\zeta=G_XD_Y\psi$, $\xi=G_XG_Y\psi$.
+Using \eqref{eq:localoverlap}, \eqref{eq:local} and commutation
+across the two laboratories, we obtain
+\begin{align}
+ \norm{\nu-\zeta}
+  &=\norm{D_Y(D_X-G_X)\psi}\le\sqrt{\delta_X},\notag\\
+ \norm{\zeta-\xi}
+  &=\norm{G_X(D_Y-G_Y)\psi}\le\sqrt{\delta_Y},\qquad
+ \ip{\nu}{\zeta}=f_X .
+ \label{eq:hybrid}
+\end{align}
+Let $\Lambda$ project onto loss for $\hatt X,\hatt Y,A,B$ as in
+Figure~\ref{fig:hybrid}. In particular, the test uses the new labels.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small,
+ st/.style={inner sep=3pt},seg/.style={draw=local,line width=.8pt},
+ proj/.style={->,draw=joint,densely dashed,line width=.65pt}]
+ \node[st] (a) at (0,0) {$D_XD_Y\psi$};
+ \node[st] (b) at (4.3,0) {$G_XD_Y\psi$};
+ \node[st] (c) at (8.6,0) {$G_XG_Y\psi$};
+ \node[st] (u) at (0,-1.47) {$\Lambda\nu$};
+ \node[st] (v) at (4.3,-1.47) {$\Lambda\zeta$};
+ \node[st] (w) at (8.6,-1.47) {$\Lambda\xi$};
+ \draw[seg] (a)--node[above] {$\le\sqrt{\delta_X}$} (b);
+ \draw[seg] (b)--node[above] {$\le\sqrt{\delta_Y}$} (c);
+ \draw[proj] (a)--node[right] {$\Lambda$} (u);
+ \draw[proj] (b)--node[right] {$\Lambda$} (v);
+ \draw[proj] (c)--node[right] {$\Lambda$} (w);
+ \draw[seg] (u)--node[below] {$\le\sqrt{\delta_X}$} (v);
+ \draw[seg] (v)--node[below] {$\le\sqrt{\delta_Y}$} (w);
+\end{tikzpicture}
+\caption{Successive local replacements and projection onto loss.
+Horizontal labels bound distances between vectors.}
+\label{fig:hybrid}
+\end{figure}
+
+On receiving $x,y$, the players apply $L_x,K_y$ to their shares of
+$\psi$ and measure $A,B$. Orthogonality of the fresh labels gives
+\begin{align*}
+ \norm{\Lambda\nu}^2&=p_G,\\
+ \norm{\Lambda\xi}^2
+ &=D^{-2}\sum_{x,y}\sum_{u,v:\,G\ {\rm rejects}\ (x,y,u,v)}
+     \norm{\Pi_u^A\Pi_v^B(L_x\otimes K_y)\psi}^2\\
+ &=\Pr\{\text{the resulting strategy loses}\}\ge1-\omega^*(G).
+\end{align*}
+The triangle inequality yields
+\[
+ \norm{\Lambda\xi}\le \norm{\Lambda\nu}+\norm{\nu-\zeta}
+        +\norm{\zeta-\xi}\le \sqrt{p_G}+\sqrt{\delta_X}+\sqrt{\delta_Y}.
+\]
+For the second estimate retain the overlap in \eqref{eq:hybrid}.
+Then
+\begin{align*}
+ f_X&\le |\ip{\nu}{\xi}|+\norm{\zeta-\xi}\\
+ &\le \norm{\Lambda\nu}\norm{\Lambda\xi}
+       +\norm{(\id-\Lambda)\nu}\norm{(\id-\Lambda)\xi}
+       +\sqrt{2(1-f_Y)}\\
+ &\le \sqrt{p_G}+\sqrt{\omega^*(G)}+\sqrt{2(1-f_Y)}.
+ \qedhere
+\end{align*}
+\end{proof}
+
+\subsection{The repetition count}\label{sec:repetition}
+
+We first use \eqref{eq:extraction} to prove \eqref{eq:stronggame}.
+Conditioning on a few wins introduces correlations. We bound their
+effect by the number of tested bits and the probability of those wins.
+
+\begin{lemma}\label{lem:repeat}
+If $\omega^*(G_0)\le1-\gamma$, the game $\Gamma$ of
+\eqref{eq:repeat} satisfies $\omega^*(\Gamma)\le 2^{-8}$.
+\end{lemma}
+
+\begin{proof}
+Suppose a finite strategy wins all $n$ coordinates with probability
+greater than $2^{-8}$. Prepare the questions in local uniform
+superpositions and compute the answers coherently as in
+Proposition~\ref{prop:exact}. In the resulting pure state $\psi$,
+\begin{equation}\label{eq:product}
+ \rho_{\hatt{X^n}\B}=\unif{\hatt{X^n}}\otimes\rho_\B,\qquad
+ \rho_{\hatt{Y^n}\A}=\unif{\hatt{Y^n}}\otimes\rho_\A .
+\end{equation}
+Indeed, at any fixed local question the answer computation is a
+local isometry. It leaves the other laboratory's marginal unchanged.
+
+Let $q_S$ be the probability of winning every coordinate in
+$S\subseteq\{1,\ldots,n\}$. Starting with $S=\varnothing$, add an
+index $i$ whenever its conditional loss given these wins exceeds
+$\gamma/16$. Then
+\[
+    q_{S\cup\{i\}}<(1-\gamma/16)q_S,\qquad q_S>2^{-8}.
+\]
+Since $(1-\gamma/16)^{s_*}\le \exp(-8)<2^{-8}$, the procedure
+stops with $|S|<s_*$. Let $\psi^S$ be the normalized projection
+of $\psi$ onto these wins. Every coordinate has loss at most
+$\gamma/16$ in $\psi^S$.
+
+For a string $z$ of Alice's questions and answers on $S$, let $P_z$
+select that string and let $Q_z$ select the compatible winning
+strings on Bob's side. With $J=2^{(q+b)|S|}$ we have
+\[
+ \ket{\psi^S}=q_S^{-1/2}\sum_{z=1}^{J}(P_z\otimes Q_z)\ket\psi .
+\]
+Write $\rho^z$ for the subnormalized marginal on $\hatt{X^n}\B$
+obtained by projecting onto $P_z$ and copying $X^n$. The projectors
+$P_z$ commute with the copy and are mutually orthogonal. By
+\eqref{eq:product},
+\begin{align*}
+ \sum_z \rho^z&=\unif{\hatt{X^n}}\otimes\rho_\B,\\
+ \rho^S_{\hatt{X^n}\B}
+   &=q_S^{-1}\sum_z(\id\otimes Q_z)\rho^z(\id\otimes Q_z)\\
+   &\le (J/q_S)\,\unif{\hatt{X^n}}\otimes\sigma_\B,\qquad
+      \sigma_\B=J^{-1}\sum_z Q_z\rho_\B Q_z .
+\end{align*}
+The inequality uses $\rho^z\le\sum_{z'}\rho^{z'}$ term by term.
+Since $\tr\sigma_\B\le1$, we can increase $\sigma_\B$ to a state.
+Now define the deficits of \eqref{eq:deficit} in $\psi^S$, one
+coordinate at a time. By strong subadditivity and operator
+monotonicity of $\log$,
+\begin{align*}
+ \sum_{i=1}^n\delta_{X_i}
+ &\le nq-S(\hatt{X^n}\mid\B)_{\rho^S}\\
+ &\le\dd(\rho^S_{\hatt{X^n}\B}\Vert
+                    \unif{\hatt{X^n}}\otimes\sigma_\B)\\
+ &\le\log(J/q_S)\le s_*(q+b)+8 .
+\end{align*}
+The second inequality adds $\dd(\rho_\B^S\Vert\sigma_\B)\ge0$.
+The same estimate for $Y^n$ gives an index $i$ with
+\[
+  \delta_{X_i}+\delta_{Y_i}
+      \le\frac{2\{s_*(q+b)+8\}}n\le\frac{\gamma}{64}.
+\]
+Apply \eqref{eq:extraction} to coordinate $i$ of $\psi^S$. This gives
+\[
+ \sqrt\gamma\le\sqrt{\gamma/16}+2\sqrt{\gamma/64}
+                 =\tfrac12\sqrt\gamma ,
+\]
+a contradiction.
+\end{proof}
+
+\subsection{An average over shorter questions}\label{sec:shorter}
+
+For the directional bound, one of the deficits may be comparable
+to $k$. We use pairwise independence in \eqref{eq:maps} to average
+distinguishing tests for the shorter questions. Let
+$\TV(\rho,\sigma)=\tfrac12\norm{\rho-\sigma}_1$.
+
+\begin{lemma}\label{lem:average}
+Let $Z$ be a classical $k$-bit string with arbitrary quantum side
+information $D$. For the maps in \eqref{eq:maps}, with $\alpha$
+uniform in $\mathbb L$,
+\begin{equation}\label{eq:average}
+ \EE_\alpha\,\TV(\rho_{H_\alpha(Z)D},\pi^{(m)}\otimes\rho_D)
+      \le\sqrt{\frac{k-S(Z\mid D)_\rho+1}{\ell}} .
+\end{equation}
+Here $\pi^{(m)}=2^{-m}\id$ is the uniform state on $m$ bits.
+\end{lemma}
+
+\begin{proof}
+Write $\rho_{ZD}=\sum_z\op z\otimes\rho_z$ with subnormalized
+$\rho_z$. For each $\alpha$, choose an optimal binary test
+$\sum_u\op u\otimes T_{\alpha u}$ for the trace distance in
+\eqref{eq:average}. Such a block diagonal test is obtained by taking
+the positive spectral projection of each difference block. Put
+\[
+ \bar T_\alpha=2^{-m}\sum_u T_{\alpha u},\qquad
+ A_{\alpha z}=T_{\alpha,H_\alpha z}-\bar T_\alpha,\qquad
+ A_z=\EE_\alpha A_{\alpha z}.
+\]
+For $A=\sum_z\op z\otimes A_z$ and $\rho=\rho_{ZD}$,
+\begin{align*}
+ -\id&\le A_{\alpha z}\le\id,\qquad 0\le A^2\le\id,\\
+ \tr(\rho A)
+    &=\EE_\alpha\sum_z\tr(\rho_z A_{\alpha z})
+      =\EE_\alpha\,\TV(\rho_{H_\alpha(Z)D},\pi^{(m)}\otimes\rho_D).
+\end{align*}
+
+The next average uses a uniform string $z$, regardless of its
+distribution in $\rho$. For $\alpha\ne\alpha'$,
+\begin{align*}
+ 2^{-k}\sum_z A_{\alpha z}A_{\alpha' z}
+ &=2^{-2m}\sum_{u,v}
+     (T_{\alpha u}-\bar T_\alpha)(T_{\alpha' v}-\bar T_{\alpha'})=0.
+\end{align*}
+Consequently
+\begin{equation}\label{eq:secondmoment}
+ 2^{-k}\sum_z A_z^2
+   =2^{-2\ell}\sum_\alpha 2^{-k}\sum_z A_{\alpha z}^2
+   \le2^{-\ell}\id .
+\end{equation}
+With $\sigma=\unif Z\otimes\rho_D$, use $A^2$ as a binary test.
+By nonnegativity of the variance and \eqref{eq:secondmoment},
+\[
+ P=\tr(\rho A^2)\ge(\tr\rho A)^2,\qquad
+ Q=\tr(\sigma A^2)\le 2^{-\ell}.
+\]
+If $Q=0$, then $P=0$ by support inclusion. Otherwise, relative
+entropy decreases under the test, so
+\begin{align*}
+ k-S(Z\mid D)_\rho
+ &=\dd(\rho\Vert\sigma)\\
+ &\ge P\log\frac P Q+(1-P)\log\frac{1-P}{1-Q}\\
+ &\ge P\log(1/Q)-h_2(P)\ge \ell P-1.
+\end{align*}
+Taking square roots proves \eqref{eq:average}.
+\end{proof}
+
+We now apply the two estimates to the gate labels. For a pure
+input $\psi$ write
+\begin{equation}\label{eq:xyentropy}
+ s_X(\psi)=S(\hatt X\mid\B)_{D_X\psi},\qquad
+ s_Y(\psi)=S(\hatt Y\mid\A)_{D_Y\psi}.
+\end{equation}
+Both quantities are in $[0,k]$.
+
+\begin{proposition}\label{prop:exclude}
+Suppose $\nha$ and $p(\psi)\le 2^{-8}$. The inequalities
+\begin{equation}\label{eq:excluded}
+ \max(s_X(\psi),s_Y(\psi))\ge k-c-1,\qquad
+ \min(s_X(\psi),s_Y(\psi))\ge \frac{k-c-1}{2}
+\end{equation}
+cannot hold together.
+\end{proposition}
+
+\begin{proof}
+Suppose they do and take $s_X\ge s_Y$, interchanging the players and
+their roles in $\Gamma$ if needed. Let $T^X_\alpha,T^Y_\alpha$ be
+the trace distances in \eqref{eq:average} for the two copied
+questions with side information $\B,\A$, respectively. Equations~\eqref{eq:lengths} and~\eqref{eq:average} give
+\begin{align}
+ \EE_\alpha T^X_\alpha
+  &\le\sqrt{(c+2)/\ell}\le 2^{-8},\notag\\
+ \EE_\alpha T^Y_\alpha
+  &\le\sqrt{(k+c+3)/(2\ell)}
+     =\sqrt{\tfrac12(1+2^{-16})}<\tfrac34 .
+ \label{eq:twodist}
+\end{align}
+
+Fix $\alpha$ and apply Lemma~\ref{lem:extract} to the game $\Gamma$,
+with stored labels $X_\alpha=H_\alpha(X)$, $Y_\alpha=H_\alpha(Y)$
+and answers $u_\alpha,v_\alpha$ from \eqref{eq:w}. A loss on this
+coordinate implies a loss in \eqref{eq:w}. Equation~\eqref{eq:overlap}
+with the two labels interchanged gives
+\begin{align*}
+ 1-T^Y_\alpha\le f_{Y_\alpha}
+ &\le\sqrt{p(\psi)}+\sqrt{\omega^*(\Gamma)}
+                         +\sqrt{2(1-f_{X_\alpha})}\\
+ &\le\tfrac18+\sqrt{2T^X_\alpha}.
+\end{align*}
+Indeed, by \eqref{eq:stronggame} both square roots in the first
+sum are at most $1/16$. For a measurement attaining root fidelity
+\cite[Theorem~3.24]{Watrous}, with outcome laws $a,b$,
+\[
+ f(\rho,\sigma)=\sum_i\sqrt{a_ib_i}
+ \ge\sum_i\min(a_i,b_i)
+ =1-\tfrac12\sum_i|a_i-b_i|\ge1-\TV(\rho,\sigma).
+\]
+Averaging over $\alpha$ and using \eqref{eq:twodist} gives
+\[
+ \tfrac14<1-\EE_\alpha T^Y_\alpha
+       \le\tfrac18+\sqrt{2\EE_\alpha T^X_\alpha}
+       \le\tfrac18+\frac{\sqrt2}{16}<\tfrac14 .
+ \qedhere
+\]
+\end{proof}
+
+\section{Entropy estimates for conditional phase gates}\label{sec:entropy}
+
+We connect the two conditional entropies in \eqref{eq:xyentropy}
+to the gains from $C_k$. We then bound the contribution of the
+long phase without a continuity error proportional to $t$.
+
+For an external classical register $P$ and a state $\rho$ on
+$P\A\B$ put
+\begin{equation}\label{eq:g}
+ g_T^\to(\rho)=I(P:\B)_{T\rho T^\dagger}-I(P:\B)_\rho .
+\end{equation}
+Define $g_T^\leftarrow$ by interchanging $\A$ and $\B$. The label
+$P$ can be correlated arbitrarily with the laboratories.
+
+\subsection{Two purifications of the message ensemble}\label{sec:flags}
+
+We first compute the effect of a controlled unitary
+$T=\sum_z\op z_Z\otimes T_z$. Alice holds the $s$ control qubits $Z$
+and $T_z$ acts on Bob's system. Write $\dx_Z$ for dephasing in the
+control basis. On a pure state
+$\nu$, measuring $Z$ gives pure branches $\nu_z$ of probabilities
+$p_z$. Hence
+\begin{align}
+ S(\hatt Z\mid\B)_{D_Z\nu}
+   &=H((p_z)_z)+\sum_z p_z S((\nu_z)_\B)-S(\nu_\B)\notag\\
+   &=S(\dx_Z\nu_\A)-S(\nu_\A).
+ \label{eq:coherence}
+\end{align}
+Since $\dx_Z(T\nu)_\A=\dx_Z\nu_\A$ and dephasing cannot decrease
+entropy,
+\begin{equation}\label{eq:controlledE}
+             \Delta_T(\nu)\le S(\hatt Z\mid\B)_{D_Z\nu}\le s .
+\end{equation}
+For a labelled input, retain the measured control $\hatt Z$.
+On the measured state $T$ acts on $\hatt Z\B$ by a controlled
+unitary. Forgetting $\hatt Z$ preserves both $P\B$ marginals. Thus
+\begin{align}
+ I(P:\hatt Z\B)_{\rm out}&=I(P:\hatt Z\B)_{\rm in},\notag\\
+ g_T^\to
+ &= I(P:\hatt Z\mid\B)_{\rm in}
+     -I(P:\hatt Z\mid\B)_{\rm out}\notag\\
+ &\le S(\hatt Z\mid\B)_{\rm in}-S(\hatt Z\mid P\B)_{\rm in}\notag\\
+ &\le S(\hatt Z\mid\B)_{\rm in}\le s .
+ \label{eq:controlled}
+\end{align}
+We used strong subadditivity and the nonnegativity of conditional
+entropy for the classical register $\hatt Z$.
+
+The phase $C_k$ can be controlled from either side. In particular,
+\begin{equation}\label{eq:both}
+       \Delta_{C_k}(\nu)\le\min\{s_X(\nu),s_Y(\nu)\}.
+\end{equation}
+For information gain, we use a different purification for each
+control.
+
+\begin{lemma}\label{lem:flags}
+Let $g=g_{C_k}^\to(\rho)$ and $\rho'=C_k\rho C_k$. Set
+\[
+ d_1=S(\B)_{\rho'}-S(\B)_\rho,\qquad
+ d_2=S(\B\mid P)_\rho-S(\B\mid P)_{\rho'} .
+\]
+Then $d_1+d_2=g$. There exist two pure states with
+$p(\psi_1)=p(\psi_2)=p(\rho)$ such that
+\begin{equation}\label{eq:flags}
+ \begin{array}{c|cc}
+    &s_X&s_Y\\ \hline
+  \psi_1&\ge g&\ge d_1\\
+  \psi_2&\ge d_2&\ge g
+ \end{array}
+\end{equation}
+with all additional local systems included in the laboratories.
+\end{lemma}
+
+\begin{proof}
+Write $\rho=\sum_z p_z\op z_P\otimes\rho_z$ and purify each $\rho_z$
+to $\ket{\alpha_z}$ with the purifying system on Alice's side.
+Let $\ket{\beta_z}=C_k\ket{\alpha_z}$. Consider
+\begin{align*}
+ \ket{\psi_1}&=\sum_z\sqrt{p_z}\ket z_{P_A}\ket{\alpha_z},\\
+ \ket{\psi_2}&=\sum_z\sqrt{p_z}\ket z_{P_A}\ket z_{P_B}\ket{\beta_z}.
+\end{align*}
+The first state purifies the averaged input. The second
+purifies the averaged output, with an extra record on Bob's side.
+In this proof $\B$ denotes his original laboratory, so that his
+full system for $\psi_2$ is $\B P_B$. The test
+$\Pi_{\rm loss}$ ignores the records and commutes with $C_k$, so
+both losses equal $p(\rho)$.
+
+The $\hatt X\B$ marginal of $D_X\psi_1$ is the input marginal in
+\eqref{eq:controlled}. Bob's marginals before and after $C_k$ are
+$\rho_\B,\rho'_\B$. Therefore
+\[
+   s_X(\psi_1)\ge g,\qquad s_Y(\psi_1)\ge\Delta_{C_k}(\psi_1)=d_1 .
+\]
+For $\psi_2$, $C_k^2=\id$ gives
+\begin{align*}
+ s_X(\psi_2)&\ge\Delta_{C_k}(\psi_2)\\
+    &=\{H(P)+S(\B\mid P)_\rho\}
+       -\{H(P)+S(\B\mid P)_{\rho'}\}=d_2 .
+\end{align*}
+At fixed $Y=y$, $C_k$ acts on Alice alone. Thus
+\[
+ \dx_Y\rho'_{P\B}=\dx_Y\rho_{P\B},\qquad
+ I(P:\B)_{\dx_Y\rho'}\le I(P:\B)_\rho .
+\]
+It follows that
+\begin{align*}
+ g&\le I(P:\B)_{\rho'}-I(P:\B)_{\dx_Y\rho'}\\
+  &=S(\B)_{\rho'}-S(\B)_{\dx_Y\rho'}
+       +S(\B\mid P)_{\dx_Y\rho'}-S(\B\mid P)_{\rho'}\\
+  &\le \sum_z p_z
+   \bigl[S(\dx_Y(\beta_z)_\B)-S((\beta_z)_\B)\bigr]\\
+  &=S(\dx_Y(\psi_2)_{\B P_B})-S((\psi_2)_{\B P_B})\\
+  &=s_Y(\psi_2).
+\end{align*}
+Here $(\psi_2)_{\B P_B}=\sum_z p_z(\beta_z)_\B\otimes\op z_{P_B}$,
+so the two terms $H(P)$ cancel before we apply \eqref{eq:coherence}
+on Bob's side. Expanding both mutual informations in
+\eqref{eq:g} gives $g=d_1+d_2$.
+\end{proof}
+
+The two states in \eqref{eq:flags} can each leave only half of
+one question's entropy, even at $g=k$. To see this for the short
+phase alone, let $k=2j$ and write
+$\ket{\widetilde r}=\Hh_j\ket r$. For independent uniform
+$r,s\in\F^j$ take, in two groups of $j$ pairs,
+\begin{align*}
+ \ket{\alpha_{rs}}
+  &=\ket{r}\ket{+_j}\otimes C_j\bigl(\ket{+_j}\ket{\widetilde s}\bigr),\\
+ C_{2j}\ket{\alpha_{rs}}
+  &=\ket r\ket{\widetilde r}\otimes\ket{+_j}\ket{\widetilde s}.
+\end{align*}
+Bob's conditional marginals before and after the phase are
+\[
+ \op{+_j}\otimes\pi^{(j)},\qquad
+ \op{\widetilde r}\otimes\op{\widetilde s},
+\]
+respectively. Thus $d_1=2j-j=j$, $d_2=j-0=j$ and $g=2j$.
+Dephasing Bob's input adds $j$ bits of entropy. In $\psi_2$,
+Bob's record specifies the first $j$ bits of $X$ and the remaining
+$j$ are uniform and independent of him. By \eqref{eq:coherence}
+and \eqref{eq:flags},
+\[
+ (s_X(\psi_1),s_Y(\psi_1))=(2j,j),\qquad
+ (s_X(\psi_2),s_Y(\psi_2))=(j,2j).
+\]
+
+Return to the game and put $\tau=k-c-1$. For $\nha$ and
+$p\le 2^{-8}$ we claim that
+\begin{equation}\label{eq:shortgap}
+    \Delta_{C_k}<\tau,\qquad
+    g_{C_k}^\to<\tau,\qquad g_{C_k}^\leftarrow<\tau ,
+\end{equation}
+each for its own input. Indeed, \eqref{eq:both} and
+Proposition~\ref{prop:exclude} give the first inequality.
+If $g\ge\tau$ in Lemma~\ref{lem:flags}, then
+\begin{align*}
+ d_1\ge\tau/2 &\ \Longrightarrow\
+    (s_X(\psi_1),s_Y(\psi_1))\in[\tau,k]\times[\tau/2,k],\\
+ d_2\ge\tau/2 &\ \Longrightarrow\
+    (s_X(\psi_2),s_Y(\psi_2))\in[\tau/2,k]\times[\tau,k].
+\end{align*}
+At least one premise holds since $d_1+d_2\ge\tau$. Both rectangles
+in Figure~\ref{fig:regions} are excluded by
+Proposition~\ref{prop:exclude}. Reversing the laboratories proves
+the third inequality in \eqref{eq:shortgap}.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1.33cm,y=.94cm,font=\small]
+ \fill[joint!18] (3.25,1.65) rectangle (4.7,4.7);
+ \fill[local!20] (1.65,3.25) rectangle (4.7,4.7);
+ \fill[joint!34] (3.25,3.25) rectangle (4.7,4.7);
+ \draw[thin,black!60] (0,4.7)--(4.7,4.7)--(4.7,0);
+ \draw[densely dotted,black!65] (0,1.65)--(3.25,1.65)
+     (1.65,0)--(1.65,3.25) (0,3.25)--(1.65,3.25)
+     (3.25,0)--(3.25,1.65);
+ \draw[line width=.8pt,joint] (3.25,4.7)--(3.25,1.65)--(4.7,1.65);
+ \draw[line width=.8pt,local,dashed] (1.65,4.7)--(1.65,3.25)--(4.7,3.25);
+ \draw[->] (0,0)--(5.2,0) node[right] {$s_X$};
+ \draw[->] (0,0)--(0,5.17) node[above] {$s_Y$};
+ \node[below left] at (0,0) {$0$};
+ \foreach \x/\v in {1.65/{\tau/2},3.25/\tau,4.7/k}{
+   \draw (\x,.05)--(\x,-.05) node[below] {$\v$};
+   \draw (.04,\x)--(-.04,\x) node[left] {$\v$};
+ }
+ \node at (3.97,2.42) {$\psi_1$};
+ \node at (2.45,3.96) {$\psi_2$};
+ \node at (3.97,3.96) {both};
+\end{tikzpicture}
+\caption{The two excluded rectangles in \eqref{eq:excluded}.
+Labels indicate which state in \eqref{eq:flags} would enter a
+rectangle. The narrow strips are enlarged for visibility.}
+\label{fig:regions}
+\end{figure}
+
+\subsection{The conditional phase on the long registers}\label{sec:long}
+
+The loss test serves two purposes. Measuring its short registers
+bounds the gain when $p$ is large. When $p$ is small we compare
+$W$ with the unconditional phase $C_t$. Put
+$b_h(p)=8(h+1)p^{1/4}$.
+
+\begin{lemma}\label{lem:bounds}
+Let $G_T$ denote $\Delta_T$ on a pure input or either information
+gain in \eqref{eq:g} on a labelled input. With $p$ from
+\eqref{eq:p} we have
+\begin{align}
+ G_V&\le 2h+(1-p)t,\label{eq:coarse}\\
+ G_V&\le G_{C_k}+t+2b_h(p).\label{eq:sharp}
+\end{align}
+For $\Delta_V$ the term $2b_h(p)$ in \eqref{eq:sharp} can be
+replaced by $b_h(p)$.
+\end{lemma}
+
+\begin{proof}
+For information gain it suffices to treat the forward direction,
+since interchanging the laboratories and transposing the predicate
+preserves the form of \eqref{eq:gate}.
+
+\paragraph{Step 1. The cost of dephasing.}
+For an $s$-qubit register $Z$, dephasing is an average of the
+phase shifts $Z_z$. Thus
+\begin{align}
+ \dx_Z(\sigma)&=2^{-s}\sum_{z\in\F^s}Z_z\sigma Z_z^\dagger,\notag\\
+ 0&\le S(\dx_Z\sigma)-S(\sigma)\le s.\label{eq:dephase}
+\end{align}
+The entropy bounds follow by concavity and the entropy bound for
+a mixture. If $Z$ belongs to Bob, data processing and
+\eqref{eq:dephase} give
+\begin{equation}\label{eq:dephaseI}
+ \begin{aligned}
+ 0&\le I(P:\B)_\rho-I(P:\B)_{\dx_Z\rho}\\
+  &\le S(\B\mid P)_{\dx_Z\rho}-S(\B\mid P)_\rho\le s.
+ \end{aligned}
+\end{equation}
+
+\paragraph{Step 2. Measuring the short registers.}
+Write $R=XA$, $S_0=YB$. Measure $R,S_0$ successively in the
+computational basis. Denote the outcomes by $z=(x,y,u,v)$, their
+probability by $q_z$ and the pure conditional vector by $\psi_z$.
+If Alice measures a pure state $\nu$ with pure branches $\nu_j$ of
+probabilities $a_j$, then
+\begin{equation}\label{eq:drop}
+ E(\nu)-\sum_j a_j E(\nu_j)
+ =S\left(\sum_j a_j(\nu_j)_\B\right)-\sum_j a_j S((\nu_j)_\B)
+ =I(j:\B).
+\end{equation}
+This lies in $[0,H((a_j)_j)]$. Applying \eqref{eq:drop} first to
+Alice and then to Bob gives
+\[
+       0\le E(\psi)-\sum_z q_z E(\psi_z)\le 2h.
+\]
+The probabilities $q_z$ are the same on the output.
+In branch $z$ the gate is a scalar times $C_t$ on a win and a scalar
+on a loss. The bound on $C_t$ in \eqref{eq:controlledE} now gives
+\begin{align*}
+ \Delta_V(\psi)
+ &\le 2h+\sum_z q_z\{E(V\psi_z)-E(\psi_z)\}\\
+ &\le 2h+t\sum_{z:\,w(z)=1}q_z=2h+(1-p)t.
+\end{align*}
+
+For a labelled input put $J_1(\rho)=I(P:\B)_\rho$. To estimate
+this information, include Alice's measurement outcome $R$ in
+Bob's system and denote the resulting information by $J_0(\rho)$. Thus
+\[
+ J_0(\rho)=I(P:\B)_{\dx_{S_0}\rho}
+              +I(P:R\mid\B)_{\rm measured}.
+\]
+Since $0\le I(P:R\mid\B)_{\rm measured}\le h$, \eqref{eq:dephaseI}
+gives
+\[
+ J_1(\rho)-h\le I(P:\B)_{\dx_{S_0}\rho}
+       \le J_0(\rho)\le I(P:\B)_{\dx_{S_0}\rho}+h\le J_1(\rho)+h .
+\]
+The input $\rho$ and output $\rho'=V\rho V^\dagger$ have the same
+joint law of $P,z$. For the normalized branches $\rho_z$ and their
+gates $V_z$, the chain rule therefore gives
+\begin{align*}
+ g_V^\to(\rho)
+ &\le 2h+J_0(\rho')-J_0(\rho)\\
+ &=2h+\sum_z q_z\,g_{V_z}^\to(\rho_z)
+ \le 2h+(1-p)t
+\end{align*}
+by \eqref{eq:controlled}. This proves \eqref{eq:coarse}.
+
+\paragraph{Step 3. Dephasing the long register.}
+Let $\phi$ be the state just after $C_k$ and set
+\[
+             \chi=W\phi,\qquad \xi=C_t\phi
+\]
+in vector notation, purifying the input if necessary. In the labelled
+case retain $P$ and trace out the purifying system at the end.
+Since $W$ and $C_t$ agree on wins,
+\begin{equation}\label{eq:vectors}
+ \norm{\chi-\xi}
+ =\norm{(W-C_t)\Pi_{\rm loss}\phi}\le2\sqrt p .
+\end{equation}
+Write $\B=S_0 J B'$, where $B'$ denotes all of Bob's ancillary
+registers. Use a bar for the marginal on $P\B$ dephased on $J$,
+omitting $P$ in the unlabelled case. We claim that
+\begin{equation}\label{eq:equal}
+ \bar\xi=\bar\phi,\qquad
+ \tr_{S_0}\bar\chi=\tr_{S_0}\bar\xi .
+\end{equation}
+
+Indeed, write $\ket\phi=\sum_{s,j}\ket{s,j}_{S_0J}\ket{\phi_{sj}}$.
+For $s=(y,v)$, define the unitary on Alice's registers
+\[
+ T_{sj}=\sum_{x,u,i}(-1)^{w(x,y,u,v)i\cdot j}\op{x,u,i}.
+\]
+Then
+\begin{align*}
+ \ket\chi&=\sum_{s,j}\ket{s,j}\,T_{sj}\ket{\phi_{sj}},\\
+ \ket\xi&=\sum_{s,j}\ket{s,j}\,Z_j^I\ket{\phi_{sj}} .
+\end{align*}
+Write $\tr_*$ for the trace over Alice and any purifying system.
+The $(s,s')$ block for fixed $j$ in $\bar\xi$ is
+\[
+ \tr_*\!\left(Z_j^I\ket{\phi_{sj}}\bra{\phi_{s'j}} Z_j^I\right)
+      =\tr_*\!\left(\ket{\phi_{sj}}\bra{\phi_{s'j}}\right).
+\]
+For $\bar\chi$, the same calculation holds at $s=s'$ with $T_{sj}$
+in place of $Z_j^I$. Summing the diagonal blocks proves
+\eqref{eq:equal}.
+
+For states $\alpha,\zeta$ at trace distance
+$\frac12\norm{\alpha-\zeta}_1\le\varepsilon\le1$ on $D_0R_0$, Winter's
+conditional entropy bound \cite[Lemma~2]{Winter} reads
+\begin{equation}\label{eq:winter}
+ \begin{split}
+ &\abs{S(D_0\mid R_0)_\alpha-S(D_0\mid R_0)_\zeta}\\
+ &\qquad\le 2\varepsilon\log\dim D_0
+              +(1+\varepsilon)h_2\left(\frac{\varepsilon}{1+\varepsilon}\right).
+ \end{split}
+\end{equation}
+By \eqref{eq:vectors}, contractivity and the pure-state distance
+formula,
+\[
+  \tfrac12\norm{\bar\chi-\bar\xi}_1
+       \le\sqrt{1-|\ip\chi\xi|^2}
+       \le\norm{\chi-\xi}\le2\sqrt p .
+\]
+Take $D_0=S_0$, $R_0=JB'$ or $JB'P$, and
+$\varepsilon=\min(1,2\sqrt p)$. The conditioning marginals coincide by
+\eqref{eq:equal}. For either $R_0$,
+\begin{align}
+ &\abs{S(S_0R_0)_{\bar\chi}-S(S_0R_0)_{\bar\xi}}\notag\\
+ &\quad=\abs{S(S_0\mid R_0)_{\bar\chi}-S(S_0\mid R_0)_{\bar\xi}}
+      \notag\\
+ &\quad\le 2h\varepsilon+3\sqrt{\varepsilon(1+\varepsilon)}
+      \le 4h\sqrt p+6p^{1/4}\le b_h(p).
+ \label{eq:small}
+\end{align}
+Here $h_2(z)\le3\sqrt z$ follows from
+$-z\ln z\le(2/\mathrm e)\sqrt z$ and $-(1-z)\ln(1-z)\le z$.
+Only the $h$ qubits of $S_0$ enter the dimension term in
+\eqref{eq:small}.
+
+\paragraph{Step 4. Restoring the long register.}
+For pure inputs, \eqref{eq:dephase}, \eqref{eq:equal} and
+\eqref{eq:small} give
+\begin{align*}
+ E(\chi)-E(\phi)
+ &\le S(\B)_{\bar\chi}-S(\B)_{\bar\phi}+t\\
+ &=S(\B)_{\bar\chi}-S(\B)_{\bar\xi}+t\le t+b_h(p).
+\end{align*}
+For labelled inputs write $\mathcal I(\nu)=I(P:\B)_\nu$. By
+\eqref{eq:dephaseI},
+\begin{align*}
+ \mathcal I(\chi)-\mathcal I(\phi)
+ &\le t+\mathcal I(\bar\chi)-\mathcal I(\bar\xi)\\
+ &\le t+\abs{S(\B)_{\bar\chi}-S(\B)_{\bar\xi}}\\
+ &\qquad+\abs{S(P\B)_{\bar\chi}-S(P\B)_{\bar\xi}}\\
+ &\le t+2b_h(p).
+\end{align*}
+Adding the respective gains from $C_k$ proves \eqref{eq:sharp}.
+\end{proof}
+
+\section{The entanglement gap theorem}\label{sec:gap}
+
+We can now choose the length of the second phase. A single choice
+works for all three gains in Lemma~\ref{lem:bounds}. Set
+\begin{equation}\label{eq:choose}
+ p_0=[16c(h+1)]^{-4},\qquad
+ t=(2h+1)/p_0,\qquad K=k+t .
+\end{equation}
+The choice \eqref{eq:choose} gives an integer $t$ and
+\begin{equation}\label{eq:constants}
+ p_0\le 2^{-8},\qquad b_h(p_0)=1/(2c),\qquad p_0t=2h+1 .
+\end{equation}
+All parameters in \eqref{eq:gate} are computable. In particular
+one can write the whole diagonal by enumerating the basis strings.
+
+\begin{proof}[Proof of Theorem~\ref{th:A}]\phantomsection\label{prf:A}
+We treat all three gains $G_V$ of Lemma~\ref{lem:bounds} at once,
+using the loss of the corresponding input.
+
+\paragraph{Case 1. $p>p_0$.}
+Since $k>c$, \eqref{eq:coarse} gives
+\[
+       G_V\le 2h+t-pt<2h+t-p_0t=t-1<K-c .
+\]
+
+\paragraph{Case 2. $p\le p_0$.}
+Equations~\eqref{eq:sharp} and~\eqref{eq:constants} give
+\[
+   \Delta_V\le \Delta_{C_k}+t+\frac1{2c},\qquad
+   g_V^\to\le g_{C_k}^\to+t+\frac1c ,
+\]
+with the same estimate for $g_V^\leftarrow$. Each short phase
+gain is at most $k$ by \eqref{eq:controlledE}--\eqref{eq:controlled}.
+If $\nha$, \eqref{eq:shortgap} gives
+\[
+             G_V< k-c-1+t+1/c\le K-c .
+\]
+Combining both cases and taking the supremum in \eqref{eq:gain}
+gives
+\begin{equation}\label{eq:Est}
+ \begin{aligned}
+       &\E(V)\le K+1/(2c),&\qquad g_V^\to,g_V^\leftarrow&\le K+1/c,\\
+ \nha\quad&\Longrightarrow\ \E(V)\le K-c,
+               &g_V^\to,g_V^\leftarrow&\le K-c .
+ \end{aligned}
+\end{equation}
+For $\hal$, Proposition~\ref{prop:exact} gives the exact
+implementation of $C_K$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:B}]\phantomsection\label{prf:B}
+Take $c=4$. Suppose an algorithm returns $q$ with
+$\abs{q-\E(V)}\le1$. By \eqref{eq:catalysis} and \eqref{eq:Est},
+\[
+ \hal\ \Longrightarrow\ q\ge K-1>K-2,\qquad
+ \nha\ \Longrightarrow\ q\le K-3<K-2 .
+\]
+Comparison with $K-2$ would decide the halting problem.
+\end{proof}
+
+\section{Adaptive communication and weighted capacities}\label{sec:adaptive}
+
+The estimates in \eqref{eq:Est} apply to every call, even when its
+input depends on earlier outputs. We use information gain to bound
+each rate and entanglement gain to bound the sum for any initial
+supply of ebits.
+
+\begin{proof}[Proof of Theorem~\ref{th:C}]\phantomsection\label{prf:C}
+Take $P$ to be Alice's message and include Bob's own message in
+$\B$. Initially $I(P:\B)=0$. Alice's local channels preserve this
+marginal and Bob's local channels cannot increase the information.
+For an $N$-call code let $\rho_j$ be the state before call $j$.
+By Fano's inequality,
+\begin{align*}
+ (1-e_N)\log m_N-1
+ &\le I(P:\hatt P)\le I(P:\B)_{\rm final}\\
+ &\le\sum_{j=1}^N g_V^\to(\rho_j)
+ \le\begin{cases}
+     N(K+1/c),&\hal,\\
+     N(K-c),&\nha .
+ \end{cases}
+\end{align*}
+Interchanging the parties gives the same bound on
+$(1-e_N)\log n_N-1$. Divide by $N$ and let $N\to\infty$.
+
+If $\hal$, Theorem~\ref{th:A} and \eqref{eq:exchange} give the
+one-use code for $(K,K)$. Restricting the message sets and
+repeating the code gives $[0,K]^2\subseteq\capregion(V)$. Finally
+\[
+       \max_{(R,S)\in[0,z]^2}\{\lambda R+(1-\lambda)S\}=z
+       \qquad(0\le\lambda\le1).
+ \qedhere
+\]
+\end{proof}
+
+We will also need the finite-block form of the inequality of Berry
+and Sanders \cite[Eq.~(33)]{BS}. The proof below allows arbitrary
+pure prior states and uses no continuity estimate on their entropy.
+
+\begin{lemma}\label{lem:sum}
+For any bipartite unitary $T$,
+\begin{equation}\label{eq:sum}
+              \CS(T)\le\E(T)+\E(T^\dagger).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Dilate the local channels to isometries and purify the prior state
+on one side. Write $E_0$ for its entanglement. Keep Alice's and Bob's
+messages as untouched controls in independent uniform superpositions.
+For an $N$-call code of sizes $m,n$ the final vector has the form
+\[
+ \ket\Psi=\frac1{\sqrt{mn}}\sum_{p=1}^m\sum_{q=1}^n
+               \ket p_P\ket q_Q\ket{\psi_{pq}} .
+\]
+On the coherent computation and on each fixed-message computation,
+respectively,
+\begin{align*}
+ E(\Psi)-E_0&\le N\E(T),\\
+ E_0-E(\psi_{pq})&\le N\E(T^\dagger).
+\end{align*}
+The second inequality follows at each call from
+$E(\nu)-E(T\nu)=\Delta_{T^\dagger}(T\nu)$.
+
+Let $\ket{\Psi_p}=n^{-1/2}\sum_q\ket q_Q\ket{\psi_{pq}}$.
+Measure $P$, then $Q$. By \eqref{eq:drop},
+\begin{align*}
+ E(\Psi)-\frac1m\sum_p E(\Psi_p)
+   &=I(P:\B),\\
+ \frac1m\sum_p E(\Psi_p)-\frac1{mn}\sum_{p,q}E(\psi_{pq})
+   &=I(Q:\A\mid P).
+\end{align*}
+The first information is evaluated after measuring $P$ only, with
+$Q$ still in $\B$. Bob may read $Q$ before using his decoder.
+In the second line Alice knows $P$. Both tests reproduce the code's
+classical statistics. Thus, for joint error $e$, data processing and
+Fano's inequality give
+\begin{align}
+ (1-e)(\log m+\log n)-2
+ &\le I(P:\B)+I(Q:\A\mid P)\notag\\
+ &=E(\Psi)-\frac1{mn}\sum_{p,q}E(\psi_{pq})\notag\\
+ &\le N\E(T)+\min\{E_0,N\E(T^\dagger)\}.\label{eq:finiteblock}
+\end{align}
+Divide by $N$ and let $e\to0$ along a reliable sequence.
+\end{proof}
+
+In particular, if $E_0\le Ne_0$, \eqref{eq:finiteblock} gives
+\begin{equation}\label{eq:limited}
+                       R+S\le\E(T)+e_0 .
+\end{equation}
+
+\paragraph{A finite supply of entanglement.}
+For $e_0\ge0$ let $\mathcal C^{(e_0)}(T)$ denote the region with
+$\lfloor Ne_0\rfloor$ initial Bell pairs and no other shared state.
+For $z\ge0$ write
+\[
+ \mathcal P(z,e_0)=\{(R,S)\in[0,z]^2:R+S\le z+e_0\}.
+\]
+The same reduction works down to zero prior entanglement.
+
+\begin{corollary}\label{cor:limited}
+Simultaneously for all $e_0\ge0$,
+\begin{align*}
+ \hal&\ \Longrightarrow\
+ \mathcal P(K,e_0)\subseteq\mathcal C^{(e_0)}(V)
+                     \subseteq\mathcal P(K+1/c,e_0),\\
+ \nha&\ \Longrightarrow\
+ \mathcal C^{(e_0)}(V)\subseteq\mathcal P(K-c,e_0).
+\end{align*}
+\end{corollary}
+
+\begin{proof}
+The outer bounds follow from Theorem~\ref{th:C},
+\eqref{eq:Est} and \eqref{eq:limited}. For the inner bound,
+fix a perfect strategy and its finite catalyst. Setting $i=j=0$
+in \eqref{eq:gate} implements $C_k$. Fixing all but one pair of
+question bits at zero gives $C_1$. This gate creates a Bell pair
+on $\ket{+_1}\ket{+_1}$ up to a local Hadamard, and
+\[
+        (\id\otimes\Hh_1)C_1\ket x\ket{+_1}=\ket x\ket x .
+\]
+Alice prepares the catalyst locally and teleports Bob's share using
+these Bell pairs and two classical bits per teleported qubit sent
+through $C_1$ \cite{Teleport}.
+If Bob's share fits into $r$ qubits, this takes at most $3r$ calls,
+independent of the block length.
+
+In $n$ subsequent calls we have $nK$ controlled-$Z$ gates.
+For $(R,S)\in\mathcal P(K,e_0)$ put $a=\lfloor nR\rfloor$,
+$b=\lfloor nS\rfloor$ and
+\[
+        j=\max\{0,a+b-nK\}\le\min\{a,b,\lfloor ne_0\rfloor\}.
+\]
+Use \eqref{eq:exchange} on $j$ gates, send $a-j$ bits forward and
+$b-j$ bits backward on separate gates. This costs $j$ Bell pairs
+and $a+b-j\le nK$ gates, with zero error. Dividing $a,b$ by the
+total number of calls and letting $n\to\infty$ gives $(R,S)$.
+\end{proof}
+
+\section{Ancillary dimensions and computability}\label{sec:compute}
+
+With a finite cutoff on both ancillary spaces, the optimization
+in \eqref{eq:gain} has an effective approximation. We first compute
+this approximation, then show how a bound on either ancillary
+dimension or on the input entropy would give such a cutoff.
+
+\subsection{Finite optimization and Schmidt truncation}\label{sec:trunc}
+
+Encode each algebraic entry by isolating data for its real and
+imaginary parts. We use effective quantifier elimination over real
+closed fields \cite[Theorems~2.77 and~2.80]{BPR}. In particular,
+existence of a real solution of finitely many polynomial equalities
+and inequalities with real algebraic coefficients is decidable.
+When a solution exists, there is one with real algebraic coordinates.
+
+\begin{lemma}\label{lem:cutoff}
+For algebraic $T$ and $b\ge1$ an integer, the number
+\[
+ \E_b(T)=\max_{\substack{\dim A',\,\dim B'\le b\\\norm\psi=1}}\Delta_T(\psi)
+\]
+is uniformly computable.
+\end{lemma}
+
+\begin{proof}
+Pad both ancillas to dimension $b$. For $m\ge1$ put
+\[
+        P_m(x)=x\sum_{j=1}^m\frac{(1-x)^j}{j}.
+\]
+For $0<x\le1$,
+\begin{align*}
+ 0\le -x\ln x-P_m(x)
+   &=x\sum_{j>m}\frac{(1-x)^j}{j}\\
+   &\le\frac{x}{m+1}\sum_{j>m}(1-x)^j
+     =\frac{(1-x)^{m+1}}{m+1}\le\frac1{m+1}.
+\end{align*}
+At $x=0$ both functions vanish. For the two Alice marginals
+$\rho=\psi_\A$, $\sigma=(T\psi)_\A$ of order $n=d_A b$, define
+\[
+        Q_m(\psi)=\tr P_m(\sigma)-\tr P_m(\rho).
+\]
+By the spectral theorem,
+\begin{equation}\label{eq:polynomial}
+ \left|\E_b(T)-\frac{\max_{\norm\psi=1}Q_m(\psi)}{\ln2}\right|
+       \le\frac{2n}{(m+1)\ln2}.
+\end{equation}
+In real and imaginary coordinates $Q_m$ is a polynomial with
+algebraic coefficients. Since $0\le P_m(x)\le-x\ln x\le1$ on
+$[0,1]$, bisect on $[-n,n]$ using the decision test
+\[
+       \exists\psi\quad \norm\psi^2=1,\qquad Q_m(\psi)>q .
+\]
+Together with \eqref{eq:polynomial} and computability of $\ln2$,
+this gives the required algorithm.
+\end{proof}
+
+We next compress the Schmidt vectors without acting on the gate
+registers. Suppose $d_A=d_B=d$ and
+\[
+ \ket\psi=\sum_{i=1}^r\sqrt{s_i}\ket{\alpha_i}_{A_0A'}
+                              \ket{\zeta_i}_{B_0B'}
+\]
+is a Schmidt decomposition. For each $i$ expand
+\[
+ \ket{\zeta_i}=\sum_{j=1}^d\ket j\ket{\zeta_{ij}},\qquad
+ \dim\operatorname{span}\{\zeta_{ij}:i\le r,\ j\le d\}\le dr .
+\]
+An isometry from this span into $\C^{dr}$ preserves both entropies
+since it acts only on $B'$. In particular,
+\begin{equation}\label{eq:compress}
+ \begin{aligned}
+ \dim A'\le b&\ \Longrightarrow\ r\le db
+          \ \Longrightarrow\ \dim B'\le d^2 b\quad\text{after compression},\\
+ \dim B'\le b&\ \Longrightarrow\ r\le db
+          \ \Longrightarrow\ \dim A'\le d^2 b\quad\text{after compression}.
+ \end{aligned}
+\end{equation}
+More generally, an input of Schmidt rank $r$ needs at most $dr$ dimensions
+on each ancillary space.
+
+A bound on entropy leads to an approximate version of the same
+compression. Arrange $s_1\ge s_2\ge\cdots$ and let $\psi^{(m)}$
+be the normalized truncation to the first $m$ terms. For $m\ge2$,
+\begin{align}
+ s_i&\le 1/i,\notag\\
+ E(\psi)&=\sum_i s_i\log(1/s_i)
+       \ge(\log m)\sum_{i>m}s_i,\notag\\
+ u&:=1-|\ip{\psi}{\psi^{(m)}}|^2
+       =\sum_{i>m}s_i\le E(\psi)/\log m .
+ \label{eq:tail}
+\end{align}
+The trace distance is $\sqrt u$ before and after $T$. Applying
+\eqref{eq:winter} twice to \eqref{eq:conditional}, with $D_0=A_0$,
+gives
+\begin{align}
+ \abs{\Delta_T(\psi)-\Delta_T(\psi^{(m)})}
+   &\le 4\sqrt u\log d+6\sqrt{\sqrt u(1+\sqrt u)}\notag\\
+   &\le(4\log d+10)u^{1/4}.
+ \label{eq:gaintrunc}
+\end{align}
+
+\begin{proof}[Proof of Theorem~\ref{th:D}]\phantomsection\label{prf:D}
+Fix $f$ and use $c=4$ in Theorem~\ref{th:A}. For a power of
+two $d$ set
+\begin{equation}\label{eq:bound}
+ m(d)=2^{(f(d)+1)(8\log d+24)^4},\qquad
+ b(d)=d^2\bigl(m(d)+f(d)+1\bigr).
+\end{equation}
+For $E(\psi)\le f(d)$, \eqref{eq:tail}--\eqref{eq:bound} imply
+\[
+ \abs{\Delta_V(\psi)-\Delta_V(\psi^{(m(d))})}
+    \le\frac{4\log d+10}{8\log d+24}<\tfrac12 .
+\]
+Compressing the truncated vector, or using \eqref{eq:compress}
+directly for a small ancilla, gives
+\begin{equation}\label{eq:witness}
+ \left.
+ \begin{aligned}
+  &\Delta_V(\psi)\ge K-1\\
+  &\min\{\dim A',\dim B',E(\psi)\}\le f(d)
+ \end{aligned}
+ \right\}
+ \quad\Longrightarrow\quad
+ \E_{b(d)}(V)\ge K-\tfrac32 .
+\end{equation}
+
+If every halting instance above some dimension had such a witness,
+pad the original question length $q$ in Section~\ref{sec:gate}
+to exceed that fixed threshold.
+Then all outputs of the reduction satisfy
+\[
+ \hal\ \Longrightarrow\ \E_{b(d)}(V)\ge K-\tfrac32,\qquad
+ \nha\ \Longrightarrow\ \E_{b(d)}(V)\le K-4 .
+\]
+Lemma~\ref{lem:cutoff} with error $1/4$ and threshold $K-2$ would
+decide halting. Thus there are arbitrarily large halting instances
+with no witness in \eqref{eq:witness}. For these instances
+$\E(V)\ge K$, so $\Delta_V(\psi)\ge\E(V)-1$ implies
+$\Delta_V(\psi)\ge K-1$.
+\end{proof}
+
+\subsection{Finite experiments and strict lower cuts}\label{sec:cuts}
+
+For the communication cut, a finite code need not have small error.
+Its classical input and output statistics already give a certificate
+of a lower bound.
+
+\begin{proposition}\label{prop:experiments}
+Let $\mathcal Q$ range over the finite experiments in
+Definition~\ref{def:cap}, of arbitrary positive length $N=N(\mathcal Q)$
+and arbitrary error. Then
+\begin{equation}\label{eq:witnessF}
+ F_T(\lambda)=
+ \sup_{\mathcal Q}
+ \frac{\lambda I(P:\hatt P)+(1-\lambda)I(Q:\hatt Q)}{N}.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Fix an experiment. Repeating it with independent resources gives a
+memoryless two-way classical channel. Let $W(a\mid p)$ be Bob's
+marginal channel to $\hatt P=a$, averaged over the uniform $Q$, and
+let $P_{\hatt P}$ be the corresponding output law. Write
+\[
+       \imath(p,a)=\log\frac{W(a\mid p)}{P_{\hatt P}(a)} .
+\]
+On $l$ repetitions choose independent random codebooks on the two
+sides. Each codeword has independent uniform entries. In the
+codebook average, the sent word and Bob's observations have law
+$P_{P\hatt P}^{\otimes l}$. Each competing word is independent of the
+observations and has law $P_P^{\otimes l}$.
+
+For $0<r<I(P:\hatt P)$, choose $\epsilon>0$ with
+$r+\epsilon<I(P:\hatt P)$. Use $\lfloor 2^{lr}\rfloor$ words and
+decode the unique word with information density above
+$l(r+\epsilon)$. Under the product of the two marginals,
+\[
+ \mathbb E\,2^{\imath(P,\hatt P)}
+ =\sum_{p,a}P_P(p)P_{\hatt P}(a)\frac{W(a\mid p)}{P_{\hatt P}(a)}
+ =1 ,
+\]
+where outputs of zero probability are omitted. Markov's inequality
+and the union bound therefore give
+\begin{align*}
+ \mathbb E e_\to
+ &\le\Pr\left\{\sum_{i=1}^l\imath(P_i,\hatt P_i)
+                \le l(r+\epsilon)\right\}
+       +2^{lr}2^{-l(r+\epsilon)}\\
+ &\longrightarrow0
+\end{align*}
+by the law of large numbers. The same estimate for the other
+codebook gives $\mathbb E(e_\to+e_\leftarrow)\to0$. Fix a pair of
+codebooks with error sum at most this expectation. A party of rate
+zero may sample its inputs locally. Padding any unused final calls
+and taking closures gives
+\[
+        \frac1N\bigl(I(P:\hatt P),I(Q:\hatt Q)\bigr)\in\capregion(T).
+\]
+Conversely, for any reliable sequence Fano's inequality gives
+\begin{align*}
+ I(P:\hatt P)&\ge(1-e_N)\log m_N-1,\\
+ I(Q:\hatt Q)&\ge(1-e_N)\log n_N-1.
+\end{align*}
+After weighting and division by $N$, the lower limit is at least
+$\lambda R+(1-\lambda)S$ for every achieved pair $(R,S)$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:E}]\phantomsection\label{prf:E}
+For enumerability we approximate the two suprema from below.
+The same gate will give hardness for all the cuts.
+
+\paragraph{Enumerability.}
+By Lemma~\ref{lem:cutoff},
+\[
+ \E(T)>q\quad\Longleftrightarrow\quad
+          \exists b\ge1\quad\E_b(T)>q .
+\]
+For each $b$ a true strict inequality can be certified by successive
+rational approximations. Run these tests in parallel over $b$.
+
+For \eqref{eq:witnessF}, enumerate all finite register dimensions,
+block lengths and alphabet sizes. At fixed sizes the prior state
+and the matrices of local channels in Choi form satisfy
+\[
+ \sigma\ge0,\quad\tr\sigma=1,\qquad
+ J\ge0,\quad\tr_{\rm out}J=\id_{\rm in}.
+\]
+These are polynomial conditions in real and imaginary coordinates,
+using principal minors for positivity. Classical controls can be
+listed as finite families of channels. Intersecting with rational
+open boxes and applying real closed field transfer shows that
+algebraic choices are dense. All resulting probabilities depend
+continuously on the matrices. For algebraic choices the probabilities
+are algebraic and one can compute the finite mutual informations by
+summing $-x\log x$ over positive probabilities.
+
+Enumerate the algebraic experiments $\mathcal Q_i$. If $a_i$ denotes
+their value in \eqref{eq:witnessF}, compute rationals $a_{ij}$ with
+$\abs{a_{ij}-a_i}\le2^{-j}$. Then
+\[
+       F_T(\lambda)>q
+       \quad\Longleftrightarrow\quad
+       \exists i,j\quad a_{ij}-2^{-j}>q .
+\]
+The approximations use only a procedure for computing $\lambda$,
+so they work for every fixed computable weight. For the sum use
+$\CS(T)=2F_T(1/2)$.
+
+\paragraph{Hardness.}\label{idx:hardness}
+Take $c=4$, independently of $\lambda$.
+Theorems~\ref{th:A} and~\ref{th:C} give the many-one reductions
+\begin{align*}
+ \hal &\ \Longleftrightarrow\ \E(V)>K-2\\
+      &\ \Longleftrightarrow\ F_V(\lambda)>K-2\\
+      &\ \Longleftrightarrow\ \CS(V)>2K-4 .
+\end{align*}
+The empty-input halting problem is $\Sigma^0_1$-complete.
+\end{proof}
+
+For every fixed rational $e_0\ge0$, the support function of
+$\mathcal C^{(e_0)}$ has the same classification. The proof of
+Proposition~\ref{prop:experiments} still applies since
+$l\lfloor Ne_0\rfloor\le\lfloor lNe_0\rfloor$.
+For $w=\max(\lambda,1-\lambda)$, the support function of
+$\mathcal P(z,e_0)$ is
+\begin{equation}\label{eq:budget}
+ B(z)=wz+(1-w)\min\{z,e_0\}.
+\end{equation}
+Indeed, for $w=\lambda$,
+\[
+ \lambda R+(1-\lambda)S=(2w-1)R+(1-w)(R+S)
+ \le (2w-1)z+(1-w)\min\{2z,z+e_0\}.
+\]
+Equality holds at $(z,\min\{z,e_0\})$. Interchange $R,S$ if
+$w=1-\lambda$. With $c=8$, Corollary~\ref{cor:limited} and
+\eqref{eq:budget} separate the two cases by
+\[
+          B(K)-B(K-8)\ge 8w\ge4 .
+\]
+A rational within $1/4$ of the computable midpoint separates the
+cases, even allowing one bit of error.
+
+\section{Consequences and open problems}\label{sec:consequences}
+
+The gap between exact implementation and an asymptotic upper bound
+also decides the complexity of several tasks with a single call.
+We then use the same gap to compare initial entanglement with
+block length.
+
+\begin{corollary}\label{cor:exact}
+On input a diagonal sign gate $T$ of equal power-of-two local
+dimensions and an integer $s\ge1$, each of the following problems
+is $\Sigma^0_1$-complete.
+\begin{enumerate}
+ \item Does $T$ implement $C_s$ as in Definition~\ref{def:cat}?
+ \item For each of the choices $(s,0),(0,s),(s,s)$, can one use
+       of $T$ transmit the specified numbers of bits with zero error
+       and finite prior entanglement?
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+\noindent\textbf{(1)} At fixed local dimensions, unitarity,
+normalization and \eqref{eq:catalysis} on all basis vectors are
+polynomial conditions. Enumerate the dimensions and decide each
+finite system by quantifier elimination. For $(T,s)=(V,K)$, the
+halting case gives an implementation, while $\E(V)<K$ excludes
+one in the nonhalting case.
+
+\noindent\textbf{(2)} At fixed sizes set each wrong-output probability
+to zero in the polynomial description of Section~\ref{sec:cuts}.
+For $(T,s)=(V,K)$, \eqref{eq:exchange} gives both directions if
+$\hal$. If $\nha$, repetition of even a one-way code would contradict
+$\capregion(V)\subseteq[0,K-c]^2$.
+\end{proof}
+
+The one-use witnesses in Corollary~\ref{cor:exact} can require
+large initial entanglement. This persists even if we allow several
+calls, a small error and a loss of one bit per use.
+For a mixed prior state $\sigma$ we use its entanglement of formation \cite{BDSW}
+\[
+ E_F(\sigma)=
+  \inf_{\sigma=\sum_i p_i\op{\eta_i}}\sum_i p_i E(\eta_i).
+\]
+
+\begin{corollary}\label{cor:resource}
+For every positive integer-valued total computable function $f$
+there are halting instances $(V,K)$ of arbitrarily large local
+dimension $d$ with the following property. If an $N$-call protocol
+sends $N(K-1)$ bits in either direction with error at most $1/(16K)$
+from a prior state $\sigma$, then
+\begin{equation}\label{eq:trade}
+                  \max\{N,E_F(\sigma)\}>f(d).
+\end{equation}
+Yet one use with a suitable finite prior sends $K$ bits in both
+directions with zero error.
+\end{corollary}
+
+\begin{proof}
+Take $c=4$. We give a finite decision test that would detect every
+exception to \eqref{eq:trade} and reject every nonhalting instance.
+
+\paragraph{Step 1. A pure prior of bounded rank.}
+If there is a message in the other direction, its sender can
+sample it locally. Suppose $N,E_F(\sigma)\le f(d)$. Take a decomposition with
+$\sum_i p_i E(\eta_i)\le f(d)+1$ and write $e_i$ for the error on
+$\eta_i$. Since $\sum_i p_i e_i\le1/(16K)$, Markov's inequality
+gives an $i$ with
+\[
+       E(\eta_i)\le4(f(d)+1),\qquad e_i\le1/(4K).
+\]
+Indeed, the two exceptional sets each have weight at most $1/4$.
+Truncate this pure prior to Schmidt rank
+$D=2^{256K^2(f(d)+1)}$. By \eqref{eq:tail} and contractivity,
+\[
+     e_{\rm trunc}\le\frac1{4K}
+       +\sqrt{\frac{4(f(d)+1)}{\log D}}
+       =\frac3{8K}<\frac1{2K}.
+\]
+
+\paragraph{Step 2. A finite decision test.}
+For each direction and each $1\le N\le f(d)$, test the existence of a
+code with $m=2^{N(K-1)}$ messages, a pure prior of Schmidt rank at most $D$,
+and error at most $1/(2K)$. The following memory bound makes this
+a finite family of polynomial feasibility problems.
+
+Dilate the local channels to isometries. Each call has an expansion
+$V=\sum_{i,j=1}^{d}\ket i\bra j\otimes V_{ij}$. For fixed messages,
+the Schmidt rank after $l$ calls is at most $Dd^{2l}$. Taking the
+span over messages, then expanding in the local gate basis, gives
+\[
+ \dim(\text{local span})\le mDd^{2N},\qquad
+ \dim(\text{memory span})\le dmDd^{2N}.
+\]
+Compress the memory spans at every call. The original isometries
+restricted to the used subspaces extend to channels on the
+compressed spaces by assigning a fixed state on the orthogonal
+complement. These dimensions suffice in the test of
+Section~\ref{sec:cuts}.
+
+\paragraph{Step 3. Separation.}
+If the test accepts, Proposition~\ref{prop:experiments} and Fano's
+inequality give
+\[
+ \max\{F_V(0),F_V(1)\}
+ \ge\left(1-\frac1{2K}\right)(K-1)-\frac1N>K-4 .
+\]
+Thus every nonhalting instance is rejected. If every sufficiently
+large halting instance admitted an exception to \eqref{eq:trade},
+padding as in Theorem~\ref{th:D} would decide halting.
+\end{proof}
+
+With no prior entanglement, rate $K$ is achievable in either
+direction by Corollary~\ref{cor:limited}. On the instances of
+Corollary~\ref{cor:resource}, even rate $K-1$ at the stated error
+requires more than $f(d)$ calls. With one call, the same rate and
+error require more than $f(d)$ ebits of entanglement of formation.
+
+\paragraph{Open problems.}
+Theorem~\ref{th:E} permits bisection with a halting oracle, using
+\eqref{eq:finite} and \eqref{eq:sum} for the initial intervals.
+Any formula with computable finite truncations and an effective
+uniform error bound tending to zero would contradict
+Theorem~\ref{th:C}. The reduction, however, varies the dimension.
+
+Does some finite diagonal sign gate fail to attain the supremum in
+\eqref{eq:gain} with finite ancillas? More strongly, can $\E(T)$ be
+a noncomputable real number for a single such gate? By
+Lemma~\ref{lem:cutoff}, an affirmative answer to the second question
+would imply an affirmative answer to the first.
+
+\section*{Declaration on the use of generative AI}
+\addcontentsline{toc}{section}{Declaration on the use of generative AI}
+\begingroup
+\small
+The author developed most of the mathematical arguments and used
+ChatGPT (OpenAI) to study related papers and check the proofs.
+ChatGPT suggested simplifications and extensions. With little input
+from the author, it supplied two arguments for the endpoint cases of
+Theorem~\ref{th:C}. It derived the trace-distance bound in
+Lemma~\ref{lem:average} by squaring the average of the centred tests
+and the information bound in Lemma~\ref{lem:flags} by using different
+message records in the two purifications.
+
+ChatGPT also assisted with editing
+the exposition and proofreading. The author incorporated selected
+suggestions in their own words, reviewed and revised the manuscript,
+and takes full responsibility for its contents.
+\par
+\endgroup
+
+
+\begingroup
+\small
+\begin{thebibliography}{99}
+\addcontentsline{toc}{section}{\refname}
+
+\bibitem{BPR}
+S.~Basu, R.~Pollack and M.-F.~Roy,
+\doi{10.1007/3-540-33099-2}{\textit{Algorithms in Real Algebraic
+Geometry}}, 2nd ed., Algorithms and Computation in Mathematics
+\textbf{10}, Springer, Berlin (2006).
+
+\bibitem{Teleport}
+C.~H.~Bennett, G.~Brassard, C.~Cr\'epeau, R.~Jozsa, A.~Peres and
+W.~K.~Wootters, Teleporting an unknown quantum state via dual
+classical and Einstein--Podolsky--Rosen channels,
+\doi{10.1103/PhysRevLett.70.1895}{Phys.\ Rev.\ Lett.\ \textbf{70},
+1895--1899 (1993)}.
+
+\bibitem{BDSW}
+C.~H.~Bennett, D.~P.~DiVincenzo, J.~A.~Smolin and W.~K.~Wootters,
+Mixed-state entanglement and quantum error correction,
+\doi{10.1103/PhysRevA.54.3824}{Phys.\ Rev.\ A \textbf{54},
+3824--3851 (1996)}. \arxiv{quant-ph/9604024}.
+
+\bibitem{BHLS}
+C.~H.~Bennett, A.~W.~Harrow, D.~W.~Leung and J.~A.~Smolin,
+On the capacities of bipartite Hamiltonians and unitary gates,
+\doi{10.1109/TIT.2003.814935}{IEEE Trans.\ Inform.\ Theory
+\textbf{49}, 1895--1911 (2003)}. \arxiv{quant-ph/0205057}.
+
+\bibitem{BS}
+D.~W.~Berry and B.~C.~Sanders,
+Relation between classical communication capacity and entanglement
+capability for two-qubit unitary operations,
+\doi{10.1103/PhysRevA.68.032312}{Phys.\ Rev.\ A \textbf{68}, 032312
+(2003)}. \arxiv{quant-ph/0207065}.
+
+\bibitem{BMZ}
+A.~Bhattacharyya, A.~Mehta and Y.~Zhao,
+On the undecidability of quantum channel capacities,
+in \textit{67th IEEE Symposium on Foundations of Computer Science}
+(2026). \arxiv{2601.22471}.
+
+\bibitem{CS}
+A.~Chailloux and G.~Scarpa,
+Parallel repetition of free entangled games: simplification and
+improvements, \arxiv{1410.4397v2} (2015).
+
+\bibitem{CY}
+L.~Chen and L.~Yu,
+Entangling and assisted entangling power of bipartite unitary
+operations, \doi{10.1103/PhysRevA.94.022307}{Phys.\ Rev.\ A
+\textbf{94}, 022307 (2016)}. \arxiv{1604.05788}.
+
+\bibitem{CLP}
+D.~Collins, N.~Linden and S.~Popescu,
+Nonlocal content of quantum operations,
+\doi{10.1103/PhysRevA.64.032302}{Phys.\ Rev.\ A \textbf{64}, 032302
+(2001)}. \arxiv{quant-ph/0005102}.
+
+\bibitem{EJPP}
+J.~Eisert, K.~Jacobs, P.~Papadopoulos and M.~B.~Plenio,
+Optimal local implementation of nonlocal quantum gates,
+\doi{10.1103/PhysRevA.62.052317}{Phys.\ Rev.\ A \textbf{62}, 052317
+(2000)}. \arxiv{quant-ph/0005101}.
+
+\bibitem{HL}
+A.~W.~Harrow and D.~W.~Leung, Bidirectional coherent classical
+communication, \doi{10.26421/QIC5.45-8}{Quantum Inf.\ Comput.\
+\textbf{5}, 380--395 (2005)}. \arxiv{quant-ph/0412126}.
+
+\bibitem{HS}
+A.~W.~Harrow and P.~W.~Shor, Time reversal and exchange symmetries of
+unitary gate capacities, \doi{10.1109/TIT.2009.2034899}{IEEE Trans.\
+Inform.\ Theory \textbf{56}, 462--475 (2010)}.
+\arxiv{quant-ph/0511219}.
+
+\bibitem{JPY}
+R.~Jain, A.~Pereszl\'enyi and P.~Yao,
+A parallel repetition theorem for entangled two-player one-round
+games under product distributions,
+\doi{10.1109/CCC.2014.29}{Proc.\ 29th IEEE Conference on
+Computational Complexity, 209--216 (2014)}. \arxiv{1311.6309}.
+
+\bibitem{JNVWY}
+Z.~Ji, A.~Natarajan, T.~Vidick, J.~Wright and H.~Yuen,
+\mbox{$\mathrm{MIP}^*=\mathrm{RE}$}, accepted for publication in
+\textit{Annals of Mathematics}. \arxiv{2001.04383v4} (2020, revised 2026).
+
+\bibitem{LALS}
+F.~Leditzky, M.~A.~Alhejji, J.~Levin and G.~Smith,
+Playing games with multiple access channels,
+\doi{10.1038/s41467-020-15240-w}{Nature Commun.\ \textbf{11}, 1497
+(2020)}. \arxiv{1909.02479}.
+
+\bibitem{LHL}
+M.~S.~Leifer, L.~Henderson and N.~Linden,
+Optimal entanglement generation from quantum operations,
+\doi{10.1103/PhysRevA.67.012306}{Phys.\ Rev.\ A \textbf{67}, 012306
+(2003)}. \arxiv{quant-ph/0205055}.
+
+\bibitem{VC}
+G.~Vidal and J.~I.~Cirac, Catalysis in nonlocal quantum operations,
+\doi{10.1103/PhysRevLett.88.167903}{Phys.\ Rev.\ Lett.\ \textbf{88},
+167903 (2002)}. \arxiv{quant-ph/0108077}.
+
+\bibitem{Watrous}
+J.~Watrous, \doi{10.1017/9781316848142}{\textit{The Theory of Quantum
+Information}}, Cambridge University Press, Cambridge (2018).
+
+\bibitem{Winter}
+A.~Winter, Tight uniform continuity bounds for quantum entropies:
+conditional entropy, relative entropy distance and energy constraints,
+\doi{10.1007/s00220-016-2609-8}{Commun.\ Math.\ Phys.\ \textbf{347},
+291--313 (2016)}. \arxiv{1507.07775}.
+
+\bibitem{Xiao}
+M.~Xiao, The uncomputability of quantum capacity,
+\arxiv{2612.19998} (2026).
+
+\end{thebibliography}
+\endgroup
+
+
+\section*{Index of theorems and subjects}
+\addcontentsline{toc}{section}{Index of theorems and subjects}
+\noindent\begin{minipage}{\linewidth}
+\begingroup
+\small
+\renewcommand{\arraystretch}{1.3}
+\noindent\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcc@{}}
+\textbf{Theorem} & \textbf{Statement} & \textbf{Proof}\\
+\hline
+\ref{th:A}\quad Exact implementation and entanglement deficit
+    & \pageref{th:A} & \pageref{prf:A}\\
+\ref{th:B}\quad Uncomputability of entanglement gain
+    & \pageref{th:B} & \pageref{prf:B}\\
+\ref{th:C}\quad Two-way communication at all weights
+    & \pageref{th:C} & \pageref{prf:C}\\
+\ref{th:D}\quad Ancillary dimensions and initial entanglement
+    & \pageref{th:D} & \pageref{prf:D}\\
+\ref{th:E}\quad $\Sigma^0_1$-completeness of the strict lower cuts
+    & \pageref{th:E} & \pageref{prf:E}
+\end{tabular*}\par
+\endgroup
+
+\subsection*{Subject index}
+\begingroup
+\small
+\newcommand{\idxterm}[2]{\noindent #1\nobreak\,%
+  \dotfill\mbox{\,#2}\par}
+\noindent\begin{minipage}[t]{.472\linewidth}
+\idxterm{Adaptive protocols}{\pageref{def:cap}, \pageref{sec:adaptive}}
+\idxterm{Ancillary dimensions}{\pageref{th:D}, \pageref{lem:cutoff}, \pageref{eq:witness}}
+\idxterm{Assisted entangling power}{\pageref{eq:gain}, \pageref{sec:gap}}
+\smallskip
+\idxterm{Bell pairs}{\pageref{eq:exchange}, \pageref{cor:limited}}
+\idxterm{Berry--Sanders bound}{\pageref{lem:sum}}
+\idxterm{Binary tests}{\pageref{eq:secondmoment}}
+\idxterm{Block length}{\pageref{cor:resource}}
+\smallskip
+\idxterm{Capacity region}{\pageref{th:C}, \pageref{def:cap}}
+\idxterm{Catalytic implementation}{\pageref{def:cat}, \pageref{prop:exact}, \pageref{cor:exact}}
+\idxterm{Conditional entropy}{\pageref{eq:conditional}, \pageref{eq:xyentropy}, \pageref{eq:winter}}
+\idxterm{Conditional phase}{\pageref{eq:gate}, \pageref{lem:bounds}}
+\idxterm{Controlled-$Z$ gates}{\pageref{eq:C}, \pageref{eq:exchange}}
+\smallskip
+\idxterm{Dephasing}{\pageref{eq:dephase}, \pageref{eq:equal}}
+\idxterm{Diagonal sign gates}{\pageref{eq:gain}, \pageref{con:gate}}
+\idxterm{Directional rates}{\pageref{th:C}, \pageref{eq:shortgap}, \pageref{sec:adaptive}}
+\smallskip
+Entanglement\par
+\idxterm{\quad finite supply}{\pageref{cor:limited}, \pageref{eq:budget}}
+\idxterm{\quad gain $\E(T)$}{\pageref{eq:gain}, \pageref{sec:gap}}
+\idxterm{\quad of formation}{\pageref{cor:resource}}
+\idxterm{\quad prior}{\pageref{th:D}, \pageref{eq:finiteblock}, \pageref{eq:trade}}
+\idxterm{Entropy deficit}{\pageref{eq:deficit}, \pageref{lem:average}}
+\smallskip
+\idxterm{Fano's inequality}{\pageref{sec:adaptive}, \pageref{eq:finiteblock}}
+\idxterm{Fidelity}{\pageref{eq:deficit}, \pageref{fig:hybrid}}
+\idxterm{Finite experiments}{\pageref{prop:experiments}}
+\idxterm{Finite optimization}{\pageref{lem:cutoff}}
+\smallskip
+\idxterm{Game predicate}{\pageref{eq:w}}
+\end{minipage}\hfill%
+\begin{minipage}[t]{.472\linewidth}
+\idxterm{Halting problem}{\pageref{eq:mip}, \pageref{idx:hardness}}
+\smallskip
+\idxterm{Information gain}{\pageref{eq:g}, \pageref{lem:flags}, \pageref{eq:Est}}
+\smallskip
+\idxterm{Local isometries}{\pageref{eq:localoverlap}, \pageref{fig:hybrid}}
+\idxterm{Loss probability}{\pageref{eq:p}, \pageref{lem:bounds}}
+\smallskip
+\idxterm{Message purifications}{\pageref{lem:flags}}
+\idxterm{$\mathrm{MIP}^*=\mathrm{RE}$}{\pageref{eq:mip}}
+\smallskip
+\idxterm{Nonlocal games}{\pageref{sec:gate}, \pageref{lem:extract}}
+\smallskip
+\idxterm{One-bit accuracy}{\pageref{th:B}, \pageref{prf:B}}
+\idxterm{One-use transmission}{\pageref{eq:exchange}, \pageref{cor:exact}}
+\smallskip
+\idxterm{Pairwise independence}{\pageref{eq:maps}, \pageref{eq:secondmoment}}
+\idxterm{Parallel repetition}{\pageref{eq:repeat}, \pageref{lem:repeat}}
+\smallskip
+\idxterm{Quantifier elimination}{\pageref{sec:trunc}, \pageref{cor:exact}}
+\smallskip
+\idxterm{Relative entropy}{\pageref{eq:deficit}, \pageref{eq:secondmoment}}
+\smallskip
+\idxterm{Schmidt compression}{\pageref{eq:compress}}
+\idxterm{Schmidt truncation}{\pageref{eq:tail}, \pageref{cor:resource}}
+\idxterm{Shortened questions}{\pageref{eq:maps}, \pageref{lem:average}}
+\idxterm{Strategy extraction}{\pageref{sec:extract}, \pageref{lem:extract}}
+\idxterm{Strict lower cuts}{\pageref{th:E}, \pageref{sec:cuts}, \pageref{idx:hardness}}
+\idxterm{Sum capacity $\CS(T)$}{\pageref{eq:F}, \pageref{eq:sum}}
+\smallskip
+\idxterm{Teleportation}{\pageref{cor:limited}}
+\idxterm{Trace distance}{\pageref{lem:average}, \pageref{eq:winter}}
+\smallskip
+\idxterm{Uhlmann's theorem}{\pageref{eq:localoverlap}}
+\smallskip
+\idxterm{Weighted capacity $F_T(\lambda)$}{\pageref{eq:F}, \pageref{prop:experiments}}
+\idxterm{Winter's bound}{\pageref{eq:winter}, \pageref{eq:gaintrunc}}
+\smallskip
+\idxterm{Zero-error communication}{\pageref{eq:exchange}, \pageref{cor:exact}}
+\end{minipage}\par
+\endgroup
+\end{minipage}\par
+\end{document}
