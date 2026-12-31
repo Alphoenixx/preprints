@@ -1,0 +1,1871 @@
+
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
+\usepackage[left=41mm,right=41mm,top=39mm,bottom=40mm,
+            headheight=14pt,headsep=8mm,footskip=12mm]{geometry}
+\usepackage{amsmath,amsthm,mathtools}
+\usepackage{newtxtext,newtxmath}
+\usepackage[final]{microtype}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+\hypersetup{hidelinks,linktoc=all,bookmarksdepth=2,pdfauthor={Ankan Sadhu},
+ pdftitle={Undecidability and the Geometry of Local Quantum State Discrimination},
+ pdfsubject={Quantum information and computability},
+ pdfkeywords={LOCC, state discrimination, product states, undecidability}}
+\definecolor{alice}{RGB}{0,92,126}
+\definecolor{bob}{RGB}{162,64,17}
+\definecolor{ink}{RGB}{45,51,59}
+\linespread{1.04}
+\setlength{\emergencystretch}{1.3em}
+\setlength{\parindent}{1.35em}
+\setlength{\jot}{4pt}
+\setlength{\abovecaptionskip}{6pt}
+\renewcommand{\headrulewidth}{0pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\scshape Undecidability in local state discrimination}
+\fancyhead[R]{\small A.~Sadhu}
+\fancyfoot[C]{\thepage}
+\widowpenalty=6000
+\clubpenalty=6000
+\displaywidowpenalty=6000
+\raggedbottom
+
+\setcounter{tocdepth}{1}
+\makeatletter
+\renewcommand*{\l@section}[2]{%
+  \addvspace{.45em}%
+  \@dottedtocline{1}{0pt}{1.8em}{#1}{#2}}
+\makeatother
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{construction}[theorem]{Construction}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\C}{\mathbb C}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\D}{\mathcal D}
+\newcommand{\cS}{\mathcal S}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\cE}{\mathcal E}
+\newcommand{\cP}{\mathcal P}
+\newcommand{\id}{I}
+\newcommand{\T}{\mathsf T}
+\newcommand{\ket}[1]{\lvert #1\rangle}
+\newcommand{\bra}[1]{\langle #1\rvert}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\tr}{\operatorname{Tr}}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\spn}{\operatorname{span}}
+\newcommand{\LOCC}{\mathrm{LOCC}}
+\newcommand{\coRE}{\mathrm{co\hbox{-}r.e.}}
+\newcommand{\err}{\operatorname{err}}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\Ex}{\mathbb E}
+\newcommand{\aenc}{\mathsf A}
+\newcommand{\benc}{\mathsf B}
+\newcommand{\pairmap}{\iota}
+\newcommand{\vp}{\varphi}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\fin}{\mathrm{fin}}
+\newcommand{\refdoi}[2]{\href{https://doi.org/#1}{#2}}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\subhead}[1]{\par\smallskip\noindent\textbf{#1.}\enspace}
+\newcommand{\addr}{ankan-sadhu-br24-3003@gcect.ac.in}
+\title{\bfseries\LARGE Undecidability and the Geometry of\\
+  Local Quantum State Discrimination}
+\author{Ankan Sadhu\\[5pt]
+\small Department of Computer Science and Engineering\\
+\small Government College of Engineering and Ceramic Technology, Kolkata, India\\
+\small\href{mailto:\addr}{\texttt{\addr}}}
+\date{}
+\begin{document}
+\maketitle
+
+
+\begin{abstract}
+We prove that it is undecidable whether two parties can distinguish
+orthogonal product states with arbitrarily small error by local
+operations and classical communication (LOCC). The parties receive
+one copy with equal priors. The dimensions, the number of states
+and Bob's unit vectors are fixed. Each coordinate of Alice's unit
+vectors is a ratio of polynomials of degree at most two
+in one integer.
+The decision problem is complete for the co-recursively enumerable
+sets, even if only one prescribed bit of the label is required.
+This gives the same classification for two orthogonal separable
+states proportional to projections. In our family no bounded-round
+protocol recovers the bit perfectly. Whenever the infimum error
+is zero, one protocol identifies the entire label exactly and
+terminates almost surely with an exponential tail. The closure of
+the set of binary LOCC effects is not semialgebraic.
+\end{abstract}
+
+\pdfbookmark[1]{Contents}{contents}
+\tableofcontents
+\clearpage
+
+\section{Introduction}\label{sec:intro}
+
+Alice and Bob receive one of the states
+\[
+  \cS=\{\ket{a_i}\otimes\ket{b_i}:1\le i\le m\},
+  \qquad
+  \ip{a_i}{a_j}\ip{b_i}{b_j}=\delta_{ij}.
+\]
+A joint measurement identifies the state with certainty. What
+can the two parties learn if each has access only to the system
+in hand?
+
+In 1999 Bennett et al.~\cite{Bennett} gave nine product states in
+$\C^3\otimes\C^3$ for which every protocol using local operations
+and classical communication (LOCC) has error bounded away from
+zero. In 2000 Walgate, Short, Hardy and Vedral~\cite{Walgate}
+showed that two orthogonal pure states can always be distinguished
+locally, even if they are entangled.
+
+There are two questions here. Can the parties finish the task
+exactly in a bounded number of rounds? If they cannot, can they
+make the probability of a wrong answer as small as they please?
+In 2011 Kleinmann, Kampermann and Bru\ss{}~\cite[Proposition~2]{KKB}
+proved that the answers agree for a complete product basis.
+In 2013 Childs, Leung, Man\v{c}inska and Ozols~\cite{Childs}
+gave quantitative error bounds in terms of the disturbance
+caused by local measurements. In 2014 Fu, Leung and
+Man\v{c}inska~\cite[Theorems~4 and~9]{Fu} treated product
+states whose orthogonal supports exhaust the joint space, and
+unextendible product bases on two qutrits. They asked whether
+allowing vanishing error could help in perfect state discrimination.
+
+The distinction is delicate even for a prescribed measurement.
+In 2014 Chitambar et al.~\cite[Corollary~3]{Chitambar} proved
+compactness for a fixed number of rounds and outcomes. In 2015
+Cohen~\cite[Sec.~III]{Cohen15} gave a bipartite measurement,
+specified by its Kraus operators, which requires an unbounded
+number of rounds. For discrimination one has to exclude \emph{all}
+measurements that give the right labels. In 2021 Leung, Winter and
+Yu~\cite[Theorem~1]{Leung} bounded the number of outcomes needed
+at each local measurement. In 2022 and 2023 Cohen~\cite{Cohen22,Cohen23}
+derived necessary conditions for vanishing error in terms of
+continuous paths of product operators.
+
+Two more recent results concern computability. In 2025
+Rote~\cite{Rote} showed that emptiness for a probabilistic
+automaton can be undecidable even with fixed transitions and a
+variable initial distribution. In 2026 Abel~\cite{Abel} gave
+certificates for approximating the optimal LOCC success
+probability on algebraic inputs to any prescribed positive
+tolerance. The question here is equality to one.
+
+Let $P_r(\cS)$ be the supremum probability of identifying the
+label $i$ in at most $r$ rounds. The input is a single copy,
+the prior is uniform, and the parties share no entanglement.
+If the parties need only report $\chi(i)$ for a fixed function
+$\chi$, write $P_r^\chi(\cS)$. Thus
+\begin{equation}\label{eq:value}
+ P_r\le P_r^\chi,\qquad
+ P_*=\sup_{r\ge0}P_r,\qquad P_*^\chi=\sup_{r\ge0}P_r^\chi.
+\end{equation}
+We shall use a balanced bit, meaning that each value $0,1$
+occurs $m/2$ times. We shall see that the parties may identify
+the entire label with arbitrarily small error and yet fail to
+recover this one bit perfectly in any fixed number of rounds.
+
+\begin{theorem}\label{thm:main}
+There are positive integers $d,m,r_0$, a balanced bit
+$\chi:[m]\to\{0,1\}$ and fixed lists
+\[
+ a_1(\tau),\ldots,a_m(\tau)\in\Q(\tau)^d,\qquad
+ b_1,\ldots,b_m\in\Q^d
+\]
+with the following properties. Each coordinate of $a_i(\tau)$
+is a quotient of two polynomials of degree at most two with
+no real pole. For every real $\tau$ the vectors
+\[
+   \cS(\tau)=\{a_i(\tau)\otimes b_i:1\le i\le m\}
+\]
+form an orthonormal family with unit local factors, and
+\begin{equation}\label{eq:finite}
+ P_r(\cS(\tau))\le P_r^\chi(\cS(\tau))<1\qquad(r<\infty).
+\end{equation}
+One can compute from a Turing machine $M$ a positive integer
+$\nu(M)$ such that, with $\cS_M=\cS(\nu(M))$,
+\begin{equation}\label{eq:equiv}
+ \begin{aligned}
+ P_*(\cS_M)=1
+ &\iff P_*^\chi(\cS_M)=1\\
+ &\iff M\text{ never halts on blank input}.
+ \end{aligned}
+\end{equation}
+Whenever $P_*^\chi(\cS(\tau))=1$, there is an error-free
+LOCC protocol for the entire label whose number $T$ of rounds
+satisfies
+\begin{equation}\label{eq:tail}
+ \Prb_i\{T>2n+r_0\}\le 6\cdot 96^{-n}
+ \qquad(n\ge 0,\ 1\le i\le m),
+\end{equation}
+where $\Prb_i$ is conditional on input $i$.
+\end{theorem}
+
+The binary problem has a direct formulation in terms of two
+density matrices. With $\psi_i(\tau)=a_i(\tau)\otimes b_i$, put
+\begin{equation}\label{eq:mixed}
+ \rho_j(\tau)=\frac2m\sum_{\chi(i)=j}
+        \ket{\psi_i(\tau)}\bra{\psi_i(\tau)},\qquad j=0,1 .
+\end{equation}
+They are separable and satisfy
+\[
+ \rho_0\rho_1=0,\qquad \rho_j^2=\frac2m\rho_j .
+\]
+For any binary measurement $(E,I-E)$, guessing $0$ on $E$ gives
+\begin{equation}\label{eq:binary}
+ P_{\rm succ}=\tfrac12+\tfrac12\tr[E(\rho_0-\rho_1)].
+\end{equation}
+This is exactly the probability of recovering $\chi(i)$ under
+the uniform prior. At integer arguments all local vectors and
+both density matrices have rational entries.
+
+A set is co-recursively enumerable if an algorithm halts exactly
+on its complement. Completeness refers to computable many-one
+reductions.
+
+\begin{theorem}\label{thm:complete}
+The two sets
+\[
+ \{n\ge1:P_*(\cS(n))=1\},\qquad
+ \{n\ge1:P_*^\chi(\cS(n))=1\}
+\]
+of positive integers coincide and are complete for the
+co-recursively enumerable sets. The same classification holds
+for deciding vanishing error on algebraic inputs, both for
+orthogonal product states and for pairs of orthogonal separable
+states.
+\end{theorem}
+
+There is a geometric consequence even for measurements with
+just two outcomes. Denote by $\mathcal L_d$ the set of effects
+$E$ on $\C^d\otimes\C^d$ for which $(E,I-E)$ is a finite-round
+LOCC measurement.
+
+\begin{corollary}\label{cor:geometry}
+For the fixed $d$ of Theorem~\ref{thm:main}, no set
+$\mathcal L_d\subseteq C\subseteq\overline{\mathcal L_d}$
+is semialgebraic, even with arbitrary real coefficients.
+In particular the closure has no finite semidefinite lift.
+\end{corollary}
+
+\begin{proof}
+If $C$ were semialgebraic, so would be
+\[
+ \{\tau\in\R:\ \forall\eps>0\ \exists E\in C,\quad
+    \tr[E(\rho_0(\tau)-\rho_1(\tau))]>1-\eps\}
+\]
+by real quantifier elimination~\cite[Theorem~14.16]{BPR}. By continuity in $E$ and
+\eqref{eq:binary}, this set is exactly
+$\{\tau:P_*^\chi(\cS(\tau))=1\}$. A semialgebraic subset of the
+line is a finite union of intervals and points. Membership on
+the positive integers would be eventually constant, contrary
+to Theorem~\ref{thm:complete}. A projection of a set given by
+finitely many linear matrix inequalities is semialgebraic by
+the same elimination theorem.
+\end{proof}
+
+The proof of Theorem~\ref{thm:main} uses the freedom left by the orthogonal complement of
+$\spn\cS$. For a complete orthonormal basis
+$(\psi_i)$, an operator $Q$ preserving orthogonality satisfies
+\[
+ \bra{\psi_i}Q\ket{\psi_j}=0\ (i\ne j)
+ \quad\Longrightarrow\quad
+ Q\ket{\psi_j}=\bra{\psi_j}Q\ket{\psi_j}\ket{\psi_j}.
+\]
+For an incomplete set, only the compression of $Q$ to
+$\spn\cS$ need be diagonal. We arrange the vectors in pairs
+and give the members of each pair opposite bits. Orthogonality between the two classes
+then prescribes which local effects may occur together. One local measurement then has
+a continuing outcome for each letter of a word. The new
+effect records the product of the corresponding matrices.
+
+The converse requires control of protocols that do not follow
+these measurements. We use a local maximum principle for the
+least error as a function of two local effects. A word witnessing
+halting gives a function positive at the initial pair and zero
+at each place where the prescribed protocol can finish. Its two formulas at the
+ends of each edge agree on their common domain. This agreement
+is what allows us to treat an arbitrary number of rounds.
+
+\subhead{Organization}
+Section~\ref{sec:effects} proves the maximum principle.
+Section~\ref{sec:grid} turns linear constraints into pairs of
+product vectors. We choose the constraints and prove the two
+directions of~\eqref{eq:equiv} in Section~\ref{sec:edges}.
+Section~\ref{sec:rational} gives rational unit vectors.
+Appendices~\ref{app:words}
+and~\ref{app:cert} supply the fixed matrices and the procedure
+that halts precisely for positive infimum error.
+
+\subhead{Conventions and notation}
+One round consists of a local instrument and communication
+of its outcome. Local ancillas and classical randomization
+are allowed. All matrix spaces of Hermitian operators are
+real Euclidean spaces with the Hilbert--Schmidt inner product.
+We write $[k]=\{1,\ldots,k\}$, $u_+=\max\{u,0\}$ and
+$D(a)=\diag(a)$.
+
+
+\section{The error as a function of two local effects}\label{sec:effects}
+
+At an intermediate node the two parties have applied local filters.
+It is convenient to keep the squared norms of the filtered states
+as weights. Let $\alpha_i\otimes\beta_i$ be fixed nonzero product
+vectors, without a normalization or orthogonality assumption. Put
+\begin{align*}
+ \cE_d&=\{A\in\C^{d\times d}:A\succeq0,\ \tr A=1\},&
+ \Omega&=\cE_{d_A}\times\cE_{d_B},\\
+ z&=(A,B)\in\Omega,&
+ \psi_i(z)&=\sqrt A\,\alpha_i\otimes\sqrt B\,\beta_i.
+\end{align*}
+Fix a map $\chi:[m]\to\mathcal A$ into a finite set of answers.
+For a measurement $E=(E_j)_{j\in\mathcal A}$ with outcome $j$
+interpreted as the answer $j$, write
+\begin{align}
+ e_E(z)&=\sum_i\ip{\psi_i(z)}{(\id-E_{\chi(i)})\psi_i(z)},\notag\\
+ v(z)&=\inf_{E\in\LOCC_{\fin}} e_E(z),\label{eq:envelope}\\
+ g(z)&=\sum_i\norm{\psi_i(z)}^2-
+ \max_{j\in\mathcal A}\sum_{\chi(i)=j}\norm{\psi_i(z)}^2.\notag
+\end{align}
+Thus $g$ is the error of the best constant guess. When all
+$\psi_i(z)$ are nonzero, write $\widehat\psi_i=\psi_i/\norm{\psi_i}$.
+For $q_-=\min_i\norm{\psi_i(z)}^2$ and
+$q_+=\max_i\norm{\psi_i(z)}^2$,
+\begin{equation}\label{eq:weights}
+ m q_-(1-P_*^\chi)\le v(z)\le m q_+(1-P_*^\chi),
+ \qquad P_*^\chi=P_*^\chi(\{\widehat\psi_i\}).
+\end{equation}
+Indeed, the $i$th summand of $e_E$ is the conditional error
+multiplied by $\norm{\psi_i(z)}^2$.
+
+\subsection{A local measurement is a convex decomposition}
+
+A function on a product of convex sets is \emph{separately convex}
+if it is convex in either variable with the other fixed. We use
+the error version of the envelope description of LOCC
+discrimination in Abel~\cite{Abel}. We give the argument since
+both its local form and its behavior at singular effects will
+be needed.
+
+\begin{lemma}\label{lem:envelope}
+The function $v$ is continuous and is the greatest separately
+convex minorant of $g$ on $\Omega$. In particular,
+\begin{equation}\label{eq:ortho}
+ v(A,B)=0\quad\Longrightarrow\quad
+ (\alpha_i^* A\alpha_j)(\beta_i^*B\beta_j)=0\quad(\chi(i)\ne\chi(j)).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Suppose Alice measures with Kraus operators $K_j$. We may
+keep the Kraus index in the transcript. With zero terms omitted,
+\begin{align}
+ C_j&=\sqrt A\,K_j^*K_j\sqrt A,\qquad
+ w_j=\tr C_j,\qquad A_j=C_j/w_j,\notag\\
+ \sum_j w_j A_j&=A,\qquad \sum_j w_j=1,\label{eq:split}\\
+ K_j\sqrt A&=\sqrt{w_j}\,U_j\sqrt{A_j},\notag
+\end{align}
+where $U_j$ is an isometry on $\supp A_j$. The last equality
+is the polar decomposition. On the occupied subspace Alice can
+apply or undo $U_j$ locally. Conversely, given~\eqref{eq:split},
+use the inverse on $\supp A$ and set
+\begin{align}
+ K_j&=\sqrt{w_j}\sqrt{A_j}\,A^{-1/2},\notag\\
+ \sum_j K_j^*K_j&=A^{-1/2}AA^{-1/2}=P_{\supp A},\notag\\
+ K_j\sqrt A&=\sqrt{w_j}\sqrt{A_j}.\label{eq:realize}
+\end{align}
+Here $\ker A\subseteq\ker A_j$ since $w_jA_j\preceq A$.
+We add the null outcome on $(\supp A)^\perp$. Bob's formula
+is identical with $B$ in place of $A$.
+
+Thus on a finite tree of such decompositions, with leaf weights
+$\pi_\ell$ given by products of the $w_j$, the error with optimal
+guesses is $\sum_\ell\pi_\ell g(z_\ell)$. Conversely every
+finite-round protocol gives such a tree after refinement. For
+fixed depth, finite branching suffices by
+\cite[Theorem~1]{Leung}. In the effect description the reduction
+is particularly simple. At an Alice node retain the barycentre
+\[
+ \left(A,\sum_j w_j e_j\right)=\sum_jw_j(A_j,e_j),
+\]
+where $e_j$ is the error of the continuation at $(A_j,B)$. Carath\'eodory's theorem
+gives at most $d_A^2+1$ terms. The argument also applies to a
+distribution of outcomes, taking effect densities with respect to
+their trace measure. In finite dimensions the barycentre belongs to the
+convex hull of the values attained on any set of full measure.\footnote{If
+it is on the relative boundary of the closed convex hull, a
+supporting hyperplane contains the values almost surely. Reduce
+the dimension until the barycentre is in the relative interior,
+which is contained in the convex hull.}
+Repeating at successive levels preserves the error and the depth.
+
+For $f\le g$ separately convex, the two directions of the tree
+description give
+\begin{align*}
+ f(z)&\le\sum_\ell\pi_\ell f(z_\ell)
+       \le\sum_\ell\pi_\ell g(z_\ell),\\
+ v\left(\sum_j w_j A_j,B\right)
+ &\le \sum_jw_j\bigl(v(A_j,B)+\eps\bigr)
+ \qquad(\eps>0).
+\end{align*}
+Taking the infimum in the first line gives $f\le v$.
+The second line and its counterpart for Bob give separate
+convexity of $v$. Also $0\le v\le g$. With
+$\rho_i(z)=\ket{\psi_i(z)}\bra{\psi_i(z)}$ we have
+\[
+ \abs{v(z)-v(z')}
+ \le\sup_E\abs{e_E(z)-e_E(z')}
+ \le\sum_i\norm{\rho_i(z)-\rho_i(z')}_1 ,
+\]
+so $v$ is continuous.
+
+Finally, let $C=\max_{z,i}\norm{\psi_i(z)}^2$. For $\chi(i)\ne\chi(j)$,
+\begin{align*}
+ \abs{(\alpha_i^*A\alpha_j)(\beta_i^*B\beta_j)}^2
+ &=\abs{\ip{\psi_i(z)}{\psi_j(z)}}^2\\
+ &\le\norm{\psi_i(z)}^2\norm{\psi_j(z)}^2\\
+ &\le C\min\{\norm{\psi_i(z)}^2,\norm{\psi_j(z)}^2\}
+ \le Cg(z).
+\end{align*}
+The last inequality holds because any constant answer
+misses at least one of $i,j$. The squared modulus is separately
+convex. Dividing by $C$ and using maximality of $v$
+proves~\eqref{eq:ortho}.
+\end{proof}
+
+\subsection{A maximum principle on the zero set}
+
+For a finite tree it suffices to apply convexity at the nodes.
+A sequence of trees with errors tending to zero need have no
+common initial measurement. We shall instead work on
+$Z=\{z\in\Omega:v(z)=0\}$.
+
+\begin{lemma}\label{lem:maximum}
+Let $K\subset D\subset\Omega$ be compact, with $K\ne\varnothing$.
+Suppose each $z\in (Z\cap D)\setminus K$ has a relative
+neighborhood $U$ in $\Omega$ such that
+\begin{equation}\label{eq:neighborhood}
+             g>0\ \text{on }U,\qquad Z\cap U\subset D.
+\end{equation}
+Let $F$ be continuous on $D$ and have a continuous separately
+convex extension to a neighborhood of each point of $D\setminus K$.
+Then
+\[
+                 F(z)\le\max_K F\qquad(z\in Z\cap D).
+\]
+\end{lemma}
+
+\begin{proof}
+Suppose $F(z_0)>\max_K F$ for some $z_0\in Z\cap D$.
+Choose $\eta>0$ so small that
+\[
+ M=\max_{z\in Z\cap D}\{F(z)+\eta\norm z^2\}>
+       \max_{z\in K}\{F(z)+\eta\norm z^2\}.
+\]
+Let $z_*$ attain $M$. Choose a closed relative ball
+$B=\{z\in\Omega:\norm{z-z_*}\le r\}$ in $U$ on which $F$
+has an extension $\widetilde F$. Put
+\begin{align}
+ h(z)&=\widetilde F(z)-M
+    +\eta\left(2\ip z{z_*}-\norm{z_*}^2+\tfrac12r^2\right).
+ \label{eq:h}
+\end{align}
+The correction is affine. By~\eqref{eq:neighborhood},
+\begin{align*}
+ h(z_*)&=\tfrac12\eta r^2>0,\\
+ h(z)&=F(z)+\eta\norm z^2-M
+       +\eta\left(\tfrac12 r^2-\norm{z-z_*}^2\right)\\
+     &\le-\tfrac12\eta r^2
+ \qquad(z\in Z,\ \norm{z-z_*}=r).
+\end{align*}
+On $S=\{z\in B:\norm{z-z_*}=r,\ h(z)\ge0\}$ we have $v>0$.
+By compactness, for some $\lambda>0$,
+\[
+ \lambda\max_B h\le\min\{\min_B g,\ \min_S v\},
+\]
+omitting the second minimum if $S$ is empty. Hence
+\[
+ w(z)=
+ \begin{cases}
+   \max\{v(z),\lambda h(z)\},&z\in B,\\
+   v(z),&z\notin B
+ \end{cases}
+ \qquad\text{satisfies}\qquad w\le g.
+\]
+On a segment $[x,y]$ varying one party, let $L$ interpolate
+$w(x),w(y)$ affinely. Convexity gives $v\le L$ on $[x,y]$.
+If $[x,y]\cap B=[a,b]$, then
+\[
+ \lambda h\le L\ \text{at }a,b
+ \quad\Longrightarrow\quad \lambda h\le L\ \text{on }[a,b].
+\]
+Indeed, at each endpoint on the sphere $\lambda h\le v$.
+Thus $w\le L$ throughout, so $w$ is separately convex. But
+\[
+ 0<\lambda h(z_*)\le w(z_*)\le v(z_*)=0
+\]
+by Lemma~\ref{lem:envelope}.
+\end{proof}
+
+
+\section{Prescribing orthogonality by pairs of product vectors}
+\label{sec:grid}
+
+The equation in~\eqref{eq:ortho} is a product of two linear
+forms. We first show how to prescribe any finite list of such
+equations, and how to specify where the parties may start
+separating the states.
+
+Let $L_A^0,L_B^0$ be injective rational linear maps into coordinate
+spaces. With $\Delta$ denoting the probability simplex of the
+appropriate size, put
+\[
+ X=\{x:L_A^0x\in\Delta\},\qquad
+ Y=\{y:L_B^0y\in\Delta\}.
+\]
+These are compact convex sets. The \emph{mass} of an unnormalized
+$x$ is $s_A(x)=\one^\T L_A^0x$, and similarly for $s_B(y)$.
+Fix nonzero rational linear forms $f_\nu,h_\nu$ and set
+\begin{equation}\label{eq:generalD}
+ \D=\{(x,y)\in X\times Y:f_\nu(x)h_\nu(y)=0
+                       \text{ for all }\nu\}.
+\end{equation}
+On either side prescribe a finite family of subspaces by lists of
+homogeneous linear equations with rational coefficients. We call a
+point of $\D$ an \emph{exit} if $x$ belongs to one of Alice's
+subspaces or $y$ belongs to one of Bob's. Write $K$ for the set
+of exits. Assume $K\ne\varnothing$.
+
+A split in $\D$ replaces $x$ or $y$ by a convex decomposition,
+retaining the other coordinate. All resulting pairs must lie in
+$\D$. We shall use the following realization of these splits.
+
+\begin{proposition}\label{prop:grid}
+There are fixed rational product vectors $\alpha_j\otimes\beta_j$,
+a balanced bit $\chi$ on their indices, and injective linear
+maps $x\mapsto\aenc(x)$, $y\mapsto\benc(y)$
+into diagonal matrices, with
+$\pairmap(x,y)=(\aenc(x),\benc(y))\in\Omega$ on $X\times Y$,
+having the following properties.
+\begin{enumerate}
+\item At $\pairmap(x,y)$ the filtered vectors are
+pairwise orthogonal. Every split is a local measurement, and at
+an exit the nonzero vectors are perfectly distinguishable in
+a bounded number of rounds.
+\item If the infimum error for the bit is $v(\pairmap(x,y))=0$,
+then
+\begin{equation}\label{eq:compare}
+                 F(x,y)\le\max_K F
+\end{equation}
+for every continuous $F$ on $\D$ which extends, near each
+point of $\D\setminus K$, to a continuous separately convex
+function on an open neighborhood in the ambient real spaces.
+\item If the bit can be recovered perfectly at $\pairmap(x,y)$
+in finitely many rounds, a finite tree of splits
+in $\D$ leads from $(x,y)$ to $K$.
+\end{enumerate}
+Here $(x,y)\in\D$ in all three assertions. The dimensions and
+the number of states depend only on the linear data.
+\end{proposition}
+
+\subsection{The array of states}\label{sec:array}
+
+We give the construction before proving the proposition.
+Let $l_A$ be the least positive integer bounding the lengths
+of Alice's lists. Use the same
+convention for $l_B$. Put
+\[
+ L_A x=\frac1{l_A}\bigoplus_{j=1}^{l_A}L_A^0x,\qquad
+ L_B y=\frac1{l_B}\bigoplus_{j=1}^{l_B}L_B^0y.
+\]
+Write $a,b$ for the two output lengths. A copy is a coordinate
+block in either direct sum. On any prescribed copy a linear form
+$f$ has a representation
+\begin{equation}\label{eq:form}
+ u^\T D(L_Ax)v=f(x).
+\end{equation}
+Indeed, for a rational left inverse $J_A L_A^0=I$, place
+$u=\one$, $v^\T=l_A f J_A$ on this copy, with zeros elsewhere.
+Then
+\[
+ u^\T D(L_Ax)v=l_A fJ_A(L_A^0 x/l_A)=f(x).
+\]
+Use distinct copies for different equations of the same list.
+We omit identically zero equations.
+
+Take row and column blocks indexed by $0,1,\ldots,L$. On
+$[L]$ let $i^+$ and $i^-$ be cyclic successor and predecessor.
+The value of $L$ is specified below. Define
+\begin{equation}\label{eq:encoding}
+ \aenc(x)=\frac{I_{L+1}\otimes D(L_Ax)}{L+1},
+ \qquad
+ \benc(y)=\frac{I_{L+1}\otimes D(L_By)}{L+1}.
+\end{equation}
+Write $\ket{i,p}=\ket i\otimes\ket p$ and
+$\ket{i,u}=\ket i\otimes u$ on either side. A cell $(r,s)$
+is the tensor product of row block $r$ with column block $s$.
+
+\subhead{Two-cell supports}
+Assign Bob's lists to distinct $i\in[L]$, and independently
+assign Alice's lists to distinct $i\in[L]$. Use the one-equation
+list $s_B(y)=0$ or $s_A(x)=0$ at unused indices. Neither can
+hold at mass one. In every pair below give the first vector
+bit $0$ and the second bit $1$.
+
+For Bob's $i$th list let $(u_j,v_j)$ represent its equations as
+in~\eqref{eq:form}. In the two cells $(0,i),(i,i)$ place the pairs
+\begin{equation}\label{eq:vertical}
+ V_i:\quad
+ \begin{aligned}
+  (\ket{0,p}+\ket{i,p})&\otimes\ket{i,u_j},\\
+  (\ket{0,p}-\ket{i,p})&\otimes\ket{i,v_j},
+ \end{aligned}
+ \qquad p\in[a].
+\end{equation}
+For Alice's $i$th list, using its own $(u_j,v_j)$, put in
+$(i^+,0),(i^+,i)$ the pairs
+\begin{equation}\label{eq:horizontal}
+ H_i:\quad
+ \begin{aligned}
+   \ket{i^+,u_j}&\otimes(\ket{0,p}+\ket{i,p}),\\
+   \ket{i^+,v_j}&\otimes(\ket{0,p}-\ket{i,p}),
+ \end{aligned}
+ \qquad p\in[b].
+\end{equation}
+In each display $j$ ranges over all equations of the list.
+Figure~\ref{fig:array} shows why the offset $i^+$ is useful.
+
+
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[font=\small,>=Latex]
+ \begin{scope}[x=8.6mm,y=-7.6mm]
+  \foreach \j in {0,...,5}{
+    \node[alice] at (-.52,\j+.5) {$\j$};
+    \node[bob] at (\j+.5,-.48) {$\j$};
+  }
+  \foreach \i/\s in {1/2,2/3,3/4,4/5,5/1}{
+    \foreach \r in {0,\i}{
+       \fill[alice!11] (\i,\r) rectangle +(1,1);
+       \node[alice] at (\i+.5,\r+.5) {$V_{\i}$};
+    }
+    \foreach \c in {0,\i}{
+       \fill[bob!11] (\c,\s) rectangle +(1,1);
+       \node[bob] at (\c+.5,\s+.5) {$H_{\i}$};
+    }
+  }
+  \node[ink] at (.5,.5) {$S_0$};
+  \node[ink] at (2.5,1.5) {$S_1$};
+  \foreach \j in {0,...,6}{
+    \draw[ink!45,line width=.36pt] (0,\j)--(6,\j) (\j,0)--(\j,6);
+  }
+  \draw[alice,thick,rounded corners=1.5pt] (-.05,.97) rectangle (6.05,2.03);
+ \end{scope}
+ \begin{scope}[xshift=66mm,yshift=-6mm,
+               every node/.style={inner sep=2pt}]
+  \node[alice] at (0,.96) {Row};
+  \node[bob] at (2.9,.96) {Column};
+  \foreach \i/\r/\c in {0/1/5,1/5/4,2/4/3,3/3/2,4/2/1}{
+   \node[alice] (r\i) at (0,-\i*.93) {$\r$};
+   \node[bob] (c\i) at (2.9,-\i*.93) {$\c$};
+   \draw[ink,->] (r\i) -- node[fill=white,font=\scriptsize] {$H_{\c}$ gone} (c\i);
+  }
+  \foreach \i/\j/\c in {0/1/5,1/2/4,2/3/3,3/4/2}{
+   \draw[ink,->] (c\i.south west) --
+     node[fill=white,font=\scriptsize] {$V_{\c}$ gone} (r\j.north east);
+  }
+ \end{scope}
+\end{tikzpicture}
+\caption{Two-cell supports and singletons $S_0,S_1$ for $L=5$,
+with the order of removal starting in row $1$.}
+\label{fig:array}
+\end{figure}
+
+\subhead{Single-cell supports}
+We suppress the block indices in a single cell. Put the vector
+$\one\otimes\one$ alone in each of $(0,0)$ and $(1,2)$, with bits
+$0$ and $1$, respectively. Denote these singletons by $S_0,S_1$.
+For each row of the following table, use a fresh cell for
+each choice of the indicated indices. Write $e_p$ for a
+standard basis vector.
+\begin{equation}\label{eq:celltests}
+\begin{array}{c@{\qquad}c@{\qquad}l}
+ \text{bit }0 & \text{bit }1 & \text{indices}\\ \hline
+ e_p\otimes\one & e_{p'}\otimes\one & 1\le p<p'\le a\\
+ \one\otimes e_q & \one\otimes e_{q'} & 1\le q<q'\le b\\
+ \one\otimes\one & \lambda\otimes\one & \lambda\in\mathcal N_A\\
+ \one\otimes\one & \one\otimes\lambda & \lambda\in\mathcal N_B\\
+ u_A\otimes u_B & v_A\otimes v_B & \nu\text{ in \eqref{eq:generalD}}
+\end{array}
+\end{equation}
+Here $\mathcal N_A,\mathcal N_B$ are rational bases of
+$(\im L_A)^\perp,(\im L_B)^\perp$. In the last row the two
+local pairs represent $f_\nu,h_\nu$ by~\eqref{eq:form}.
+
+If~\eqref{eq:celltests} uses $Q$ cells and there are $n_A,n_B$
+prescribed lists, take
+\begin{equation}\label{eq:L}
+                    L=5+Q+n_A+n_B .
+\end{equation}
+There is room in the array since
+\[
+            (L+1)^2-4L-2=L^2-2L-1\ge Q .
+\]
+Fill free cells in lexicographic order, leaving the rest empty.
+Write $n_i^A,n_i^B$ for the lengths of the lists, including
+the lists at unused indices. The dimensions and the number
+$m_0$ of vectors are
+\begin{align}
+ d_A&=(L+1)a,\qquad d_B=(L+1)b,\notag\\
+ m_0&=2+2Q+2a\sum_i n_i^B+2b\sum_i n_i^A .
+ \label{eq:count}
+\end{align}
+Each pair and the two singletons contribute equally to the
+two bit classes.
+
+\subsection{The first row or column projection}
+
+We now prove Proposition~\ref{prop:grid}. To separate a row or column, we need
+every pair crossing the cut to remain orthogonal. Once this projection has been made, the
+remaining rows and columns can be separated in cyclic order.
+
+\begin{proof}[Proof of Proposition~\ref{prop:grid}]
+\textbf{(1)} At $\pairmap(x,y)$ the filters are diagonal, so
+disjoint supports stay disjoint. The inner products within a
+pair in~\eqref{eq:celltests}, multiplied by $(L+1)^2$, are
+\[
+  0,\qquad 0,\qquad
+  \lambda^\T L_Ax,\qquad \lambda^\T L_By,\qquad f_\nu(x)h_\nu(y),
+\]
+respectively. Each is zero. In $V_i$ the two signs are orthogonal
+on Alice's side since
+\begin{equation}\label{eq:sign}
+ (\bra{0,p}+\bra{i,p})\aenc(x)(\ket{0,p}-\ket{i,p})
+ =\frac{(L_Ax)_p-(L_Ax)_p}{L+1}=0.
+\end{equation}
+Distinct $p$ or $j$ give disjoint supports. The calculation for
+$H_i$ uses $L_By$. Every split is realized
+by~\eqref{eq:realize} and the linearity of~\eqref{eq:encoding}.
+
+Suppose Bob's $i$th list vanishes. Alice measures the projection
+onto row $i$ and its complement. Only $V_i$ meets both outcomes.
+In either outcome the two surviving parts for each $p,j$ are
+orthogonal on Bob's side, since
+\[
+ \bra{i,u_j}\benc(y)\ket{i,v_j}
+ =\frac{u_j^\T D(L_By)v_j}{L+1}=0.
+\]
+When Alice's $i$th list vanishes, Bob can separate column $i$,
+cutting only $H_i$.
+
+In the outcome retaining the remaining rectangle the next
+projection follows from
+\begin{align*}
+ \text{remove row }i
+ &\ \Longrightarrow\ H_{i^-}\text{ is absent}
+ \ \Longrightarrow\ \text{separate column }i^-,\\
+ \text{remove column }j
+ &\ \Longrightarrow\ V_j\text{ is absent}
+ \ \Longrightarrow\ \text{separate row }j .
+\end{align*}
+The $2L$ steps run through every nonzero index on both sides,
+leaving $(0,0)$. Only the first projection can cut an occupied
+two-cell support.
+
+In an isolated row $i$, Bob keeps the two columns of $H_{i^-}$
+together if this support is intact, separating every other column.
+In an isolated column $i$, Alice does the same with the two rows of
+$V_i$. Each outcome now contains just one of the following.
+\begin{itemize}
+\item In an intact $V_i$ or $H_i$, the parties read $p$ and the
+copy $j$ by projections preserving the two signs. The party
+holding the signs distinguishes them by~\eqref{eq:sign}.
+\item In a fragment, the parties read the same indices. The party
+holding $u_j,v_j$ distinguishes their orthogonal images.
+\item A single cell contains at most two orthogonal product
+vectors. In the two-vector case a party with orthogonal
+factors distinguishes them.
+\end{itemize}
+Zero vectors are discarded. This gives a uniform bound on the
+number of rounds at an exit.
+
+\smallskip
+\noindent\textbf{(2)} We allow arbitrary complex local effects.
+Write $A^{rs},B^{rs}$ for their blocks, and let $\Pi$ retain
+the diagonal blocks, including all entries within each block.
+Set
+\begin{equation}\label{eq:preimage}
+ D'=\{z\in\Omega:\Pi z\in\pairmap(\D)\},\qquad
+ K'=\{z\in\Omega:\Pi z\in\pairmap(K)\}.
+\end{equation}
+Let $G\subset\Omega$ be the open set given by the conditions
+\begin{align}
+ &\one^* A^{00}\one>0,\qquad \one^* B^{00}\one>0,\notag\\
+ &\text{in every }V_i,\quad u_j^*B^{ii}v_j\ne0
+      \text{ for some }j,\notag\\
+ &\text{in every }H_i,\quad u_j^*A^{i^+,i^+}v_j\ne0
+      \text{ for some }j.\label{eq:G}
+\end{align}
+Let $\mathcal O$ be the set given by the orthogonality equations
+in~\eqref{eq:ortho} between vectors of opposite bits. We claim
+\begin{equation}\label{eq:rigidity}
+ \mathcal O\cap G\subset D',\qquad D'\setminus K'\subset G.
+\end{equation}
+
+Take $z\in\mathcal O\cap G$. In~\eqref{eq:vertical} choose $j$ as
+in~\eqref{eq:G}. Compare the plus vector at $p$ with the
+minus vector at $p'$ for \emph{every} $p,p'$. Their bits
+differ, so
+\begin{align}
+ C_i&=A^{00}-A^{0i}+A^{i0}-A^{ii},\notag\\
+ 0&=(C_i)_{pp'}\, (u_j^*B^{ii}v_j)\quad(p,p'\in[a])
+       \ \Longrightarrow\ C_i=0,\notag\\
+ 0&=\tfrac12(C_i+C_i^*)=A^{00}-A^{ii}.\label{eq:cancel}
+\end{align}
+Thus the entire diagonal blocks agree. The comparison in
+\eqref{eq:horizontal} gives $B^{00}=B^{ii}$. Put $A'=A^{00},B'=B^{00}$.
+The first two rows of~\eqref{eq:celltests} give
+\begin{align*}
+ A'_{pp'}(\one^*B'\one)&=0\quad(p<p')
+       &&\Longrightarrow\quad A'\text{ is diagonal},\\
+ (\one^*A'\one)B'_{qq'}&=0\quad(q<q')
+       &&\Longrightarrow\quad B'\text{ is diagonal}.
+\end{align*}
+Since $(L+1)\tr A'=(L+1)\tr B'=1$, we have
+\[
+ A'=D(\xi)/(L+1),\qquad B'=D(\zeta)/(L+1),\qquad
+ \xi,\zeta\in\Delta .
+\]
+The next two rows of~\eqref{eq:celltests} give
+\begin{align*}
+ \lambda^\T\xi=0\quad(\lambda\in\mathcal N_A)
+ &\ \Longrightarrow\ \xi=L_Ax,\quad x\in X,\\
+ \lambda^\T\zeta=0\quad(\lambda\in\mathcal N_B)
+ &\ \Longrightarrow\ \zeta=L_By,\quad y\in Y .
+\end{align*}
+The last row gives $f_\nu(x)h_\nu(y)=0$. This proves the
+first inclusion in~\eqref{eq:rigidity}. On $D'$ both quadratic
+forms in the first line of~\eqref{eq:G} equal $1/(L+1)$.
+The remaining tests are the prescribed forms divided by $L+1$.
+This proves the second inclusion.
+
+On $D'$ the singletons $S_0,S_1$ have opposite bits and
+squared norms
+\[
+ (\one^* A^{rr}\one)(\one^* B^{ss}\one)=(L+1)^{-2},
+ \quad (r,s)=(0,0),(1,2).
+\]
+Consequently $g\ge(L+1)^{-2}$ there. By~\eqref{eq:ortho}
+and~\eqref{eq:rigidity},
+\[
+             Z\cap G\subset \mathcal O\cap G\subset D'.
+\]
+The function $F\circ\pairmap^{-1}\circ\Pi$ on $D'$ has the
+required local extensions off $K'$. Indeed, choose linear left
+inverses for the two maps in~\eqref{eq:encoding} separately,
+and compose with a local extension of $F$. At each point of $(Z\cap D')\setminus K'$ we may take
+$U=G\cap\{g>0\}$ in~\eqref{eq:neighborhood}. Applying
+Lemma~\ref{lem:maximum} to $D',K'$ gives~\eqref{eq:compare}.
+
+\smallskip
+\noindent\textbf{(3)} Use a finite tree as in Lemma~\ref{lem:envelope}.
+In a perfect tree, with zero weights omitted,
+\[
+ v=0\ \text{at every node},\qquad g=0\ \text{at every leaf}.
+\]
+If the root is an exit, there is nothing to prove. Otherwise
+stop on first leaving $G$. Every branch stops since
+$Z\cap G\subset D'$ and $g>0$ on $D'$.
+
+Let $z\in G$ and $z'\notin G$ be the ends of the last step.
+Only one party changes. Therefore
+\begin{align*}
+ z_u&=(1-u)z+uz'\in\mathcal O&& (0\le u\le1),\\
+ z_u&\in\mathcal O\cap G\subset D'&& (0\le u\ll1).
+\end{align*}
+The repeated diagonal form and the image conditions are linear.
+The equations of~\eqref{eq:generalD} are linear with one party
+fixed. They hold throughout the segment since they hold on an
+initial interval. Positivity and trace one give the simplex
+conditions at $u=1$. Hence
+\[
+       z'\in D'\setminus G\subset K'.
+\]
+Applying $\pairmap^{-1}\circ\Pi$ to the stopped tree gives the
+required tree of splits.
+\end{proof}
+
+
+\section{Encoding a product of matrices}\label{sec:edges}
+
+We now choose the equations in~\eqref{eq:generalD} and the exit
+subspaces. After two local measurements a continuing branch will
+replace a vector $p$ by $T_i p$. The possibility of terminating
+the other branches will depend on the sign of a fixed linear form.
+
+We use the following elementary consequence of the correspondence
+construction for a fixed universal machine. Appendix~\ref{app:words}
+gives the matrices, including the normalization needed here.
+
+\begin{lemma}\label{lem:words}
+There are fixed rational matrices $T_1,\ldots,T_k$ of order $10$,
+a fixed rational row $H$ and a fixed positive integer $a_*$.
+For $\tau\in\R$ put
+\begin{align}
+ v_\tau&=(a_*,\tau,1)^\T,\quad
+ \Lambda(\tau)=a_*^2+\tau^2+1,\notag\\
+ p_0(\tau)&=1\oplus\frac{v_\tau\otimes v_\tau}{\Lambda(\tau)}.
+ \label{eq:param}
+\end{align}
+With coordinates numbered from $0$ to $9$, let
+\[
+ \cB=\{p\in\R^{10}:p^{(0)}=1,\ \norm p_\infty\le1\}.
+\]
+Then $p_0(\tau)\in\cB$ for all real $\tau$ and
+\begin{equation}\label{eq:bounds}
+ (T_i p)^{(0)}=p^{(0)},\qquad
+ \norm{T_i}_{\infty\to\infty}\le1,\qquad \norm H_1\le1.
+\end{equation}
+For $w=i_1\cdots i_n$, let
+$T_w=T_{i_n}\cdots T_{i_1}$ and $T_\varnothing=I$. From $M$ one can compute an integer $\nu(M)\ge1$
+such that
+\begin{equation}\label{eq:word}
+ M\text{ halts}\quad\Longleftrightarrow\quad
+  H T_w p_0(\nu(M))>0\ \text{for some }w\in[k]^*.
+\end{equation}
+\end{lemma}
+
+\subsection{Vertices, edges and the allowed pairs}
+
+Each step will use one of $k$ outgoing edges. Three layers of
+vertices suffice to keep incoming and outgoing edges distinct
+and to prevent two vertices from sharing more than one edge.
+Let
+\begin{align}
+ V&=(\Z/3\Z)\times[k],\qquad N=3k,\notag\\
+ E&=\{e(t,i):t\in V,\ i\in[k]\},\notag\\
+ e(t,i)&\colon t=(j,l)\longrightarrow (j+1,i).
+ \label{eq:graph}
+\end{align}
+We write $t\to s$ when $e:t\to s$ is an edge, and $v\in e$
+when $v$ is either endpoint.
+
+Alice assigns a vector $p_e\in\R^{10}$ to each edge and a
+scalar $r_t$ to each vertex. Bob assigns a scalar $y_t$ to
+each vertex. Put
+\begin{align*}
+ x&=((p_e)_{e\in E},(r_t)_{t\in V}),& y&=(y_t)_{t\in V},\\
+ P&=\sum_{e\in E}p_e^{(0)},& S_t&=\sum_{e:u\to t}p_e,\\
+ s_A(x)&=P+\sum_t r_t,& s_B(y)&=\sum_t y_t .
+\end{align*}
+To allow signed coordinates in a probability simplex, set
+\[
+ D_0=10|E|,\qquad \theta=\frac1{2N},\qquad
+ c=\frac1{8N},\qquad \beta=\frac14 .
+\]
+Use the maps
+\begin{align}
+ L_A^0x&=\left(\left(\frac{2P\pm p_e^{(j)}}{8D_0}\right)_{e,j,\pm},
+                (r_t+\theta P)_{t\in V}\right),\notag\\
+ L_B^0y&=\left(\frac{s_B(y)+y_t}{N+1}\right)_{t\in V}.
+ \label{eq:maps}
+\end{align}
+Differences of the two signs recover each $p_e^{(j)}$, hence $P$
+and then the $r_t$. The coordinate sums are
+\[
+ \one^\T L_A^0x=\frac P2+\sum_t r_t+\frac P2=s_A(x),\qquad
+ \one^\T L_B^0y=\frac{Ns_B(y)+s_B(y)}{N+1}=s_B(y),
+\]
+which also gives injectivity on Bob's side. Thus
+\begin{align}
+ x\in X
+ &\iff s_A(x)=1,\quad |p_e^{(j)}|\le 2P,\quad r_t\ge-\theta P,
+ \notag\\
+ y\in Y
+ &\iff s_B(y)=1,\quad y_t\ge-1 .
+ \label{eq:polytopes}
+\end{align}
+
+The equations defining $\D\subset X\times Y$ are
+\begin{equation}\label{eq:incidence}
+ p_e^{(j)}y_v=0\quad(v\notin e),\qquad
+ r_ty_v=0\quad(v\ne t).
+\end{equation}
+Let $X_e(p)$ have only $p_e=p$ nonzero. Write $R_t$ and $q_t$
+for the unit vectors of the $r_t$ and $y_t$ coordinates.
+We say that $x$ is supported at $t$ if it has only incident edge
+coordinates and $r_t$. The possible supports in~\eqref{eq:incidence}
+are
+\begin{align}
+ y=q_t
+ &\ \Longrightarrow\ x\text{ is supported at }t,\notag\\
+ y_t y_s\ne0,\quad t\ne s
+ &\ \Longrightarrow\ x=X_e(p),\quad e\text{ joins }t,s,\notag\\
+ &\hspace{22mm} y=(1-z)q_t+zq_s,\quad -1\le z\le 2 .
+ \label{eq:fibres}
+\end{align}
+Indeed, every nonzero edge coordinate must be incident with
+all of $\supp y$. Two vertices admit at most one such edge and
+three admit none. The mass of $x$ is one.
+
+For the rest of this section let $p_0$ be any vector in $\cB$.
+Fix an edge $e_0$ entering $t_0$. The initial pair is
+\begin{equation}\label{eq:root}
+       (x_0,y_0)=(X_{e_0}(p_0),q_{t_0}),\qquad
+       (A_0,B_0)=\pairmap(x_0,y_0).
+\end{equation}
+Both $A_0$ and $B_0$ are positive definite by~\eqref{eq:maps}.
+We use $P_r,P_*$ for the normalized family at this pair, and
+$P_r^\chi,P_*^\chi$ for the bit of Proposition~\ref{prop:grid}.
+
+\subsection{The exits and the two measurements}
+
+There will be two kinds of exits at a vertex and one along
+each edge. On Alice's side prescribe the subspaces
+\begin{align}
+ U_t=\{x:\ &x\text{ is supported at }t,\notag\\
+ &p_{e(t,i)}=-cT_i S_t\ (i\in[k]),\quad r_t=cH S_t\},
+ \label{eq:U}\\
+ &\spn\{R_t\}\qquad(t\in V).\notag
+\end{align}
+On Bob's side use, for $e:t\to s$,
+\begin{equation}\label{eq:W}
+ W_e=\spn\{q_t-\beta q_s\},\qquad
+ w_e=\frac{q_t-\beta q_s}{1-\beta}.
+\end{equation}
+The only point of $W_e\cap Y$ is $w_e$.
+
+For $(x,y)\in\D$ these exits have the following form.
+If $x\in U_t$, then
+\begin{align*}
+ P&=S_t^{(0)}-c\sum_{i=1}^k(T_i S_t)^{(0)}
+   =(1-kc)S_t^{(0)},\\
+ P=0&\ \Longrightarrow\ p_e=0\ \ (\forall e)
+ \ \Longrightarrow\ S_t=0,\ r_t=0
+ \ \Longrightarrow\ s_A(x)=0 .
+\end{align*}
+Hence $P>0$. There are both incoming and outgoing nonzero
+blocks, whose only common endpoint is $t$. Thus
+\begin{align}
+ x\in U_t&\ \Longrightarrow\ y=q_t,\notag\\
+ x\in\spn\{R_t\}&\ \Longrightarrow\ (x,y)=(R_t,q_t),\notag\\
+ y\in W_e&\ \Longrightarrow\ (x,y)=(X_e(p),w_e).
+ \label{eq:exits}
+\end{align}
+In particular $K$ is nonempty, and $(x_0,y_0)\notin K$.
+
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[font=\small,>=Latex]
+ \coordinate (T) at (0,0);
+ \coordinate (S) at (3.6,0);
+ \coordinate (W) at (-1.2,0);
+ \coordinate (RT) at (-1.25,1.38);
+ \coordinate (RS) at (4.85,1.38);
+ \draw[ink!55] (-3.6,.13)--(-3.6,-.13) (-3.6,0)--(7.2,0)
+              (7.2,.13)--(7.2,-.13);
+ \draw[bob,very thick] (W)--(S);
+ \draw[alice,thick] (T)--(RT) (S)--(RS);
+ \node[above,alice] at (RT) {$(R_t,q_t)$};
+ \node[above,alice] at (RS) {$(R_s,q_s)$};
+ \node[alice] at (1.8,1.09) {$x=X_e(p)$ on the horizontal line};
+ \foreach \P in {T,S,RT,RS}{\fill[ink] (\P) circle[radius=1.55pt];}
+ \fill[bob] (W) circle[radius=1.8pt];
+ \node[below=3pt] at (-3.6,0) {$-1$};
+ \node[below=3pt] at (7.2,0) {$2$};
+ \node[below=3pt] at (7.82,0) {$z$};
+ \node[below=3pt] at (W) {$-\frac13$};
+ \node[below=3pt] at (T) {$0$};
+ \node[below=3pt] at (S) {$1$};
+ \node[bob] at (-1.2,-1.1) {$w_e$};
+ \node[bob] at (0,-1.1) {$q_t$};
+ \node[bob] at (3.6,-1.1) {$q_s$};
+ \node[bob,anchor=east] at (-2.7,-1.1) {$y$};
+\end{tikzpicture}
+\caption{Three segments in $\D$ for $e:t\to s$. The horizontal
+coordinate is $z$ in $y=(1-z)q_t+zq_s$.}
+\label{fig:edge}
+\end{figure}
+
+Figure~\ref{fig:edge} shows the segment on which Bob measures.
+The two oblique segments are obtained by interpolating $x$
+from $X_e(p)$ to $R_t$ or $R_s$ at fixed $y$.
+
+\subhead{All words have nonpositive output}
+Suppose $H T_wp_0\le0$ for every word $w$. At a vertex $t$
+let $e$ be the incoming edge just used. Write
+\[
+ p=T_wp_0,\qquad f_i=e(t,i):t\to s_i,\qquad
+ (x,y)=(X_e(p),q_t).
+\]
+For the first step take $e=e_0$ and $w=\varnothing$.
+Subtract the $k$ desired continuations and add the scalar
+required in~\eqref{eq:U}. This gives
+\begin{align}
+ u&=X_e(p)-c\sum_{i=1}^k X_{f_i}(T_i p)+c(Hp)R_t,\notag\\
+ S_t(u)&=p,\qquad P(u)=1-kc=\frac{23}{24},\notag\\
+ a&=s_A(u)=1-kc+cHp>0.\label{eq:u}
+\end{align}
+Since $p,T_i p\in\cB$ and $-1\le Hp\le0$,
+\begin{align*}
+ |p_{e'}^{(j)}(u)|&\le1<2P(u),\\
+ r_v(u)+\theta P(u)&\ge-c+\theta(1-kc)>0 .
+\end{align*}
+Thus $u/a\in U_t\cap X$. Alice's decomposition is
+\begin{equation}\label{eq:alice}
+ X_e(p)=a\,\frac ua+(-cHp)R_t+
+                    \sum_{i=1}^k c X_{f_i}(T_i p).
+\end{equation}
+The weights are nonnegative and sum to $a-cHp+kc=1$.
+The first two terms give exits whenever present. For outcome
+$i$ of the sum, Bob uses
+\begin{equation}\label{eq:bob}
+     q_t=(1-\beta)w_{f_i}+\beta q_{s_i}.
+\end{equation}
+In $w_{f_i}$ the two nonzero coordinates are $4/3,-1/3$.
+This is an exit by~\eqref{eq:W}. The continuing pair is
+\begin{equation}\label{eq:continue}
+    (X_{f_i}(T_i p),q_{s_i})=(X_{f_i}(T_{wi}p_0),q_{s_i}).
+\end{equation}
+All pairs in~\eqref{eq:alice}--\eqref{eq:continue} satisfy
+\eqref{eq:incidence}. Proposition~\ref{prop:grid}(1) therefore
+implements each step by LOCC.
+
+\subhead{Probability of continuation}
+The product of the split weights on a particular continuing
+branch of length $n$ in letters is $(c\beta)^n$. To obtain
+probabilities, compare the filters along that branch with
+$A_0,B_0$. For every $p\in\cB$ and all edges and vertices,
+\begin{align}
+    \aenc(X_e(p))&\preceq3A_0,\qquad
+    \benc(q_t)\preceq2B_0.\label{eq:domination}
+\end{align}
+Indeed, in~\eqref{eq:maps} the numerators $2P\pm p_e^{(j)}$
+lie in $[1,3]$, all $r_v+\theta P=\theta$, and
+$1\le s_B+y_v\le2$. Write $A_j,B_j$ for the filters after
+$j$ letters on the path $w$. Their diagonal entries are positive.
+The successive factors in~\eqref{eq:realize} telescope,
+\begin{align*}
+ K^A_w&=(\sqrt{c}\sqrt{A_n}A_{n-1}^{-1/2})\cdots
+       (\sqrt{c}\sqrt{A_1}A_0^{-1/2})
+       =c^{n/2}\sqrt{A_n}A_0^{-1/2},\\
+ K^B_w&=\beta^{n/2}\sqrt{B_n}B_0^{-1/2}.
+\end{align*}
+By~\eqref{eq:domination} the branch effect satisfies
+\begin{align*}
+ E_w&=(K^A_w)^*K^A_w\otimes(K^B_w)^*K^B_w\\
+    &=(c\beta)^n
+ (A_0^{-1/2}A_n A_0^{-1/2})\otimes (B_0^{-1/2}B_n B_0^{-1/2})\\
+    &\preceq6(c\beta)^n I,\\
+ \sum_{|w|=n} E_w&\preceq 6(kc\beta)^n I=6\cdot96^{-n}I .
+\end{align*}
+For any input state $\rho$,
+$\Prb_\rho\{\text{continue after }n\}=\sum_{|w|=n}\tr(\rho E_w)$. Once a branch exits, a fixed
+number of further rounds suffices. Consequently the error-free
+protocol terminates almost surely. Guessing arbitrarily after
+$n$ steps on the continuing branches gives $P_*=1$ for the
+normalized filtered vectors at~\eqref{eq:root}.
+
+\subsection{A positive word obstructs vanishing error}
+
+We next prove the converse for \emph{all} finite-round protocols.
+We seek a function in~\eqref{eq:compare} which vanishes on $K$
+and is positive at the initial pair. The two weights $c,\beta$
+in~\eqref{eq:alice} and~\eqref{eq:bob} determine the discount
+factor $\delta=c\beta$. Define
+\begin{equation}\label{eq:J}
+ J(p)=\sup_{w\in[k]^*}\delta^{|w|}(H T_wp)_+
+ \qquad(p\in\R^{10}).
+\end{equation}
+This supremum of nonnegative convex positively homogeneous
+functions is convex and positively homogeneous. By~\eqref{eq:bounds},
+\begin{align*}
+ 0\le J(p)&\le\norm p_\infty,\\
+ |J(p)-J(p')|&\le\sup_w\delta^{|w|}|H T_w(p-p')|
+                  \le\norm{p-p'}_\infty .
+\end{align*}
+Separating the empty word and grouping all other words by their
+first letter gives
+\begin{equation}\label{eq:recursion}
+ J(p)=\max\left\{(Hp)_+,\ \delta\max_{i\in[k]}J(T_i p)\right\}.
+\end{equation}
+
+At a vertex $t$ use the two sets of equations defining $U_t$.
+Their residuals give the nonnegative convex function
+\begin{equation}\label{eq:phi}
+ \Phi_t(x)=\max\left\{
+    (H S_t-r_t/c)_+,\ 
+    \delta\max_{i\in[k]}J\left(T_i S_t+\frac{p_{e(t,i)}}c\right)
+                            \right\}.
+\end{equation}
+Indeed, on $U_t$ both arguments vanish, and at $R_t$ they
+are $-1/c$ and $0$. Thus $\Phi_t|_{U_t}=0$ and $\Phi_t(R_t)=0$. For $e:t\to s$
+the same $x=X_e(p)$ can occur at either endpoint. At the tail
+$S_t=0$, whereas at the head $S_s=p$. Hence
+\begin{align}
+ \Phi_t(X_e(p))&=\delta J(p/c)=\beta J(p),\notag\\
+ \Phi_s(X_e(p))&=\max\{(Hp)_+,\delta\max_i J(T_i p)\}
+                    =J(p).\label{eq:endpoints}
+\end{align}
+
+To match these values along the edge and vanish at $w_e$, put
+\begin{align}
+ \ell_t(y)&=y_t+\beta^{-1}\sum_{t\to u}y_u
+                  +\beta\sum_{u\to t}y_u,\notag\\
+ F(x,y)&=(\ell_t(y))_+\,\Phi_t(x)
+                 \qquad\text{on }\D\cap\{y_t\ne0\}.
+ \label{eq:F}
+\end{align}
+The sets $\{y_t\ne0\}$ cover $\D$. On an overlap, we may orient
+the unique common edge as $e:t\to s$. By~\eqref{eq:fibres}
+and~\eqref{eq:endpoints},
+\begin{align}
+ (\ell_t(y))_+\Phi_t(x)
+  &=(y_t+\beta^{-1}y_s)_+\,\beta J(p)\notag\\
+  &=(\beta y_t+y_s)_+\,J(p)\notag\\
+  &=(\ell_s(y))_+\Phi_s(x).\label{eq:match}
+\end{align}
+Thus $F$ is well defined and continuous. On each open set the
+formula in~\eqref{eq:F} extends to the entire product space as
+a product of two nonnegative convex functions, one in each
+variable. These are precisely the extensions in
+Proposition~\ref{prop:grid}(2).
+
+At a vertex exit $\Phi_t=0$ by~\eqref{eq:exits} and~\eqref{eq:phi}.
+At an edge exit,
+\[
+             \ell_t(w_e)=\frac{1-\beta^{-1}\beta}{1-\beta}=0.
+\]
+Finally, $e_0$ enters $t_0$, so
+\begin{align*}
+ \max_K F&=0,& F(x_0,y_0)&=\Phi_{t_0}(X_{e_0}(p_0))=J(p_0).
+\end{align*}
+By~\eqref{eq:compare} and~\eqref{eq:weights},
+\begin{equation}\label{eq:obstruction}
+  P_*^\chi=1\ \Longrightarrow\ v(A_0,B_0)=0
+  \ \Longrightarrow\ J(p_0)=0 .
+\end{equation}
+Together with the protocol this proves, for the normalized
+vectors at~\eqref{eq:root},
+\begin{equation}\label{eq:allwords}
+ P_*=1\iff P_*^\chi=1\iff
+      H T_wp_0\le0\quad\text{for every }w\in[k]^*.
+\end{equation}
+
+\subsection{No finite tree recovers the bit perfectly}
+
+For a finite tree we can argue backwards from the exits. Enlarge
+$K$ to $\widetilde K\subset\D$ by dropping the scalar equation
+$r_t=cH S_t$ at each vertex. More precisely, use the sets
+\begin{align}
+ &\{(x,q_t)\in\D:p_{e(t,i)}=-cT_iS_t\ \ (i\in[k])\},
+  \qquad t\in V,\notag\\
+ &\{(x,w_e)\in\D\},\qquad e\in E .\label{eq:larger}
+\end{align}
+Their union contains $K$ by~\eqref{eq:exits}, including all
+$(R_t,q_t)$.
+
+For fixed $y$ the allowed $x$ in~\eqref{eq:larger} form a convex
+set, possibly empty. For fixed $x$ there is at most one $y$.
+Indeed, if $x$ is supported at two distinct vertices, then
+$x=X_e(p)$ on their common edge $e:t\to s$, with $p^{(0)}=1$.
+Neither endpoint can occur in~\eqref{eq:larger}, since
+\begin{align*}
+ y=q_t&\ \Longrightarrow\ S_t=0
+              \ \Longrightarrow\ p=0,\\
+ y=q_s&\ \Longrightarrow\ 0=p_{e(s,i)}^{(0)}
+              =-c(T_i p)^{(0)}=-c .
+\end{align*}
+Only $w_e$ remains. All other $x$ allow at most one vertex
+and no edge exit by~\eqref{eq:fibres}.
+
+Thus $\widetilde K$ is closed under convex combinations with one
+party fixed. A finite tree of splits ending in $K$ would give
+\[
+       (x_0,y_0)\in\widetilde K,
+       \qquad\text{contrary to }x_0=X_{e_0}(p_0),\quad y_0=q_{t_0}.
+\]
+Proposition~\ref{prop:grid}(3) excludes perfect recovery of the
+bit in finitely many rounds. At a fixed depth $r$ the supremum is
+attained by compactness~\cite[Corollary~3]{Chitambar}. Equivalently,
+the branching bounds in Lemma~\ref{lem:envelope} permit a fixed
+finite tree shape, with zero weights allowed, compact constraints
+\eqref{eq:split} and continuous leaf error. Hence $P_r^\chi<1$ at every finite depth.
+
+
+\section{Rational unit vectors on a fixed curve}\label{sec:rational}
+
+Take $p_0=p_0(\tau)$ in~\eqref{eq:root}. The diagonal entries
+of $A_0,B_0$ are rational functions of $\tau$, but taking square
+roots and normalizing the vectors need not preserve rationality.
+We replace each local ray by eight orthogonal vectors. After
+the original label is known, the extra indices can be read
+locally.
+
+\subsection{A matrix identity for a positive quadratic}
+
+We first remove the square roots. If $q\in\Q[\tau]$ has degree
+at most two and $q(\tau)>0$ for every real $\tau$, we claim
+that there is an $8\times8$ matrix $Q_q$ of rational affine
+polynomials with
+\begin{equation}\label{eq:normmatrix}
+                     Q_q^\T Q_q=qI_8 .
+\end{equation}
+Indeed, completing the square gives
+\[
+ q=A(\tau+B)^2+C,\qquad A,B,C\in\Q,\qquad A\ge0,\quad C>0.
+\]
+For a positive rational $u/v$, Lagrange's four-square
+theorem~\cite[Theorem~11.4.3]{Voight} gives
+\[
+ uv=\sum_{j=0}^3 n_j^2,\qquad
+ \frac uv=\sum_{j=0}^3(n_j/v)^2 .
+\]
+The integers $n_j$ can be found by finite search. Apply this
+to $A,C$, allowing four zeros for $A=0$, to obtain
+\[
+  A=\norm a^2,\quad C=\norm b^2,\quad a,b\in\Q^4.
+\]
+Identify $\R^4$ with the quaternions in the basis $1,i,j,k$.
+Let $U$ be left multiplication by $(\tau+B)a$ and $V$ right
+multiplication by $b$. Associativity and multiplicativity of
+the quaternion norm give
+\[
+ UV=VU,\quad U^\T U=UU^\T=A(\tau+B)^2I_4,\quad
+ V^\T V=VV^\T=CI_4 .
+\]
+It follows that
+\begin{align*}
+ Q_q&=\begin{pmatrix} U&-V^\T\\ V&U^\T\end{pmatrix},\\
+ Q_q^\T Q_q
+   &=\begin{pmatrix}
+       U^\T U+V^\T V & (UV-VU)^\T\\
+       UV-VU & VV^\T+UU^\T
+      \end{pmatrix}
+     =qI_8 .
+\end{align*}
+For constant $q$ the matrix is constant.
+
+\subsection{Preserving the discrimination problem}
+
+We use~\eqref{eq:normmatrix} twice, once for the diagonal
+filter and once for the norm of each vector. On Alice's side
+let $D=A_0$, $u_i=\alpha_i$, $\lambda=\Lambda(\tau)$.
+On Bob's side let $D=B_0$, $u_i=\beta_i$, $\lambda=1$.
+Write
+\begin{equation}\label{eq:quadratics}
+ N_h=\lambda D_{hh},\qquad
+ R_i=\lambda\,u_i^\T D u_i=\sum_h (u_i)_h^2 N_h .
+\end{equation}
+By~\eqref{eq:param}, \eqref{eq:maps} and~\eqref{eq:encoding}
+these are polynomials of degree at most two with rational
+coefficients. They are strictly positive for every real $\tau$
+since $p_0(\tau)\in\cB$ and $D$ is positive definite.
+On Bob's side they are constant.
+
+For $j\in[8]$ replace $\widehat u_i=\sqrt D u_i/\sqrt{u_i^\T D u_i}$
+by
+\begin{equation}\label{eq:refinement}
+ u'_{ij}=\bigoplus_h (u_i)_h
+                \frac{Q_{N_h}Q_{R_i}^\T e_j}{R_i},
+\end{equation}
+where $e_j$ is the $j$th standard basis vector of $\R^8$.
+Both numerator and denominator have degree at most two. To
+see the effect of the replacement, put
+\[
+ O=\bigoplus_h\frac{Q_{N_h}}{\sqrt{N_h}},\qquad
+ f_{ij}=\frac{Q_{R_i}^\T e_j}{\sqrt{R_i}} .
+\]
+Equation~\eqref{eq:normmatrix} gives $O^\T O=I$ and
+$\ip{f_{ij}}{f_{ij'}}=\delta_{jj'}$. Since
+$(\widehat u_i)_h=(u_i)_h\sqrt{N_h/R_i}$,
+\begin{align}
+ O(\widehat u_i\otimes f_{ij})
+ &=\bigoplus_h
+ (u_i)_h\sqrt{\frac{N_h}{R_i}}\,
+ \frac{Q_{N_h}}{\sqrt{N_h}}\,
+ \frac{Q_{R_i}^\T e_j}{\sqrt{R_i}}
+ =u'_{ij}.\label{eq:localO}
+\end{align}
+The same $O$ works for every $i$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Apply~\eqref{eq:refinement} on both sides. Index the new
+states by $(i,j,l)\in[m_0]\times[8]\times[8]$, in lexicographic
+order, and pad the smaller local space with zeros. Thus
+\begin{equation}\label{eq:constants}
+ \cS(\tau)=\{\alpha'_{ij}\otimes\beta'_{il}\}_{i,j,l},
+ \qquad d=8\max\{d_A,d_B\},\qquad m=64m_0 .
+\end{equation}
+By~\eqref{eq:localO}, distinct original labels are orthogonal
+and distinct refinements of the same label are orthogonal.
+All local factors are unit vectors of the asserted form.
+Equations~\eqref{eq:L} and~\eqref{eq:count} show that $d,m$
+are absolute constants.
+
+Let $\cS_0$ be the original normalized family at~\eqref{eq:root}
+and $\chi_0$ its bit. Put $\chi(i,j,l)=\chi_0(i)$. Each
+original vector has $64$ refinements, so the bit is balanced.
+For each number $r$ of rounds,
+\begin{align}
+ P_r^\chi(\cS(\tau))&=P_r^{\chi_0}(\cS_0),\notag\\
+ P_r(\cS_0)&\le P_{r+2}(\cS(\tau)).\label{eq:sandwich}
+\end{align}
+Indeed, starting with the original state, give each party a
+local register in state $I_8/8$. Conditional on $i$,
+\[
+ \frac18\sum_{j=1}^8\ket{f_{ij}}\bra{f_{ij}}=\frac{I_8}{8}.
+\]
+Applying the two known orthogonal matrices produces the uniform
+mixture of the $64$ refinements of $i$, all of the same bit.
+Conversely, the parties can undo the two matrices and ignore
+the registers. These operations require no communication.
+To recover the entire triple they retain the registers, run
+the original protocol and, given its answer $i$, read $j,l$
+in the two bases from~\eqref{eq:localO}. This costs at most
+two further rounds.
+
+Thus $P_r^\chi(\cS(\tau))<1$ for finite $r$. Taking suprema
+in~\eqref{eq:sandwich} gives
+\begin{align}
+ P_*(\cS(\tau))=1
+ &\iff P_*^\chi(\cS(\tau))=1\notag\\
+ &\iff H T_w p_0(\tau)\le0\quad\text{for every }w\in[k]^*,
+ \label{eq:curve}
+\end{align}
+by~\eqref{eq:allwords}. For $\tau=\nu(M)$,
+Lemma~\ref{lem:words} gives~\eqref{eq:equiv}. In the case of
+zero infimum error, the protocol of Section~\ref{sec:edges}
+followed by the two register measurements gives~\eqref{eq:tail}.
+Take $r_0$ to be the uniform exit bound of
+Proposition~\ref{prop:grid}(1) plus two.
+\end{proof}
+
+
+\appendix
+\section{The fixed matrices}\label{app:words}
+
+We give the reduction in Lemma~\ref{lem:words} to specify which
+data depend on the machine. We use the fixed rewriting system
+and correspondence method of Rote~\cite[Appendix~B, Theorem~8,
+Step~1]{Rote}, with an extra tensor square to test equality by
+the sign of a linear form.
+
+\begin{proof}[Proof of Lemma~\ref{lem:words}]
+Fix a deterministic universal Turing machine~\cite[Sec.~6]{Turing}
+with halting state
+$h$ and a two-way infinite tape. For a description of $M$ its
+initial word $u=u(M)$ encodes the simulation of $M$ on blank
+input. We record a finite tape interval between end markers
+$L,R$, with the state immediately before the scanned symbol.
+For a transition $(q,a)\mapsto(q',b,\text{move})$, the
+corresponding rewriting rules are
+\begin{equation}\label{eq:rules}
+\begin{array}{c@{\qquad}l@{\qquad}l}
+ \text{right} & qac\to bq'c & qaR\to bq'\square R\\
+ \text{left}  & cqa\to q'cb & Lqa\to Lq'\square b\\
+ \text{stay}  & qa\to q'b &
+\end{array}
+\end{equation}
+for each tape symbol $c$, with $\square$ the blank.
+Include $ch\to h$ and $hc\to h$ for each tape symbol and each
+end marker $c$. Until $h$ appears, exactly the simulated
+transition applies. After $h$ appears, the other symbols may
+be deleted. Thus
+\begin{equation}\label{eq:derivation}
+ M\text{ halts}\quad\Longleftrightarrow\quad u\Rightarrow^* h .
+\end{equation}
+
+\subhead{Two strings}
+Use a fresh separator $\#$ and the following pairs of words.
+\begin{align*}
+ \text{initial pair}\quad &(\#,\#u\#),\\
+ \text{middle pairs}\quad &(\ell,r)\quad(\ell\to r\text{ a rule}),\\
+                          &(a,a)\quad(a\text{ any symbol, including }\#),\\
+ \text{final pair}\quad   &(\#h\#,\#).
+\end{align*}
+Only the initial pair varies. Number the middle pairs by $[k]$.
+For a word $w\in[k]^*$ concatenate the indicated middle pairs
+between the initial and final pairs. Splitting at the copies of
+$\#$ gives groups $(v_j,w_j)$, $1\le j\le l$. Equality of the
+two resulting strings reads
+\begin{align*}
+ \#v_1\#v_2\#\cdots\#v_l\#h\#
+    &=\#u\#w_1\#\cdots\#w_{l-1}\#w_l\#,\\
+ v_1=u,\qquad v_{j+1}&=w_j\ (j<l),\qquad w_l=h .
+\end{align*}
+Within a group the replacements are disjoint, so
+$v_j\Rightarrow^* w_j$. Conversely, a single rewriting step
+$A\ell B\Rightarrow ArB$ is obtained by copying $A$, using
+$(\ell,r)$ and copying $B$. A group of copies realizes equality.
+Consequently~\eqref{eq:derivation} is equivalent to the existence
+of a word giving equal strings.
+
+\subhead{An integer difference}
+Assign distinct nonzero digits in a fixed base $b$ to the
+symbols. Let $[v]$ be the integer represented by $v$, with
+$[\varnothing]=0$. Appending $(\ell,r)$ acts by
+\begin{align}
+ L_{\ell,r}&=\begin{pmatrix}
+ b^{|\ell|}&0&[\ell]\\ 0&b^{|r|}&[r]\\0&0&1
+ \end{pmatrix},\notag\\
+ L_{\ell,r}([v],[w],1)^\T&=([v\ell],[wr],1)^\T .
+ \label{eq:append}
+\end{align}
+Put
+\begin{align*}
+ a_*&=[\#],&\nu(M)&=[\#u(M)\#],\\
+ D&=(1,-1,0)L_{\#h\#,\#},&
+ v_\tau&=(a_*,\tau,1)^\T .
+\end{align*}
+Let $L_i$ correspond to the $i$th middle pair. For
+$w=i_1\cdots i_n$ let $L_w=L_{i_n}\cdots L_{i_1}$.
+Nonzero digits ensure that the encoding is injective.
+By~\eqref{eq:append}, at $\tau=\nu(M)$ the final difference
+$D L_w v_\tau$ is an integer, and
+\begin{equation}\label{eq:integer}
+ M\text{ halts}\quad\Longleftrightarrow\quad
+ D L_w v_{\nu(M)}=0\quad\text{for some }w .
+\end{equation}
+
+\subhead{A linear sign test}
+Let $e_3=(0,0,1)^\T$ and choose
+\begin{align*}
+ G&=\tfrac12(e_3^\T\otimes e_3^\T)-D\otimes D,\\
+ C&=\max\{1,\max_i\norm{L_i\otimes L_i}_{\infty\to\infty}\},
+ \qquad C'=\max\{1,\norm G_1\}.
+\end{align*}
+Define the fixed matrices and row by
+\begin{equation}\label{eq:lift}
+ T_i=1\oplus\frac{L_i\otimes L_i}{C},\qquad
+ H=0\oplus\frac{G}{C'} .
+\end{equation}
+Their size is $1+3^2=10$ and~\eqref{eq:bounds} holds.
+For every real $\tau$,
+\[
+ \norm{v_\tau\otimes v_\tau}_\infty
+ =\norm{v_\tau}_\infty^2\le \Lambda(\tau),
+ \qquad p_0(\tau)\in\cB .
+\]
+Using $e_3^\T L_w v_\tau=1$, we find
+\begin{align*}
+ H T_w p_0(\tau)
+ &=\frac{G(L_w v_\tau\otimes L_w v_\tau)}
+          {C'C^{|w|}\Lambda(\tau)}\\
+ &=\frac{\tfrac12-(D L_w v_\tau)^2}
+          {C'C^{|w|}\Lambda(\tau)}.
+\end{align*}
+For integer $\tau=\nu(M)$ the numerator is positive exactly
+when $D L_w v_\tau=0$. This proves~\eqref{eq:word}
+by~\eqref{eq:integer}.
+\end{proof}
+
+
+\section{Certificates for a positive error}\label{app:cert}
+
+On the curve of Theorem~\ref{thm:main}, a single word certifies
+positive error by~\eqref{eq:curve}. For general algebraic input
+we need a way to certify $v>0$ in Lemma~\ref{lem:envelope}.
+Abel~\cite{Abel} gives a polynomial certificate approach to
+arbitrary-precision bounds on the LOCC value. We give a
+self-contained version for the strict inequality needed here.
+The certificates use only rational arithmetic and $u\mapsto u_+$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:complete}]
+For $n\ge1$ an integer, enumerate words $w$ until
+$H T_w p_0(n)>0$. By~\eqref{eq:curve} this search halts exactly
+when $P_*(\cS(n))<1$, equivalently $P_*^\chi(\cS(n))<1$.
+For any co-recursively enumerable set $A$
+and input $x$, form a machine $M_x$ which halts on blank input
+exactly when $x\notin A$. Then
+\[
+ x\in A\iff M_x\text{ never halts}
+       \iff P_*(\cS(\nu(M_x)))=1.
+\]
+This gives completeness on the curve and hardness for the
+general problem.
+
+For membership, consider any finite uniform ensemble of
+algebraic density matrices $\rho_1,\ldots,\rho_m$. In
+Lemma~\ref{lem:envelope} use one answer per state and replace
+the rank-one operator of the $i$th vector by
+\[
+ D_i(z)=(\sqrt A\otimes\sqrt B)\rho_i(\sqrt A\otimes\sqrt B).
+\]
+Indeed~\eqref{eq:split}--\eqref{eq:realize} apply to the
+filters themselves. The same proof gives the greatest continuous
+separately convex minorant $v$ of
+\[
+ g(z)=\sum_i\tr D_i(z)-\max_i\tr D_i(z).
+\]
+At $z_c=(I/d_A,I/d_B)$,
+\begin{equation}\label{eq:center}
+                   v(z_c)=\frac{m(1-P_*)}{d_A d_B}.
+\end{equation}
+Use the real and imaginary parts of the strict upper triangles
+and all but the last diagonal entry of each matrix as coordinates.
+Then $\Omega\subset[-1,1]^s$ is a rational semialgebraic convex
+body, $s=d_A^2+d_B^2-2$, and $z_c$ is a rational interior point.
+The case $s=0$ is immediate. Norms on this coordinate space
+are the usual vector norms.
+
+\subhead{The search}
+Enumerate expressions $f$ in these coordinates formed with
+rational constants, addition, multiplication and positive part.
+Test
+\begin{align}
+ &f(z_c)>0,\qquad f(z)\le g(z)\quad(z\in\Omega),\notag\\
+ &\Delta_h^2 f(z):=f(z+h)+f(z-h)-2f(z)\ge0
+ \label{eq:test}
+\end{align}
+whenever $z\pm h\in\Omega$ and $h$ varies only one party.
+These are first-order tests over the real algebraic numbers,
+decidable by quantifier
+elimination~\cite[Theorem~14.16]{BPR}. Indeed
+\[
+ \tr D_i(z)=\tr[(A\otimes B)\rho_i],
+ \qquad u_+=\max\{0,u\},
+\]
+and positive semidefiniteness is given by the principal minors.
+Each expression is continuous. Midpoint convexity gives
+convexity by dyadic subdivision, so~\eqref{eq:test} implies
+$0<f(z_c)\le v(z_c)$.
+
+\subhead{Existence of a certificate}
+Suppose $v(z_c)>0$. Choose a rational $\eps>0$ with
+$5\eps<v(z_c)$. We will construct an expression $S$ approximating
+$v$ whose possible failure of midpoint convexity is bounded by
+a small multiple of $\norm h_2^2$. A quadratic term will then
+suffice.
+
+Let $\Gamma z=(1-\rho)z+\rho z_c$. Choose rational $0<\rho<1$
+and then rational $a>0$ so small that for $z\in\Omega$,
+\begin{equation}\label{eq:shrink}
+ \norm t_\infty\le2a\quad\Longrightarrow\quad
+ \Gamma z+t\in\Omega,\qquad |v(\Gamma z+t)-v(z)|\le\eps .
+\end{equation}
+Indeed $z_c+[-b,b]^s\subset\Omega$ for some $b>0$, and
+\[
+ \Gamma z+t=(1-\rho)z+\rho(z_c+t/\rho),\qquad
+ \norm{\Gamma z+t-z}_\infty\le 2\rho+2a .
+\]
+Use $2a\le\rho b$ and uniform continuity of $v$.
+Choose rational $\eta>0$ with
+\begin{equation}\label{eq:eta}
+ \eta\le\eps,\qquad \frac{\eta s^2}{2a^2}\le\eps .
+\end{equation}
+Partition $[-2,2)^s$ into sufficiently small rational boxes
+$B=\prod_j[l_j,u_j)$. By uniform continuity choose $q_B\in\Q$
+so that
+\[
+ q=\sum_B q_B\one_B,\qquad
+               |q(z)-v(z)|\le\eta\quad(z\in\Omega).
+\]
+
+\subhead{A finite average}
+Let
+\begin{align}
+ W(t)&=\frac{(t+2a)_+^2-2t_+^2+(t-2a)_+^2}{8a^2},
+ \notag\\
+ S(z)&=\sum_B q_B\prod_{j=1}^s
+   \big[ W(u_j-(\Gamma z)_j)-W(l_j-(\Gamma z)_j)\big].
+ \label{eq:S}
+\end{align}
+For rational $z$ choose $L$ clearing the denominators of
+$a,\Gamma z$ and all endpoints. Put $N=2aL$. Take independent
+random vectors $U,V,R$, the first two uniform on
+$\{-a,-a+1/L,\ldots,a-1/L\}^s$ and the third uniform on
+$\{0,1/L\}^s$. For an integer $m$,
+\begin{align*}
+ \#\{i,j\ge0,\ b\in\{0,1\}:i+j+b<m\}
+ &=\frac{m_+(m_++1)}2+\frac{m_+(m_+-1)}2\\
+ &=m_+^2 .
+\end{align*}
+For $Lt\in\Z$ take $m=L(t+2a)$. Excluding $i\ge N$ and
+$j\ge N$ by inclusion and exclusion gives
+\begin{align*}
+ \Prb\{U_1+V_1+R_1<t\}
+ &=\frac{m_+^2-2(m-N)_+^2+(m-2N)_+^2}{2N^2}\\
+ &=W(t).
+\end{align*}
+Independence of the coordinates now gives
+\begin{equation}\label{eq:average}
+                 S(z)=\Ex q(\Gamma z+U+V+R).
+\end{equation}
+In particular, by~\eqref{eq:shrink},
+\begin{equation}\label{eq:approx}
+                   |S(z)-v(z)|\le\eta+\eps\le2\eps .
+\end{equation}
+
+\subhead{The second difference}
+Let $z\pm h$ be rational points of $\Omega$ differing on only
+one side. Use one $L$ in~\eqref{eq:average} for $z,z+h,z-h$.
+Put $t=(1-\rho)h$. Let $\mu$ be the law of $U$ and $\nu$ the
+law of $R$, with $\tau_t$ denoting translation by $t$.
+The law of $U+V+R$ is $\sigma=\mu*\mu*\nu$. Expanding gives
+\begin{align}
+ \tau_t\sigma+\tau_{-t}\sigma-2\sigma
+   &=(\tau_t\mu-\mu)*(\mu-\tau_{-t}\mu)*\nu.
+ \label{eq:second}
+\end{align}
+The overlap of two translated boxes gives
+\begin{align*}
+ \norm{\tau_t\mu-\mu}_1
+ &=2\left(1-\prod_{j=1}^s
+                    \left(1-\frac{|t_j|}{2a}\right)_+\right)\\
+ &\le \frac{\norm t_1}{a}.
+\end{align*}
+Here $Lt$ has integer coordinates. All convolutions are finite
+sums, with $\norm{\alpha*\beta}_1\le\norm\alpha_1\norm\beta_1$.
+By~\eqref{eq:shrink} the triples at each common shift are in
+$\Omega$. Write $\omega=\tau_t\sigma+\tau_{-t}\sigma-2\sigma$.
+By~\eqref{eq:average},
+\begin{align*}
+ \Delta_h^2 S(z)
+ &=\sum_u\sigma(u)\,\Delta_t^2v(\Gamma z+u)
+        +\sum_u\omega(u)(q-v)(\Gamma z+u).
+\end{align*}
+The first sum is nonnegative by separate convexity. Using
+$|q-v|\le\eta$ in the second and then~\eqref{eq:second},
+\begin{align}
+ \Delta_h^2 S(z)
+ &\ge -\eta\norm{\tau_t\sigma+\tau_{-t}\sigma-2\sigma}_1\notag\\
+ &\ge -\eta\frac{\norm t_1^2}{a^2}
+ \ge -\frac{\eta s}{a^2}\norm h_2^2 .\label{eq:defect}
+\end{align}
+Both~\eqref{eq:approx} and~\eqref{eq:defect} extend by
+continuity. To approximate a pair of endpoints, first contract
+both towards $z_c$ and then approximate their coordinates by
+rationals, keeping the common block equal.
+
+Finally set
+\[
+          f(z)=S(z)+\frac{\eta s}{2a^2}\norm z_2^2-3\eps .
+\]
+Using~\eqref{eq:eta}, $\norm z_2^2\le s$ and
+$\Delta_h^2\norm z_2^2=2\norm h_2^2$, we obtain
+\begin{align*}
+ v(z)-5\eps&\le f(z)\le v(z)\le g(z),\\
+ \Delta_h^2 f(z)&\ge0,\qquad f(z_c)>0 .
+\end{align*}
+This expression occurs in the search. By~\eqref{eq:center}
+the search halts exactly when $P_*<1$.
+\end{proof}
+
+
+\begingroup
+\small
+\begin{thebibliography}{99}
+\addcontentsline{toc}{section}{\protect\numberline{}\refname}
+
+\bibitem{Bennett}
+C.~H. Bennett, D.~P. DiVincenzo, C.~A. Fuchs, T. Mor, E. Rains,
+P.~W. Shor, J.~A. Smolin and W.~K. Wootters,
+Quantum nonlocality without entanglement,
+\refdoi{10.1103/PhysRevA.59.1070}{Phys. Rev. A \textbf{59}, 1070 (1999)}.
+
+\bibitem{Walgate}
+J. Walgate, A.~J. Short, L. Hardy and V. Vedral,
+Local distinguishability of multipartite orthogonal quantum states,
+\refdoi{10.1103/PhysRevLett.85.4972}{Phys. Rev. Lett. \textbf{85}, 4972 (2000)}.
+
+\bibitem{KKB}
+M. Kleinmann, H. Kampermann and D. Bru\ss,
+Asymptotically perfect discrimination in the LOCC paradigm,
+\refdoi{10.1103/PhysRevA.84.042326}{Phys. Rev. A \textbf{84}, 042326 (2011)},
+\arxiv{1105.5132}.
+
+\bibitem{Childs}
+A.~M. Childs, D. Leung, L. Man\v{c}inska and M. Ozols,
+A framework for bounding nonlocality of state discrimination,
+\refdoi{10.1007/s00220-013-1784-0}{Commun. Math. Phys. \textbf{323}, 1121 (2013)}.
+
+\bibitem{Fu}
+H. Fu, D. Leung and L. Man\v{c}inska,
+When the asymptotic limit offers no advantage in the
+local-operations-and-classical-communication paradigm,
+\refdoi{10.1103/PhysRevA.89.052310}{Phys. Rev. A \textbf{89}, 052310 (2014)},
+\arxiv{1312.5350}.
+
+\bibitem{Chitambar}
+E. Chitambar, D. Leung, L. Man\v{c}inska, M. Ozols and A. Winter,
+Everything you always wanted to know about LOCC (but were
+afraid to ask),
+\refdoi{10.1007/s00220-014-1953-9}{Commun. Math. Phys. \textbf{328}, 303 (2014)},
+\arxiv{1210.4583}.
+
+\bibitem{Cohen15}
+S.~M. Cohen,
+Structure of local quantum operations and classical
+communication: Finite versus infinite rounds,
+\refdoi{10.1103/PhysRevA.91.042106}{Phys. Rev. A \textbf{91}, 042106 (2015)}.
+
+\bibitem{Leung}
+D. Leung, A. Winter and N. Yu,
+LOCC protocols with bounded width per round optimize convex functions,
+\refdoi{10.1142/S0129055X21500136}{Rev. Math. Phys. \textbf{33}, 2150013 (2021)},
+\arxiv{1904.10985}.
+
+\bibitem{Cohen22}
+S.~M. Cohen, Local approximation of multipartite quantum measurements,
+\refdoi{10.1103/PhysRevA.105.022207}{Phys. Rev. A \textbf{105}, 022207 (2022)}.
+
+\bibitem{Cohen23}
+S.~M. Cohen, Local approximation for perfect discrimination of quantum states,
+\refdoi{10.1103/PhysRevA.107.012401}{Phys. Rev. A \textbf{107}, 012401 (2023)}.
+Erratum,
+\refdoi{10.1103/PhysRevA.108.029902}{Phys. Rev. A \textbf{108}, 029902 (2023)}.
+
+\bibitem{Rote}
+G. Rote, Probabilistic finite automaton emptiness is undecidable
+for a fixed automaton, in \emph{50th International Symposium on
+Mathematical Foundations of Computer Science (MFCS 2025)},
+\refdoi{10.4230/LIPIcs.MFCS.2025.86}{LIPIcs \textbf{345}, 86:1--86:18 (2025)}.
+Full version, \arxiv{2412.05198}.
+
+\bibitem{Abel}
+S. Abel, Complete certificates for LOCC state discrimination and
+the exact domino value,
+\refdoi{10.2139/ssrn.7573038}{SSRN preprint 7573038 (2026)}.
+
+\bibitem{BPR}
+S. Basu, R. Pollack and M.-F. Roy,
+\refdoi{10.1007/3-540-33099-2}{\emph{Algorithms in Real Algebraic Geometry}},
+2nd ed., Algorithms and Computation in Mathematics \textbf{10}
+(Springer, Berlin, 2006).
+
+\bibitem{Voight}
+J. Voight, \emph{Quaternion Algebras}, Graduate Texts in Mathematics
+\textbf{288} (Springer, Cham, 2021),
+\refdoi{10.1007/978-3-030-56694-4_11}{Chap.~11}.
+
+\bibitem{Turing}
+A.~M. Turing, On computable numbers, with an application to the
+Entscheidungsproblem,
+\refdoi{10.1112/plms/s2-42.1.230}{Proc. London Math. Soc. (2) \textbf{42}, 230 (1937)}.
+
+\end{thebibliography}
+\endgroup
+
+\end{document}

@@ -27,3 +27,5 @@ December 28: version 2 of *Finite-Block Formulas and Computability for Asymptoti
 December 30: added three preprints: *Constant Computational Overhead for Maliciously Secure Two-Party Computation*, *Beyond Link-by-Link Superdense Coding in Noiseless Quantum Networks*, *The Ballantine–Merca Congruence for 3-Regular Partitions*.
 
 December 30: added two preprints: *Communication, Entanglement, and Delay for Bipartite Unitaries*, *Uncomputable Capacities of Bipartite Unitaries*.
+
+December 31 — added *Undecidability and the Geometry of Local Quantum State Discrimination*.
